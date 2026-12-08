@@ -1,7 +1,7 @@
 /*
   STORE CONFIGURATION: edit this file only (see docs/STORE-SETUP.md).
 
-  All prices are in US dollars (USD). They are written in modern-money.html and must match
+  All prices are in Canadian dollars (CAD). They are written in modern-money.html and must match
   the prices and the currency you set in Payhip (and in PayPal, Amazon and Shopify).
 
   How the main button on each product behaves:

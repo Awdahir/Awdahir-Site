@@ -103,7 +103,7 @@
   }
   if (hosted.length && !document.querySelector('script[data-paypal-sdk]')) {
     const s = document.createElement('script');
-    s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(clientId) + '&components=hosted-buttons&disable-funding=venmo&currency=USD';
+    s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(clientId) + '&components=hosted-buttons&disable-funding=venmo&currency=CAD';
     s.async = true;
     s.setAttribute('data-paypal-sdk', '');
     s.onload = () => hosted.forEach((bid) => {

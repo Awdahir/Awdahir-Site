@@ -31,12 +31,12 @@ async function fill(page) {
   // 3. endpoint + payment configured
   ctx = await b.newContext(); page = await ctx.newPage(); page.on('pageerror', (e) => errs.push(e.message));
   let posted = null;
-  await page.route('**/store-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: `window.STORE_CONFIG={products:{'coaching-2h':{url:'https://example.com/pay2',paypal:'https://paypal.me/awdahir/120USD'}}};window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:'https://formspree.io/f/test',transport:'formspree',scheduleUrl:'https://cal.com/awdahir'};` }));
+  await page.route('**/store-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: `window.STORE_CONFIG={products:{'coaching-2h':{url:'https://example.com/pay2',paypal:'https://paypal.me/awdahir/120CAD'}}};window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:'https://formspree.io/f/test',transport:'formspree',scheduleUrl:'https://cal.com/awdahir'};` }));
   await page.route('https://formspree.io/**', (r) => { posted = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
   await page.goto(BASE + '/book-coaching.html'); await fill(page); await page.click('#bk-submit'); await page.waitForSelector('#bk-done:not([hidden])');
   rec(posted && posted.email === 'client@example.com' && posted.experience === '2 to 3 years' && /Trading/.test(posted.subjects) && /Education: Bachelor/.test(posted.message), 'endpoint receives all answers', JSON.stringify(posted));
   const links = await page.$$eval('#bk-done a', (a) => a.map((x) => x.href));
-  rec(links.includes('https://example.com/pay2') && links.includes('https://paypal.me/awdahir/120USD') && links.includes('https://cal.com/awdahir'), 'success shows pay, PayPal and schedule links', links.join(' '));
+  rec(links.includes('https://example.com/pay2') && links.includes('https://paypal.me/awdahir/120CAD') && links.includes('https://cal.com/awdahir'), 'success shows pay, PayPal and schedule links', links.join(' '));
   rec(!(await page.$('#bk-done a[href^="mailto:"]')), 'no email step once the endpoint accepted the answers');
   await ctx.close();
   // 4. endpoint failure falls back

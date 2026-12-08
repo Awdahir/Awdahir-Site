@@ -143,8 +143,8 @@ async function contentChecks(browser) {
   const sum = Math.round((39 + 3 * 12.99) * 100) / 100;
   record(prices.list.includes('$' + sum.toFixed(2)) && prices.save.toLowerCase().includes('save $' + (sum - 60).toFixed(2)), `bundle arithmetic: list $${sum.toFixed(2)}, save $${(sum - 60).toFixed(2)}`, prices.list + ' / ' + prices.save);
   record(prices.b2 === '$50' && prices.b2list.includes('$78') && prices.b2save.toLowerCase().includes('save $28') && 39 + 39 - 50 === 28, 'price: ebook + audiobook bundle $50 (bought separately $78, save $28)', [prices.b2, prices.b2list, prices.b2save].join(' / '));
-  const usd = await page.evaluate(() => [...document.querySelectorAll('.st-price')].filter((p) => !/USD/.test(p.textContent)).map((p) => p.textContent.trim()));
-  record(usd.length === 0, 'currency: every price is labelled USD', usd.join(' | '));
+  const usd = await page.evaluate(() => [...document.querySelectorAll('.st-price')].filter((p) => !/CAD/.test(p.textContent)).map((p) => p.textContent.trim()));
+  record(usd.length === 0, 'currency: every price is labelled CAD', usd.join(' | '));
   const bundle1 = await page.evaluate(() => { const t = document.querySelector('#bundle .st-bundle-body').textContent; return ['Modern Money', 'Money Reset', 'Debt-Free Blueprint', 'Investing Basics Workbook'].filter((n) => !t.includes(n)); });
   record(bundle1.length === 0, 'bundle 1 lists the four books: Modern Money, Money Reset, Debt-Free Blueprint, Investing Basics', bundle1.join(', '));
   const b2 = await page.evaluate(() => { const a = document.getElementById('bundle-audio'); const b = a.querySelector('[data-buy]'); return { upcoming: /upcoming/i.test(a.textContent), mail: b.getAttribute('href'), text: b.textContent.trim(), inEbooks: !!document.getElementById('digital-books').contains(a), covers: a.querySelectorAll('img').length }; });
@@ -217,8 +217,8 @@ async function wiringChecks(browser) {
     'debt-free-blueprint': { payhipKey: 'bad key!', url: 'http://insecure.example.com', paypal: 'http://www.paypal.com/insecure' },
     'investing-basics': { payhipKey: '', url: '' },
     'bundle': { payhipKey: 'Bund1e', url: '', amazon: 'https://www.amazon.com/dp/BUNDLE' },
-    'bundle-audio': { payhipKey: 'Aud10b', url: '', paypal: 'https://paypal.me/awdahir/50USD' },
-    'coaching-1h': { url: 'https://example.com/book/1h', paypal: 'https://paypal.me/awdahir/90USD' },
+    'bundle-audio': { payhipKey: 'Aud10b', url: '', paypal: 'https://paypal.me/awdahir/50CAD' },
+    'coaching-1h': { url: 'https://example.com/book/1h', paypal: 'https://paypal.me/awdahir/90CAD' },
     'coaching-2h': { url: '', paypal: '' } } };`;
   const ctx = await browser.newContext({ viewport: VIEWPORTS.desktop });
   await ctx.route('**/assets/store-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: configured }));
@@ -246,7 +246,7 @@ async function wiringChecks(browser) {
   record(a2.length === 1 && a2[0].k === 'shopify', 'wiring: a PayPal link on a non-PayPal host is rejected, the https Shopify link stays', JSON.stringify(a2));
   record(!alts['debt-free-blueprint'], 'wiring: an http:// PayPal link is rejected', JSON.stringify(alts['debt-free-blueprint']));
   record((alts['bundle'] || []).length === 1 && alts['bundle'][0].k === 'amazon', 'wiring: Amazon link appears under bundle 1', JSON.stringify(alts['bundle']));
-  record((alts['bundle-audio'] || []).length === 1 && alts['bundle-audio'][0].href === 'https://paypal.me/awdahir/50USD', 'wiring: PayPal.Me link appears under the audio bundle', JSON.stringify(alts['bundle-audio']));
+  record((alts['bundle-audio'] || []).length === 1 && alts['bundle-audio'][0].href === 'https://paypal.me/awdahir/50CAD', 'wiring: PayPal.Me link appears under the audio bundle', JSON.stringify(alts['bundle-audio']));
   const ba = await get('bundle-audio');
   record(ba.key === 'Aud10b' && ba.href === 'https://payhip.com/b/Aud10b' && ba.text === 'Buy the bundle', 'wiring: a Payhip key turns the audio bundle Notify me button into a checkout', JSON.stringify(ba));
   const payTxt = await page.evaluate(() => [...document.querySelectorAll('[data-pay-methods]')].map((n) => n.textContent));

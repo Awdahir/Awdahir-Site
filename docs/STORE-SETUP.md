@@ -2,7 +2,7 @@
 
 The Book page (`modern-money.html`) is finished and works today. Every buy button already points somewhere safe: books and the library bundle go to your Payhip storefront, and coaching and the upcoming audio bundle open an email request. To turn them into real one-click checkout, you create the products in Payhip and paste each product's key into one file. You never edit the page itself.
 
-All prices are in **US dollars (USD)**. The page labels every price "USD".
+All prices are in **Canadian dollars (CAD)**. The page labels every price "CAD".
 
 ## How the money moves
 
@@ -21,16 +21,16 @@ The "PayPal link" above is the PayPal button you asked for. It is a link, not a 
 ## Step 0: set up Payhip
 
 1. In Payhip, connect **Stripe** (cards, Apple Pay, Google Pay) and **PayPal**. Payhip lists both as connection options in every supported business location, and you need at least one. Which methods a buyer sees depends on the gateways you connect and on where they live.
-2. Set the store currency to **USD**.
+2. Set the store currency to **CAD**.
 3. Write a refund policy. The page has none, and Payhip needs one.
 
 The line "Pay by card or PayPal." under the buy buttons comes from `paymentMethods` in `assets/store-config.js`. It appears only after at least one product has a Payhip key, so the page never promises a method before checkout is live. Keep only the methods you actually connected.
 
 ## Step 1: create the products in Payhip
 
-Use these exact prices. The page shows them as `$` amounts labelled USD, so Payhip must match.
+Use these exact prices. The page shows them as `$` amounts labelled CAD, so Payhip must match.
 
-| Product | Price (USD) | Notes |
+| Product | Price (CAD) | Notes |
 |---|---|---|
 | Modern Money (PDF) | $39 | Upload the final v5 PDF after the proofreading edits are applied. |
 | The Awdahir Money Reset (PDF) | $12.99 | 86 pages |
@@ -56,8 +56,8 @@ products: {
   'investing-basics':    { payhipKey: '...',   url: '', paypal: '', amazon: '', shopify: '' },
   'bundle':              { payhipKey: '...',   url: '', paypal: '', amazon: '', shopify: '' },
   'bundle-audio':        { payhipKey: '',      url: '', paypal: '' },
-  'coaching-1h':         { url: 'https://payhip.com/b/...', paypal: 'https://paypal.me/yourname/90USD' },
-  'coaching-2h':         { url: 'https://payhip.com/b/...', paypal: 'https://paypal.me/yourname/120USD' }
+  'coaching-1h':         { url: 'https://payhip.com/b/...', paypal: 'https://paypal.me/yourname/90CAD' },
+  'coaching-2h':         { url: 'https://payhip.com/b/...', paypal: 'https://paypal.me/yourname/120CAD' }
 }
 ```
 
@@ -68,13 +68,13 @@ What each field does:
 | `payhipKey` | The main button opens Payhip's checkout over your page, and its label becomes "Buy now". |
 | `url` (https only) | The main button links to that page in a new tab. Works for any checkout or booking tool. |
 | Both empty | Books and bundle 1: link to your Payhip storefront. Coaching and bundle 2: open an email request. |
-| `paypal` | A "PayPal" link appears under that product's button. Use a PayPal payment link (usually starts `https://www.paypal.com/ncp/payment/`) or a PayPal.Me link with the amount, for example `https://paypal.me/yourname/90USD`. The host must be paypal.com or paypal.me, or the link is ignored. |
+| `paypal` | A "PayPal" link appears under that product's button. Use a PayPal payment link (usually starts `https://www.paypal.com/ncp/payment/`) or a PayPal.Me link with the amount, for example `https://paypal.me/yourname/90CAD`. The host must be paypal.com or paypal.me, or the link is ignored. |
 | `amazon` | An "Amazon" link appears under the button. Paste the full product page link. |
 | `shopify` | A "Shopify" link appears under the button. Paste the full product page link. |
 
 Anything that is not a valid key or an `https://` link is ignored, so a typo cannot break the page or send a buyer somewhere odd. Open the browser console (right-click, Inspect, Console) and a rejected link is named there.
 
-Create one PayPal link per product, with that product's price fixed in USD, so a buyer cannot change the amount.
+Create one PayPal link per product, with that product's price fixed in CAD, so a buyer cannot change the amount.
 
 ## The audio bundle
 
@@ -93,10 +93,10 @@ The Notify me button and the FAQ answer "When can I get the audiobook?" promise 
 
 ## Step 3: test before you announce
 
-1. Open the page and press each buy button. Confirm the overlay shows the right product and price in USD.
+1. Open the page and press each buy button. Confirm the overlay shows the right product and price in CAD.
 2. Buy one product yourself, using a 100% discount coupon or a small order you refund afterwards. Confirm the email arrives and the download opens.
 3. Open bundle 1 and confirm it delivers all four books.
-4. For each PayPal link, open it and check the amount, the currency (USD) and your business name.
+4. For each PayPal link, open it and check the amount, the currency (CAD) and your business name.
 5. Press Notify me on bundle 2 and confirm the email opens addressed to you.
 
 ## PayPal hosted button (added Dec 7)

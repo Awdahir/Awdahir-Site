@@ -10,7 +10,7 @@
   const prog = [...document.querySelectorAll('#bk-progress li')];
   const back = document.getElementById('bk-back'), next = document.getElementById('bk-next'), submit = document.getElementById('bk-submit');
   const err = document.getElementById('bk-error'), done = document.getElementById('bk-done'), summary = document.getElementById('bk-summary');
-  const SESSIONS = { '1h': { label: '1 hour', price: '$90 USD', id: 'coaching-1h' }, '2h': { label: '2 hours', price: '$120 USD', id: 'coaching-2h' } };
+  const SESSIONS = { '1h': { label: '1 hour', price: '$90 CAD', id: 'coaching-1h' }, '2h': { label: '2 hours', price: '$120 CAD', id: 'coaching-2h' } };
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   let cur = 0;
 

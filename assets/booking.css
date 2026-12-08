@@ -31,3 +31,6 @@
 .bk-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}
 .bk-note{font-size:.92rem;color:var(--muted,#667)}
 @media(max-width:640px){.bk-choices-3,.bk-opts,.bk-grid{grid-template-columns:1fr}.bk-progress li{font-size:.75rem}.bk-summary dl{grid-template-columns:1fr}}
+.ask{margin:1.5rem 0 2rem;padding:1.5rem;border:1px solid var(--line);border-radius:12px;background:#fff;max-width:640px}
+.ask[hidden]{display:none}
+.ask-title{margin:0 0 .75rem;font:600 1.4rem/1.2 var(--serif,Georgia,serif);color:var(--p-navy,#10243f)}
