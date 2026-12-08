@@ -1,0 +1,121 @@
+/* Coaching booking wizard (book-coaching.html). Reads window.STORE_CONFIG and window.BOOKING_CONFIG (assets/store-config.js).
+   Nothing is stored in the browser. The answers go only to the endpoint you configure, or into an email the client sends. */
+(() => {
+  'use strict';
+  const B = window.BOOKING_CONFIG || {};
+  const S = (window.STORE_CONFIG || {}).products || {};
+  const form = document.getElementById('bk-form');
+  if (!form) return;
+  const steps = [...form.querySelectorAll('.bk-step')];
+  const prog = [...document.querySelectorAll('#bk-progress li')];
+  const back = document.getElementById('bk-back'), next = document.getElementById('bk-next'), submit = document.getElementById('bk-submit');
+  const err = document.getElementById('bk-error'), done = document.getElementById('bk-done'), summary = document.getElementById('bk-summary');
+  const SESSIONS = { '1h': { label: '1 hour', price: '$90 USD', id: 'coaching-1h' }, '2h': { label: '2 hours', price: '$120 USD', id: 'coaching-2h' } };
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let cur = 0;
+
+  const https = (v, host) => { try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' && (!host || host.test(u.hostname)) ? u.href : null; } catch (e) { return null; } };
+  const val = (n) => (form.elements[n] && form.elements[n].value || '').trim();
+  const checked = (n) => [...form.querySelectorAll(`[name="${n}"]:checked`)].map((i) => i.value);
+  const data = () => ({
+    session: SESSIONS[val('session')] ? SESSIONS[val('session')].label + ' (' + SESSIONS[val('session')].price + ')' : '',
+    subjects: checked('subjects').join(', '), goal: val('goal'), experience: checked('experience')[0] || '',
+    education: val('education') || 'Not given', name: val('name'), email: val('email'), times: val('times') || 'Not given',
+    submitted: new Date().toISOString()
+  });
+  const radio = (n) => form.querySelector(`[name="${n}"]:checked`);
+
+  function show(i) {
+    cur = i;
+    steps.forEach((s, k) => { s.hidden = k !== i; });
+    prog.forEach((p, k) => { p.classList.toggle('done', k < i); if (k === i) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current'); });
+    back.hidden = i === 0; next.hidden = i === steps.length - 1; submit.hidden = i !== steps.length - 1;
+    err.hidden = true;
+    if (i === steps.length - 1) renderSummary();
+    const f = steps[i].querySelector('input,select,textarea'); if (f) f.focus({ preventScroll: true });
+  }
+  function problem(i) {
+    if (i === 0 && !radio('session')) return 'Choose a one-hour or two-hour session.';
+    if (i === 1 && !checked('subjects').length) return 'Choose at least one subject, or “Not sure yet”.';
+    if (i === 2 && !radio('experience')) return 'Choose the option that best describes your experience.';
+    if (i === 3) {
+      if (!val('name')) return 'Enter your name.';
+      if (!EMAIL.test(val('email'))) return 'Enter a valid email address so I can reach you.';
+    }
+    return '';
+  }
+  function renderSummary() {
+    const d = data(); summary.textContent = '';
+    const dl = document.createElement('dl');
+    [['Session', d.session], ['Subjects', d.subjects], ['Experience', d.experience], ['Education', d.education]].forEach(([k, v]) => {
+      const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd);
+    });
+    summary.append(dl);
+  }
+  next.addEventListener('click', () => { const p = problem(cur); if (p) { err.textContent = p; err.hidden = false; return; } show(cur + 1); });
+  back.addEventListener('click', () => show(Math.max(0, cur - 1)));
+  form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'submit') { e.preventDefault(); if (cur < steps.length - 1) next.click(); else form.requestSubmit(); } });
+
+  const body = (d) => ['New coaching booking request', '', 'Session: ' + d.session, 'Subjects: ' + d.subjects, 'Specific goal: ' + (d.goal || 'None given'),
+    'Experience: ' + d.experience, 'Education: ' + d.education, 'Name: ' + d.name, 'Email: ' + d.email, 'Times: ' + d.times, 'Sent from the website: ' + d.submitted].join('\n');
+
+  function finish(d, how) {
+    const key = val('session'), s = SESSIONS[key], p = S[s.id] || {};
+    const payUrl = https(p.url), paypal = https(p.paypal, /(^|\.)paypal\.(com|me)$/i), cal = https(B.scheduleUrl);
+    form.hidden = true; document.getElementById('bk-progress').hidden = true; done.hidden = false; done.textContent = '';
+    const h2 = document.createElement('h2'); done.append(h2);
+    const mk = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
+    const link = (text, href, cls) => { const a = document.createElement('a'); a.className = cls || 'button'; a.textContent = text; a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+    if (how === 'sent') {
+      h2.textContent = 'Thank you, ' + d.name.split(' ')[0] + '. Your answers are with me.';
+      done.append(mk('p', 'I have your subjects, experience and education. A copy of your request is on its way to me at ' + (B.email || '') + '.'));
+    } else {
+      h2.textContent = 'One more step: send your answers.';
+      done.append(mk('p', 'Your answers are ready. Send them to ' + B.email + ' so I can prepare.'));
+      const act = mk('div', '', 'bk-actions');
+      const m = document.createElement('a'); m.className = 'button'; m.textContent = 'Open an email with my answers';
+      m.href = 'mailto:' + B.email + '?subject=' + encodeURIComponent('Coaching booking: ' + s.label) + '&body=' + encodeURIComponent(body(d));
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'button secondary'; c.textContent = 'Copy my answers';
+      c.addEventListener('click', () => { const t = 'To: ' + B.email + '\n\n' + body(d); const ok = () => { c.textContent = 'Copied. Paste it into an email.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => window.prompt('Copy this text:', t)); else window.prompt('Copy this text:', t); });
+      act.append(m, c); done.append(act);
+      done.append(mk('p', 'If nothing opens, your device has no email app set up. Use “Copy my answers” and paste them into any email to ' + B.email + '.', 'bk-note'));
+    }
+    done.append(mk('h3', 'Pay and pick a time'));
+    const act2 = mk('div', '', 'bk-actions');
+    if (payUrl) act2.append(link('Pay for the ' + s.label + ' session (' + s.price + ')', payUrl));
+    if (paypal) act2.append(link('Pay with PayPal', paypal, payUrl ? 'button secondary' : 'button'));
+    if (cal) act2.append(link('Pick a time', cal, 'button secondary'));
+    if (act2.children.length) done.append(act2);
+    if (!payUrl && !paypal) done.append(mk('p', 'Payment is not switched on for this page yet. After I read your answers I will email you a secure payment link and a few times to choose from, usually within one business day.'));
+    else if (!cal) done.append(mk('p', 'After you pay, I will email you a few times to choose from.', 'bk-note'));
+    done.append(mk('p', 'Prefer to write to me? ' + B.email, 'bk-note'));
+    done.focus(); done.scrollIntoView({ block: 'start' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    for (let i = 0; i < steps.length; i++) { const p = problem(i); if (p) { show(i); err.textContent = p; err.hidden = false; return; } }
+    const d = data(), endpoint = https(B.endpoint);
+    if (!endpoint) { finish(d, 'email'); return; }
+    submit.disabled = true; submit.textContent = 'Sending…'; err.hidden = true;
+    try {
+      if (B.transport === 'sheet') {
+        await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+      } else {
+        const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(Object.assign({ _subject: 'Coaching booking: ' + d.name + ', ' + d.session, _replyto: d.email, message: body(d) }, d)) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+      }
+      finish(d, 'sent');
+    } catch (x) {
+      submit.disabled = false; submit.textContent = 'Send my answers';
+      finish(d, 'email');
+      done.insertBefore(Object.assign(document.createElement('p'), { className: 'bk-error', textContent: 'The booking inbox could not be reached just now, so send your answers by email instead.' }), done.children[1]);
+    }
+  });
+
+  const q = new URLSearchParams(location.search).get('session');
+  if (SESSIONS[q]) { const r = form.querySelector(`[name="session"][value="${q}"]`); if (r) { r.checked = true; show(1); return; } }
+  show(0);
+})();

@@ -1,0 +1,65 @@
+/*
+  STORE CONFIGURATION: edit this file only (see docs/STORE-SETUP.md).
+
+  All prices are in US dollars (USD). They are written in modern-money.html and must match
+  the prices and the currency you set in Payhip (and in PayPal, Amazon and Shopify).
+
+  How the main button on each product behaves:
+    1. payhipKey filled   -> the button opens Payhip's checkout as an overlay, on this page.
+                             (The key is the code at the end of the product link: payhip.com/b/XXXXX)
+    2. url filled         -> the button links to that page (new tab). Works for any checkout or booking link.
+    3. both empty         -> books and bundles link to the Payhip storefront; coaching and the
+                             upcoming audio bundle open an email request.
+
+  Other ways to buy (all optional, any product): paste a full https:// link and a small
+  "Or buy through: PayPal / Amazon / Shopify" row appears under that product's button.
+  Leave a field empty and nothing is shown.
+    paypal   a PayPal payment link or PayPal.Me link (host must be paypal.com or paypal.me).
+             PayPal alone cannot send a PDF, so use it for coaching, or deliver the file yourself.
+    amazon   the product page on Amazon.
+    shopify  the product page on your Shopify store.
+
+  paymentMethods: the sentence "Pay by card or PayPal." under the buy buttons. Keep only the
+  methods you have switched on in Payhip. The sentence appears once at least one product has a
+  payhipKey. An empty list hides it.
+*/
+/*
+  PayPal hosted buttons (the "Pay with PayPal" button PayPal makes for you). One button = one fixed price.
+    clientId  your PayPal client id (public, safe to keep here).
+    buttons   product id -> hosted button id, e.g. 'modern-money': 'FH9DXHG7WVJCA'.
+  PayPal does not send the PDF. After a PayPal payment you deliver the file yourself, or use Payhip for automatic delivery.
+*/
+window.STORE_CONFIG = {
+  storefront: 'https://payhip.com/awdahir',
+  paypalHosted: {
+    clientId: 'BAAZI3BdiA7tWv-zfQBJtpAHeHNgCldk5x9bRL-GKYG1UjzN1LQoeY95xAqLc1dpKbQNqR8F2Q0cHbLYOE',
+    buttons: { 'modern-money': 'FH9DXHG7WVJCA' }
+  },
+  paymentMethods: ['card', 'PayPal'],
+  products: {
+    'modern-money':        { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'money-reset':         { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'debt-free-blueprint': { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'investing-basics':    { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'bundle':              { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'bundle-audio':        { payhipKey: '', url: '', paypal: '' },
+    'coaching-1h':         { url: '', paypal: '' },
+    'coaching-2h':         { url: '', paypal: '' }
+  }
+};
+
+/*
+  COACHING BOOKING (book-coaching.html). See docs/BOOKING-SETUP.md.
+    endpoint     the address that receives each completed questionnaire and emails it to you
+                 (a Formspree form URL, or a Google Apps Script web-app URL that writes to a sheet).
+                 Empty: the page falls back to an email draft and a copy button.
+    transport    'formspree' (default) or 'sheet' (Google Apps Script)
+    scheduleUrl  your calendar link (Cal.com, Calendly, Google appointment page). Optional.
+  Payment links come from the coaching-1h and coaching-2h entries above (url, paypal).
+*/
+window.BOOKING_CONFIG = {
+  email: 'awdahir@immigranteconomist.com',
+  endpoint: '',
+  transport: 'formspree',
+  scheduleUrl: ''
+};

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Inspect the transparent Mr. Market Mood Meter, Awdahir Line and Honesty Lab using dated market observations, visible methods, and explicit data-freshness states.">
+<title>Mr. Market Mood Meter · Immigrant Economist</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/market-suite/base.css">
+<link rel="stylesheet" href="assets/market-suite/integration.css">
+<link rel="stylesheet" href="assets/live-feed.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="market-suite-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="nav-shell">
+    <a class="brand" href="index.html" aria-label="Immigrant Economist home"><span class="brand-mark" aria-hidden="true">IE</span><span>Immigrant Economist<small>Abdizalaam Awdahir</small></span></a>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span data-menu-label>Menu</span></button>
+    <nav class="primary-nav" id="primary-navigation" data-primary-nav data-open="false" aria-label="Primary navigation">
+      <a href="index.html">Home</a><a href="about.html">About</a><a href="modern-money.html">Book</a><a href="blog.html">Blog</a><a href="ami.html" aria-current="page">Insights</a>
+    </nav>
+  </div>
+</header>
+<nav aria-label="Public Insights tools" class="research-nav"><a href="ami.html">Insights overview</a><a href="awdahir-bands.html">Awdahir Bands</a><a href="#mood">Mood Meter</a><a href="#awdahir">Awdahir Line</a><a href="investment-simulator.html">Investment Simulator</a><a href="risk-lab.html">Household Risk</a></nav>
+<main id="main">
+  <header class="suite-heading">
+    <div><p class="eyebrow">Insights · Integrated market evidence</p><h1>Market context.<br><em>Evidence attached.</em></h1><p class="suite-deck">Three connected views: a transparent price-based regime meter, a 200-day trend line, and the backtest that must show the bruises. No secret formula and no automatic trade instruction.</p></div>
+    <aside class="suite-review-card"><strong>Dated observations, visible limits</strong>Equity and volatility inputs are daily observations, not streaming quotes. Every series carries its own date; stale or unavailable data is disclosed rather than replaced with generated prices.<br><button class="chip" id="status" type="button" aria-haspopup="dialog"><span class="dot"></span>Loading data status</button></aside>
+  </header>
+  <div class="ls-wrap"><div data-live-strip></div></div>
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Research workspace views"></aside>
+    <section class="stage" id="stage" aria-live="polite"><noscript><p>These interactive tools require JavaScript. The methodology and data-status explanations remain readable on the page.</p></noscript></section>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-intro"><div class="footer-brand">Immigrant Economist</div><p>Clear thinking about money, markets, and the long work of building a life in a new country.</p><p class="footer-logic">The Blog develops understanding.<br>Insights supplies evidence.<br>The Book provides the larger framework.</p><div class="social-row" data-social-links aria-label="Verified social and contact links"></div></div>
+    <nav class="footer-column" aria-label="Footer explore links"><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About the author</a><a href="modern-money.html">Modern Money</a></nav>
+    <nav class="footer-column" aria-label="Footer reading links"><h2>Read</h2><a href="blog.html">The Blog</a><a href="blog.html#basics">Money Basics</a><a href="library.html">Book Library</a><a href="blog.html#analysis">Awdahir Analysis</a></nav>
+    <nav class="footer-column" aria-label="Footer research links"><h2>Research &amp; contact</h2><a href="ami.html">Insights</a><a href="awdahir-bands.html">Awdahir Bands</a><a href="ledger.html">The Ledger</a><a href="mailto:awdahir@immigranteconomist.com">Public email</a><a href="https://awdahir.substack.com" target="_blank" rel="noopener noreferrer">Substack</a><a href="https://patreon.com/awdahir" target="_blank" rel="noopener noreferrer">Patreon</a><a href="https://payhip.com/awdahir" target="_blank" rel="noopener noreferrer">Payhip</a></nav>
+  </div>
+  <div class="footer-bottom"><span>© <span data-year>2026</span> Abdizalaam Awdahir. Educational content only.</span><span>Dated market observations · Methods and limitations in public</span></div>
+</footer>
+<script src="assets/social-footer.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/market-suite/core.js"></script>
+<script src="assets/market-suite/charts.js"></script>
+<script src="assets/market-suite/data.js"></script>
+<script src="assets/market-suite/engine.js"></script>
+<script src="assets/market-suite/tools/mood.js"></script>
+<script src="assets/market-suite/tools/awdahir.js"></script>
+<script src="assets/market-suite/tools/honesty.js"></script>
+<script src="assets/live-feed.js"></script>
+<script>IE.start();</script>
+</body>
+</html>

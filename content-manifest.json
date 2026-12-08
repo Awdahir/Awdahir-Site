@@ -1,0 +1,638 @@
+{
+  "schema": 1,
+  "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
+  "articleCount": 35,
+  "articles": [
+    {
+      "slug": "psychology-of-spending",
+      "title": "The Psychology of Spending: Why Willpower Isn’t the Answer",
+      "description": "Willpower is the wrong tool for spending less. Spending responds to cues, defaults and friction, so change the friction and the behavior follows.",
+      "category": "Mindset",
+      "date": "2025-11-01",
+      "dateDisplay": "Nov 1, 2025",
+      "readTime": "2 min read",
+      "canonical": "articles/psychology-of-spending.html",
+      "aliases": [
+        "blog/psychology-of-spending/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/psychology-spending-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/psychology-of-spending/"
+    },
+    {
+      "slug": "emergency-fund-that-survives",
+      "title": "Building an Emergency Fund That Actually Survives Emergencies",
+      "description": "“Three to six months of expenses” is sound advice that is hard to use. How to size an emergency fund, where to keep it, and how to protect it.",
+      "category": "Saving",
+      "date": "2025-11-13",
+      "dateDisplay": "Nov 13, 2025",
+      "readTime": "2 min read",
+      "canonical": "articles/emergency-fund-that-survives.html",
+      "aliases": [
+        "blog/emergency-fund-that-survives/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/emergency-fund-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/emergency-fund-that-survives/"
+    },
+    {
+      "slug": "index-funds-explained",
+      "title": "Index Funds, Explained Like a Friend Would",
+      "description": "What an index fund is, why the dull choice usually wins, and how to buy one. Plain words, no jargon.",
+      "category": "Investing",
+      "date": "2025-11-24",
+      "dateDisplay": "Nov 24, 2025",
+      "readTime": "2 min read",
+      "canonical": "articles/index-funds-explained.html",
+      "aliases": [
+        "blog/index-funds-explained/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/index-funds-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/index-funds-explained/"
+    },
+    {
+      "slug": "debt-snowball-vs-avalanche",
+      "title": "Debt Snowball vs. Debt Avalanche: Which One Actually Wins?",
+      "description": "One method wins on paper and the other wins in practice. The right choice depends on whether you push through or drift when results are invisible.",
+      "category": "Debt",
+      "date": "2025-12-06",
+      "dateDisplay": "Dec 6, 2025",
+      "readTime": "2 min read",
+      "canonical": "articles/debt-snowball-vs-avalanche.html",
+      "aliases": [
+        "blog/debt-snowball-vs-avalanche/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/debt-snowball-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/debt-snowball-vs-avalanche/"
+    },
+    {
+      "slug": "first-budget-framework",
+      "title": "A Simple Framework for Your First Budget",
+      "description": "A budget that works has three numbers, one weekly habit and enough slack to survive real life.",
+      "category": "Budgeting",
+      "date": "2025-12-17",
+      "dateDisplay": "Dec 17, 2025",
+      "readTime": "2 min read",
+      "canonical": "articles/first-budget-framework.html",
+      "aliases": [
+        "blog/first-budget-framework/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/first-budget-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/first-budget-framework/"
+    },
+    {
+      "slug": "pay-yourself-first",
+      "title": "The Quiet Power of Paying Yourself First",
+      "description": "Most people save what is left after spending. Paying yourself first reverses the order, and an automatic transfer makes it stick.",
+      "category": "Saving",
+      "date": "2025-12-29",
+      "dateDisplay": "Dec 29, 2025",
+      "readTime": "2 min read",
+      "canonical": "articles/pay-yourself-first.html",
+      "aliases": [
+        "blog/pay-yourself-first/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/pay-yourself-first-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/pay-yourself-first/"
+    },
+    {
+      "slug": "psychology-of-money-lessons",
+      "title": "The Janitor Who Died a Millionaire",
+      "description": "A janitor died with over $8 million. A Harvard-educated executive went bankrupt. The Psychology of Money explains why, and why it matters more if you grew up somewhere unstable.",
+      "category": "Books",
+      "date": "2026-01-09",
+      "dateDisplay": "Jan 9, 2026",
+      "readTime": "4 min read",
+      "canonical": "articles/psychology-of-money-lessons.html",
+      "aliases": [
+        "blog/psychology-of-money-lessons/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/psychology-money-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/psychology-of-money-lessons/"
+    },
+    {
+      "slug": "meet-the-frugalwoods-lessons",
+      "title": "The Couple Who Saved 70% of Their Paychecks",
+      "description": "At their peak, Liz Thames and her husband saved over 70 percent of their income. Here is what newcomers can copy from them, and what to skip.",
+      "category": "Books",
+      "date": "2026-01-21",
+      "dateDisplay": "Jan 21, 2026",
+      "readTime": "4 min read",
+      "canonical": "articles/meet-the-frugalwoods-lessons.html",
+      "aliases": [
+        "blog/meet-the-frugalwoods-lessons/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/meet-frugalwoods-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/meet-the-frugalwoods-lessons/"
+    },
+    {
+      "slug": "wealthy-barber-lessons",
+      "title": "The Barber Who Retired Rich on a Barber’s Income",
+      "description": "A Sarnia barber in David Chilton’s The Wealthy Barber shows that a system, not a salary, builds wealth. The system starts with saving ten percent before you spend anything.",
+      "category": "Books",
+      "date": "2026-02-01",
+      "dateDisplay": "Feb 1, 2026",
+      "readTime": "4 min read",
+      "canonical": "articles/wealthy-barber-lessons.html",
+      "aliases": [
+        "blog/wealthy-barber-lessons/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/wealthy-barber-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/wealthy-barber-lessons/"
+    },
+    {
+      "slug": "newcomers-money-routine",
+      "title": "The Newcomer’s Money Routine: Three Books, One System",
+      "description": "The Psychology of Money fixes your risk instincts, Meet the Frugalwoods your savings rate, The Wealthy Barber your systems. Here is how I combine all three into one routine.",
+      "category": "Newcomers",
+      "date": "2026-02-13",
+      "dateDisplay": "Feb 13, 2026",
+      "readTime": "5 min read",
+      "canonical": "articles/newcomers-money-routine.html",
+      "aliases": [
+        "blog/newcomers-money-routine/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/newcomers-routine-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/newcomers-money-routine/"
+    },
+    {
+      "slug": "investing-101-graham-felix",
+      "title": "Investing 101: The Intelligent Investor’s Rules, Proven by Modern Evidence",
+      "description": "Benjamin Graham published The Intelligent Investor in 1949. Ben Felix has spent his career testing its lessons against the data. This is a starting plan built from both.",
+      "category": "Investing",
+      "date": "2026-02-25",
+      "dateDisplay": "Feb 25, 2026",
+      "readTime": "5 min read",
+      "canonical": "articles/investing-101-graham-felix.html",
+      "aliases": [
+        "blog/investing-101-graham-felix/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/investing-101-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/investing-101-graham-felix/"
+    },
+    {
+      "slug": "what-is-money-history",
+      "title": "What Is Money, Really? A 5,000-Year Story Every Immigrant Should Know",
+      "description": "From clay tablets in Mesopotamia to a number in a database: how money is created today, why inflation shrinks your savings, and what newcomers can own instead of cash.",
+      "category": "Money",
+      "date": "2026-03-08",
+      "dateDisplay": "Mar 8, 2026",
+      "readTime": "5 min read",
+      "canonical": "articles/what-is-money-history.html",
+      "aliases": [
+        "blog/what-is-money-history/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/what-is-money-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/what-is-money-history/"
+    },
+    {
+      "slug": "antifragile-25-lessons",
+      "title": "25 Lessons From Antifragile That Changed How I Think About Money and Life",
+      "description": "The twenty-five ideas from Taleb’s Antifragile that I actually use, from the barbell to via negativa, each in plain language with a real-life example.",
+      "category": "Books",
+      "date": "2026-03-20",
+      "dateDisplay": "Mar 20, 2026",
+      "readTime": "9 min read",
+      "canonical": "articles/antifragile-25-lessons.html",
+      "aliases": [
+        "blog/antifragile-25-lessons/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/antifragile-25-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/antifragile-25-lessons/"
+    },
+    {
+      "slug": "antifragile-barbell-strategy",
+      "title": "The Barbell: Taleb’s Strange Rule for Money That Both Protects and Grows",
+      "description": "Most financial advice sits in the middle: medium risk, medium reward, hidden danger. Taleb says fragility hides there. His barbell avoids the middle, and a newcomer can use it.",
+      "category": "Investing",
+      "date": "2026-03-31",
+      "dateDisplay": "Mar 31, 2026",
+      "readTime": "8 min read",
+      "canonical": "articles/antifragile-barbell-strategy.html",
+      "aliases": [
+        "blog/antifragile-barbell-strategy/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/barbell-strategy-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/antifragile-barbell-strategy/"
+    },
+    {
+      "slug": "antifragile-stronger-from-storm",
+      "title": "Stronger From the Storm: What Antifragile Taught Me About Immigrant Life",
+      "description": "Taleb’s Antifragile is brilliant, infuriating, and impossible to forget. Its idea that some things feed on chaos might be the most honest description of the immigrant story ever written.",
+      "category": "Books",
+      "date": "2026-04-12",
+      "dateDisplay": "Apr 12, 2026",
+      "readTime": "8 min read",
+      "canonical": "articles/antifragile-stronger-from-storm.html",
+      "aliases": [
+        "blog/antifragile-stronger-from-storm/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/stronger-storm-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/antifragile-stronger-from-storm/"
+    },
+    {
+      "slug": "avoiding-predators",
+      "title": "Avoiding Predators: The Scams That Hunt Immigrant Communities",
+      "description": "Why predators go after newcomers, how payday loans, MLMs, credit repair, forex mentors and fake immigration services work, and five rules that stop nearly every trap.",
+      "category": "Newcomers",
+      "date": "2026-04-23",
+      "dateDisplay": "Apr 23, 2026",
+      "readTime": "6 min read",
+      "canonical": "articles/avoiding-predators.html",
+      "aliases": [
+        "blog/avoiding-predators/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/avoiding-predators-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/avoiding-predators/"
+    },
+    {
+      "slug": "employee-to-investor",
+      "title": "From Employee to Investor: The Accounts That Change Everything",
+      "description": "What the TFSA, RRSP, 401(k) and IRA are, why immigrants fear the stock market, and the order of steps from paycheck to owning assets.",
+      "category": "Investing",
+      "date": "2026-05-05",
+      "dateDisplay": "May 5, 2026",
+      "readTime": "6 min read",
+      "canonical": "articles/employee-to-investor.html",
+      "aliases": [
+        "blog/employee-to-investor/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/employee-investor-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/employee-to-investor/"
+    },
+    {
+      "slug": "immigrant-money-mindset",
+      "title": "The Immigrant Money Mindset: Scarcity, Guilt, and the Village Tax",
+      "description": "Before the budgets and accounts comes the wiring: scarcity instincts from hard economies, guilt about wanting wealth, and the family obligations nobody in the West warns you about.",
+      "category": "Newcomers",
+      "date": "2026-05-16",
+      "dateDisplay": "May 16, 2026",
+      "readTime": "5 min read",
+      "canonical": "articles/immigrant-money-mindset.html",
+      "aliases": [
+        "blog/immigrant-money-mindset/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/immigrant-mindset-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/immigrant-money-mindset/"
+    },
+    {
+      "slug": "financial-infrastructure-crash-course",
+      "title": "The Financial Infrastructure Crash Course Nobody Gave You",
+      "description": "SIN and SSN, credit scores, banking, taxes and benefits: five systems that run your money in Canada and the US, explained for people nobody gave a manual.",
+      "category": "Newcomers",
+      "date": "2026-05-28",
+      "dateDisplay": "May 28, 2026",
+      "readTime": "6 min read",
+      "canonical": "articles/financial-infrastructure-crash-course.html",
+      "aliases": [
+        "blog/financial-infrastructure-crash-course/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/financial-infra-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/financial-infrastructure-crash-course/"
+    },
+    {
+      "slug": "survival-budget",
+      "title": "The Survival Budget: Living Well in an Expensive City on an Entry-Level Wage",
+      "description": "Running a household in Toronto, New York or Vancouver on a newcomer’s income: the big three expenses, a remittance line that does not wreck your future, and a weekly habit.",
+      "category": "Budgeting",
+      "date": "2026-06-09",
+      "dateDisplay": "Jun 9, 2026",
+      "readTime": "5 min read",
+      "canonical": "articles/survival-budget.html",
+      "aliases": [
+        "blog/survival-budget/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/survival-budget-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/survival-budget/"
+    },
+    {
+      "slug": "hard-assets-bid",
+      "title": "Gold Is Quiet, Bitcoin Is Loud, and Both Are Saying the Same Thing",
+      "description": "When old money and new money move the same way, I pay attention. What the hard-asset bid says about trust, debt, and currency, and its place in a halal portfolio.",
+      "category": "Macro",
+      "date": "2026-06-20",
+      "dateDisplay": "Jun 20, 2026",
+      "readTime": "4 min read",
+      "canonical": "articles/hard-assets-bid.html",
+      "aliases": [
+        "insights/hard-assets-bid/"
+      ],
+      "collections": [
+        "analysis",
+        "insights"
+      ],
+      "cover": "assets/articles/hard-assets-bid-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/insights/hard-assets-bid/"
+    },
+    {
+      "slug": "two-numbers-i-watch",
+      "title": "I Only Watch Two Numbers. Everything Else Is Weather.",
+      "description": "Rates get the headlines, but liquidity does the real work, and breadth shows whether a move is real. My simple dashboard for knowing when to lean in or step back.",
+      "category": "Trading",
+      "date": "2026-07-02",
+      "dateDisplay": "Jul 2, 2026",
+      "readTime": "3 min read",
+      "canonical": "articles/two-numbers-i-watch.html",
+      "aliases": [
+        "insights/two-numbers-i-watch/"
+      ],
+      "collections": [
+        "analysis",
+        "insights"
+      ],
+      "cover": "assets/articles/two-numbers-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/insights/two-numbers-i-watch/"
+    },
+    {
+      "slug": "side-hustle-to-main-hustle",
+      "title": "The Side Hustle to Main Hustle Path: Turning Immigrant Grit Into Ownership",
+      "description": "Is your effort building someone else’s asset or yours? How to start small, use your skills, handle a regulated profession, and grow a side income into something you own.",
+      "category": "Newcomers",
+      "date": "2026-07-13",
+      "dateDisplay": "Jul 13, 2026",
+      "readTime": "6 min read",
+      "canonical": "articles/side-hustle-to-main-hustle.html",
+      "aliases": [
+        "blog/side-hustle-to-main-hustle/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/side-hustle-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/side-hustle-to-main-hustle/"
+    },
+    {
+      "slug": "concentration-risk",
+      "title": "The Quiet Risk Inside ‘Safe’ Index Funds: Concentration",
+      "description": "Buying the whole market used to mean real diversification. Now a few giants carry outsized weight, which changes what “safe” means. Here is what I watch, as a halal investor.",
+      "category": "Market Structure",
+      "date": "2026-07-25",
+      "dateDisplay": "Jul 25, 2026",
+      "readTime": "3 min read",
+      "canonical": "articles/concentration-risk.html",
+      "aliases": [
+        "insights/concentration-risk/"
+      ],
+      "collections": [
+        "analysis",
+        "insights"
+      ],
+      "cover": "assets/articles/concentration-risk-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/insights/concentration-risk/"
+    },
+    {
+      "slug": "generational-wealth-new-country",
+      "title": "Generational Wealth in a New Country: Starting From Zero Is Still Starting",
+      "description": "Housing, education savings for the kids, estate planning and helping family back home: how immigrant families build wealth that outlives them, without the head start others inherited.",
+      "category": "Newcomers",
+      "date": "2026-08-05",
+      "dateDisplay": "Aug 5, 2026",
+      "readTime": "6 min read",
+      "canonical": "articles/generational-wealth-new-country.html",
+      "aliases": [
+        "blog/generational-wealth-new-country/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/generational-wealth-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/generational-wealth-new-country/"
+    },
+    {
+      "slug": "reading-trend-shifts",
+      "title": "The Market Doesn’t Ring a Bell at the Top",
+      "description": "Big trend shifts almost never announce themselves. By the time a headline says so, the change is months old. What I watch to see if the structure is shifting.",
+      "category": "Market Structure",
+      "date": "2026-08-17",
+      "dateDisplay": "Aug 17, 2026",
+      "readTime": "4 min read",
+      "canonical": "articles/reading-trend-shifts.html",
+      "aliases": [
+        "insights/reading-trend-shifts/"
+      ],
+      "collections": [
+        "analysis",
+        "insights"
+      ],
+      "cover": "assets/articles/reading-trends-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/insights/reading-trend-shifts/"
+    },
+    {
+      "slug": "205-trillion-mirage",
+      "title": "A $205 Trillion Mirage: Reading the Household Balance Sheet",
+      "description": "The aggregate numbers say households are in great shape. On average, they are. A short note on where wealth and debt sit, and what that means for how I position.",
+      "category": "Macro",
+      "date": "2026-08-29",
+      "dateDisplay": "Aug 29, 2026",
+      "readTime": "2 min read",
+      "canonical": "articles/205-trillion-mirage.html",
+      "aliases": [
+        "insights/205-trillion-mirage/"
+      ],
+      "collections": [
+        "analysis",
+        "insights"
+      ],
+      "cover": "assets/articles/205-trillion-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/insights/205-trillion-mirage/"
+    },
+    {
+      "slug": "illusion-of-the-average-balance-sheet",
+      "title": "The Illusion of the Average: What a $205 Trillion Balance Sheet Hides",
+      "description": "Households hold $205.6 trillion in assets against $21.5 trillion in debt. The average hides who owns what. How Canada differs, and how to put our children on the ownership side.",
+      "category": "Wealth",
+      "date": "2026-09-09",
+      "dateDisplay": "Sep 9, 2026",
+      "readTime": "6 min read",
+      "canonical": "articles/illusion-of-the-average-balance-sheet.html",
+      "aliases": [
+        "blog/illusion-of-the-average-balance-sheet/"
+      ],
+      "collections": [
+        "analysis",
+        "insights"
+      ],
+      "cover": "assets/articles/205-trillion-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/illusion-of-the-average-balance-sheet/"
+    },
+    {
+      "slug": "the-printing-press-humanitys-greatest-invention",
+      "title": "The Printing Press: Humanity’s Greatest Invention",
+      "description": "Most people vote for the internet, the engine or penicillin. I vote for the printing press, and I judge it by three tests.",
+      "category": "Ideas",
+      "canonical": "articles/the-printing-press-humanitys-greatest-invention.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "cover": null,
+      "sourceUrl": null,
+      "date": "2026-09-21",
+      "dateDisplay": "Sep 21, 2026",
+      "readTime": "9 min read"
+    },
+    {
+      "slug": "why-reading-is-the-ultimate-human-experience",
+      "title": "Why Reading Is the Ultimate Human Experience",
+      "description": "Reading puts you inside another mind for hours. Research links it to a bigger vocabulary and a lower risk of dying. The scroll may be taking it from us.",
+      "category": "Ideas",
+      "canonical": "articles/why-reading-is-the-ultimate-human-experience.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "cover": null,
+      "sourceUrl": null,
+      "date": "2026-10-02",
+      "dateDisplay": "Oct 2, 2026",
+      "readTime": "7 min read"
+    },
+    {
+      "slug": "take-back-your-attention-read-instead-of-scroll",
+      "title": "Take Back Your Attention: Read Instead of Scroll",
+      "description": "Your attention is limited. Here is the case for a finished page over an endless feed, and a practical reset that makes room for books and the people beside you.",
+      "category": "Mindset",
+      "date": "2026-10-14",
+      "dateDisplay": "Oct 14, 2026",
+      "readTime": "12 min read",
+      "canonical": "articles/take-back-your-attention-read-instead-of-scroll.html",
+      "aliases": [
+        "blog/take-back-your-attention-read-instead-of-scroll/"
+      ],
+      "collections": [
+        "basics"
+      ],
+      "cover": "assets/articles/take-back-attention-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/take-back-your-attention-read-instead-of-scroll/"
+    },
+    {
+      "slug": "simple-path-to-wealth-explained",
+      "title": "The Simple Path to Wealth, Explained: A Guide for Newcomers",
+      "description": "JL Collins wrote the clearest investing book I know. Here is every big idea in plain words, with charts, for newcomers who were never handed the manual.",
+      "category": "Investing",
+      "date": "2026-10-25",
+      "dateDisplay": "Oct 25, 2026",
+      "readTime": "7 min read",
+      "canonical": "articles/simple-path-to-wealth-explained.html",
+      "aliases": [
+        "blog/simple-path-to-wealth-explained/"
+      ],
+      "collections": [
+        "library"
+      ],
+      "cover": "assets/articles/simple-path-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/simple-path-to-wealth-explained/"
+    },
+    {
+      "slug": "six-mental-models-for-immigrant-wealth",
+      "title": "6 Mental Models That Quietly Separate Immigrants Who Survive From Immigrants Who Build",
+      "description": "Hard work got us across the border. It will not close the wealth gap on its own. Six decision tools from investors can improve your odds.",
+      "category": "Decision-making",
+      "date": "2026-11-06",
+      "dateDisplay": "Nov 6, 2026",
+      "readTime": "20 min read",
+      "canonical": "articles/six-mental-models-for-immigrant-wealth.html",
+      "aliases": [
+        "blog/six-mental-models-for-immigrant-wealth/",
+        "insights/six-mental-models-for-immigrant-wealth/"
+      ],
+      "collections": [
+        "analysis",
+        "insights"
+      ],
+      "cover": "assets/articles/six-mental-models-cover.png",
+      "sourceUrl": "https://immigranteconomist.com/blog/six-mental-models-for-immigrant-wealth/"
+    },
+    {
+      "slug": "snake-eating-its-tail",
+      "title": "The Snake Eating Its Tail",
+      "description": "Interest, debt, and a fiscal loop that can feed on itself. This essay gives a frightening metaphor a careful mechanism, a counterargument, and official numbers.",
+      "category": "Awdahir Analysis",
+      "date": "2026-11-17",
+      "dateDisplay": "Nov 17, 2026",
+      "readTime": "5 min read",
+      "canonical": "articles/snake-eating-its-tail.html",
+      "aliases": [],
+      "collections": [
+        "analysis",
+        "insights"
+      ],
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "one-light-day",
+      "title": "One Light-Day",
+      "description": "Voyager 1 is so far away that its signal needs about a day to reach Earth. The mission is also a lesson in quiet engineering, finite power, and patient accumulation.",
+      "category": "Science · Time · Compounding",
+      "date": "2026-11-29",
+      "dateDisplay": "Nov 29, 2026",
+      "readTime": "4 min read",
+      "canonical": "articles/one-light-day.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "cover": null,
+      "sourceUrl": null
+    }
+  ]
+}

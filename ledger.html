@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rules, scoring, calibration, and revision policy for dated market predictions.">
+<title>The Awdahir Ledger · Immigrant Economist</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="nav-shell">
+    <a class="brand" href="index.html" aria-label="Immigrant Economist home"><span class="brand-mark" aria-hidden="true">IE</span><span>Immigrant Economist<small>Abdizalaam Awdahir</small></span></a>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span data-menu-label>Menu</span></button>
+    <nav class="primary-nav" id="primary-navigation" data-primary-nav data-open="false" aria-label="Primary navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="modern-money.html">Book</a>
+      <a href="blog.html">Blog</a>
+      <a href="ami.html" aria-current="page">Insights</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="hero compact"><div class="hero-inner"><div><p class="eyebrow">Backlog #11 · The Awdahir Ledger</p><h1>The call is recorded <em>before the applause.</em></h1><p class="hero-copy">A dated, append-only record of market hypotheses. The purpose is not to look brilliant. It is to make judgment inspectable, measurable, and improvable.</p><div class="actions"><a class="button" href="ledger-entry-001.html">Read Entry #001</a><a class="button secondary" href="#template">Use the entry standard</a></div></div><aside class="hero-aside"><strong>One rule above all</strong>No entry is backdated, deleted, or silently edited after publication. A correction receives a new timestamp and preserves the original text.</aside></div></section>
+<div class="doc-layout"><nav class="side-index" aria-label="Ledger contents"><strong>Ledger contents</strong><a href="#rules">Publication rules</a><a href="#scoring">Scoring</a><a href="#calibration">Calibration</a><a href="#template">Entry template</a><a href="#revisions">Revisions</a><a href="#postmortem">Post-mortem</a></nav><div class="doc-content prose">
+<section id="rules"><h2>1. Publication rules</h2><ul class="rule-list"><li><span class="n">01</span><div><strong>Timestamp the idea and the publication separately.</strong><p>If the idea was discussed privately before publication, disclose both dates and both reference prices. Only the public date begins the scored window.</p></div></li><li><span class="n">02</span><div><strong>Name one instrument and one data source.</strong><p>Use the exact ticker or asset, currency, price type, exchange convention, and source needed to reproduce the result.</p></div></li><li><span class="n">03</span><div><strong>Define the outcome numerically.</strong><p>“Rally,” “bottom,” and “soon” are not outcomes. Publish thresholds, path rules, and a calendar horizon.</p></div></li><li><span class="n">04</span><div><strong>State probability as judgment.</strong><p>A 70% call means a subjective 70% belief under the written conditions—not a guaranteed hit rate or a suggestion to use 70% of a portfolio.</p></div></li><li><span class="n">05</span><div><strong>Publish invalidation before resolution.</strong><p>Specify what observation proves the thesis wrong, including whether the test uses intraday prices or closing prices.</p></div></li><li><span class="n">06</span><div><strong>Separate thesis from action.</strong><p>A market hypothesis is not a recommendation. Position size, taxes, household needs, and personal suitability are outside the entry.</p></div></li><li><span class="n">07</span><div><strong>Resolve on schedule.</strong><p>Do not wait for a convenient outcome. Resolve at target, invalidation, or the published deadline, whichever the entry specifies.</p></div></li><li><span class="n">08</span><div><strong>Audit the reasoning, not only the result.</strong><p>A lucky win can be bad reasoning. A good probabilistic call can lose. Both receive a post-mortem.</p></div></li></ul></section>
+<section id="scoring"><h2>2. Scoring methodology</h2><div class="table-wrap"><table><thead><tr><th>Grade</th><th>Condition</th><th>Interpretation</th></tr></thead><tbody><tr><td><strong>Hit</strong></td><td>The published success condition occurs before invalidation and before expiry.</td><td>The predicted outcome happened as written.</td></tr><tr><td><strong>Miss</strong></td><td>Invalidation occurs first, or the entry expires without meeting its minimum success condition.</td><td>The outcome did not clear the precommitted bar.</td></tr><tr><td><strong>Partial</strong></td><td>Only where the original entry explicitly defines a middle band.</td><td>Direction or secondary evidence was useful, but the primary test was incomplete.</td></tr></tbody></table></div><p>Partial is not a rescue category. If an entry does not define its middle band in advance, the only final grades are Hit and Miss. Secondary claims—such as a bottom holding—are scored separately so one correct component cannot hide another failure.</p></section>
+<section id="calibration"><h2>3. Calibration: are the probabilities believable?</h2><p>One entry cannot validate a probability. Over a meaningful archive, group resolved binary calls by their stated probabilities. Among calls made near 70%, approximately 70% should eventually succeed if the author is well calibrated. Small samples will be noisy and must be labeled as such.</p><p>For binary outcomes, publish a <strong>Brier score</strong> alongside raw hit rate: <code>BS = (1/N) × Σ(pᵢ − oᵢ)²</code>, where <code>p</code> is the stated probability and <code>o</code> is 1 for a hit or 0 for a miss. Lower is better. Partial outcomes remain excluded from binary Brier calculations and reported separately; they are never quietly converted into wins.</p><div class="callout"><strong>Do not confuse accuracy with usefulness.</strong><p>A forecaster can look accurate by making easy calls. The archive should therefore show the horizon, payoff definition, and market regime—not just a victory percentage.</p></div></section>
+<section id="template"><h2>4. Required entry template</h2><div class="code">ENTRY / STATUS / ORIGINAL IDEA DATE / PUBLICATION DATE
+Instrument + currency + data source + price convention
+Original reference price + actual publication reference price
+Hypothesis in one sentence
+Subjective probability + what that probability does not mean
+Scored window: start, end, and scheduled resolution date
+Success threshold + invalidation threshold + price type
+Primary Hit / Miss / Partial rules
+Secondary claims scored separately
+Evidence supporting the thesis
+Strongest counterargument
+What would change the author’s mind
+Pre-publication movement excluded from scoring
+Risk disclosure + relevant conflicts or position disclosure
+Correction log + resolution + post-mortem links</div></section>
+<section id="revisions"><h2>5. Revision and correction policy</h2><ul><li>The original published entry remains readable in full.</li><li>Material changes appear in a dated correction log with the old wording, new wording, reason, and affected claim.</li><li>Typographical fixes that do not change meaning may be made without a formal correction, but no threshold, probability, date, source, or outcome rule is ever treated as typography.</li><li>If an error materially changes the test, mark the entry <strong>Compromised</strong>, explain why, and exclude it from performance statistics. Do not rewrite it into a valid call.</li><li>A new view after publication is a new note linked to the entry, not an edit to the old forecast.</li></ul></section>
+<section id="postmortem"><h2>6. Win-or-loss post-mortem template</h2><ol><li><strong>Result:</strong> exact observed prices, dates, grade, and data source.</li><li><strong>Attribution:</strong> which stated mechanism drove the result, and what evidence would disprove that story?</li><li><strong>Surprise:</strong> what was absent from the original reasoning?</li><li><strong>Process:</strong> was the entry specific, reproducible, and timely?</li><li><strong>Calibration:</strong> did the confidence match the quality of evidence?</li><li><strong>Reader harm check:</strong> could any wording reasonably have encouraged oversized or leveraged action?</li><li><strong>Next change:</strong> one concrete improvement to the next entry.</li></ol><div class="warning"><strong>The archive is the product.</strong><p>Deleting a miss would destroy the only evidence that the Ledger is different from hindsight marketing.</p></div></section>
+</div></div></main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-intro"><div class="footer-brand">Immigrant Economist</div><p>Clear thinking about money, markets, and the long work of building a life in a new country.</p><p class="footer-logic">The Blog develops understanding.<br>Insights supplies evidence.<br>The Book provides the larger framework.</p><div class="social-row" data-social-links aria-label="Verified social and contact links"></div></div>
+    <nav class="footer-column" aria-label="Footer explore links"><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About the author</a><a href="modern-money.html">Modern Money</a></nav>
+    <nav class="footer-column" aria-label="Footer reading links"><h2>Read</h2><a href="blog.html">The Blog</a><a href="blog.html#basics">Money Basics</a><a href="library.html">Book Library</a><a href="blog.html#analysis">Awdahir Analysis</a></nav>
+    <nav class="footer-column" aria-label="Footer research links"><h2>Research &amp; contact</h2><a href="ami.html">Insights</a><a href="awdahir-bands.html">Awdahir Bands</a><a href="ledger.html">The Ledger</a><a href="mailto:awdahir@immigranteconomist.com">Public email</a><a href="https://awdahir.substack.com" target="_blank" rel="noopener noreferrer">Substack</a><a href="https://patreon.com/awdahir" target="_blank" rel="noopener noreferrer">Patreon</a><a href="https://payhip.com/awdahir" target="_blank" rel="noopener noreferrer">Payhip</a></nav>
+  </div>
+  <div class="footer-bottom"><span>© <span data-year>2026</span> Abdizalaam Awdahir. Educational content only.</span><span>Sources, assumptions, and limitations belong beside the claim.</span></div>
+</footer>
+<script src="assets/social-footer.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+{
+  "providers": {
+    "stooq": {
+      "name": "Stooq",
+      "url": "https://stooq.com",
+      "license": "No official API or published redistribution terms; treated as personal / non-commercial use; daily hit limit"
+    },
+    "twelvedata": {
+      "name": "Twelve Data",
+      "url": "https://twelvedata.com",
+      "license": "Free Basic plan is listed as internal non-display usage; public display needs attribution; redistribution needs a separate agreement"
+    },
+    "alphavantage": {
+      "name": "Alpha Vantage",
+      "url": "https://www.alphavantage.co",
+      "license": "Free key: 25 requests/day, 5/min, compact (100 point) output; check terms before public display"
+    },
+    "coingecko": {
+      "name": "CoinGecko",
+      "url": "https://www.coingecko.com",
+      "license": "Demo plan free with attribution; paid plans carry a commercial licence"
+    },
+    "altme_fng": {
+      "name": "alternative.me Crypto Fear & Greed Index",
+      "url": "https://alternative.me/crypto/fear-and-greed-index/",
+      "license": "Free API; commercial use allowed with attribution placed right next to the display"
+    },
+    "coinmetrics": {
+      "name": "Coin Metrics Community Data",
+      "url": "https://coinmetrics.io",
+      "license": "CC BY-NC 4.0 (non-commercial); commercial use needs the provider's permission"
+    },
+    "nasdaq": {
+      "name": "Nasdaq Public Chart API",
+      "url": "https://api.nasdaq.com",
+      "license": "Public endpoint with no published redistribution terms; data is attributed to Nasdaq; review Nasdaq terms before public display or redistribution"
+    },
+    "cboe": {
+      "name": "Cboe Global Markets",
+      "url": "https://www.cboe.com",
+      "license": "Official daily index history CSVs published by Cboe; review Cboe terms before redistribution"
+    },
+    "blockchain": {
+      "name": "Blockchain.com Charts API",
+      "url": "https://www.blockchain.com/explorer/charts/market-price",
+      "license": "Public API with no key required; attribution recommended; review Blockchain.com terms before commercial redistribution"
+    },
+    "csvfile": {
+      "name": "Owner-supplied data file",
+      "url": "",
+      "license": "Whatever licence the owner holds for the supplied file"
+    }
+  },
+  "symbols": {
+    "SPY": {
+      "provider": "nasdaq", "ticker": "SPY", "enabled": true, "ohlc": true,
+      "historyStart": "2010-01-01",
+      "allowJumpDates": [],
+      "licenseNote": "Nasdaq public chart endpoint has no published redistribution terms. Confirm display rights before publishing.",
+      "attribution": "Price data: Nasdaq"
+    },
+    "QQQ": {
+      "provider": "nasdaq", "ticker": "QQQ", "enabled": true, "ohlc": true,
+      "historyStart": "1999-03-10",
+      "licenseNote": "Nasdaq public chart endpoint has no published redistribution terms. Early QQQ history may lack open/high/low, in which case close is substituted.",
+      "attribution": "Price data: Nasdaq"
+    },
+    "BTC": {
+      "provider": "blockchain", "ticker": "market-price", "enabled": true, "ohlc": false,
+      "historyStart": "2010-07-18",
+      "allowJumpDates": ["2010-09-16"],
+      "licenseNote": "Blockchain.com public charts API requires no key. Review terms before commercial redistribution.",
+      "attribution": "Price data: Blockchain.com"
+    },
+    "VIX": {
+      "provider": "cboe", "ticker": "VIX_History.csv", "enabled": true,
+      "licenseNote": "Cboe publishes official daily index history. Review Cboe terms before redistribution.",
+      "attribution": "Index data: Cboe"
+    },
+    "VIX3M": {
+      "provider": "cboe", "ticker": "VIX3M_History.csv", "enabled": true,
+      "licenseNote": "Cboe publishes official daily index history. Review Cboe terms before redistribution.",
+      "attribution": "Index data: Cboe"
+    },
+    "HYG": {
+      "provider": "nasdaq", "ticker": "HYG", "enabled": true, "ohlc": true,
+      "historyStart": "2010-01-01",
+      "licenseNote": "Nasdaq public chart endpoint has no published redistribution terms.",
+      "attribution": "Price data: Nasdaq"
+    },
+    "IEF": {
+      "provider": "nasdaq", "ticker": "IEF", "enabled": true, "ohlc": true,
+      "historyStart": "2010-01-01",
+      "licenseNote": "Nasdaq public chart endpoint has no published redistribution terms.",
+      "attribution": "Price data: Nasdaq"
+    },
+    "RSP": {
+      "provider": "nasdaq", "ticker": "RSP", "enabled": true, "ohlc": true,
+      "historyStart": "2010-01-01",
+      "licenseNote": "Nasdaq public chart endpoint has no published redistribution terms.",
+      "attribution": "Price data: Nasdaq"
+    },
+    "SENT": {
+      "provider": "altme_fng", "ticker": "fng", "enabled": true,
+      "licenseNote": "Free API; attribution must appear right next to wherever the value is displayed. This is the CRYPTO Fear & Greed index.",
+      "attribution": "Crypto Fear & Greed Index by alternative.me"
+    },
+    "MVRV": {
+      "provider": "coinmetrics", "ticker": "btc", "field": "mvrv", "enabled": false,
+      "licenseNote": "DISABLED: community data is CC BY-NC 4.0; commercial use needs Coin Metrics' permission.",
+      "attribution": "On-chain data: Coin Metrics Community Data (CC BY-NC 4.0)"
+    },
+    "REALIZED": {
+      "provider": "coinmetrics", "ticker": "btc", "field": "realized_price", "enabled": false,
+      "licenseNote": "DISABLED: community data is CC BY-NC 4.0; realized price = CapRealUSD / SplyCur.",
+      "attribution": "On-chain data: Coin Metrics Community Data (CC BY-NC 4.0)"
+    }
+  }
+}

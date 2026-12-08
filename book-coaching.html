@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Book a private one-to-one coaching session with Abdizalaam Awdahir. Choose your subjects, tell me where you are starting from, then pay and pick a time.">
+<title>Book a coaching session · Immigrant Economist</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/store.css">
+<link rel="stylesheet" href="assets/booking.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="nav-shell">
+    <a class="brand" href="index.html" aria-label="Immigrant Economist home"><span class="brand-mark" aria-hidden="true">IE</span><span>Immigrant Economist<small>Abdizalaam Awdahir</small></span></a>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span data-menu-label>Menu</span></button>
+    <nav class="primary-nav" id="primary-navigation" data-primary-nav data-open="false" aria-label="Primary navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="modern-money.html" aria-current="page">Book</a>
+      <a href="blog.html">Blog</a>
+      <a href="ami.html">Insights</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="section st-section bk-wrap">
+  <div class="section-inner bk-inner">
+    <p class="eyebrow"><a href="modern-money.html#coaching">← Coaching</a></p>
+    <h1 class="bk-title">Book a coaching session</h1>
+    <p class="lead bk-lead">Four short steps. I read your answers before we meet, so the time goes to your situation. Education, not investment advice.</p>
+    <ol class="bk-progress" id="bk-progress" aria-label="Progress"><li>Session</li><li>Subjects</li><li>About you</li><li>Your details</li></ol>
+
+    <form id="bk-form" novalidate>
+      <fieldset class="bk-step" data-step="1">
+        <legend>1. Choose your session</legend>
+        <div class="bk-choices">
+          <label class="bk-card"><input type="radio" name="session" value="1h"><span><strong>1 hour · $90 USD</strong><small>A specific question or a single subject.</small></span></label>
+          <label class="bk-card"><input type="radio" name="session" value="2h"><span><strong>2 hours · $120 USD</strong><small>Recommended for a first session: the general picture, a deep dive, then questions.</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset class="bk-step" data-step="2" hidden>
+        <legend>2. What do you want to work on?</legend>
+        <p class="bk-hint">Choose one or more. With a one-hour session, pick one or two.</p>
+        <div class="bk-opts"><label class="bk-opt"><input type="checkbox" name="subjects" value="Investment basics orientation"><span><strong>Investment basics orientation</strong><small>Where to start with accounts, assets and risk</small></span></label><label class="bk-opt"><input type="checkbox" name="subjects" value="TradingView"><span><strong>TradingView</strong><small>The whole platform, basic to advanced</small></span></label><label class="bk-opt"><input type="checkbox" name="subjects" value="Technical analysis"><span><strong>Technical analysis</strong><small>Reading charts, structure and price action</small></span></label><label class="bk-opt"><input type="checkbox" name="subjects" value="Trading"><span><strong>Trading</strong><small>Strategy, testing, risk and trade management</small></span></label><label class="bk-opt"><input type="checkbox" name="subjects" value="Operational security"><span><strong>Operational security</strong><small>Scams, accounts, passwords and digital hygiene</small></span></label><label class="bk-opt"><input type="checkbox" name="subjects" value="Cryptocurrency"><span><strong>Cryptocurrency</strong><small>Safe storage, wallets and DeFi risk</small></span></label><label class="bk-opt"><input type="checkbox" name="subjects" value="Not sure yet"><span><strong>Not sure yet</strong><small>We will decide together</small></span></label></div>
+        <label class="bk-field">Anything specific you want covered? <span class="bk-opt-tag">optional</span><textarea name="goal" rows="3" maxlength="800"></textarea></label>
+      </fieldset>
+      <fieldset class="bk-step" data-step="3" hidden>
+        <legend>3. Where are you starting from?</legend>
+        <div class="bk-choices bk-choices-3">
+          <label class="bk-card"><input type="radio" name="experience" value="Brand new"><span><strong>Brand new</strong><small>I am just getting started.</small></span></label>
+          <label class="bk-card"><input type="radio" name="experience" value="2 to 3 years"><span><strong>2 to 3 years</strong><small>I have some experience.</small></span></label>
+          <label class="bk-card"><input type="radio" name="experience" value="Advanced"><span><strong>Advanced</strong><small>I invest or trade actively.</small></span></label>
+        </div>
+        <label class="bk-field">Highest level of education <span class="bk-opt-tag">optional</span>
+          <select name="education"><option value="">Prefer not to say</option><option>High school</option><option>College or trade certificate</option><option>Bachelor’s degree</option><option>Master’s degree or higher</option><option>Other</option></select></label>
+      </fieldset>
+      <fieldset class="bk-step" data-step="4" hidden>
+        <legend>4. Your details</legend>
+        <div class="bk-grid">
+          <label class="bk-field">Your name<input name="name" autocomplete="name" required maxlength="120"></label>
+          <label class="bk-field">Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        </div>
+        <label class="bk-field">Your time zone and the days or times that suit you <span class="bk-opt-tag">optional</span><input name="times" maxlength="300" placeholder="For example: Mountain Time, weekday evenings"></label>
+        <div class="bk-summary" id="bk-summary" aria-live="polite"></div>
+      </fieldset>
+      <p class="bk-error" id="bk-error" role="alert" hidden></p>
+      <div class="bk-nav"><button type="button" class="button secondary" id="bk-back" hidden>Back</button><button type="button" class="button" id="bk-next">Continue</button><button type="submit" class="button" id="bk-submit" hidden>Send my answers</button></div>
+    </form>
+
+    <section class="bk-done" id="bk-done" hidden tabindex="-1" aria-live="polite"></section>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-intro"><div class="footer-brand">Immigrant Economist</div><p>Clear thinking about money, markets, and the long work of building a life in a new country.</p><p class="footer-logic">The Blog develops understanding.<br>Insights supplies evidence.<br>The Book provides the larger framework.</p><div class="social-row" data-social-links aria-label="Verified social and contact links"></div></div>
+    <nav class="footer-column" aria-label="Footer explore links"><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About the author</a><a href="modern-money.html">Modern Money</a></nav>
+    <nav class="footer-column" aria-label="Footer reading links"><h2>Read</h2><a href="blog.html">The Blog</a><a href="blog.html#basics">Money Basics</a><a href="library.html">Book Library</a><a href="blog.html#analysis">Awdahir Analysis</a></nav>
+    <nav class="footer-column" aria-label="Footer research links"><h2>Research &amp; contact</h2><a href="ami.html">Insights</a><a href="awdahir-bands.html">Awdahir Bands</a><a href="ledger.html">The Ledger</a><a href="mailto:awdahir@immigranteconomist.com">Public email</a><a href="https://awdahir.substack.com" target="_blank" rel="noopener noreferrer">Substack</a><a href="https://patreon.com/awdahir" target="_blank" rel="noopener noreferrer">Patreon</a><a href="https://payhip.com/awdahir" target="_blank" rel="noopener noreferrer">Payhip</a></nav>
+  </div>
+  <div class="footer-bottom"><span>© <span data-year>2026</span> Abdizalaam Awdahir. Educational content only.</span><span>Sources, assumptions, and limitations belong beside the claim.</span></div>
+</footer>
+<script src="assets/social-footer.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/store-config.js"></script>
+<script src="assets/booking.js"></script>
+</body>
+</html>

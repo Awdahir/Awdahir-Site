@@ -1,0 +1,121 @@
+# Hand-off: immigranteconomist.com, December 2026 build
+
+For KIMI and for Abdizalaam. This file says what changed, where it lives, what must not be broken, how it was tested, and what still needs a decision from the author.
+
+The site is still plain static HTML, CSS and JS. Nothing needs a build step to deploy. Upload the `Immigrant Economist Website` folder as is.
+
+## 1. What changed
+
+| Area | What | Where |
+|---|---|---|
+| Awdahir Analysis headlines | Titles were invisible until hover. Fixed. | `assets/style.css` |
+| Book and store page | Four sections (Modern Money, other e-books, free tools, coaching) plus the audiobook placeholder and two bundles. Cover and short description for each. Payhip checkout, with optional PayPal, Amazon and Shopify links on every product. | `modern-money.html`, `assets/store.css`, `assets/store.js`, `assets/store-config.js`, `assets/store/` (16 covers) |
+| Prices | All in US dollars, and labelled USD on the page. Modern Money $39. Money Reset, Debt-Free Blueprint, Investing Basics $12.99 each. Bundle 1 (those four books) $60. Bundle 2 (Modern Money ebook and audiobook) $50, marked "Upcoming". Audiobook alone $39, marked "upcoming", uses the Modern Money cover. Coaching 1 hour $90, 2 hours $120. | `modern-money.html` |
+| Demo and synthetic data | Retired. The market suite no longer has a demo mode, a demo scenario picker or a "New random path" button, and the loaders refuse any file marked demo or synthetic. Every number is a dated observation from `data/`. | `assets/market-suite/core.js`, `assets/market-suite/tools/*.js` |
+| Live reference strip | New. Bitcoin spot (Coinbase, then Blockchain.com, then CoinGecko), the latest crypto Fear and Greed reading (alternative.me) and the as-of date of the daily closes. Display only, never feeds a score. Shows "Unavailable" rather than a substitute value. Provider research is in `docs/LIVE-DATA.md`. | `assets/live-feed.js`, `assets/live-feed.css`, `ami.html`, `mood-meter.html`, `qa/qa-live.js` |
+| Essays | All 35 essays rewritten in the author's voice, rebuilt with the book link, re-dated and re-timed. The two new essays (printing press, why reading) are in. | `articles/*.html` |
+| Dates | 35 essays spread from Nov 1, 2025 to Nov 29, 2026, about every 11 to 12 days. Read time is words divided by 225, rounded up. | `articles/*.html`, `content-manifest.json`, list rows on `blog.html`, `library.html`, `ami.html`, `index.html` |
+| "My upcoming book" | Now "my book", linked to `modern-money.html`. Callout buttons read "Get Modern Money". | `articles/*.html` |
+| Contrast | Gold and grey tokens darkened so every text pair passes WCAG AA, light and dark. | `assets/style.css` (block "FIX 2"), `assets/market-suite/base.css`, `assets/market-suite/integration.css`, kicker class in `ami.html` |
+| Essay images | 17 cover charts had footers colliding with the artwork or clipped strings. Re-typeset. 4 diagrams in the six-mental-models essay were redrawn (the decision tree did not match the essay). | `assets/articles/*.png` |
+| Facts fixed in text | "five more decades" became "fifteen more years" (one-light-day). The illusion essay caption now reads $205.6T in assets and $21.5T in liabilities, matching the body and the Federal Reserve Z.1 release. Alt text rewritten for the four redrawn diagrams. | `articles/one-light-day.html`, `articles/illusion-of-the-average-balance-sheet.html`, `articles/six-mental-models-for-immigrant-wealth.html` |
+| Markup | A stray unclosed `<div>` in two tool pages is now closed. | `investment-simulator.html`, `risk-lab.html` |
+| Developer note | The visible "Editorial note: rebuilt edition" paragraph is removed from every essay. | `articles/*.html` |
+
+Files in the original that were not touched: the data folder (`data/`), the Awdahir Bands page and its script (`awdahir-bands.html`, `assets/tools/awdahir-bands.js`), `assets/site.js`, `assets/social-footer.js`, the redirect stubs in `blog/` and `insights/`, `research-pipeline/` (except one pointer line added to `DATA.md`), `downloads/`.
+
+## 2. Do not break these
+
+- `[data-menu-toggle]` and `[data-primary-nav]` (mobile menu, `assets/site.js`).
+- Chart SVG ids and the XLSX download URLs in `downloads/`.
+- The simulator and risk-lab form ids.
+- `assets/market-suite/core.js` routes the four tool pages by `location.hash`. The static checker flags `mood-meter.html#mood` and similar as missing anchors. They are runtime routes, not broken links.
+- `modern-money.html` uses `data-buy` ids that match the keys in `assets/store-config.js`.
+- Every essay in `articles/` is listed in `content-manifest.json` and in the rows on four list pages. Add or move an essay in all of them, or re-run the finalize step in `build-tools/essay/`.
+
+## 3. Payments
+
+`assets/store-config.js` is the only file to edit. For each product, paste the Payhip product key (the code after `payhip.com/b/`). The button then opens Payhip checkout over the page. A full `https://` link in `url` works for any other checkout. Optional `paypal`, `amazon` and `shopify` links add a small "Or buy through" row under the button. A `paypal` link must be on paypal.com or paypal.me. Empty fields fall back safely: books and bundle 1 link to the storefront (`https://payhip.com/awdahir`, already in the original footer), coaching and the upcoming audio bundle open an email request. Full steps, the price table and the PayPal limits are in `docs/STORE-SETUP.md`.
+
+**Status of the payment routes.** The Payhip route is built and tested, but it needs product keys from the author. The PayPal, Amazon and Shopify slots are built and tested with sample links. No real PayPal, Amazon or Shopify link exists yet, because those accounts are the author's. A PayPal link alone cannot deliver a PDF. For books, connect PayPal inside Payhip instead.
+
+The prices on the page are written in `modern-money.html`. Payhip prices must match them.
+
+## 4. Build tools (not part of the deployed site)
+
+`build-tools/` in the zip holds what produced the essays and images. Paths inside point at the build machine, so adjust `common.py` before re-running.
+
+- `essay/extract.py` splits each original essay into numbered units.
+- `essay/validate.py` is the gate. It checks that facts, numbers, links, quotes and tags are unchanged, that banned phrases are absent, and that sentence rhythm and length are within bounds. All 35 essays pass.
+- `essay/reinject.py` rebuilds each article page. It also holds the `CORRECTIONS` table of small factual fixes.
+- `essay/finalize.py` sets dates and read times, rewrites the manifest and regenerates the list rows.
+- `fix_covers.py`, `fix_figures.py` redraw the images (originals are kept in `build-tools/originals/`).
+- `sitecheck.py` checks links, assets, duplicate ids and tag balance. `audit.js` is the contrast audit. `qa-test.js` is KIMI's test. `qa/qa-store.js` tests the store page.
+
+## 5. Test results (final build)
+
+| Check | Result |
+|---|---|
+| Essay validation gate | 35 of 35 pass |
+| Static site check (86 pages) | No broken files or links. 8 hash routes on the mood-meter page are runtime routes. |
+| WCAG AA contrast, 16 top-level pages, desktop and mobile | 0 failures |
+| WCAG AA contrast, 35 essays, desktop and mobile | 0 failures (run before the last image and caption edits, which do not change colors) |
+| Store page tests (`qa/qa-store.js`) | 69 of 69 pass |
+| Live strip tests (`qa/qa-live.js`), providers mocked | 25 of 25 pass. The build sandbox cannot reach Coinbase, Blockchain.com, CoinGecko or alternative.me, so the real endpoints still need the first-run check in `docs/LIVE-DATA.md`. |
+| KIMI's `qa-test.js` | Same result as before any of this work: 12 failures, all `net::ERR_TUNNEL_CONNECTION_FAILED` console errors for external hosts (fonts, `payhip.js`) that the build sandbox blocks. Everything else passes. On a normal connection these should clear. Re-run it from your own machine to confirm. |
+
+## 6. Open items for the author
+
+1. **Currency.** Decided: US dollars. Every price is labelled USD on the page. Set the Payhip store currency to USD. The Investing Basics examples are in Canadian dollars. Consider a line in that product's description that says so.
+2. **Bundles.** Confirmed by the author. Bundle 1 ($60) is Modern Money, The Awdahir Money Reset, the Debt-Free Blueprint and the Investing Basics book (separately $77.97, save $17.97). Bundle 2 ($50) is the Modern Money ebook plus the audiobook (separately $78, save $28). Bundle 2 shows "Notify me" until you add its Payhip key, which you should do only when the audio exists.
+3. **Refund policy.** None is written. Payhip needs one.
+4. **Audiobook and audio bundle.** Both marked "upcoming". The standalone audiobook card points to the weekly letter. The bundle's Notify me button opens an email to you. Change either if you want a waitlist form. Payhip has no native pre-order, so selling bundle 2 before the audio exists is your decision, with a refund promise attached.
+5. **Coaching copy.** Lightly edited from your description, with a one-line "education, not personalized financial advice" note added. Check the wording.
+6. **Dates.** Essays were re-dated as requested. Some essays cite sources newer than their new date, and some static chart images hold newer data than the date implies. Nothing is false, but a careful reader could notice. Not-before guards keep the newest-data essays late in the schedule.
+7. **Essay facts to confirm** (each is a claim the essay makes that I could not fully verify or that reads loosely):
+   - Illusion essay: the cover chart image may use an older data vintage than the corrected caption (its liabilities line ends near $20T).
+   - Two Numbers: the caption says "the only two numbers" while the essay names liquidity and breadth.
+   - Concentration Risk: the caption says concentration "mirrors" top 1 percent wealth, which the essay never claims.
+   - Printing Press: "prices fell by two thirds" and "340 times cheaper per copy" are not reconciled.
+   - Investing 101: "seventy-five years of data" against "a century of evidence"; "instant and guaranteed return" for an employer match is strong wording.
+   - Six Mental Models: examples are US-framed (401(k), Roth IRA) while you write from Canada. The stock-ownership shares in one paragraph are unsourced and look low. "One chapter" is used inconsistently.
+   - Hard Assets: "no scholarly debate at all" is absolute.
+   - Newcomers Routine: the "nearly half" arithmetic and the "black tax" origin need a check.
+   - Simple Path: "only a tiny share" sits next to a chart showing 18 percent.
+   - Also flagged by the rewriting agents: a 529 plan sentence, a garbled documents sentence, "no agency will ever phone", an MLM disclosure claim, a first-person Toronto and Houston claim.
+8. **Modern Money v5 proofreading.** Delivered separately as a report and a spreadsheet of every edit and fact check, keyed to PDF page. The edits are not applied to the book, because only the PDF was available. Apply them in the editable source.
+9. **Bitcoin date label.** The Blockchain.com daily series looks like the price at 00:00 UTC on the labelled date, not a close for that date. Run the one-time check in `docs/LIVE-DATA.md` section 2 before changing anything.
+10. **Live endpoints.** The build sandbox could not reach Coinbase, Blockchain.com, CoinGecko or alternative.me, so the live strip was tested against mocked responses. Run the first-run checks in `docs/LIVE-DATA.md` section 5 after publishing. Coinbase's Exchange host has no confirmed CORS support. The strip falls back to the next provider if it fails.
+11. **Essay review.** Every essay passed the automated fidelity gate (`validate.py`) and a spot check. A second pass by independent reviewers was planned and did not finish. A read of the 35 essays by the author is the real review.
+
+## 7. For KIMI: what the December 7 round touched
+
+Minimal diffs, each one documented. Nothing outside this list was edited in this round.
+
+| Files | Change |
+|---|---|
+| `modern-money.html` | USD labels on every price, four-book bundle 1, new bundle 2 block (`#bundle-audio`), two FAQ items (currency, audiobook timing). |
+| `assets/store.js`, `assets/store-config.js`, `assets/store.css` | Optional PayPal, Amazon and Shopify links on every product, a payment-methods sentence, link validation with console warnings, bundle 2 styles. The old `[data-retail]` block is gone. |
+| `assets/market-suite/core.js`, `assets/market-suite/tools/honesty.js`, `awdahir.js`, `mood.js` | Demo mode removed: no `d.mode==='demo'` branches, no scenario picker, no random-path button. |
+| `assets/live-feed.js`, `assets/live-feed.css` (new) | The live reference strip. Exposes `window.IELive`. |
+| `ami.html`, `mood-meter.html` | One stylesheet link, one strip mount and one script tag each. |
+| `qa/qa-store.js`, `qa/qa-live.js` (new) | Tests for the above. |
+| `docs/STORE-SETUP.md`, `docs/LIVE-DATA.md` (new), `docs/HANDOFF.md`, `research-pipeline/DATA.md` | Documentation. |
+
+Left alone on purpose: `awdahir-bands.html` and `assets/tools/awdahir-bands.js` still read Bitcoin spot from Blockchain.com only. Switching them to `IELive.fetchBtc()` would add the Coinbase and CoinGecko fallbacks there. That is a small change KIMI can make and test.
+
+## 8. Publishing to GitHub and the domain
+
+Not done yet. It needs a GitHub token from the author. Use a fine-grained token limited to the one repository, with Contents read and write only, and a short expiry. Do not paste it into any file in this folder.
+
+## Awdahir Line remake (Dec 7)
+- The line is now a 200-day simple moving average with a 2% confirmation band (state flips only on a close beyond the band; hysteresis between). Long above, cash below, next-close execution, 10 bps cost. The old 21/34/55 EMA consensus with ATR buffer and efficiency filter is gone.
+- Files touched: `assets/market-suite/engine.js` (E.awdahir, awdahirAt, awdahirExitLevel, sensitivity now line length x band), `tools/awdahir.js` (rewritten, adds record callout and growth chart), `tools/honesty.js` (grid is line length x band; no "No trend" state), `ami.html` and `mood-meter.html` copy.
+- Result on `data/market.json` (about 9 years, costs in): BTC 43.1% a year vs 36.1% hold, max drawdown -64% vs -83%. SPY 6.9% vs 12.3%, drawdown -24% vs -34%. QQQ 14.4% vs 17.6%, drawdown -24% vs -36%. Beats hold on BTC only; cuts drawdown on all three. Do not describe it as beating the market on stocks.
+- Robustness grid (25 settings): BTC beats hold on 24, stocks on 0; drawdown shallower on all 25 for every asset.
+- The "On-chain dataset not connected" panel lived only in the older standalone `ie-suite` (cycle.js); it is not in this site. Removed there too.
+
+## Book page, coaching booking, downloads (Dec 7, later)
+- Removed the Part I to IV detail under "Inside the book". The one-line intro, Built to be used, Who it is for and What it is not stay.
+- Coaching buttons now open `book-coaching.html` (questionnaire, then pay and schedule links). Setup and tracking: `docs/BOOKING-SETUP.md`. Tests: `qa/qa-booking.js`.
+- Free workbooks in `downloads/` replaced with the files supplied on Dec 7.

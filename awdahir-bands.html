@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Explore Bitcoin and QQQ against the transparent Awdahir upper and lower bands, with weekly averages, daily ratio detail, and dated source data." name="description"/>
+<title>Awdahir Bands · Immigrant Economist</title>
+<link href="data:," rel="icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&amp;family=Rubik:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="assets/style.css" rel="stylesheet"/>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="terminal-body bands-body">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="nav-shell">
+<a aria-label="Immigrant Economist home" class="brand" href="index.html"><span aria-hidden="true" class="brand-mark">IE</span><span>Immigrant Economist<small>Abdizalaam Awdahir</small></span></a>
+<button aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation" class="menu-toggle" data-menu-toggle="" type="button"><span data-menu-label="">Menu</span></button>
+<nav aria-label="Primary navigation" class="primary-nav" data-open="false" data-primary-nav="" id="primary-navigation">
+<a href="index.html">Home</a>
+<a href="about.html">About</a>
+<a href="modern-money.html">Book</a>
+<a href="blog.html">Blog</a>
+<a aria-current="page" href="ami.html">Insights</a>
+</nav>
+</div>
+</header>
+<nav aria-label="Public Insights tools" class="research-nav"><a href="ami.html">Insights overview</a><a aria-current="page" class="active" href="awdahir-bands.html">Awdahir Bands</a><a href="mood-meter.html#mood">Mood Meter</a><a href="mood-meter.html#awdahir">Awdahir Line</a><a href="investment-simulator.html">Investment Simulator</a><a href="risk-lab.html">Household Risk</a></nav>
+<main class="bands-main" id="main">
+<header class="bands-heading"><div><p class="bands-kicker">Awdahir Bands / Transparent market evidence</p><h1>Two bands.<br/>One slow average.</h1><p>A long-horizon price framework for Bitcoin and Nasdaq QQQ. Every line is calculated from the published formula; every observation remains dated and inspectable.</p></div><div class="bands-snapshot"><strong>Loading dated observations</strong><span>No substitute prices are generated</span></div></header>
+<section class="bands-live-status" id="bands-data-status" aria-live="polite"><div><strong>Loading data status</strong><span>Requesting the validated daily history.</span></div></section>
+<aside class="bitcoin-spot" id="bitcoin-spot" aria-live="polite"><span class="bands-kicker">Bitcoin / Current spot</span><strong>Waiting for daily history</strong><p>The separate current-spot request will follow.</p></aside>
+<div id="bands-tool">
+<section aria-label="Awdahir Bands tracker" class="bands-workbench">
+<form class="bands-controls" id="bands-controls">
+<fieldset class="bands-control bands-asset-control"><legend>Asset</legend><div class="bands-choices"><label class="bands-choice"><input checked="" name="asset" type="radio" value="BTC-USD"/><span>Bitcoin</span></label><label class="bands-choice"><input name="asset" type="radio" value="QQQ"/><span>Nasdaq QQQ</span></label></div></fieldset>
+<label class="bands-control"><span>Chart metric</span><select name="metric"><option value="price">Price + upper / lower bands</option><option value="upper">Price ÷ upper band</option><option value="lower">Price ÷ lower band</option></select></label>
+<label class="bands-control" hidden="" id="fill-control"><span>Fill MA gaps</span><select name="fill"><option value="no">No — weekly points</option><option value="yes">Yes — daily price detail</option></select></label>
+<label class="bands-control"><span>Visible history</span><select name="range"><option value="all">All available</option><option value="10y">Last 10 years</option><option value="5y">Last 5 years</option><option value="1y">Last 1 year</option></select></label>
+<label class="bands-control" id="scale-control"><span>Price scale</span><select name="scale"><option value="log">Logarithmic</option><option value="linear">Linear</option></select></label>
+</form>
+<div class="bands-chart-header"><div><p class="bands-kicker" id="bands-chart-kicker">Bitcoin / USD</p><h2 id="bands-chart-title">Price and Awdahir Bands</h2><div aria-label="Chart legend" class="bands-legend" id="bands-legend"></div></div><div class="bands-observation"><strong id="bands-latest-date">—</strong><span id="bands-observation-count">—</span></div></div>
+<div class="bands-chart" id="bands-chart"></div>
+<div class="bands-chart-footer"><p>Scroll or pinch to zoom. Drag to pan. Focus the chart and use ← → for dated inspection.</p><div class="bands-export"><button class="bands-button" id="bands-csv" type="button">Export metric CSV</button><button class="bands-button" id="bands-png" type="button">Download chart PNG</button></div></div>
+<div aria-live="polite" class="bands-summary" id="bands-summary"></div>
+</section>
+<section class="bands-context"><div class="bands-reading" id="bands-reading"></div><div class="bands-source" id="bands-source"></div></section>
+<section class="bands-method" id="method"><div class="bands-method-heading"><p class="bands-kicker">Method / No black box</p><h2>The entire calculation, in public.</h2><p>“20WMA” here means a 20-week <strong>simple</strong> moving average of weekly closes, not a weighted moving average. Weeks run Monday–Sunday in UTC; the last supplied observation in each week is its close. The latest displayed week may be partial.</p></div><div class="bands-formulas"><div><span>Upper band</span><code>(20WMA × 16 × π²) ÷ √days</code></div><div><span>Lower band</span><code>(20WMA × √days) ÷ 100</code></div><div><span>Day count</span><code>observation date − asset anchor</code></div></div><div class="bands-notes"><details open=""><summary>How Fill MA Gaps works</summary><p>With filling off, ratio charts use weekly closes only. With filling on, each daily close uses the most recent weekly average available on that date, and the bands are recalculated with that day’s day count. Earlier days never receive a later weekly average. A completely missing UTC calendar week resets the 20-week warm-up.</p></details><details><summary>Coverage and interpretation boundaries</summary><p>Bitcoin’s 2010-07-18 date is the requested day-count anchor, not a claim that this dataset is BLX. The source’s first positive price is 2010-08-18; earlier zero values are excluded. QQQ uses its 1999-03-10 inception date as the anchor. Bitcoin’s 0.6, 0.8, and 1.0 reference levels are Awdahir’s proposed interpretation rules, not optimized forecasts or validated return promises. They are not transferred to QQQ as proven thresholds.</p></details><details><summary>Data refresh and household risk</summary><p>A scheduled job retrieves provider observations, validates them, and writes dated static JSON for this static website. QQQ is shown as a daily close. Blockchain.com’s current Bitcoin spot is requested separately in the browser, labelled with its provider timestamp, refreshed while this page is open, and never inserted into historical band calculations or exports. If either request fails, the interface reports the failure instead of generating prices. Provider terms still govern public display and redistribution. Band position alone does not determine allocation, debt repayment, emergency savings, position size, or suitability. Educational use only.</p></details></div></section>
+</div>
+</main>
+<footer class="site-footer">
+<div class="footer-inner">
+<div class="footer-intro"><div class="footer-brand">Immigrant Economist</div><p>Clear thinking about money, markets, and the long work of building a life in a new country.</p><p class="footer-logic">The Blog develops understanding.<br/>Insights supplies evidence.<br/>The Book provides the larger framework.</p><div aria-label="Verified social and contact links" class="social-row" data-social-links=""></div></div>
+<nav aria-label="Footer explore links" class="footer-column"><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About the author</a><a href="modern-money.html">Modern Money</a></nav>
+<nav aria-label="Footer reading links" class="footer-column"><h2>Read</h2><a href="blog.html">The Blog</a><a href="blog.html#basics">Money Basics</a><a href="library.html">Book Library</a><a href="blog.html#analysis">Awdahir Analysis</a></nav>
+<nav aria-label="Footer research links" class="footer-column"><h2>Research &amp; contact</h2><a href="ami.html">Insights</a><a href="awdahir-bands.html">Awdahir Bands</a><a href="ledger.html">The Ledger</a><a href="mailto:awdahir@immigranteconomist.com">Public email</a><a href="https://awdahir.substack.com" target="_blank" rel="noopener noreferrer">Substack</a><a href="https://patreon.com/awdahir" target="_blank" rel="noopener noreferrer">Patreon</a><a href="https://payhip.com/awdahir" target="_blank" rel="noopener noreferrer">Payhip</a></nav>
+</div>
+<div class="footer-bottom"><span>© <span data-year="">2026</span> Abdizalaam Awdahir. Educational content only.</span><span>Sources, assumptions, and limitations belong beside the claim.</span></div>
+</footer>
+<script src="assets/social-footer.js"></script><script src="assets/site.js"></script><script src="assets/vendor/lightweight-charts.js"></script><script src="assets/tools/engines.js"></script><script src="assets/tools/research-engine.js"></script><script src="assets/tools/core.js"></script><script src="assets/tools/research-core.js"></script><script src="assets/tools/bands-engine.js"></script><script src="assets/tools/awdahir-bands.js"></script>
+</body>
+</html>
