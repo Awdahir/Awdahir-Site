@@ -1,5 +1,19 @@
 {
-  "updated_at_utc": null,
-  "crypto": { "coinmarketcap": { "connected": false, "source": "CoinMarketCap Crypto Fear & Greed Index" } },
-  "stocks": { "sentisense_spy": { "connected": false, "source": "SentiSense Market Intelligence API" } }
+  "updated_at_utc": "2026-12-08T18:22:28.694Z",
+  "crypto": {
+    "coinmarketcap": {
+      "connected": true,
+      "score": 4,
+      "classification": "Extreme fear",
+      "observation_utc": "2026-12-08T18:08:10.039Z",
+      "source": "CoinMarketCap Crypto Fear & Greed Index"
+    }
+  },
+  "stocks": {
+    "sentisense_spy": {
+      "connected": false,
+      "source": "SentiSense Market Intelligence API",
+      "note": "No API key set"
+    }
+  }
 }
