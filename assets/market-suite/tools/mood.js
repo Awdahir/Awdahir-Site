@@ -59,16 +59,35 @@ IE.register({
       h('p',{class:'muted'},sentiment?'A separately sourced daily crypto-sentiment reading. It does not change Mr. Market’s six price-based inputs.':'No value is estimated or backfilled when this series is unavailable.'),
       h('a',{href:'https://alternative.me/crypto/fear-and-greed-index/',target:'_blank',rel:'noopener noreferrer',style:{fontSize:'12.5px'}},'Crypto Fear & Greed Index by alternative.me ↗'));
     alternativePanel.style.gridColumn='1/-1';
+    /* Outside sentiment cards: CoinMarketCap (crypto) and SentiSense (stocks). Read from data/sentiment.json, written by the update-sentiment workflow. */
+    const cmcBody=h('div',null,ui.badge('Loading…','info'));
+    const ssBody=h('div',null,ui.badge('Loading…','info'));
+    const cmcCard=ui.card('CoinMarketCap Crypto Fear & Greed','Separate crypto sentiment · never averaged into the headline',cmcBody);
+    const ssCard=ui.card('SentiSense · SPY news and social sentiment','Separate stock sentiment · never averaged into the headline',ssBody);
     root.appendChild(h('section',{class:'sentiment-connections','aria-labelledby':'sentiment-title'},
-      h('div',{class:'sentiment-heading'},h('p',{class:'kicker'},'Separate evidence · not in the headline'),h('h3',{id:'sentiment-title'},'Stock and crypto sentiment'),h('p',null,'Alternative.me appears under its own name with its own observation date. CNN and CoinMarketCap remain unconnected; no readings are estimated or relabelled.')),
-      h('div',{class:'grid g2'},alternativePanel,
-        ui.card('CNN Fear & Greed · stocks','Not connected',ui.badge('Awaiting supported API and display terms','warn'),h('p',{class:'muted'},'No undocumented endpoint is scraped and no CNN reading is shown.')),
-        ui.card('CoinMarketCap Fear & Greed · crypto','Not connected',ui.badge('Awaiting production display approval','warn'),h('p',{class:'muted'},'No CoinMarketCap reading is shown. The Alternative.me panel above is a different provider and is not relabelled.')))));
+      h('div',{class:'sentiment-heading'},h('p',{class:'kicker'},'Separate evidence · not in the headline'),h('h3',{id:'sentiment-title'},'Stock and crypto sentiment'),h('p',null,'Each provider appears under its own name with its own observation date. None of them is averaged into the score, and a missing reading is never estimated.')),
+      h('div',{class:'grid g2'},alternativePanel,cmcCard,ssCard)));
+    const fillCard=(body,o)=>{
+      body.innerHTML='';
+      const day=o&&o.observation_utc?new Date(o.observation_utc):null,ok=day&&!isNaN(day);
+      const age=ok?(Date.now()-day.getTime())/864e5:null;
+      if(!o||!o.connected||!isFinite(Number(o.score))){body.append(ui.badge('Not connected right now','warn'),h('p',{class:'muted'},'No reading is shown until the provider returns one.'));return;}
+      body.append(h('div',{style:{font:'600 42px/1 var(--serif)',margin:'4px 0 8px'}},F.num(Number(o.score),0)+(o.scale100?' / 100':'')));
+      if(o.label||o.classification)body.append(ui.badge(o.label||o.classification,'info'));
+      body.append(h('p',{class:'faint',style:{fontSize:'12.5px',margin:'8px 0 0'}},(ok?'As of '+day.toISOString().slice(0,10)+' UTC':'Date unavailable')+(age!==null&&age>3?' · stale, older than three days':'')));
+    };
+    fetch('data/sentiment.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+      const c=d.crypto&&d.crypto.coinmarketcap,t=d.stocks&&d.stocks.sentisense_spy;
+      fillCard(cmcBody,c?Object.assign({scale100:true},c):null);
+      fillCard(ssBody,t);
+      cmcCard.append(h('a',{href:'https://coinmarketcap.com/charts/fear-and-greed-index/',target:'_blank',rel:'noopener noreferrer',style:{fontSize:'12.5px'}},'CMC Crypto Fear and Greed Index ↗'));
+      ssCard.append(h('a',{href:'https://sentisense.ai',target:'_blank',rel:'noopener noreferrer',style:{fontSize:'12.5px'}},'Data by SentiSense ↗'));
+    }).catch(()=>{fillCard(cmcBody,null);fillCard(ssBody,null);});
 
     root.appendChild(ui.method('Method: how the score is built',`
       <p><b>Six price-based inputs, two groups.</b> <i>Regime</i> (equity trend 25, breadth 10, momentum 10, credit appetite 15 raw points) and <i>Stress &amp; risk appetite</i> (volatility 20, crypto risk appetite 10). The 90 raw points are normalised to a 0–100 headline. Each input becomes a 0–100 score by a fixed, disclosed linear scale (for example, SPY 10% below its 200-day scores 0 and 10% above scores 100). The headline is the weighted average of inputs that have fresh data.</p>
       <p><b>Mr. Market.</b> Benjamin Graham’s allegory: an imaginary business partner who quotes a price every day and swings between euphoria and despair. The five moods are just labels for 20-point bands of the score. A high score means trend, credit, risk appetite and calm are strong, which is when optimism may already be priced in; a low score means stress dominates, which is when pessimism may be priced in.</p>
-      <p><b>Sentiment stays separate.</b> Neither CNN, CoinMarketCap, nor Alternative.me is averaged into this score. The Alternative.me panel, when available, is a separately named and dated crypto-sentiment series. CNN and CoinMarketCap intentionally show no values.</p>
+      <p><b>Sentiment stays separate.</b> Alternative.me, CoinMarketCap and SentiSense are never averaged into this score. Each panel is a separately named and dated series, refreshed about every six hours, and shows nothing when its provider returns nothing.</p>
       <p><b>Stale data is suppressed.</b> If an input is more than ${IE.config.staleBusinessDays} business days old it is excluded and flagged; if SPY itself is stale the whole meter is hidden. A missing input is dropped and the remaining weights are rescaled.</p>
       <p><b>What changed from the original five.</b> The original used SPY, QQQ and BTC 200-day trends plus 63-day momentum and realized volatility, so about 80% of its weight was directional trend or momentum. QQQ is now folded into the equity trend, volatility uses VIX and its term structure, and breadth and credit were added. External sentiment is not blended into the headline.</p>
       <p><b>Limits.</b> Weights are reasoned, not fitted to history. Thresholds are conventions. The meter describes conditions; it does not predict returns and is not advice.</p>`));

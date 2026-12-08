@@ -1,0 +1,5 @@
+{
+  "updated_at_utc": null,
+  "crypto": { "coinmarketcap": { "connected": false, "source": "CoinMarketCap Crypto Fear & Greed Index" } },
+  "stocks": { "sentisense_spy": { "connected": false, "source": "SentiSense Market Intelligence API" } }
+}
