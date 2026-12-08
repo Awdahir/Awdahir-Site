@@ -29,6 +29,17 @@
     buttons   product id -> hosted button id, e.g. 'modern-money': 'FH9DXHG7WVJCA'.
   PayPal does not send the PDF. After a PayPal payment you deliver the file yourself, or use Payhip for automatic delivery.
 */
+/*
+  PAYMENTS (Stripe through the Cloudflare Worker). See docs/CLOUDFLARE-SETUP.md.
+    api   the address of your Worker, for example 'https://ie-payments.yourname.workers.dev' (no slash at the end).
+          Empty: the site keeps using Payhip, PayPal and the email fallbacks exactly as before.
+          Filled: every book and bundle button opens Stripe Checkout (in CAD) and the buyer gets the download on screen
+          and by email. The coaching questionnaire ends in Stripe Checkout. The About page question form posts to the Worker.
+*/
+window.PAYMENTS_CONFIG = {
+  api: ''
+};
+
 window.STORE_CONFIG = {
   storefront: 'https://payhip.com/awdahir',
   paypalHosted: {

@@ -218,3 +218,5 @@ p.st-badge.st-badge-gold{color:var(--p-navy-deep)}
 .st-paypal{margin-top:.75rem;max-width:22rem;min-height:0}
 .st-actions .st-paypal{flex:1 1 100%;width:100%;min-width:16rem;max-width:24rem}
 .st-paypal,.st-paypal *{word-break:normal;overflow-wrap:normal}
+
+.st-err{margin:.6rem 0 0;font-size:.9rem;line-height:1.45;color:#8a1c1c}

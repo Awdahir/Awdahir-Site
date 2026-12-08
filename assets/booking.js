@@ -13,6 +13,9 @@
   const SESSIONS = { '1h': { label: '1 hour', price: '$90 CAD', id: 'coaching-1h' }, '2h': { label: '2 hours', price: '$120 CAD', id: 'coaching-2h' } };
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   let cur = 0;
+  // Stripe through the Cloudflare Worker: the questionnaire is saved, then the client goes straight to secure checkout.
+  const api = (() => { try { const u = new URL(String((window.PAYMENTS_CONFIG || {}).api || '').trim()); return u.protocol === 'https:' ? u.origin : ''; } catch (e) { return ''; } })();
+  if (api) submit.textContent = 'Continue to payment';
 
   const https = (v, host) => { try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' && (!host || host.test(u.hostname)) ? u.href : null; } catch (e) { return null; } };
   const val = (n) => (form.elements[n] && form.elements[n].value || '').trim();
@@ -97,6 +100,22 @@
     e.preventDefault();
     for (let i = 0; i < steps.length; i++) { const p = problem(i); if (p) { show(i); err.textContent = p; err.hidden = false; return; } }
     const d = data(), endpoint = https(B.endpoint);
+    if (api) {
+      submit.disabled = true; submit.textContent = 'Opening secure checkout…'; err.hidden = true;
+      try {
+        const r = await fetch(api + '/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product: SESSIONS[val('session')].id, booking: { name: d.name, email: d.email, subjects: d.subjects, goal: d.goal, experience: d.experience, education: d.education, times: d.times } }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.status >= 400 && r.status < 500 && j.error) throw Object.assign(new Error(j.error), { shown: true });
+        if (!r.ok || !j.url) throw new Error('checkout');
+        window.location.assign(j.url);
+      } catch (x) {
+        submit.disabled = false; submit.textContent = 'Continue to payment';
+        err.textContent = x.shown ? x.message : 'Checkout could not open just now. Try again in a moment, or email ' + B.email + ' with your answers.';
+        err.hidden = false;
+      }
+      return;
+    }
     if (!endpoint) { finish(d, 'email'); return; }
     submit.disabled = true; submit.textContent = 'Sending…'; err.hidden = true;
     try {

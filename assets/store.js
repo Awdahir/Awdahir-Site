@@ -7,6 +7,34 @@
   const products = cfg.products || {};
   let payhipNeeded = false;
 
+  // Stripe through the Cloudflare Worker (assets/store-config.js, PAYMENTS_CONFIG.api). Empty = Payhip as before.
+  const api = (() => { try { const u = new URL(String((window.PAYMENTS_CONFIG || {}).api || '').trim()); return u.protocol === 'https:' ? u.origin : ''; } catch (e) { return ''; } })();
+  const STRIPE_IDS = ['modern-money', 'money-reset', 'debt-free-blueprint', 'investing-basics', 'bundle'];
+  const contact = (window.BOOKING_CONFIG || {}).email || 'awdahir@immigranteconomist.com';
+
+  async function stripeCheckout(el, id) {
+    const label = el.textContent;
+    let note = el.parentNode.querySelector('.st-err[data-for="' + id + '"]');
+    if (note) note.remove();
+    el.setAttribute('aria-busy', 'true');
+    el.textContent = 'Opening secure checkout…';
+    try {
+      const r = await fetch(api + '/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product: id }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error('checkout');
+      window.location.assign(j.url);
+    } catch (e) {
+      el.removeAttribute('aria-busy');
+      el.textContent = label;
+      note = document.createElement('p');
+      note.className = 'st-err';
+      note.setAttribute('data-for', id);
+      note.setAttribute('role', 'alert');
+      note.textContent = 'Checkout could not open just now. Try again in a moment, or email ' + contact + ' and I will sort it out.';
+      el.insertAdjacentElement('afterend', note);
+    }
+  }
+
   // hostRe (optional) restricts which host a link may point to.
   const cleanUrl = (value, allowMail, hostRe) => {
     if (!value || typeof value !== 'string') return null;
@@ -33,7 +61,12 @@
     const key = cleanKey(p.payhipKey);
     const url = cleanUrl(p.url, false);
 
-    if (key) {
+    if (api && STRIPE_IDS.indexOf(id) !== -1) {
+      el.setAttribute('data-state', 'stripe');
+      el.removeAttribute('target');
+      if (live) el.textContent = live;
+      el.addEventListener('click', (ev) => { ev.preventDefault(); if (!el.getAttribute('aria-busy')) stripeCheckout(el, id); });
+    } else if (key) {
       el.classList.add('payhip-buy-button');
       el.setAttribute('data-product', key);
       el.setAttribute('data-theme', 'none');
@@ -117,7 +150,9 @@
   const methods = (Array.isArray(cfg.paymentMethods) ? cfg.paymentMethods : [])
     .filter((m) => typeof m === 'string' && /^[A-Za-z0-9 .&'-]{2,30}$/.test(m.trim()))
     .map((m) => m.trim());
-  if (methods.length && payhipNeeded) {
+  if (api) {
+    document.querySelectorAll('[data-stripe-text]').forEach((n) => { n.textContent = n.getAttribute('data-stripe-text'); });
+  } else if (methods.length && payhipNeeded) {
     const list = methods.length > 1 ? methods.slice(0, -1).join(', ') + ' or ' + methods[methods.length - 1] : methods[0];
     document.querySelectorAll('[data-pay-methods]').forEach((n) => { n.textContent = ' Pay by ' + list + '.'; });
   }

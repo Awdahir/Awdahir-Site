@@ -1,0 +1,33 @@
+# Cloudflare Worker for immigranteconomist.com: Stripe checkout, expiring downloads, email.
+# Setup steps: docs/CLOUDFLARE-SETUP.md (in the repo root).
+name = "ie-payments"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# Secrets are NOT stored here. Add them in the Cloudflare dashboard (Settings > Variables and Secrets):
+#   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, LINK_SECRET
+
+[vars]
+SITE_ORIGIN = "https://immigranteconomist.com"
+OWNER_EMAIL = "awdahir@immigranteconomist.com"
+FROM_EMAIL = "orders@immigranteconomist.com"
+# Your calendar booking link (Google Calendar appointment page, Cal.com, Calendly). Sent to coaching clients after they pay.
+SCHEDULE_URL = ""
+# Extra sites allowed to call this Worker, comma separated (for testing). Leave empty for production.
+ALLOWED_ORIGINS = ""
+
+# Private storage for the book PDFs and the coaching booking records.
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "ie-books"
+
+# Cloudflare Email Service. Sending to buyers needs the Workers Paid plan and the domain onboarded for Email Sending.
+[[send_email]]
+name = "EMAIL"
+remote = true
+
+# Optional: serve the Worker at api.immigranteconomist.com instead of the workers.dev address.
+# Needs the domain's DNS on Cloudflare. Remove the leading # on the next 3 lines to switch it on.
+# [[routes]]
+# pattern = "api.immigranteconomist.com"
+# custom_domain = true

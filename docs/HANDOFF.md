@@ -119,3 +119,14 @@ Not done yet. It needs a GitHub token from the author. Use a fine-grained token 
 - Removed the Part I to IV detail under "Inside the book". The one-line intro, Built to be used, Who it is for and What it is not stay.
 - Coaching buttons now open `book-coaching.html` (questionnaire, then pay and schedule links). Setup and tracking: `docs/BOOKING-SETUP.md`. Tests: `qa/qa-booking.js`.
 - Free workbooks in `downloads/` replaced with the files supplied on Dec 7.
+
+## Stripe, Cloudflare Worker and thank-you page (v9)
+
+For KIMI and future edits. The owner asked for payment and delivery to happen together, in CAD, with Stripe.
+
+- `worker/` is a Cloudflare Worker (no dependencies). `worker/src/worker.js` holds the product catalogue and prices in cents (CAD); the browser never sends a price. Endpoints: `POST /api/checkout`, `POST /api/stripe-webhook` (signature checked), `GET /api/order`, `GET /download` (HMAC signed, 7 day links, PDFs streamed from private R2), `POST /api/question`, `GET /api/health`.
+- Deployment: Cloudflare Workers Builds from this repo, root directory `worker`, name `ie-payments`. Secrets (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `LINK_SECRET`) are set only in the Cloudflare dashboard. Steps for the owner: `docs/CLOUDFLARE-SETUP.md`.
+- Switch: `window.PAYMENTS_CONFIG.api` in `assets/store-config.js`. Empty = the site behaves exactly as before (Payhip, PayPal, email fallbacks). Filled = the five book/bundle buttons (`store.js`), the coaching questionnaire (`booking.js`, ends in Stripe Checkout) and the About question form (`question.js`) use the Worker. The audio bundle stays notify-me.
+- `thank-you.html` + `assets/thank-you.js`: Stripe's success page. Asks `/api/order`, shows download buttons (books) or the calendar link (coaching), polls while payment is pending. `noindex`.
+- Fine print on `modern-money.html` carries a `data-stripe-text` attribute; `store.js` swaps in the Stripe wording only when the Worker address is set.
+- Tests: `node worker/test/worker.test.mjs` (18, fake Stripe/R2/email), `qa/qa-payments.js` (24, fake Worker in the browser). Prices in `CATALOG` must match `modern-money.html`; the worker test pins them.

@@ -1,0 +1,10 @@
+{
+  "name": "ie-payments",
+  "private": true,
+  "type": "module",
+  "description": "Stripe checkout, expiring book downloads and email for immigranteconomist.com",
+  "scripts": {
+    "test": "node test/worker.test.mjs",
+    "deploy": "wrangler deploy"
+  }
+}

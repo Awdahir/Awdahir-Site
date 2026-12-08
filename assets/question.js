@@ -10,6 +10,7 @@
   const to = B.email || 'awdahir@immigranteconomist.com';
   const mk = (tag, props, ...kids) => { const n = document.createElement(tag); Object.assign(n, props || {}); kids.forEach((k) => n.append(k)); return n; };
   const https = (v) => { try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' ? u.href : null; } catch (e) { return null; } };
+  const api = (() => { try { const u = new URL(String((window.PAYMENTS_CONFIG || {}).api || '').trim()); return u.protocol === 'https:' ? u.origin : ''; } catch (e) { return ''; } })();
   let built = false;
 
   function build() {
@@ -18,13 +19,15 @@
     const em = mk('input', { name: 'email', type: 'email', required: true, maxLength: 200, autocomplete: 'email', id: 'ask-e' });
     const nm = mk('input', { name: 'name', maxLength: 120, autocomplete: 'name', id: 'ask-n' });
     const err = mk('p', { className: 'bk-error', role: 'alert', hidden: true });
+    const hp = mk('input', { name: 'website', tabIndex: -1, autocomplete: 'off', type: 'text' });   // hidden trap for bots
+    const trap = mk('div', {}, hp); trap.setAttribute('aria-hidden', 'true'); trap.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden';
     const go = mk('button', { type: 'submit', className: 'button' }, 'Send my question');
     const form = mk('form', { noValidate: true, className: 'ask-form' },
       mk('label', { className: 'bk-field', htmlFor: 'ask-q' }, 'Your question', q),
       mk('div', { className: 'bk-grid' },
         mk('label', { className: 'bk-field', htmlFor: 'ask-n' }, 'Your name (optional)', nm),
         mk('label', { className: 'bk-field', htmlFor: 'ask-e' }, 'Your email, so I can reply', em)),
-      err, go);
+      err, trap, go);
     box.append(mk('h2', { className: 'ask-title' }, 'Ask me a question'), form);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -33,11 +36,12 @@
       err.hidden = true;
       const d = { question: q.value.trim(), name: nm.value.trim(), email: em.value.trim(), kind: 'reader-question', submitted: new Date().toISOString() };
       const text = 'Reader question\n\n' + d.question + '\n\nFrom: ' + (d.name || 'not given') + ' <' + d.email + '>';
-      const endpoint = https(B.endpoint);
+      const endpoint = api ? api + '/api/question' : https(B.endpoint);
+      if (api) d.website = hp.value;
       if (endpoint) {
         go.disabled = true; go.textContent = 'Sending…';
         try {
-          if (B.transport === 'sheet') await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+          if (!api && B.transport === 'sheet') await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
           else { const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ _subject: 'Reader question from ' + (d.name || d.email), _replyto: d.email, message: text }, d)) }); if (!r.ok) throw new Error('HTTP ' + r.status); }
           box.textContent = ''; box.append(mk('h2', { className: 'ask-title' }, 'Thank you.'), mk('p', {}, 'Your question is with me. I read every one and reply by email.'));
           return;
