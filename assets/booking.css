@@ -26,6 +26,7 @@
 .bk-summary dl{margin:0;display:grid;grid-template-columns:8rem 1fr;gap:.3rem .8rem}.bk-summary dt{color:var(--muted,#667)}.bk-summary dd{margin:0}
 .bk-error{color:#9b1c1c;font-weight:600;margin:.5rem 0}
 .bk-nav{display:flex;gap:.75rem;margin-top:1rem}
+.bk-nav .button[hidden]{display:none}
 .bk-done{margin-top:1.5rem;padding:1.5rem;border:1px solid var(--line);border-radius:12px;background:#fff}
 .bk-done h2{margin-top:0}
 .bk-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}

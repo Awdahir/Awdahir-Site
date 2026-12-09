@@ -156,20 +156,20 @@ E.sensitivity=function(bars,lens,bands,opts){
 
 /* ---------- Mood Meter ---------- */
 const PILLARS=E.PILLARS=[
-  {key:'trend',  label:'Equity trend',        group:'Regime',            w:25, syms:['SPY'],         what:'SPY (2/3) and QQQ (1/3): price vs 200-day, 50-day vs 200-day'},
-  {key:'breadth',label:'Breadth',             group:'Regime',            w:10, syms:['RSP','SPY'],   what:'Equal-weight vs cap-weight (RSP/SPY) against its 100-day average'},
+  {key:'trend',  label:'Equity trend',        group:'Regime',            w:25, syms:['SPY'],         what:'SPY (2/3) and QQQ (1/3): price against the 200-day average, and the 50-day against the 200-day'},
+  {key:'breadth',label:'Breadth',             group:'Regime',            w:10, syms:['RSP','SPY'],   what:'Equal-weight against cap-weight stocks (RSP/SPY), compared with the ratio’s 100-day average'},
   {key:'momentum',label:'Momentum',           group:'Regime',            w:10, syms:['SPY'],         what:'SPY 63-day and 126-day returns'},
-  {key:'credit', label:'Credit appetite',     group:'Regime',            w:15, syms:['HYG','IEF'],   what:'HYG/IEF ratio: distance from 100-day and from 6-month high'},
-  {key:'vol',    label:'Volatility and fear', group:'Stress & risk appetite',w:20, syms:['VIX'],         what:'VIX level and VIX/VIX3M term structure (fallback: SPY 21-day realized vol)'},
-  {key:'btc',    label:'Crypto risk appetite',group:'Stress & risk appetite',w:10, syms:['BTC'],         what:'BTC price vs 200-day average'},
+  {key:'credit', label:'Credit appetite',     group:'Regime',            w:15, syms:['HYG','IEF'],   what:'The HYG/IEF ratio, measured from its 100-day average and its 6-month high'},
+  {key:'vol',    label:'Volatility and fear', group:'Stress & risk appetite',w:20, syms:['VIX'],         what:'The VIX level and the VIX/VIX3M ratio, with SPY’s 21-day realized volatility as the fallback'},
+  {key:'btc',    label:'Crypto risk appetite',group:'Stress & risk appetite',w:10, syms:['BTC'],         what:'BTC price against its 200-day average'},
 ];
 /* Mr. Market personas (Benjamin Graham's allegory: a moody business partner who quotes a price every day) */
 E.MOODS=[
-  {min:80,name:'Manic',tone:'warn',text:'Mr. Market is euphoric: trend and risk appetite are strong, while measured fear is low. Prices may be quoted richly; this is a time for discipline, not excitement.'},
-  {min:60,name:'Cheerful',tone:'good',text:'Mr. Market is in good spirits. Conditions support risk-taking, but optimism is already in the price.'},
-  {min:40,name:'Even-tempered',tone:'info',text:'Mr. Market is undecided. Signals are mixed, so context matters more than any single reading.'},
-  {min:20,name:'Gloomy',tone:'warn',text:'Mr. Market is downcast. Trend and credit are weak or volatility is elevated; risk is being priced in.'},
-  {min:-1,name:'Despondent',tone:'bad',text:'Mr. Market is depressive: stress dominates. Prices may be quoted cheaply, but the regime is hostile and falling knives are real.'}
+  {min:80,name:'Manic',tone:'warn',text:'Mr. Market is euphoric: trend and risk appetite are strong, measured fear is low, and he may be quoting rich prices, so this is a time to stay disciplined.'},
+  {min:60,name:'Cheerful',tone:'good',text:'Mr. Market is in good spirits and conditions support taking risk, though the optimism is already in the price.'},
+  {min:40,name:'Even-tempered',tone:'info',text:'Mr. Market is undecided and the signals are mixed, so the context matters more than any single reading.'},
+  {min:20,name:'Gloomy',tone:'warn',text:'Mr. Market is downcast: the trend and credit are weak or volatility is high, and the market is pricing that risk in.'},
+  {min:-1,name:'Despondent',tone:'bad',text:'Mr. Market is despondent and stress dominates: he may be quoting cheap prices, but conditions are hostile and prices can keep falling.'}
 ];
 E.moodBand=s=>E.MOODS.find(b=>s>=b.min);
 /* forward-fill a series onto base dates (max gap in calendar days) */
@@ -217,17 +217,17 @@ E.mood={
       rows.push({...p,res:r,rawW:w,stale,asOf,used});if(used){tw+=w;acc+=w*r.score;}
     }
     const spyStale=isLast&&P.fresh.SPY&&P.fresh.SPY.bdaysOld>lim;
-    if(tw===0||spyStale)return{suppressed:true,reason:spyStale?'The SPY price data is more than '+lim+' business days old, so the meter is suppressed instead of showing a stale reading.':'No signals have data.',rows,date:P.dates[i]};
+    if(tw===0||spyStale)return{suppressed:true,reason:spyStale?'The SPY price data is more than '+lim+' business days old, so the meter shows no reading instead of a stale one.':'None of the signals has data.',rows,date:P.dates[i]};
     rows.forEach(r=>{r.eff=r.used?r.rawW/tw*100:0;});
     const out={suppressed:false,score:acc/tw,rows,date:P.dates[i],groups:{},flags:[]};
     for(const g of['Regime','Stress & risk appetite']){let gw=0,ga=0;rows.forEach(r=>{if(r.group===g&&r.used){gw+=r.rawW;ga+=r.rawW*r.res.score;}});out.groups[g]=gw?ga/gw:null;}
     const sc=k=>{const r=rows.find(x=>x.key===k);return r&&r.used?r.res.score:null;};
     const t=sc('trend'),b=sc('breadth'),c=sc('credit'),v=sc('vol');
-    if(t!==null&&t>=65&&b!==null&&b<=35)out.flags.push('Narrow leadership: trend is strong but breadth is weak.');
+    if(t!==null&&t>=65&&b!==null&&b<=35)out.flags.push('Narrow leadership: the trend is strong and breadth is weak.');
     if(t!==null&&t>=65&&c!==null&&c<=35)out.flags.push('Credit divergence: equities are strong while credit appetite is weak.');
-    if(t!==null&&t<=35&&v!==null&&v>=65)out.flags.push('Calm but falling: trend is weak while volatility stays low.');
+    if(t!==null&&t<=35&&v!==null&&v>=65)out.flags.push('Calm but falling: the trend is weak while volatility stays low.');
     const used=rows.filter(r=>r.used).map(r=>r.res.score);
-    if(used.length>=3){const m=used.reduce((x,y)=>x+y,0)/used.length;const sd=Math.sqrt(used.reduce((x,y)=>x+(y-m)*(y-m),0)/used.length);if(sd>=28)out.flags.push('Signals disagree: inputs range widely, so treat the headline score with extra caution.');}
+    if(used.length>=3){const m=used.reduce((x,y)=>x+y,0)/used.length;const sd=Math.sqrt(used.reduce((x,y)=>x+(y-m)*(y-m),0)/used.length);if(sd>=28)out.flags.push('Signals disagree: the inputs are far apart, so read the headline score with care.');}
     const stale=rows.filter(r=>r.stale&&r.rawW>0);if(stale.length)out.flags.push('Excluded for stale data: '+stale.map(r=>r.label).join(', ')+'.');
     out.coverage=`${rows.filter(r=>r.used).length} of ${rows.filter(r=>r.rawW>0).length}`;
     return out;

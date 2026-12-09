@@ -1,0 +1,72 @@
+name: Refresh AMI data
+
+# Awdahir Market Intelligence reads static files from data/ami/. This job rebuilds them
+# once a day from complete UTC daily candles (Coinbase Exchange, gaps filled from Bitstamp).
+# No server is involved: the page recomputes the ribbon in the browser from these files.
+
+on:
+  schedule:
+    - cron: '7 0 * * *'     # just after the UTC close
+    - cron: '17 3 * * *'    # catch-up in case the first run was late or failed
+  workflow_dispatch:         # manual run from the Actions tab
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ami-update.mjs'
+      - 'assets/market-suite/ami-engine.js'
+      - 'research-pipeline/tests/test_ami_*'
+      - '.github/workflows/refresh-ami.yml'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: data-commits
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run tests
+        run: |
+          node research-pipeline/tests/test_ami_engine.js
+          node research-pipeline/tests/test_ami_update.mjs
+
+      - name: Refresh AMI data
+        run: node scripts/ami-update.mjs
+
+      - name: Commit changed data files
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ami/
+          if git diff --cached --quiet; then
+            echo "No AMI data changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Refresh AMI data [bot]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # A push made with the workflow token may not start a Pages build on its own.
+      # Asking for one is harmless if a build is already queued, and the step never fails the job.
+      - name: Ask GitHub Pages to rebuild
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"

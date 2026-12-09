@@ -95,7 +95,7 @@
   function backtest(rows, options = {}) {
     const rawCost = Number(options.costBps ?? 10), rawCash = Number(options.cashAnnual ?? 0);
     const periods = Number(options.periodsPerYear ?? 252);
-    if (![rawCost, rawCash, periods].every(Number.isFinite) || rawCost < 0 || rawCost > 1000 || rawCash <= -1 || rawCash > 1 || periods <= 0) throw new Error('Enter finite backtest assumptions within the published ranges.');
+    if (![rawCost, rawCash, periods].every(Number.isFinite) || rawCost < 0 || rawCost > 1000 || rawCash <= -1 || rawCash > 1 || periods <= 0) throw new Error('Enter numbers within the published ranges for the backtest assumptions.');
     const cost = rawCost / 10000;
     const cashAnnual = rawCash;
     const signals = awdahirSignals(rows);
@@ -134,7 +134,7 @@
   function investment({ initial = 10000, monthly = 500, annualReturn = 0.07, years = 20, inflation = 0.025, contributionGrowth = 0 }) {
     initial = Number(initial); monthly = Number(monthly); annualReturn = Number(annualReturn); years = Number(years); inflation = Number(inflation); contributionGrowth = Number(contributionGrowth);
     if (![initial, monthly, annualReturn, years, inflation, contributionGrowth].every(Number.isFinite)) throw new Error('Enter valid numeric assumptions.');
-    if (initial < 0 || monthly < 0 || years < 1 || years > 60 || annualReturn <= -1 || inflation <= -1 || contributionGrowth <= -1) throw new Error('Use non-negative deposits, 1–60 years, and rates above −100%.');
+    if (initial < 0 || monthly < 0 || years < 1 || years > 60 || annualReturn <= -1 || inflation <= -1 || contributionGrowth <= -1) throw new Error('Use deposits of zero or more, 1 to 60 years and rates above −100%.');
     const monthlyRate = (1 + annualReturn) ** (1 / 12) - 1;
     let balance = initial, deposited = initial, annual = [];
     for (let year = 1; year <= years; year++) {

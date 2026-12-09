@@ -30,7 +30,7 @@
       note.className = 'st-err';
       note.setAttribute('data-for', id);
       note.setAttribute('role', 'alert');
-      note.textContent = 'Checkout could not open just now. Try again in a moment, or email ' + contact + ' and I will sort it out.';
+      note.textContent = 'Checkout did not open. Try again in a moment, or email ' + contact + ' and I will sort it out.';
       el.insertAdjacentElement('afterend', note);
     }
   }

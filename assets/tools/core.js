@@ -10,7 +10,7 @@
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
 
   function showError(container, error) {
-    container.innerHTML = `<div class="tool-error" role="alert"><strong>Calculation unavailable.</strong><p>${escapeHtml(error.message || error)}</p><p>Review the highlighted assumptions. No result has been substituted.</p></div>`;
+    container.innerHTML = `<div class="tool-error" role="alert"><strong>Calculation unavailable.</strong><p>${escapeHtml(error.message || error)}</p><p>Check the highlighted assumptions. No substitute result is shown.</p></div>`;
   }
 
   function downloadFile(filename, content, type = 'text/csv;charset=utf-8') {
@@ -111,7 +111,7 @@
   }
 
   function requireData() {
-    if (!window.IE_MARKET_DATA?.assets || !window.IE_ENGINES) throw new Error('The dated data snapshot or calculation engine did not load. The methodology remains readable; no values have been generated.');
+    if (!window.IE_MARKET_DATA?.assets || !window.IE_ENGINES) throw new Error('The dated data snapshot or the calculation script did not load. The method on this page is still readable, and no values have been generated.');
     return window.IE_MARKET_DATA;
   }
 

@@ -14,15 +14,15 @@ function gauge(){
 }
 
 IE.register({
-  id:'mood',group:'markets',nav:'Mr. Market Mood Meter',navSub:'Price-based regime, 0–100',kicker:'Markets · Regime',
-  title:'Mr. Market Mood Meter',question:'What does the price-based market regime show, which inputs are driving it, and where would separate sentiment gauges fit?',needsData:true,
+  id:'mood',group:'markets',nav:'Mr. Market Mood Meter',navSub:'Mood score from 0 to 100',kicker:'Markets · Mood',
+  title:'Mr. Market Mood Meter',question:'What do market prices say about the mood right now, which inputs are driving it, and how do the separate sentiment gauges fit beside it?',needsData:true,
   render(root){
     const D=IE.data,P=E.mood.build();
-    if(!P||P.n<260){root.appendChild(ui.empty('Not enough market history','The meter needs about a year of SPY history (260 daily bars) to compute its trend inputs.'));return;}
+    if(!P||P.n<260){root.appendChild(ui.empty('Not enough market history','The meter needs about a year of SPY history (260 daily bars) to work out its trend inputs.'));return;}
     const W={};E.PILLARS.forEach(p=>W[p.key]=p.w);
     const n=P.n,last=n-1;
     const els={};
-    root.appendChild(h('div',{class:'row',style:{marginBottom:'12px'}},ui.dataBadge(['SPY','VIX','HYG','BTC'].filter(D.has)),h('span',{class:'faint',style:{fontSize:'12.5px'}},'Context for decisions — never a buy or sell instruction.')));
+    root.appendChild(h('div',{class:'row',style:{marginBottom:'12px'}},ui.dataBadge(['SPY','VIX','HYG','BTC'].filter(D.has)),h('span',{class:'faint',style:{fontSize:'12.5px'}},'This is background for your decisions and never a buy or sell instruction.')));
     const supBox=h('div');root.appendChild(supBox);
 
     /* hero */
@@ -42,11 +42,11 @@ IE.register({
       tb.appendChild(h('tr',null,h('td',null,h('div',{style:{fontWeight:600}},p.label),h('div',{class:'faint',style:{fontSize:'11.5px'}},p.what)),h('td',null,raw,dt,st),h('td',{style:{minWidth:'96px'}},sc,tr),h('td',null,sp),h('td',{style:{minWidth:'120px'}},sl,ew)));
       els.rows[p.key]={sc,bar:tr.firstChild,raw,dt,st,ew,sp};
     });
-    const table=h('div',{class:'scroll-x'},h('table',{class:'tbl'},h('thead',null,h('tr',null,['Signal','Reading and data date','Score (0–100)','12-month trend','Weight'].map(t=>h('th',null,t)))),tb));
-    const comp=ui.card('What is driving it','Higher score = stronger, calmer, more optimistic. Each input has its own date. Drag a weight to see how sensitive the meter is.',table,
+    const table=h('div',{class:'scroll-x'},h('table',{class:'tbl'},h('thead',null,h('tr',null,['Signal','Reading and data date','Score (0 to 100)','12-month trend','Weight'].map(t=>h('th',null,t)))),tb));
+    const comp=ui.card('What is driving it','A higher score means a stronger trend, less fear and more optimism. Each input has its own date, and you can drag a weight to test the meter.',table,
       h('div',{class:'row',style:{marginTop:'10px'}},h('button',{class:'btn small',onclick:()=>{E.PILLARS.forEach(p=>{W[p.key]=p.w;els.rows[p.key].ew.previousSibling.value=p.w;});update();}},'Reset to published weights'),
         h('button',{class:'btn small',onclick:exportCsv},'Export readings (CSV)')));
-    root.appendChild(h('div',{class:'grid g-main'},hero,h('div',null,els.barsCard=ui.card('Component scores','Weighted contribution is shown in the label.',els.barsHost=h('div',{class:'chart'})))));
+    root.appendChild(h('div',{class:'grid g-main'},hero,h('div',null,els.barsCard=ui.card('Component scores','The percentage in each label is that input’s effective weight.',els.barsHost=h('div',{class:'chart'})))));
     root.appendChild(comp);
     els.histHost=h('div',{class:'chart'});els.cmp=h('p',{style:{marginTop:'10px'}});
     root.appendChild(ui.card('The meter over the last 12 months',null,els.histHost,ui.legend([{color:'brass',label:'Six-input price regime'},{color:'ink2',label:'Original five-factor formula',dash:true}]),els.cmp));
@@ -54,18 +54,18 @@ IE.register({
     const sentiment=D.has('SENT')?D.get('SENT'):null;
     const sentimentDate=sentiment?sentiment.dates[sentiment.dates.length-1]:null;
     const sentimentValue=sentiment?sentiment.c[sentiment.c.length-1]:null;
-    const alternativePanel=ui.card('Alternative.me Crypto Fear & Greed','Separate crypto sentiment · never averaged into the headline',
+    const alternativePanel=ui.card('Alternative.me Crypto Fear & Greed','Crypto sentiment from a separate source, never averaged into the headline',
       sentiment?h('div',null,h('div',{style:{font:'600 42px/1 var(--serif)',margin:'4px 0 8px'}},F.num(sentimentValue,0)+' / 100'),ui.dataBadge(['SENT'])):ui.badge('Data unavailable','warn'),
-      h('p',{class:'muted'},sentiment?'A separately sourced daily crypto-sentiment reading. It does not change Mr. Market’s six price-based inputs.':'No value is estimated or backfilled when this series is unavailable.'),
+      h('p',{class:'muted'},sentiment?'A daily crypto-sentiment reading from a separate source. It does not change the six price-based inputs behind Mr. Market.':'When this series is unavailable, no value is estimated or filled in.'),
       h('a',{href:'https://alternative.me/crypto/fear-and-greed-index/',target:'_blank',rel:'noopener noreferrer',style:{fontSize:'12.5px'}},'Crypto Fear & Greed Index by alternative.me ↗'));
     alternativePanel.style.gridColumn='1/-1';
     /* Outside sentiment cards: CoinMarketCap (crypto) and SentiSense (stocks). Read from data/sentiment.json, written by the update-sentiment workflow. */
     const cmcBody=h('div',null,ui.badge('Loading…','info'));
     const ssBody=h('div',null,ui.badge('Loading…','info'));
-    const cmcCard=ui.card('CoinMarketCap Crypto Fear & Greed','Separate crypto sentiment · never averaged into the headline',cmcBody);
-    const ssCard=ui.card('SentiSense · SPY news and social sentiment','Separate stock sentiment · never averaged into the headline',ssBody);
+    const cmcCard=ui.card('CoinMarketCap Crypto Fear & Greed','Crypto sentiment from a separate source, never averaged into the headline',cmcBody);
+    const ssCard=ui.card('SentiSense · SPY news and social sentiment','Stock sentiment from a separate source, never averaged into the headline',ssBody);
     root.appendChild(h('section',{class:'sentiment-connections','aria-labelledby':'sentiment-title'},
-      h('div',{class:'sentiment-heading'},h('p',{class:'kicker'},'Separate evidence · not in the headline'),h('h3',{id:'sentiment-title'},'Stock and crypto sentiment'),h('p',null,'Each provider appears under its own name with its own observation date. None of them is averaged into the score, and a missing reading is never estimated.')),
+      h('div',{class:'sentiment-heading'},h('p',{class:'kicker'},'Kept apart from the headline score'),h('h3',{id:'sentiment-title'},'Stock and crypto sentiment'),h('p',null,'Each provider is shown under its own name with its own observation date. None of them is averaged into the score, and a missing reading is left blank instead of estimated.')),
       h('div',{class:'grid g2'},alternativePanel,cmcCard,ssCard)));
     const fillCard=(body,o)=>{
       body.innerHTML='';
@@ -85,12 +85,12 @@ IE.register({
     }).catch(()=>{fillCard(cmcBody,null);fillCard(ssBody,null);});
 
     root.appendChild(ui.method('Method: how the score is built',`
-      <p><b>Six price-based inputs, two groups.</b> <i>Regime</i> (equity trend 25, breadth 10, momentum 10, credit appetite 15 raw points) and <i>Stress &amp; risk appetite</i> (volatility 20, crypto risk appetite 10). The 90 raw points are normalised to a 0–100 headline. Each input becomes a 0–100 score by a fixed, disclosed linear scale (for example, SPY 10% below its 200-day scores 0 and 10% above scores 100). The headline is the weighted average of inputs that have fresh data.</p>
-      <p><b>Mr. Market.</b> Benjamin Graham’s allegory: an imaginary business partner who quotes a price every day and swings between euphoria and despair. The five moods are just labels for 20-point bands of the score. A high score means trend, credit, risk appetite and calm are strong, which is when optimism may already be priced in; a low score means stress dominates, which is when pessimism may be priced in.</p>
-      <p><b>Sentiment stays separate.</b> Alternative.me, CoinMarketCap and SentiSense are never averaged into this score. Each panel is a separately named and dated series, refreshed about every six hours, and shows nothing when its provider returns nothing.</p>
-      <p><b>Stale data is suppressed.</b> If an input is more than ${IE.config.staleBusinessDays} business days old it is excluded and flagged; if SPY itself is stale the whole meter is hidden. A missing input is dropped and the remaining weights are rescaled.</p>
-      <p><b>What changed from the original five.</b> The original used SPY, QQQ and BTC 200-day trends plus 63-day momentum and realized volatility, so about 80% of its weight was directional trend or momentum. QQQ is now folded into the equity trend, volatility uses VIX and its term structure, and breadth and credit were added. External sentiment is not blended into the headline.</p>
-      <p><b>Limits.</b> Weights are reasoned, not fitted to history. Thresholds are conventions. The meter describes conditions; it does not predict returns and is not advice.</p>`));
+      <p><b>Six price-based inputs, two groups.</b> <i>Regime</i> holds equity trend (25 raw points), breadth (10), momentum (10) and credit appetite (15), and <i>Stress &amp; risk appetite</i> holds volatility (20) and crypto risk appetite (10). The 90 raw points are scaled to a headline from 0 to 100, and each input becomes a score from 0 to 100 on a fixed linear scale. For example, SPY 10% below its 200-day average scores 0 and 10% above scores 100. The headline is the weighted average of the inputs that have fresh data.</p>
+      <p><b>Mr. Market.</b> He comes from Benjamin Graham, who described an imaginary business partner who quotes you a price every day and swings between euphoria and despair. The five moods are labels for 20-point bands of the score. A high score means trend, credit, risk appetite and calm are strong, so optimism may already be in the price. A low score means stress dominates, so pessimism may already be in the price.</p>
+      <p><b>Sentiment stays separate.</b> Alternative.me, CoinMarketCap and SentiSense never feed into this score. Each panel is its own dated series, refreshed about every six hours, and it stays empty when its provider returns nothing.</p>
+      <p><b>Old data is left out.</b> An input more than ${IE.config.staleBusinessDays} business days old is excluded and flagged, and if SPY itself is that old the whole meter is hidden. A missing input is dropped and the remaining weights are rescaled.</p>
+      <p><b>What changed from the original five.</b> The original formula used the 200-day trends of SPY, QQQ and BTC plus 63-day momentum and realized volatility, so about 80% of its weight was on directional trend or momentum. QQQ now sits inside the equity trend, volatility now uses the VIX and its term structure, and breadth and credit are new. Outside sentiment is not blended into the headline.</p>
+      <p><b>Limits.</b> The weights were set by reasoning and never fitted to history, and the thresholds are conventions. The meter describes conditions today. It does not predict returns, and it is not advice.</p>`));
     root.appendChild(ui.disclaimer());
 
     function exportCsv(){
@@ -108,7 +108,7 @@ IE.register({
         e.ew.textContent=x.used?x.eff.toFixed(0)+'% effective':'–';
         const spark=[];for(let i=Math.max(200,last-251);i<=last;i+=3){const q=E.mood.pillar(x.key,P,i);spark.push(q?q.score:NaN);}IE.charts.spark(e.sp,{values:spark,color:'brass',width:96,height:28});});
       if(!r||r.suppressed){
-        needle().style.transform='rotate(-90deg)';els.score.textContent='—';els.mood.textContent='Reading suppressed';els.mood.style.color='var(--bad)';els.text.textContent=r?r.reason:'';els.chg.textContent='';els.groups.innerHTML='';els.flags.innerHTML='';
+        needle().style.transform='rotate(-90deg)';els.score.textContent='—';els.mood.textContent='No reading shown';els.mood.style.color='var(--bad)';els.text.textContent=r?r.reason:'';els.chg.textContent='';els.groups.innerHTML='';els.flags.innerHTML='';
         supBox.appendChild(ui.callout({tone:'bad',title:'No headline reading',text:r?r.reason:'Not enough data.'}));
         els.barsHost.innerHTML='';els.histHost.innerHTML='';els.cmp.textContent='';return;
       }
@@ -134,7 +134,7 @@ IE.register({
         bands:[{from:0,to:20,color:'bad',opacity:.08,label:'Despondent'},{from:20,to:40,color:'s2',opacity:.07,label:'Gloomy'},{from:40,to:60,color:'info',opacity:.06,label:'Even'},{from:60,to:80,color:'good',opacity:.07,label:'Cheerful'},{from:80,to:100,color:'s7',opacity:.08,label:'Manic'}],
         series:[{name:'Rebuilt meter',short:'Rebuilt',values:reb,color:'brass',width:2.4,fmt:v=>v.toFixed(0)}].concat(hasO?[{name:'Original formula',short:'Original',values:org,color:'ink2',width:1.6,dash:'5 4',fmt:v=>v.toFixed(0)}]:[])});
       const a=reb[reb.length-1],o=org[org.length-1];
-      els.cmp.innerHTML=hasO&&Number.isFinite(a)&&Number.isFinite(o)?`Using the dated observations through ${F.date(P.dates[last])}, the six-input meter reads <b>${a.toFixed(0)}</b> and the original five-factor formula reads <b>${o.toFixed(0)}</b>. ${Math.abs(a-o)>=12?'The gap comes from inputs the original never looked at (credit, breadth and VIX).':'They agree here, which is common when trend dominates both.'}`:'';
+      els.cmp.innerHTML=hasO&&Number.isFinite(a)&&Number.isFinite(o)?`Using the dated observations through ${F.date(P.dates[last])}, the six-input meter reads <b>${a.toFixed(0)}</b> and the original five-factor formula reads <b>${o.toFixed(0)}</b>. ${Math.abs(a-o)>=12?'The gap comes from inputs the original never looked at (credit, breadth and the VIX).':'The two agree here, which happens when trend dominates both.'}`:'';
     }
     update();
   }

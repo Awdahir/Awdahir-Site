@@ -1,0 +1,5 @@
+{
+  "note": "Write a plain statement in 'positions' of what the author holds in Bitcoin and Ether, and set 'asOf' to the date it was true (YYYY-MM-DD). While 'positions' is empty, the page says that no statement has been published.",
+  "positions": "",
+  "asOf": null
+}

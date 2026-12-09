@@ -13,9 +13,11 @@
 .market-suite-page{background:var(--bg);color:var(--ink);background-image:none;font-size:16px}
 .market-suite-page .site-header .brand{color:var(--p-white)}
 .market-suite-page .site-header .brand>span:last-child{font-family:var(--sans);font-size:1rem;letter-spacing:-.02em;text-transform:none;color:var(--p-white)}
+.market-suite-page .site-header .brand>span.brand-mark{display:grid;font-family:var(--serif);font-size:20px;letter-spacing:normal;text-transform:none;color:var(--gold)}
 .market-suite-page .research-nav a{min-height:44px}
 .suite-heading{max-width:1320px;margin:auto;padding:3.4rem 2rem 1.6rem;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:3rem;align-items:end}
 .suite-heading h1{font:400 clamp(2.7rem,5vw,4.8rem)/.98 var(--serif);letter-spacing:-.035em;margin:.35rem 0 1rem;max-width:13ch}
+.suite-heading h1{max-width:20ch;font-size:clamp(2.5rem,4.4vw,4.2rem);text-wrap:balance}
 .suite-heading h1 em{color:var(--brass);font-weight:400}
 .suite-heading .suite-deck{max-width:64ch;color:var(--ink2);font-size:1.06rem;margin:0}
 .suite-review-card{border-top:2px solid var(--brass);padding-top:1rem;color:var(--ink2);font-size:.9rem}

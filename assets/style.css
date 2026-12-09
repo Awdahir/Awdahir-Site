@@ -253,3 +253,8 @@
 .prose a.button{text-decoration:none}
 .figure figcaption a{color:#f2cf77;text-decoration-color:rgba(242,207,119,.55)}
 .section.navy .lead{color:#e4eaf0}
+
+/* Plain, descriptive page headings are longer than the old slogans, so give them room. */
+.hero.compact h1{max-width:18ch;font-size:clamp(2.6rem,4.4vw,4.8rem);text-wrap:balance}
+.bands-heading h1{max-width:18ch;font-size:clamp(2.5rem,4.4vw,4.6rem);text-wrap:balance}
+@media(max-width:800px){.hero.compact h1{font-size:clamp(2.4rem,9vw,3.4rem)}.bands-heading h1{font-size:clamp(2.4rem,9vw,3.6rem)}}

@@ -226,10 +226,10 @@ async function fulfil(env, base, session) {
     if (buyer) {
       const cal = cfg.schedule;
       await trySend(env, { kind: 'buyer', to: buyer, replyTo: cfg.owner, subject: tag + 'Your coaching session is paid. Next step: pick a time',
-        html: wrap('<p>Thank you' + (booking.name ? ', ' + esc(booking.name.split(' ')[0]) : '') + '. I received your payment of ' + esc(amount) + ' for the ' + esc(product.label) + ' session, and I have your answers.</p>' +
+        html: wrap('<p>Thank you' + (booking.name ? ', ' + esc(booking.name.split(' ')[0]) : '') + '. I received your payment of ' + esc(amount) + ' for ' + esc(product.label) + ' of coaching, and I have your answers.</p>' +
           (cal ? '<p>Pick a time that suits you:</p>' + btn(cal, 'Pick a time') : '<p>I will email you a few times to choose from within one business day.</p>') +
           '<p>Reply to this email if you want to add anything before we meet.</p><p>Abdizalaam Awdahir</p>'),
-        text: 'Thank you. I received your payment of ' + amount + ' for the ' + product.label + ' session, and I have your answers.\n\n' +
+        text: 'Thank you. I received your payment of ' + amount + ' for ' + product.label + ' of coaching, and I have your answers.\n\n' +
           (cal ? 'Pick a time: ' + cal : 'I will email you a few times to choose from within one business day.') + '\n\nReply to this email if you want to add anything before we meet.\n\nAbdizalaam Awdahir' }, errors);
     }
   } else {

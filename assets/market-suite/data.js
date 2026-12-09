@@ -38,11 +38,11 @@ D.weekly=s=>resample(s,monday);
 D.monthly=s=>resample(s,d=>d.slice(0,7));
 
 function validate(j){
-  if(!j||typeof j!=='object'||!j.series||typeof j.series!=='object')throw new Error('The market-data file has no series object.');
-  if(j.mode==='demo'||j.synthetic===true)throw new Error('Synthetic data is not permitted in the public market workspace.');
+  if(!j||typeof j!=='object'||!j.series||typeof j.series!=='object')throw new Error('The market-data file has no price series in it.');
+  if(j.mode==='demo'||j.synthetic===true)throw new Error('The public market workspace does not accept synthetic data.');
   const out={};
   for(const k of Object.keys(j.series)){const s=j.series[k];
-    if(!s||!Array.isArray(s.dates)||!Array.isArray(s.c)||!s.dates.length||s.dates.length!==s.c.length)throw new Error('Series '+k+' is malformed: dates and closes must be non-empty equal-length arrays.');
+    if(!s||!Array.isArray(s.dates)||!Array.isArray(s.c)||!s.dates.length||s.dates.length!==s.c.length)throw new Error('Series '+k+' is malformed: dates and closes must be non-empty lists of equal length.');
     let previous='';
     for(let i=0;i<s.dates.length;i++){
       if(!/^\d{4}-\d{2}-\d{2}$/.test(s.dates[i])||s.dates[i]<=previous)throw new Error('Series '+k+' has duplicate, invalid, or out-of-order dates.');
@@ -57,7 +57,7 @@ function validate(j){
 }
 D.ready=(async function(){
   try{
-    if(!IE.config.dataUrl)throw new Error('No production market-data URL is configured.');
+    if(!IE.config.dataUrl)throw new Error('No market-data URL is set.');
     const res=await fetch(IE.config.dataUrl,{cache:'no-store',credentials:'omit'});
     if(!res.ok)throw new Error('Market data could not be loaded (HTTP '+res.status+').');
     const j=await res.json();S=validate(j);D.generatedAt=j.generatedAt||null;D.sources=Array.isArray(j.sources)?j.sources:[];

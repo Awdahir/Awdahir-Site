@@ -9,10 +9,10 @@
   let chart = null, currentPoints = [], currentValues = null;
 
   function validateData(data) {
-    if (!data?.meta || !data?.assets || data.synthetic === true) throw new Error('The dated Bands data file is missing or invalid. No substitute values have been drawn.');
+    if (!data?.meta || !data?.assets || data.synthetic === true) throw new Error('The dated Bands data file is missing or invalid, so no substitute values are shown.');
     for (const symbol of ['BTC-USD', 'QQQ']) {
       const asset = data.assets[symbol];
-      if (!asset || !Array.isArray(asset.rows) || asset.rows.length < 30 || !asset.anchor || !asset.source || !asset.sourceUrl) throw new Error(`The ${symbol} history is incomplete. No substitute values have been drawn.`);
+      if (!asset || !Array.isArray(asset.rows) || asset.rows.length < 30 || !asset.anchor || !asset.source || !asset.sourceUrl) throw new Error(`The ${symbol} history is incomplete, so no substitute values are shown.`);
       let previous = '';
       asset.rows.forEach(row => {
         if (!Array.isArray(row) || row.length !== 2 || !/^\d{4}-\d{2}-\d{2}$/.test(row[0]) || row[0] <= previous || !Number.isFinite(row[1]) || row[1] <= 0) throw new Error(`The ${symbol} history contains invalid or out-of-order observations.`);
@@ -24,7 +24,7 @@
 
   async function loadData() {
     const response = await fetch('data/bands.json', { cache: 'no-store', credentials: 'omit' });
-    if (!response.ok) throw new Error(`Bands data could not be loaded (HTTP ${response.status}). No substitute values have been drawn.`);
+    if (!response.ok) throw new Error(`Bands data could not be loaded (HTTP ${response.status}), so no substitute values are shown.`);
     return validateData(await response.json());
   }
 
@@ -32,7 +32,7 @@
     const host = T.$('#bands-data-status');
     const btc = D.assets['BTC-USD'].rows.at(-1), qqq = D.assets.QQQ.rows.at(-1);
     const generated = D.meta.generatedAt || D.meta.retrieved || 'date unavailable';
-    host.innerHTML = `<div><strong>Dated daily observations</strong><span>Bitcoin chart through ${T.escapeHtml(T.date(btc[0]))} · QQQ chart through ${T.escapeHtml(T.date(qqq[0]))}</span><span>Data file generated ${T.escapeHtml(generated)}</span></div><p>Equity observations are daily closes. Bitcoin’s separately labelled current spot does not enter the historical bands, ratios, exports, or backtests.</p>`;
+    host.innerHTML = `<div><strong>Dated daily observations</strong><span>Bitcoin chart through ${T.escapeHtml(T.date(btc[0]))} · QQQ chart through ${T.escapeHtml(T.date(qqq[0]))}</span><span>Data file generated ${T.escapeHtml(generated)}</span></div><p>Equity observations are daily closes. Bitcoin’s current spot price is labelled separately and never enters the historical bands, ratios, exports or backtests.</p>`;
     const snapshot = T.$('.bands-snapshot');
     snapshot.innerHTML = `<strong>Scheduled data refresh</strong><span>Bitcoin daily history · ${T.escapeHtml(T.date(btc[0]))}</span><span>QQQ daily close · ${T.escapeHtml(T.date(qqq[0]))}</span>`;
   }
@@ -48,15 +48,15 @@
       const price = Number(stats.market_price_usd), stamp = Number(stats.timestamp);
       if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(stamp) || stamp <= 0) throw new Error('Invalid spot response');
       const retrieved = new Date(stamp);
-      host.innerHTML = `<span class="bands-kicker">Bitcoin / Current spot</span><strong>${money(price)}</strong><p>Blockchain.com market price · provider timestamp ${T.escapeHtml(retrieved.toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short' }))}</p><small>Current spot, not a completed daily close. Kept outside all band calculations and exports.</small>`;
+      host.innerHTML = `<span class="bands-kicker">Bitcoin / Current spot</span><strong>${money(price)}</strong><p>Blockchain.com market price · provider timestamp ${T.escapeHtml(retrieved.toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short' }))}</p><small>This is the current spot price, not a completed daily close, and it stays outside every band calculation and export.</small>`;
     } catch (error) {
-      host.innerHTML = '<span class="bands-kicker">Bitcoin / Current spot</span><strong>Spot unavailable</strong><p>The current-price request failed. The dated historical chart remains unchanged; no substitute spot price is shown.</p>';
+      host.innerHTML = '<span class="bands-kicker">Bitcoin / Current spot</span><strong>Spot unavailable</strong><p>The current-price request failed. The dated historical chart is unchanged, and no substitute spot price is shown.</p>';
     } finally { host.removeAttribute('aria-busy'); }
   }
 
   async function start() {
   try {
-    if (!B || !X) throw new Error('The band calculation components did not load. No substitute values have been drawn.');
+    if (!B || !X) throw new Error('The band calculation scripts did not load, so no substitute values are shown.');
     D = await loadData();
     renderDataStatus();
     refreshBitcoinSpot();
@@ -149,17 +149,17 @@
 
       const first = asset.rows[0], last = asset.rows[asset.rows.length - 1];
       const retrieved = D.meta.generatedAt || D.meta.retrieved || 'Unavailable';
-      T.$('#bands-source').innerHTML = `<p class="bands-kicker">Source / Coverage</p><h2>Actual provider, actual dates.</h2><dl><div><dt>Provider</dt><dd><a href="${asset.sourceUrl}" target="_blank" rel="noopener noreferrer">${T.escapeHtml(asset.source)}</a></dd></div><div><dt>Positive-price coverage</dt><dd>${T.date(first[0])} → ${T.date(last[0])}</dd></div><div><dt>Day-count anchor</dt><dd>${T.date(asset.anchor)}</dd></div><div><dt>Data file generated</dt><dd>${T.escapeHtml(retrieved)}</dd></div></dl><p>${T.escapeHtml(asset.sourceNote)}</p><p>Scheduled refresh writes a new dated JSON snapshot. This page requests that snapshot without a browser API key. Provider attribution is shown for transparency; it is not a claim that attribution alone grants redistribution rights.</p>`;
+      T.$('#bands-source').innerHTML = `<p class="bands-kicker">Source / Coverage</p><h2>Where the data comes from</h2><dl><div><dt>Provider</dt><dd><a href="${asset.sourceUrl}" target="_blank" rel="noopener noreferrer">${T.escapeHtml(asset.source)}</a></dd></div><div><dt>Positive-price coverage</dt><dd>${T.date(first[0])} to ${T.date(last[0])}</dd></div><div><dt>Day-count anchor</dt><dd>${T.date(asset.anchor)}</dd></div><div><dt>Data file generated</dt><dd>${T.escapeHtml(retrieved)}</dd></div></dl><p>${T.escapeHtml(asset.sourceNote)}</p><p>A scheduled refresh writes a new dated JSON snapshot, and this page requests that snapshot without a browser API key. The provider is credited here, and a credit alone does not give anyone the right to redistribute the data.</p>`;
 
       let reading;
       if (values.metric === 'price') {
-        reading = `<p class="bands-kicker">Reading the plot</p><h2>Position, not a command.</h2><p>The upper and lower lines expand or contract with the 20-week average and the square root of elapsed days. A crossing describes where price sits inside this framework; it does not establish a durable top, bottom, or expected return.</p><p>Use the ratio views to compare peaks and troughs on a common scale. Logarithmic price display makes early history readable without hiding the size of later moves.</p>`;
+        reading = `<p class="bands-kicker">Reading the plot</p><h2>What a position in the bands tells you</h2><p>The upper and lower lines widen or narrow with the 20-week average and the square root of the days since the anchor. A crossing only describes where price sits inside the bands, so it does not establish a lasting top, a lasting bottom or an expected return.</p><p>Use the ratio views to compare peaks and troughs on a common scale, and use the logarithmic price scale to read early history without hiding the size of later moves.</p>`;
       } else if (values.metric === 'upper' && values.asset === 'BTC-USD') {
-        reading = `<p class="bands-kicker">Bitcoin / Proposed upper-band rules</p><h2>Test the thresholds. Do not sanctify them.</h2><p><strong>Above 0.8:</strong> Awdahir’s proposed strong selling-opportunity zone. <strong>Above 0.6:</strong> a broader intermediate-peak watch zone. These are interpretation hypotheses supplied for this tool—not fitted, independently validated, or guaranteed signals.</p><p>${filled ? 'Daily filling can reveal brief highs that weekly closes miss. It does not add new weekly information to earlier dates.' : 'Weekly mode shows only the last supplied close in each UTC week. Enable Fill MA Gaps to inspect daily extremes.'}</p>`;
+        reading = `<p class="bands-kicker">Bitcoin / Proposed upper-band rules</p><h2>Test these thresholds before you trust them</h2><p><strong>Above 0.8:</strong> my proposed zone for a strong selling opportunity. <strong>Above 0.6:</strong> a broader zone to watch for an intermediate peak. These are hypotheses for reading the bands that come with this tool, and they are not fitted, independently validated or guaranteed signals.</p><p>${filled ? 'Daily filling can reveal brief highs that weekly closes miss, and it adds no new weekly information to earlier dates.' : 'Weekly mode shows only the last supplied close in each UTC week, so turn on Fill MA Gaps to inspect daily extremes.'}</p>`;
       } else if (values.metric === 'lower' && values.asset === 'BTC-USD') {
-        reading = `<p class="bands-kicker">Bitcoin / Proposed lower-band rule</p><h2>Near one means price meets the band.</h2><p>A Price ÷ Lower Band reading close to <strong>1.0</strong> is Awdahir’s proposed accumulation watch zone. “Close to” is intentionally not converted into a false precision threshold here. A reading below one is not proof of capitulation or safety.</p><p>${filled ? 'Daily filling exposes intraweek approaches to one using only the latest weekly average available at each date.' : 'Enable Fill MA Gaps to inspect daily approaches that a weekly close can miss.'}</p>`;
+        reading = `<p class="bands-kicker">Bitcoin / Proposed lower-band rule</p><h2>Near 1.0, price is meeting the lower band</h2><p>A Price ÷ Lower Band reading close to <strong>1.0</strong> is my proposed accumulation watch zone. I keep “close to” vague on purpose, because an exact threshold would suggest a precision the method lacks. A reading below 1.0 is not proof of capitulation or safety.</p><p>${filled ? 'Daily filling shows approaches to 1.0 within a week, using only the latest weekly average available at each date.' : 'Turn on Fill MA Gaps to inspect daily approaches that a weekly close can miss.'}</p>`;
       } else {
-        reading = `<p class="bands-kicker">QQQ / Separate evidence base</p><h2>The formula travels. Bitcoin’s thresholds do not.</h2><p>This view applies the same published mathematics to QQQ using its inception anchor. It does not assume that Bitcoin’s 0.6, 0.8, or accumulation interpretations are validated for QQQ. QQQ Close fields may include corporate-action adjustments, so this is not a clean raw-price or total-return series.</p><p>Use the plot as a descriptive research lens. Any QQQ decision thresholds require their own dated, out-of-sample evaluation.</p>`;
+        reading = `<p class="bands-kicker">QQQ / Same formula, separate test</p><h2>The formula carries over to QQQ, and Bitcoin’s thresholds do not</h2><p>This view applies the same published formula to QQQ, anchored at its inception date, and it does not assume that Bitcoin’s 0.6, 0.8 or accumulation readings are validated for QQQ. The QQQ close fields may include corporate-action adjustments, so this is neither a clean raw-price series nor a total-return series.</p><p>Treat the plot as a description of where price sits, and test any QQQ decision thresholds on their own dated, out-of-sample data first.</p>`;
       }
       T.$('#bands-reading').innerHTML = reading;
 
