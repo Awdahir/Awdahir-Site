@@ -64,7 +64,7 @@ def build_bands(root: Path, generated_at: str):
                 "anchor": "2010-07-18",
                 "source": "Blockchain.com Market Price (USD)",
                 "sourceUrl": "https://www.blockchain.com/explorer/charts/market-price",
-                "sourceNote": "Average USD market price across major bitcoin exchanges. This is not the Bitcoin Liquid Index (BLX); 2010-07-18 is used only as the requested day-count anchor.",
+                "sourceNote": "Average USD market price across major bitcoin exchanges. This is not the Bitcoin Liquid Index (BLX). The date 2010-07-18 is only the starting point for the day count.",
                 "rows": [[r["date"], r["c"]] for r in btc_rows]
             },
             "QQQ": {
@@ -74,7 +74,7 @@ def build_bands(root: Path, generated_at: str):
                 "anchor": "1999-03-10",
                 "source": "Nasdaq public chart API",
                 "sourceUrl": "https://api.nasdaq.com/api/quote/QQQ/chart",
-                "sourceNote": "Daily close from Nasdaq public chart API. Early history (1999) may have missing open/high/low; bands use close only.",
+                "sourceNote": "Daily close from the Nasdaq public chart API. Early history (1999) may have missing open, high and low prices, so the bands use the close only.",
                 "rows": [[r["date"], r["c"]] for r in qqq_rows]
             }
         }

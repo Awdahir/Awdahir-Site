@@ -143,7 +143,7 @@ IE.emit=ev=>(subs[ev]||[]).forEach(fn=>{try{fn();}catch(e){console.error(e);}});
 /* ===== registry + router ===== */
 const tools=[];IE.tools=tools;
 IE.register=t=>{tools.push(t);};
-const GROUPS=[['markets','Research workspace']];
+const GROUPS=[['markets','Tools on this page']];
 let dispose=null,current=null;
 
 function buildRail(){
@@ -168,7 +168,7 @@ async function show(){
     if(t.needsData!==false)await IE.data.ready;
     root.innerHTML='';
     if(t.needsData!==false&&IE.data.mode==='error'){
-      root.appendChild(ui.callout({tone:'bad',title:'Market data unavailable',text:(IE.data.error||'The dated market-data file could not be loaded.')+' No synthetic or substitute prices have been drawn. Try again after the next scheduled refresh.'}));
+      root.appendChild(ui.callout({tone:'bad',title:'Market data unavailable',text:(IE.data.error||'The dated market-data file could not be loaded.')+' No invented or substitute prices have been drawn, so try again after the next scheduled refresh.'}));
       return;
     }
     const r=t.render(root,IE);
@@ -195,8 +195,8 @@ function dataDialog(){
   document.addEventListener('keydown',onKey);
   const body=h('div',null);
   body.appendChild(h('p',{class:'muted',style:{margin:'0 0 10px'}},
-    d.mode==='error'?(d.error||'The dated market-data file could not be loaded.')+' No generated prices are being used.'
-    :`Dated market-data file generated ${d.generatedAt||'–'}; latest workspace observation ${d.asOf||'–'}. Equity and volatility inputs are daily observations, not streaming quotes.`));
+    d.mode==='error'?(d.error||'The dated market-data file could not be loaded.')+' No invented prices are being used.'
+    :`The dated market-data file was generated ${d.generatedAt||'–'}, and the latest observation in the workspace is from ${d.asOf||'–'}. Stock and volatility inputs are daily observations, not live quotes.`));
   body.appendChild(h('hr',{class:'sep'}));
   body.appendChild(h('h3',{style:{fontSize:'14px'}},'Sources and terms'));
   body.appendChild(d.sources&&d.sources.length?ui.table({cols:[{key:'name',label:'Source'},{key:'license',label:'Terms'},{key:'attribution',label:'Attribution'}],rows:d.sources}):h('p',{class:'faint'},'No sources declared.'));

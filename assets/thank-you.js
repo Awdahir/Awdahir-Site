@@ -27,7 +27,7 @@
     if (j.status !== 'paid') { problem('The payment has not been confirmed yet. Refresh this page in a minute.'); return; }
     const sent = j.email ? mk('p', 'A confirmation went to ' + j.email + '. If it does not arrive, check your spam folder.', 'bk-note') : null;
     if (j.kind === 'coaching') {
-      const nodes = [mk('p', 'Your ' + j.session + ' coaching session is paid, and I have your answers.')];
+      const nodes = [mk('p', 'Your coaching session (' + j.session + ') is paid, and I have your answers.')];
       if (j.scheduleUrl) { nodes.push(mk('h3', 'Pick a time')); const act = mk('div', '', 'bk-actions'); act.append(link('Pick a time', j.scheduleUrl)); nodes.push(act); }
       else nodes.push(mk('p', 'I will email you a few times to choose from within one business day.'));
       if (sent) nodes.push(sent);

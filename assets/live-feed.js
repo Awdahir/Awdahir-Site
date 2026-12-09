@@ -137,8 +137,8 @@
       c.append(k, v, s); root.appendChild(c);
       return { dot, val, tag, s };
     };
-    const refs = { btc: cell('btc', 'Bitcoin spot, USD'), fng: cell('fng', 'Crypto Fear and Greed'), daily: cell('daily', 'Daily closes behind every score') };
-    root.appendChild(el('p', 'ls-note', 'Live values are for reference. Scores, bands and backtests use the dated daily closes, so a reading does not repaint during the day.'));
+    const refs = { btc: cell('btc', 'Bitcoin spot, USD'), fng: cell('fng', 'Crypto Fear and Greed'), daily: cell('daily', 'Daily closes used in every score') };
+    root.appendChild(el('p', 'ls-note', 'Live values are for reference only, and scores, bands and backtests use the dated daily closes, so a reading does not repaint during the day.'));
     host.appendChild(root);
     mounted.push(refs);
     paint();

@@ -86,7 +86,7 @@
     }
     done.append(mk('h3', 'Pay and pick a time'));
     const act2 = mk('div', '', 'bk-actions');
-    if (payUrl) act2.append(link('Pay for the ' + s.label + ' session (' + s.price + ')', payUrl));
+    if (payUrl) act2.append(link('Pay for ' + s.label + ' of coaching (' + s.price + ')', payUrl));
     if (paypal) act2.append(link('Pay with PayPal', paypal, payUrl ? 'button secondary' : 'button'));
     if (cal) act2.append(link('Pick a time', cal, 'button secondary'));
     if (act2.children.length) done.append(act2);
@@ -111,7 +111,7 @@
         window.location.assign(j.url);
       } catch (x) {
         submit.disabled = false; submit.textContent = 'Continue to payment';
-        err.textContent = x.shown ? x.message : 'Checkout could not open just now. Try again in a moment, or email ' + B.email + ' with your answers.';
+        err.textContent = x.shown ? x.message : 'Checkout did not open. Try again in a moment, or email ' + B.email + ' with your answers.';
         err.hidden = false;
       }
       return;

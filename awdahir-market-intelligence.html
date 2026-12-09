@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Awdahir Market Intelligence reads the daily trend of Bitcoin and Ether as Up, Down or Inconclusive. It commits only when fourteen moving averages line up, and every reading is dated.">
+<title>Awdahir Market Intelligence: the daily trend of Bitcoin and Ether · Immigrant Economist</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16.png"><link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png"><link rel="manifest" href="assets/favicon/site.webmanifest">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/market-suite/base.css">
+<link rel="stylesheet" href="assets/market-suite/integration.css">
+<link rel="stylesheet" href="assets/ami.css">
+<link rel="stylesheet" href="assets/live-feed.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="market-suite-page ami-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="nav-shell">
+    <a class="brand" href="index.html" aria-label="Immigrant Economist home"><span class="brand-mark" aria-hidden="true">IE</span><span>Immigrant Economist<small>Abdizalaam Awdahir</small></span></a>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span data-menu-label>Menu</span></button>
+    <nav class="primary-nav" id="primary-navigation" data-primary-nav data-open="false" aria-label="Primary navigation">
+      <a href="index.html">Home</a><a href="about.html">About</a><a href="modern-money.html">Book</a><a href="blog.html">Blog</a><a href="ami.html" aria-current="page">Insights</a>
+    </nav>
+  </div>
+</header>
+<nav aria-label="Public Insights tools" class="research-nav"><a href="ami.html">Insights overview</a><a href="awdahir-market-intelligence.html" aria-current="page" class="active">Awdahir Market Intelligence</a><a href="awdahir-bands.html">Awdahir Bands</a><a href="mood-meter.html#mood">Mood Meter</a><a href="mood-meter.html#awdahir">Awdahir Line</a><a href="investment-simulator.html">Investment Simulator</a><a href="risk-lab.html">Household Risk</a></nav>
+<main id="main">
+  <header class="suite-heading">
+    <div>
+      <p class="eyebrow">Insights · Awdahir Market Intelligence</p>
+      <h1>The daily trend of<br><em>Bitcoin and Ether</em></h1>
+      <p class="suite-deck">Awdahir Market Intelligence reads the trend of Bitcoin and Ether once a day and calls it Up, Down or Inconclusive. It says Up or Down only when fourteen moving averages line up, and it describes the trend as it is now. It does not forecast, and it does not tell you what to buy or sell.</p>
+    </div>
+    <aside class="suite-review-card"><strong>One dated reading a day</strong>Each reading comes from the latest complete UTC day, and the data refreshes shortly after 00:00 UTC, the world time standard. When a number is missing or old, this page says so and does not draw a guess.<br><span class="chip ami-chip" id="ami-status" role="status"><span class="dot"></span>Loading the latest reading</span></aside>
+  </header>
+  <div class="ls-wrap"><div data-live-strip></div></div>
+
+  <div class="ami-wrap" id="ami-root" aria-live="polite"><noscript><p>The readings, chart and record need JavaScript to run. The method, the limits and the data notes below can be read without it.</p></noscript></div>
+
+  <section class="ami-wrap ami-static" id="method" aria-labelledby="method-title">
+    <header class="tool-head"><div class="kicker">The method</div><h2 id="method-title">Fourteen averages and one rule</h2><p>The whole method fits on this page, and no number in it was tuned to make a chart look good.</p></header>
+    <h3>What it is made of</h3>
+    <p>Take each day&rsquo;s closing price and build fourteen exponential moving averages from it (running averages that weigh recent prices more), with lengths of 32, 34, 36 and so on up to 58. Together they form the ribbon, and the two lines on the chart are its edges, the fastest average (32) and the slowest (58).</p>
+    <h3>The three states</h3>
+    <ul>
+      <li><b>Up:</b> every average sits above the next slower one, 32 above 34, 34 above 36, and so on to 58.</li>
+      <li><b>Down:</b> every average sits below the next slower one.</li>
+      <li><b>Inconclusive:</b> anything else, and a tie counts as a failure, so a perfectly flat market reads Inconclusive.</li>
+    </ul>
+    <h3>Why it waits</h3>
+    <p>Fourteen averages rarely line up while the price only bounces around, so when they do, the trend has run long enough to put all of them in order. That makes the ribbon slow on purpose: it confirms a move after it has started and lets go after it has ended. You give up the first part of every swing and get fewer false alarms.</p>
+    <h3>Rules the ribbon follows</h3>
+    <ul>
+      <li><b>Daily, in UTC:</b> one bar per UTC day, taken from the exchange&rsquo;s daily candle, and a reading uses closes up to that day and none after it, so a past reading never changes when new data arrives.</li>
+      <li><b>Warm-up:</b> the first 57 days of any series are never reported while the averages settle.</li>
+      <li><b>Last clear reading:</b> the trend is the latest Up or Down, held through Inconclusive days, and the record also tests an Up-only rule that sits in cash whenever the ribbon is not Up.</li>
+      <li><b>No tuning:</b> the lengths are round, fixed numbers that were not optimised on market data.</li>
+    </ul>
+    <h3>What it cannot do</h3>
+    <p>It cannot see the future, and it knows nothing about value, earnings, policy or news. In a sideways market it flickers between Inconclusive and a clear state. It has been checked on Bitcoin and Ether only, so do not assume it works on other markets.</p>
+    <p>It is built from standard parts: exponential moving averages, a strict ordering test and a three-state output. Related reading: <a href="articles/reading-trend-shifts.html">The Market Doesn&rsquo;t Ring a Bell at the Top</a>.</p>
+  </section>
+
+  <section class="ami-wrap" id="positions">
+    <div class="ami-notice" role="note" aria-labelledby="positions-title">
+      <h3 id="positions-title">Positions and conflicts</h3>
+      <div id="ami-positions"><p>No statement of my positions has been published for this page yet. Until one appears, treat everything here as general education from an author whose holdings you cannot see.</p></div>
+      <p>Read the method before the market call. This is general education only. It is not a recommendation or a personalized allocation. Never risk essential household money or borrowed funds. Boring diversified investing is the default. <a href="risk-language.html">Read the five household gates.</a></p>
+    </div>
+  </section>
+
+  <section class="ami-wrap ami-static" id="data" aria-labelledby="data-title">
+    <header class="tool-head"><div class="kicker">Data and credits</div><h2 id="data-title">Where the numbers come from</h2></header>
+    <ul id="ami-sources"><li>Source details load with the data.</li></ul>
+    <ul>
+      <li>Prices are daily candles for whole UTC days from the Coinbase Exchange public API. A day Coinbase lacks is filled from Bitstamp and counted above, and a day neither has is never estimated.</li>
+      <li>The files refresh shortly after 00:00 UTC, and your browser recomputes every reading from those candles with the same code the refresh job uses.</li>
+      <li>Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts&trade;</a>, Apache 2.0 licence.</li>
+    </ul>
+    <p>Educational information, not investment advice. Past results, backtests and projections are not forecasts.</p>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-intro"><div class="footer-brand">Immigrant Economist</div><p>Money lessons for people building a life in a new country.</p><p class="footer-logic">Start with the blog, check the numbers in Insights, and read the book when you want the full picture.</p><div class="social-row" data-social-links aria-label="Verified social and contact links"></div></div>
+    <nav class="footer-column" aria-label="Footer explore links"><h2>Explore</h2><a href="index.html">Home</a><a href="about.html">About the author</a><a href="modern-money.html">Modern Money</a></nav>
+    <nav class="footer-column" aria-label="Footer reading links"><h2>Read</h2><a href="blog.html">The Blog</a><a href="blog.html#basics">Money Basics</a><a href="library.html">Book Library</a><a href="blog.html#analysis">Awdahir Analysis</a></nav>
+    <nav class="footer-column" aria-label="Footer research links"><h2>Research &amp; contact</h2><a href="ami.html">Insights</a><a href="awdahir-market-intelligence.html">Awdahir Market Intelligence</a><a href="awdahir-bands.html">Awdahir Bands</a><a href="ledger.html">The Ledger</a><a href="mailto:awdahir@immigranteconomist.com">Public email</a><a href="https://awdahir.substack.com" target="_blank" rel="noopener noreferrer">Substack</a><a href="https://patreon.com/awdahir" target="_blank" rel="noopener noreferrer">Patreon</a><a href="https://payhip.com/awdahir" target="_blank" rel="noopener noreferrer">Payhip</a></nav>
+  </div>
+  <div class="footer-bottom"><span>© <span data-year>2026</span> Abdizalaam Awdahir. Educational content only.</span><span>Dated daily closes · Method and limits in public</span></div>
+</footer>
+<script src="assets/social-footer.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/market-suite/core.js"></script>
+<script src="assets/market-suite/charts.js"></script>
+<script src="assets/market-suite/engine.js"></script>
+<script src="assets/market-suite/ami-engine.js"></script>
+<script src="assets/vendor/lightweight-charts.js"></script>
+<script src="assets/ami-page.js"></script>
+<script src="assets/live-feed.js"></script>
+</body>
+</html>

@@ -47,7 +47,7 @@
   const stateName = state => state === 1 ? 'Up trend' : state === -1 ? 'Down trend' : 'No trend';
 
   function createChart(container, config = {}) {
-    if (!LC) throw new Error('The professional charting library did not load. No substitute chart has been drawn.');
+    if (!LC) throw new Error('The charting library did not load, so no substitute chart is shown.');
     container.innerHTML = '<div class="terminal-chart-canvas" tabindex="0" role="img"></div><div class="terminal-inspector" aria-live="polite"></div>';
     const canvas = container.firstElementChild, inspector = container.lastElementChild;
     const baseHeight = config.height || 480;
@@ -130,7 +130,7 @@
         event.preventDefault();
         inspect(event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1 : selected + (event.key === 'ArrowRight' ? 1 : -1));
       }
-      if (event.key === 'Escape') { chart.clearCrosshairPosition(); inspector.innerHTML = '<span>Crosshair cleared. Focus and use arrow keys to inspect.</span>'; }
+      if (event.key === 'Escape') { chart.clearCrosshairPosition(); inspector.innerHTML = '<span>Crosshair cleared. Focus the chart and use the arrow keys to inspect.</span>'; }
     });
     canvas.addEventListener('focus', () => inspect(selected));
 
@@ -159,7 +159,7 @@
     });
     resize.observe(canvas);
     setRange(config.range || '5y');
-    inspector.innerHTML = rows.length ? describe(rows.length - 1) : '<span>No observations.</span>';
+    inspector.innerHTML = rows.length ? describe(rows.length - 1) : '<span>No observations to show.</span>';
     return { chart, canvas, inspector, addLine, addCandles, markers, inspect, setRange, goTo, downloadPng, get rows() { return rows; }, destroy() { resize.disconnect(); disposables.forEach(item => item.detach?.()); chart.remove(); container.innerHTML = ''; } };
   }
 
