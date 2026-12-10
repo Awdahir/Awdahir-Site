@@ -1,6 +1,7 @@
 /* Stripe + Worker wiring QA. A pretend Worker answers at https://worker.test. Run with the site served at http://127.0.0.1:8000 */
 const { chromium } = require('playwright');
 const fs = require('fs');
+const { enableAllProducts } = require('./fixtures');
 const BASE = process.env.BASE || 'http://127.0.0.1:8000';
 const API = 'https://worker.test';
 let pass = 0, fail = 0;
@@ -9,9 +10,10 @@ const cfgText = fs.readFileSync(__dirname + '/../assets/store-config.js', 'utf8'
 const json = (status, body) => ({ status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(body) });
 const STRIPE = 'https://checkout.stripe.com/c/pay/cs_test_FAKE';
 
-async function ctxWith(b, errs) {
+async function ctxWith(b, errs, opts) {
   const ctx = await b.newContext(); const page = await ctx.newPage();
   page.on('pageerror', (e) => errs.push(e.message));
+  if (opts && opts.enableAll) await enableAllProducts(page);   // page as it looks once every product is switched on
   await page.route('**/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: cfgText }));
   await page.route(STRIPE, (r) => r.fulfill({ contentType: 'text/html', body: '<title>Stripe</title>checkout' }));
   await page.route('https://www.paypal.com/**', (r) => r.abort());
@@ -33,7 +35,8 @@ async function fillBooking(page) {
   await page.route(API + '/api/checkout', (r) => { if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' } }); body = JSON.parse(r.request().postData()); r.fulfill(json(200, { url: STRIPE })); });
   await page.goto(BASE + '/modern-money.html');
   const states = await page.$$eval('[data-buy]', (a) => a.map((x) => x.dataset.buy + ':' + x.dataset.state));
-  rec(['modern-money', 'money-reset', 'debt-free-blueprint', 'investing-basics', 'bundle'].every((id) => states.includes(id + ':stripe')), 'five book buttons use Stripe', states.join(' '));
+  rec(states.includes('modern-money:stripe') && !states.some((x) => /^(money-reset|debt-free-blueprint|investing-basics|bundle):/.test(x)), 'Modern Money uses Stripe; the four products not on sale have no buy button', states.join(' '));
+  rec((await page.$$eval('button.st-disabled', (a) => a.filter((x) => x.disabled && x.textContent.trim() === 'Not available yet').length)) === 5, 'five products show a disabled "Not available yet" button (audiobook plus four)');
   rec(states.includes('bundle-audio:fallback'), 'audio bundle stays on notify-me');
   rec(/Stripe/.test(await page.innerText('.st-fine')) && !/Payhip/.test(await page.innerText('.st-fine')), 'fine print says Stripe, in CAD', await page.innerText('.st-fine'));
   rec(/Stripe/.test(await page.textContent('details:has(summary:text("How does checkout work"))')), 'FAQ says Stripe');
@@ -41,8 +44,15 @@ async function fillBooking(page) {
   rec(body && body.product === 'modern-money' && Object.keys(body).length === 1, 'click sends only the product id (no price from the page)', JSON.stringify(body));
   await ctx.close();
 
+  // ---- once every product is switched on (an HTML edit), all five book buttons use Stripe
+  ({ ctx, page } = await ctxWith(b, errs, { enableAll: true }));
+  await page.goto(BASE + '/modern-money.html');
+  const all = await page.$$eval('[data-buy]', (a) => a.map((x) => x.dataset.buy + ':' + x.dataset.state));
+  rec(['modern-money', 'money-reset', 'debt-free-blueprint', 'investing-basics', 'bundle'].every((id) => all.includes(id + ':stripe')), 'with every product switched on, five book buttons use Stripe', all.join(' '));
+  await ctx.close();
+
   // ---- store failure
-  ({ ctx, page } = await ctxWith(b, errs));
+  ({ ctx, page } = await ctxWith(b, errs, { enableAll: true }));
   await page.route(API + '/api/checkout', (r) => r.fulfill(json(502, { error: 'x' })));
   await page.goto(BASE + '/modern-money.html'); await page.click('[data-buy="bundle"]');
   await page.waitForSelector('.st-err[data-for="bundle"]');
