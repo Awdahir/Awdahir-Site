@@ -17,7 +17,9 @@ D.get=s=>S[s]||null;
 D.symbols=()=>Object.keys(S);
 D.last=s=>{const x=S[s];return x?x.c[x.c.length-1]:null;};
 D.freshness=s=>{const x=S[s];if(!x||!x.dates.length)return null;const lastDate=x.dates[x.dates.length-1];const b=bizDaysSince(lastDate);
-  const lim=IE.config.staleBusinessDays;return{sym:s,lastDate,bdaysOld:b,level:b<=1?'fresh':b<=lim?'aging':'stale'};};
+  const lim=IE.config.staleBusinessDays;
+  const m=window.IECal?window.IECal.measure(s,lastDate):null; /* holiday-aware: sessions (or UTC days for crypto) behind what is due now */
+  return{sym:s,lastDate,bdaysOld:b,level:b<=1?'fresh':b<=lim?'aging':'stale',behind:m?m.behind:null,unit:m?m.unit:null,cal:m?m.level:null};};
 D.aligned=function(syms){
   const have=syms.filter(D.has);if(!have.length)return{dates:[]};
   const maps={};have.forEach(s=>{const m=new Map();S[s].dates.forEach((d,i)=>m.set(d,i));maps[s]=m;});

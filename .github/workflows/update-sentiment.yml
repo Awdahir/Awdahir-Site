@@ -21,7 +21,6 @@ jobs:
 
       - name: Fetch sentiment feeds
         env:
-          SENTISENSE_API_KEY: ${{ secrets.SENTISENSE_API_KEY }}
           CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
         run: node scripts/fetch-sentiment.mjs
 

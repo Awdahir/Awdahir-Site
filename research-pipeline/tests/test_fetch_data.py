@@ -350,6 +350,7 @@ class TestIsolationAndExit(TmpCase):
     def test_committed_fixtures_end_to_end(self):
         root = self.tmp / "e2e"
         code, out = run_main(["--offline-fixtures", str(HERE / "fixtures"), "--root", str(root), "--today", T,
+                              "--now", "2026-12-04T23:00:00Z",
                               "--min-core-bars", "300", "--min-optional-bars", "250"])
         self.assertEqual(code, 0, out)
         j = json.loads((root / "data" / "market.json").read_text())
@@ -572,6 +573,340 @@ class TestHttp(unittest.TestCase):
         ctx = fd.Ctx(TODAY, {})
         with self.assertRaises(fd.ProviderError):
             fd.p_twelvedata({"symbol": "SPY", "ticker": "SPY"}, None, ctx)
+
+
+# --------------------------------------------------------------------------- calendar, Yahoo, fallbacks, freshness
+
+import market_calendar as mcal  # noqa: E402
+
+UTC = timezone.utc
+
+
+def utc(y, m, d, hh=0, mm=0):
+    return datetime(y, m, d, hh, mm, tzinfo=UTC)
+
+
+class TestMarketCalendar(unittest.TestCase):
+    def test_holidays_are_weekdays_and_known_days_are_closed(self):
+        for h in mcal.NYSE_HOLIDAYS:
+            self.assertLess(h.weekday(), 5, h)
+        for d in (date(2026, 11, 26), date(2026, 12, 25), date(2027, 1, 18), date(2027, 3, 26), date(2028, 7, 4)):
+            self.assertFalse(mcal.is_trading_day(d), d)
+        for d in (date(2026, 12, 9), date(2026, 11, 27), date(2026, 12, 24)):
+            self.assertTrue(mcal.is_trading_day(d), d)
+        self.assertFalse(mcal.is_trading_day(date(2026, 12, 5)))     # Saturday
+
+    def test_expected_last_session_turns_over_at_2215_utc(self):
+        self.assertEqual(mcal.expected_last_session(utc(2026, 12, 9, 22, 14)), date(2026, 12, 8))
+        self.assertEqual(mcal.expected_last_session(utc(2026, 12, 9, 22, 15)), date(2026, 12, 9))
+        self.assertEqual(mcal.expected_last_session(utc(2026, 12, 10, 0, 5)), date(2026, 12, 9))
+
+    def test_expected_last_session_skips_weekends_and_holidays(self):
+        self.assertEqual(mcal.expected_last_session(utc(2026, 12, 5, 12)), date(2026, 12, 4))    # Saturday
+        self.assertEqual(mcal.expected_last_session(utc(2026, 12, 6, 23)), date(2026, 12, 4))    # Sunday night
+        self.assertEqual(mcal.expected_last_session(utc(2026, 12, 25, 23)), date(2026, 12, 24))  # Christmas Day
+        self.assertEqual(mcal.expected_last_session(utc(2026, 11, 26, 23)), date(2026, 11, 25))  # Thanksgiving
+
+    def test_sessions_behind(self):
+        self.assertEqual(mcal.sessions_behind(date(2026, 12, 4), date(2026, 12, 9)), 3)
+        self.assertEqual(mcal.sessions_behind(date(2026, 12, 9), date(2026, 12, 9)), 0)
+        self.assertEqual(mcal.sessions_behind(date(2026, 12, 10), date(2026, 12, 9)), 0)
+        self.assertEqual(mcal.sessions_behind(date(2026, 11, 25), date(2026, 11, 27)), 1)       # Thursday is a holiday
+        self.assertEqual(mcal.sessions_behind(date(2026, 12, 4), date(2026, 12, 4)), 0)
+
+
+YAHOO_SAMPLE = json.dumps({"chart": {"result": [{
+    "meta": {"gmtoffset": -18000},
+    "timestamp": [1796567400, 1796653800, 1796740200, 1796826600],      # 14:30 UTC on 12-06.. style stamps
+    "indicators": {"quote": [{
+        "open": [100.0, None, 102.0, 103.0], "high": [101.0, None, 103.0, 104.5],
+        "low": [99.0, None, 101.0, 102.5], "close": [100.5, None, 102.5, 104.0]}]}}], "error": None}})
+
+
+class TestYahooParser(unittest.TestCase):
+    def test_parses_daily_bars_skips_missing_closes_and_uses_local_dates(self):
+        rows = fd.parse_yahoo_chart(YAHOO_SAMPLE)
+        self.assertEqual([r["c"] for r in rows], [100.5, 102.5, 104.0])
+        self.assertEqual(rows[0]["date"], datetime.fromtimestamp(1796567400 - 18000, UTC).date().isoformat())
+        self.assertEqual(rows[2]["h"], 104.5)
+
+    def test_missing_open_high_low_fall_back_to_the_close(self):
+        j = json.loads(YAHOO_SAMPLE)
+        q = j["chart"]["result"][0]["indicators"]["quote"][0]
+        q["open"][0] = q["high"][0] = q["low"][0] = None
+        r = fd.parse_yahoo_chart(json.dumps(j))[0]
+        self.assertEqual((r["o"], r["h"], r["l"]), (100.5, 100.5, 100.5))
+
+    def test_errors_and_empty_payloads_raise(self):
+        err = json.dumps({"chart": {"result": None, "error": {"code": "Not Found", "description": "No data found"}}})
+        for bad in (err, "{}", "not json", json.dumps({"chart": {"result": [{"timestamp": [], "indicators": {"quote": [{}]}}]}})):
+            with self.assertRaises(fd.ProviderError):
+                fd.parse_yahoo_chart(bad)
+
+
+def _rows(dates, base=100.0, step=0.5):
+    return [bar(d, base + step * i) for i, d in enumerate(dates)]
+
+
+SESSIONS = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09"]
+
+
+class TestCrossCheck(unittest.TestCase):
+    def test_agreement_disagreement_and_too_few_shared_dates(self):
+        ref = _rows(SESSIONS)
+        self.assertTrue(fd.cross_check(ref, _rows(SESSIONS))[0])
+        off = _rows(SESSIONS)
+        off[2]["c"] *= 1.01
+        ok, msg = fd.cross_check(ref, off)
+        self.assertFalse(ok)
+        self.assertIn("disagree", msg)
+        ok, msg = fd.cross_check(ref, _rows(SESSIONS[:2]))
+        self.assertFalse(ok)
+        self.assertIn("cannot be checked", msg)
+        self.assertTrue(fd.cross_check(ref, [dict(r, c=r["c"] * 1.002) for r in ref])[0])     # inside the 0.3% tolerance
+
+
+class ChainCase(unittest.TestCase):
+    """fetch_verified with fake adapters, so no network and no fixtures are involved."""
+
+    def setUp(self):
+        self.cfg = {"symbol": "SPY", "provider": "nasdaq", "ticker": "SPY", "usSession": True,
+                    "fallbacks": [{"provider": "yahoo", "ticker": "SPY"}]}
+        self.existing = _rows(SESSIONS[:6])                      # through 2026-12-08
+        self.calls = []
+
+    def ctx(self, now):
+        return fd.Ctx(now.date(), {}, None, None, None, now)
+
+    def patch(self, nasdaq, yahoo):
+        def wrap(name, f):
+            def run(cfg, since, ctx):
+                self.calls.append(name)
+                if isinstance(f, Exception):
+                    raise f
+                return [dict(r) for r in f]
+            return run
+        return mock.patch.dict(fd.PROVIDERS, {"nasdaq": wrap("nasdaq", nasdaq), "yahoo": wrap("yahoo", yahoo)})
+
+
+class TestFetchVerified(ChainCase):
+    def test_current_primary_is_used_and_the_backup_is_not_called(self):
+        with self.patch(_rows(SESSIONS), _rows(SESSIONS)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertEqual((used, topup, self.calls), ("nasdaq", None, ["nasdaq"]))
+        self.assertEqual(rows[-1]["date"], "2026-12-09")
+
+    def test_backup_adds_the_newest_finished_close_when_the_primary_lags(self):
+        with self.patch(_rows(SESSIONS[:6]), _rows(SESSIONS)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertEqual(used, "nasdaq")
+        self.assertEqual(topup, {"provider": "yahoo", "dates": ["2026-12-09"]})
+        self.assertEqual(rows[-1]["date"], "2026-12-09")
+        self.assertEqual(self.calls, ["nasdaq", "yahoo"])
+
+    def test_backup_that_disagrees_is_ignored_and_the_primary_rows_stand(self):
+        wrong = [dict(r, c=r["c"] * 1.05) for r in _rows(SESSIONS)]
+        with self.patch(_rows(SESSIONS[:6]), wrong):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertIsNone(topup)
+        self.assertEqual(rows[-1]["date"], "2026-12-08")
+        self.assertTrue(any("disagree" in f for f in failures), failures)
+
+    def test_no_top_up_when_the_session_is_not_final_yet(self):
+        # 2026-12-09 15:00 UTC: Yahoo's bar dated today is still moving, so it is left out
+        with self.patch(_rows(SESSIONS[:6]), _rows(SESSIONS)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 15)), self.existing, "2026-11-01")
+        self.assertIsNone(topup)
+        self.assertEqual(rows[-1]["date"], "2026-12-08")
+
+    def test_backup_takes_over_when_the_primary_is_down(self):
+        down = fd.ProviderError("request failed after 3 attempts (ReadTimeout) for https://api.nasdaq.com/x")
+        with self.patch(down, _rows(SESSIONS)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertEqual(used, "yahoo")
+        self.assertEqual(rows[-1]["date"], "2026-12-09")
+        self.assertTrue(any("used yahoo because nasdaq did not deliver" in n for n in notes), notes)
+        self.assertTrue(any("nasdaq: request failed" in f for f in failures), failures)
+
+    def test_backup_with_other_prices_or_too_few_shared_dates_is_refused(self):
+        down = fd.ProviderError("HTTP 403 from https://api.nasdaq.com/x")
+        scaled = [dict(r, c=r["c"] / 3) for r in _rows(SESSIONS)]
+        with self.patch(down, scaled):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertIsNone(rows)
+        self.assertEqual(len(failures), 2)
+        with self.patch(down, _rows(["2026-12-08", "2026-12-09"])):
+            rows, *_ = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertIsNone(rows)
+
+    def test_a_provider_that_keeps_failing_is_skipped_for_the_rest_of_the_run(self):
+        down = fd.ProviderError("request failed after 3 attempts (ReadTimeout) for https://api.nasdaq.com/x")
+        ctx = self.ctx(utc(2026, 12, 9, 23))
+        with self.patch(down, _rows(SESSIONS)):
+            for _ in range(4):
+                fd.fetch_verified(self.cfg, ctx, self.existing, "2026-11-01")
+        self.assertEqual(self.calls.count("nasdaq"), fd.NET_FAIL_LIMIT)
+        self.assertEqual(self.calls.count("yahoo"), 4)
+
+    def test_a_bar_dated_today_is_dropped_before_the_session_is_final(self):
+        cfg = dict(self.cfg, fallbacks=[])
+        rows, dropped = fd.drop_unfinished(_rows(SESSIONS), cfg, self.ctx(utc(2026, 12, 9, 15)))
+        self.assertEqual((rows[-1]["date"], dropped), ("2026-12-08", 1))
+        rows, dropped = fd.drop_unfinished(_rows(SESSIONS), cfg, self.ctx(utc(2026, 12, 9, 22, 20)))
+        self.assertEqual((rows[-1]["date"], dropped), ("2026-12-09", 0))
+        rows, dropped = fd.drop_unfinished(_rows(SESSIONS), {"usSession": False}, self.ctx(utc(2026, 12, 9, 15)))
+        self.assertEqual(dropped, 0)
+
+
+class TestWiderToleranceForOneBackup(ChainCase):
+    """VIX: Yahoo's ^VIX differs from Cboe's official close by up to about 0.9%, so that one backup carries crossTol."""
+
+    def setUp(self):
+        super().setUp()
+        self.cfg = {"symbol": "VIX", "provider": "nasdaq", "ticker": "VIX_History.csv", "usSession": True,
+                    "fallbacks": [{"provider": "yahoo", "ticker": "^VIX", "crossTol": 0.015}]}
+
+    def yahoo_off_by(self, pct):
+        return [dict(r, c=r["c"] * (1 + pct)) for r in _rows(SESSIONS)]
+
+    def test_a_one_percent_gap_passes_only_with_the_wider_tolerance(self):
+        with self.patch(_rows(SESSIONS[:6]), self.yahoo_off_by(0.009)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertEqual(topup["dates"], ["2026-12-09"])
+        strict = dict(self.cfg, fallbacks=[{"provider": "yahoo", "ticker": "^VIX"}])
+        with self.patch(_rows(SESSIONS[:6]), self.yahoo_off_by(0.009)):
+            rows, used, topup, notes, failures = fd.fetch_verified(strict, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertIsNone(topup)
+        self.assertTrue(any("disagree" in f for f in failures), failures)
+
+    def test_a_three_percent_gap_is_refused_even_with_the_wider_tolerance(self):
+        with self.patch(_rows(SESSIONS[:6]), self.yahoo_off_by(0.03)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertIsNone(topup)
+
+    def test_the_tolerance_setting_is_validated(self):
+        for bad in (0, -1, 0.5, "x"):
+            cfg = {"providers": {}, "symbols": {"SPY": {"provider": "nasdaq", "ticker": "SPY",
+                                                          "fallbacks": [{"provider": "yahoo", "ticker": "SPY", "crossTol": bad}]}}}
+            path = Path(tempfile.mkdtemp()) / "s.json"
+            path.write_text(json.dumps(cfg))
+            with self.assertRaises(ValueError):
+                fd.load_sources(path)
+
+
+class TestFreshness(unittest.TestCase):
+    CFGS = {"SPY": {"usSession": True}, "VIX": {"usSession": True}, "BTC": {}, "SENT": {}}
+
+    def levels(self, newest, now):
+        fr, _ = fd.compute_freshness(newest, self.CFGS, now)
+        return {s: v["level"] for s, v in fr["series"].items()}, fr
+
+    def test_us_series_by_sessions_behind(self):
+        now = utc(2026, 12, 9, 23)                                   # expected close 2026-12-09
+        for last, level in (("2026-12-09", "fresh"), ("2026-12-08", "lagging"), ("2026-12-07", "stale"), ("2026-12-04", "stale")):
+            levels, fr = self.levels({"SPY": last}, now)
+            self.assertEqual(levels["SPY"], level, last)
+        self.assertEqual(fr["expectedLastClose"], "2026-12-09")
+        self.assertEqual(fr["stale"], ["SPY"])
+
+    def test_the_weekend_and_a_holiday_do_not_make_a_series_stale(self):
+        levels, _ = self.levels({"SPY": "2026-12-04"}, utc(2026, 12, 6, 12))      # Sunday
+        self.assertEqual(levels["SPY"], "fresh")
+        levels, _ = self.levels({"SPY": "2026-11-25"}, utc(2026, 11, 27, 23))     # Thanksgiving Thursday between
+        self.assertEqual(levels["SPY"], "lagging")
+        levels, _ = self.levels({"SPY": "2026-12-24"}, utc(2026, 12, 25, 23))     # Christmas Day
+        self.assertEqual(levels["SPY"], "fresh")
+
+    def test_daily_crypto_and_sentiment_follow_the_utc_day(self):
+        now = utc(2026, 12, 9, 6)
+        levels, fr = self.levels({"BTC": "2026-12-09", "SENT": "2026-12-08"}, now)
+        self.assertEqual(levels, {"BTC": "fresh", "SENT": "lagging"})
+        levels, fr = self.levels({"BTC": "2026-12-07"}, now)
+        self.assertEqual((levels["BTC"], fr["stale"]), ("stale", ["BTC"]))
+
+    def test_calendar_end_is_reported(self):
+        _, notes = fd.compute_freshness({"SPY": "2029-01-02"}, self.CFGS, utc(2029, 1, 3, 23))
+        self.assertTrue(any("holidays only through" in n for n in notes), notes)
+
+
+class TestStaleExit(TmpCase):
+    def good(self):
+        self.put("SPY", stooq_csv(80))
+        self.put("BTC", stooq_csv(80, biz=False, start=50000))
+        self.put("HYG", stooq_csv(80, start=70))
+
+    def test_stale_series_exit_non_zero_but_the_data_is_still_written_and_labelled(self):
+        self.good()
+        code, out = run_main(self.argv("--now", "2026-12-09T23:00:00Z"))          # fixtures end 2026-12-04
+        self.assertEqual(code, 1, out)
+        st = json.loads((self.root / "data" / "status.json").read_text())
+        self.assertFalse(st["ok"])
+        self.assertIn("SPY", st["freshness"]["stale"])
+        self.assertEqual(st["freshness"]["series"]["SPY"]["level"], "stale")
+        self.assertEqual(st["freshness"]["expectedLastClose"], "2026-12-09")
+        self.assertTrue((self.root / "data" / "market.json").exists())             # fresh data is never withheld
+        self.assertIn("freshness:", out)
+
+    def test_current_data_exits_zero_and_reports_fresh(self):
+        self.good()
+        code, out = run_main(self.argv("--now", "2026-12-04T23:00:00Z"))
+        self.assertEqual(code, 0, out)
+        st = json.loads((self.root / "data" / "status.json").read_text())
+        self.assertEqual(st["freshness"]["stale"], [])
+        self.assertEqual(st["freshness"]["series"]["SPY"]["level"], "fresh")
+
+    def test_bad_now_value_is_a_usage_error(self):
+        self.good()
+        code, _ = run_main(self.argv("--now", "yesterday"))
+        self.assertEqual(code, 2)
+
+
+class TestRefreshWithBackup(TmpCase):
+    """refresh_symbol through the real chain with fake adapters: history is only ever extended by verified data."""
+
+    def setUp(self):
+        super().setUp()
+        cfg = {"providers": {"nasdaq": {"name": "Nasdaq", "url": "u", "license": "l"},
+                             "yahoo": {"name": "Yahoo", "url": "u2", "license": "l2"}},
+               "symbols": {"SPY": {"provider": "nasdaq", "ticker": "SPY", "enabled": True, "ohlc": True, "usSession": True,
+                                   "attribution": "Price data: Nasdaq",
+                                   "fallbacks": [{"provider": "yahoo", "ticker": "SPY", "attribution": "Price data: Yahoo"}]}}}
+        self.sources.write_text(json.dumps(cfg))
+        self.hist_dir = self.root / "data" / "history"
+        self.hist_dir.mkdir(parents=True)
+        self.cfg = fd.load_sources(self.sources)[1]["SPY"]
+        self.hist_path = self.hist_dir / "SPY.csv"
+        self.hist_path.write_text(fd.serialize_history(_rows(SESSIONS[:6]), True))
+
+    def run_refresh(self, nasdaq, yahoo, now):
+        def wrap(f):
+            return lambda cfg, since, ctx: [dict(r) for r in f] if not isinstance(f, Exception) else (_ for _ in ()).throw(f)
+        ctx = fd.Ctx(now.date(), {}, None, None, None, now)
+        with mock.patch.dict(fd.PROVIDERS, {"nasdaq": wrap(nasdaq), "yahoo": wrap(yahoo)}):
+            return fd.refresh_symbol("SPY", self.cfg, ctx, self.hist_dir, False)
+
+    def test_top_up_extends_the_history_by_the_new_session_only(self):
+        r = self.run_refresh(_rows(SESSIONS[:6]), _rows(SESSIONS), utc(2026, 12, 9, 23))
+        self.assertEqual((r["status"], r["lastDate"], r["added"]), ("ok", "2026-12-09", 1))
+        self.assertEqual(r["topUp"]["provider"], "yahoo")
+        self.assertIn("2026-12-09", self.hist_path.read_text())
+
+    def test_both_sources_down_leaves_the_history_untouched_and_reports_a_fetch_failure(self):
+        before = self.hist_path.read_text()
+        down = fd.ProviderError("request failed after 3 attempts (ReadTimeout) for https://x")
+        r = self.run_refresh(down, down, utc(2026, 12, 9, 23))
+        self.assertEqual((r["status"], r["failureKind"], r["lastDate"], r["bars"]), ("failed", "fetch", "2026-12-08", 6))
+        self.assertEqual(self.hist_path.read_text(), before)
+        self.assertEqual(len(r["errors"]), 2)
+
+    def test_market_json_credits_the_backup_only_when_it_supplied_bars(self):
+        providers, cfgs = fd.load_sources(self.sources)
+        hist = {"SPY": _rows(SESSIONS)}
+        doc, errs, _ = fd.build_market(hist, cfgs, providers, date(2026, 12, 10), "2026-12-10T00:00:00Z", 5, 5, {"SPY": ["nasdaq", "yahoo"]})
+        self.assertEqual([s["id"] for s in doc["sources"]], ["nasdaq", "yahoo"])
+        self.assertIn("Yahoo", doc["sources"][1]["attribution"])
+        doc, errs, _ = fd.build_market(hist, cfgs, providers, date(2026, 12, 10), "2026-12-10T00:00:00Z", 5, 5, {"SPY": ["nasdaq"]})
+        self.assertEqual([s["id"] for s in doc["sources"]], ["nasdaq"])
 
 
 if __name__ == "__main__":
