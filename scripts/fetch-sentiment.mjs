@@ -1,22 +1,33 @@
-// Writes data/sentiment.json for the two outside sentiment cards on the Mood Meter page:
-//   CoinMarketCap Crypto Fear & Greed (crypto) and SentiSense SPY sentiment (stocks).
+// Writes data/sentiment.json for the CoinMarketCap Crypto Fear & Greed card on the Mood Meter page.
 // The Alternative.me reading is NOT fetched here: the existing market-data pipeline and live strip already handle it.
 // Runs in GitHub Actions (.github/workflows/update-sentiment.yml). API keys come from repository secrets and never reach the browser.
-// A failed provider keeps its last good reading (marked stale by the page after a few days) instead of showing nothing.
+// A failed provider keeps its last good reading (marked stale by the page after two days) instead of showing nothing.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const OUT = 'data/sentiment.json';
 
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Accept-Language': 'en-US,en;q=0.9'
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// One request with up to three tries. A 429 (rate limit) or 5xx is retried after a pause; anything else gives up at once.
 async function safeFetchJson(url, options = {}) {
-  try {
-    const res = await fetch(url, { ...options, signal: AbortSignal.timeout(20000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } catch (err) {
-    console.error(`[Fetch error] ${new URL(url).pathname}: ${err.message}`);
-    return null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url, { ...options, headers: { ...BROWSER_HEADERS, ...(options.headers || {}) }, signal: AbortSignal.timeout(20000) });
+      if (res.ok) return await res.json();
+      const retryable = res.status === 429 || res.status >= 500;
+      console.error(`[Fetch error] ${new URL(url).pathname}: HTTP ${res.status}${retryable && attempt < 3 ? ', retrying' : ''}`);
+      if (!retryable) return null;
+    } catch (err) {
+      console.error(`[Fetch error] ${new URL(url).pathname}: ${err.message}${attempt < 3 ? ', retrying' : ''}`);
+    }
+    if (attempt < 3) await sleep(attempt * 6000);
   }
+  return null;
 }
 
 function classify(score) {
@@ -31,13 +42,6 @@ function classify(score) {
 
 async function readPrevious() {
   try { return JSON.parse(await fs.readFile(OUT, 'utf8')); } catch { return {}; }
-}
-
-// First numeric field found under a list of likely names (SentiSense field names are checked on the first real run).
-function pickNumber(obj, names) {
-  if (!obj || typeof obj !== 'object') return null;
-  for (const k of names) { const v = obj[k]; if (typeof v === 'number' && Number.isFinite(v)) return { key: k, value: v }; }
-  return null;
 }
 
 async function coinMarketCap(prev) {
@@ -61,38 +65,11 @@ async function coinMarketCap(prev) {
   return prev?.connected ? { ...prev, last_error_utc: new Date().toISOString() } : { connected: false, source: 'CoinMarketCap Crypto Fear & Greed Index' };
 }
 
-async function sentiSense(prev) {
-  const key = process.env.SENTISENSE_API_KEY;
-  const none = { connected: false, source: 'SentiSense Market Intelligence API' };
-  if (!key) return prev?.connected ? { ...prev, last_error_utc: new Date().toISOString() } : { ...none, note: 'No API key set' };
-  const headers = { 'X-SentiSense-API-Key': key, Accept: 'application/json' };
-  const base = 'https://app.sentisense.ai/api/v1';
-  const sent = await safeFetchJson(`${base}/stocks/SPY/sentiment`, { headers });
-  // The sentiment endpoint wraps its answer: { isPreview, previewReason, data }. A preview is gated data, so it is not shown.
-  const isPreview = sent?.isPreview === true;
-  const payload = sent && typeof sent === 'object' && 'data' in sent ? sent.data : sent;
-  const found = !isPreview && pickNumber(payload, ['sentisenseScore', 'sentiSenseScore', 'score', 'sentimentScore', 'sentiment']);
-  if (found) {
-    return {
-      connected: true,
-      proxy_ticker: 'SPY',
-      score: found.value,
-      score_field: found.key,
-      label: typeof payload.label === 'string' ? payload.label : (typeof payload.tone === 'string' ? payload.tone : null),
-      observation_utc: new Date().toISOString(),
-      source: 'SentiSense Market Intelligence API'
-    };
-  }
-  if (isPreview) return { ...none, note: 'Free key returned preview-only data' };
-  return prev?.connected ? { ...prev, last_error_utc: new Date().toISOString() } : { ...none, note: sent ? 'No numeric score field found. Check score_field names in scripts/fetch-sentiment.mjs.' : 'Request failed' };
-}
-
 const prev = await readPrevious();
 const payload = {
   updated_at_utc: new Date().toISOString(),
-  crypto: { coinmarketcap: await coinMarketCap(prev.crypto?.coinmarketcap) },
-  stocks: { sentisense_spy: await sentiSense(prev.stocks?.sentisense_spy) }
+  crypto: { coinmarketcap: await coinMarketCap(prev.crypto?.coinmarketcap) }
 };
 await fs.mkdir(path.dirname(OUT), { recursive: true });
 await fs.writeFile(OUT, JSON.stringify(payload, null, 2) + '\n');
-console.log('Wrote', OUT, JSON.stringify({ cmc: payload.crypto.coinmarketcap.connected, sentisense: payload.stocks.sentisense_spy.connected }));
+console.log('Wrote', OUT, JSON.stringify({ cmc: payload.crypto.coinmarketcap.connected }));

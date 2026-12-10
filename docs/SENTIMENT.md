@@ -1,16 +1,15 @@
 # Outside sentiment cards (Mood Meter page)
 
-- **Alternative.me** crypto Fear & Greed: unchanged, from the existing market-data pipeline and live strip.
-- **CoinMarketCap** crypto Fear & Greed and **SentiSense** SPY sentiment: written to `data/sentiment.json` every six hours by `.github/workflows/update-sentiment.yml` running `scripts/fetch-sentiment.mjs`. The page reads that file.
-- **CNN Fear & Greed** was removed: it has no public API.
+- **Alternative.me** crypto Fear & Greed: from the market-data pipeline and the live strip. Unchanged.
+- **CoinMarketCap** crypto Fear & Greed: written to `data/sentiment.json` every six hours by `.github/workflows/update-sentiment.yml`, which runs `scripts/fetch-sentiment.mjs`. The page reads that file.
+- **SentiSense** (SPY news and social sentiment) was removed on December 9, 2026. Its card showed nothing, and its terms asked for a display licence before scores could be shown publicly. The `SENTISENSE_API_KEY` repository secret is no longer read; you can delete it under Settings, Secrets and variables, Actions.
+- **CNN Fear & Greed** was removed earlier: it has no public API.
 
-## One-time setup (repository Settings → Secrets and variables → Actions)
-- `SENTISENSE_API_KEY`: free key from app.sentisense.ai. Without it the SentiSense card says "Not connected".
-- `CMC_API_KEY`: optional. Without it the script uses CoinMarketCap's keyless public endpoint.
-Then Actions → Update market sentiment → Run workflow, and open `data/sentiment.json`.
+## Setup
+- `CMC_API_KEY`: optional. Without it the script uses CoinMarketCap's keyless public endpoint, which rate-limits GitHub's shared servers now and then (HTTP 429). The script waits and retries twice. If every try fails it keeps the last good reading, with its own date, and the page labels it stale after two days. A free key from CoinMarketCap's developer portal avoids the rate limit.
+- To check a run by hand: Actions, Update market sentiment, Run workflow, then open `data/sentiment.json`.
 
-## Check on the first real run
-- SentiSense field names were not verifiable from here. The script looks for `sentisenseScore`, `score`, `sentimentScore` or `sentiment` and records which it used in `score_field`. If the card stays "Not connected", read the `note` in `data/sentiment.json`. Free keys may return `isPreview: true`, which the script treats as not shown.
-- The SentiSense score scale is not assumed to be 0 to 100, so the card shows the number without "/ 100".
-- Terms: SentiSense's pricing says a free key covers your own use and that showing its scores publicly may need a display licence. Read their API terms before keeping that card on a site that sells products. Delete the card in `assets/market-suite/tools/mood.js` if they say no.
-- A provider that fails keeps its last good reading, and the page labels it stale after three days.
+## Rules the card follows
+- The reading shows with its own observation date. A provider that fails keeps its last good reading, never a guess, and the page labels that reading stale once it is older than two days.
+- The score is not blended into the Mood Meter headline.
+- Terms: confirm that CoinMarketCap's terms allow public display on a site that sells a book before you promote the page. The card links back to CoinMarketCap's own page.

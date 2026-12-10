@@ -156,6 +156,42 @@ const cellText = (page, k) => page.evaluate((k) => { const c = document.querySel
       record(row, '[1280px] the three cells sit in one row');
       await ctx.close();
     }
+    // 12. a stalled data job must never look current: labels count sessions behind, with weekends and market holidays excluded
+    for (const [label, now, spy, want] of [
+      ['Dec 4 shown on the evening of Dec 9 reads Stale, 3 sessions behind', '2026-12-09T23:00:00Z', '2026-12-04', { tag: 'Stale', level: 'stale', src: /3 sessions behind/ }],
+      ['one session behind after the close reads Delayed', '2026-12-09T23:00:00Z', '2026-12-08', { tag: 'Delayed', level: 'aging', src: /1 session behind/ }],
+      ['a close that is current reads fresh, with no tag', '2026-12-09T23:00:00Z', '2026-12-09', { tag: '', level: 'fresh', src: /^((?!behind).)*$/ }],
+      ['before the close, yesterday is current', '2026-12-09T13:00:00Z', '2026-12-08', { tag: '', level: 'fresh' }],
+      ['Christmas Day (market closed): Dec 24 is current', '2026-12-25T15:00:00Z', '2026-12-24', { tag: '', level: 'fresh' }],
+      ['a Sunday: Friday is current', '2026-12-06T15:00:00Z', '2026-12-04', { tag: '', level: 'fresh' }],
+    ]) {
+      const statusDoc = { ok: true, generatedAt: '2026-12-06T07:58:29Z', symbols: { SPY: { lastDate: spy }, QQQ: { lastDate: spy }, VIX: { lastDate: spy } } };
+      const { ctx, page } = await open(browser, { coinbase: () => json({ price: '45185.08', time: iso(-1000) }), fng: () => json(fngBody()) }, {
+        extra: async (c) => { await c.clock.install({ time: new Date(now) }); await c.route('**/data/status.json', (r) => r.fulfill(json(statusDoc))); }
+      });
+      const d = await cellText(page, 'daily');
+      record(d.tag === want.tag && d.level === want.level && (!want.src || want.src.test(d.src)), `daily closes: ${label}`, JSON.stringify(d));
+      await ctx.close();
+    }
+    // 13. the badge on the market tools says how far behind the data is, in words
+    {
+      const { ctx, page } = await open(browser, { coinbase: () => json({ price: '45185.08', time: iso(-1000) }), fng: () => json(fngBody()) }, { path: 'mood-meter.html' });
+      await page.waitForFunction(() => window.IE && IE.data && IE.data.loaded, null, { timeout: 15000 });
+      const out = await page.evaluate(() => {
+        const real = IE.data.freshness, res = {};
+        for (const [k, behind, cal] of [['fresh', 0, 'fresh'], ['lag', 1, 'lagging'], ['stale', 3, 'stale']]) {
+          IE.data.freshness = (s) => ({ sym: s, lastDate: '2026-12-04', bdaysOld: 3, level: 'aging', behind, unit: 'session', cal });
+          const el = IE.ui.dataBadge(['SPY']);
+          res[k] = { text: el.textContent, tone: / (good|warn|bad)( |$)/.exec(' ' + el.className)[1] };
+        }
+        IE.data.freshness = real;
+        return res;
+      });
+      record(/^Dated daily data · as of/.test(out.fresh.text) && out.fresh.tone === 'good', 'tool badge: current data reads Dated daily data', JSON.stringify(out.fresh));
+      record(/delayed · 1 session behind · as of/.test(out.lag.text) && out.lag.tone === 'warn', 'tool badge: one session behind reads delayed', JSON.stringify(out.lag));
+      record(/^Stale data · 3 sessions behind · as of/.test(out.stale.text) && out.stale.tone === 'bad', 'tool badge: three sessions behind reads Stale data', JSON.stringify(out.stale));
+      await ctx.close();
+    }
   } catch (e) {
     record(false, 'script error', e.stack || String(e));
   } finally {

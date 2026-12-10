@@ -4,9 +4,14 @@
 Flow: fetch a recent window per symbol -> sanitize -> merge into data/history/<SYM>.csv
 -> validate -> write history -> build data/market.json from history -> write data/status.json.
 
-See docs/DATA.md.  Live provider adapters have NOT been exercised against real endpoints
-by the author's test environment; only parsers (on sample payloads) and the pipeline
-(on offline fixtures) are tested.
+Each symbol has one primary source and optional fallbacks (sources.json). A source is used only when its
+closes agree with the closes already stored, so a fallback can never quietly change a series. After the run
+every series is compared with the date it should have by now, and the run exits non-zero if any is stale.
+
+See docs/LIVE-DATA.md, section 6. Live check on 2026-12-09 from GitHub's runners: Nasdaq answered only when sent
+browser-style headers (a script User-Agent stalled for 25 s), Yahoo answered and matched Nasdaq's closes,
+Stooq returned a JavaScript browser check instead of CSV, and FRED timed out. The unit tests use offline
+fixtures and sample payloads only.
 """
 from __future__ import annotations
 
@@ -25,6 +30,8 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import market_calendar as mcal
+
 SCHEMA = 1
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCES = Path(__file__).resolve().parent / "sources.json"
@@ -41,6 +48,16 @@ OVERWRITE_DAYS = 7
 FETCH_WINDOW_DAYS = 30
 OUTPUT_DAYS = 3660                          # ~10 years in market.json
 STALE_WARN_DAYS = 5
+CROSS_TOL = 0.003                           # a source must agree with the stored closes on every shared date, within 0.3%
+CROSS_MIN_SHARED = 3                        # ...and share at least this many dates, or it cannot be checked and is not used
+NET_FAIL_LIMIT = 2                          # failed requests to one provider in a run before it is skipped for the rest of the run
+STALE_SESSIONS = 2                          # this many sessions (or days) behind the expected date is stale; one behind is normal lag
+UTC_CALENDAR_SYMS = {"BTC", "SENT", "MVRV", "REALIZED"}   # daily points stamped 00:00 UTC; everything else follows US sessions
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+              "Chrome/131.0.0.0 Safari/537.36")
+BROWSER_HEADERS = {"User-Agent": BROWSER_UA, "Accept": "application/json, text/plain, */*",
+                   "Accept-Language": "en-US,en;q=0.9"}
+NASDAQ_HEADERS = dict(BROWSER_HEADERS, Origin="https://www.nasdaq.com", Referer="https://www.nasdaq.com/")
 HL_TOL = 0.001                              # relative tolerance for high/low checks
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -290,6 +307,50 @@ def parse_nasdaq(text):
     return rows
 
 
+def parse_yahoo_chart(text):
+    """Parse Yahoo Finance chart JSON (daily bars). Bars without a close are skipped.
+
+    Uses the unadjusted quote values, not adjclose. Yahoo stores prices as 32-bit floats, so values are
+    rounded to 4 decimals. Missing or zero open/high/low are set equal to the close, as in parse_nasdaq.
+    """
+    j = _json(text, "Yahoo Finance")
+    chart = j.get("chart") if isinstance(j, dict) else None
+    if not isinstance(chart, dict):
+        raise ProviderError("Yahoo Finance: unexpected response")
+    if chart.get("error"):
+        err = chart["error"]
+        raise ProviderError("Yahoo Finance error: %s" % (err.get("description") if isinstance(err, dict) else err))
+    result = chart.get("result")
+    res = result[0] if isinstance(result, list) and result else None
+    if not isinstance(res, dict):
+        raise ProviderError("Yahoo Finance: no result")
+    stamps = res.get("timestamp")
+    quote = ((res.get("indicators") or {}).get("quote") or [None])[0]
+    if not isinstance(stamps, list) or not isinstance(quote, dict):
+        raise ProviderError("Yahoo Finance: no bars")
+    offset = (res.get("meta") or {}).get("gmtoffset")
+    offset = offset if _isnum(offset) else 0
+    rows = []
+    for i, ts in enumerate(stamps):
+        if not _isnum(ts):
+            continue
+        vals = {}
+        for key, name in (("o", "open"), ("h", "high"), ("l", "low"), ("c", "close")):
+            col = quote.get(name)
+            v = col[i] if isinstance(col, list) and i < len(col) else None
+            vals[key] = round(float(v), 4) if _isnum(v) else None
+        if vals["c"] is None:
+            continue
+        for k in ("o", "h", "l"):
+            if vals[k] is None or vals[k] <= 0:
+                vals[k] = vals["c"]
+        rows.append(dict(date=datetime.fromtimestamp(ts + offset, timezone.utc).date().isoformat(), **vals))
+    rows.sort(key=lambda r: r["date"])
+    if not rows:
+        raise ProviderError("Yahoo Finance: no daily rows found")
+    return rows
+
+
 def parse_blockchain(text):
     """Parse Blockchain.com market-price chart JSON."""
     j = _json(text, "Blockchain.com")
@@ -391,15 +452,17 @@ def http_get(url, headers=None, timeout=30, retries=3, backoff=2.0, user_agent="
 class Ctx:
     """Everything a provider adapter needs: today, env keys, HTTP (or fixtures), seed dir."""
 
-    def __init__(self, today, env, offline_dir=None, seed_dir=None, http=None):
+    def __init__(self, today, env, offline_dir=None, seed_dir=None, http=None, now_utc=None):
         self.today = today
         self.today_iso = today.isoformat()
+        self.now_utc = now_utc or datetime.now(timezone.utc)
         self.env = env
         self.offline_dir = Path(offline_dir) if offline_dir else None
         self.seed_dir = Path(seed_dir) if seed_dir else None
         self.user_agent = build_user_agent(env)
         self.http = http or http_get
         self.cache = {}
+        self.net_failures = {}
 
     def key(self, name):
         v = self.env.get(name)
@@ -487,7 +550,22 @@ def p_nasdaq(cfg, since, ctx):
     start = since or cfg.get("historyStart", "2010-01-01")
     end = ctx.today_iso
     url = "https://api.nasdaq.com/api/quote/%s/chart?assetclass=etf&fromdate=%s&todate=%s&limit=9999" % (sym, start, end)
-    return parse_nasdaq(ctx.get(url, fixture="nasdaq_%s.json" % cfg["symbol"]))
+    # Nasdaq's edge stalls requests that announce themselves as a script, so send the headers a browser sends.
+    return parse_nasdaq(ctx.get(url, headers=NASDAQ_HEADERS, fixture="nasdaq_%s.json" % cfg["symbol"]))
+
+
+def p_yahoo(cfg, since, ctx):
+    ticker = urllib.parse.quote(cfg["ticker"])
+    if since:
+        p1 = date.fromisoformat(since)
+        p2 = ctx.today + timedelta(days=2)
+        q = "period1=%d&period2=%d&interval=1d&includePrePost=false" % (
+            int(datetime(p1.year, p1.month, p1.day, tzinfo=timezone.utc).timestamp()),
+            int(datetime(p2.year, p2.month, p2.day, tzinfo=timezone.utc).timestamp()))
+    else:
+        q = "range=max&interval=1d&includePrePost=false"
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/%s?%s" % (ticker, q)
+    return parse_yahoo_chart(ctx.get(url, headers=BROWSER_HEADERS, fixture="yahoo_%s.json" % cfg["symbol"]))
 
 
 def p_cboe(cfg, since, ctx):
@@ -511,7 +589,7 @@ def p_csvfile(cfg, since, ctx):
 
 PROVIDERS = {"stooq": p_stooq, "twelvedata": p_twelvedata, "alphavantage": p_alphavantage,
              "coingecko": p_coingecko, "altme_fng": p_altme_fng, "coinmetrics": p_coinmetrics,
-             "nasdaq": p_nasdaq, "cboe": p_cboe, "blockchain": p_blockchain,
+             "nasdaq": p_nasdaq, "yahoo": p_yahoo, "cboe": p_cboe, "blockchain": p_blockchain,
              "csvfile": p_csvfile}
 
 
@@ -528,6 +606,11 @@ def load_sources(path):
             raise ValueError("%s: unknown provider %r" % (sym, c.get("provider")))
         if not c.get("ticker") and c.get("provider") != "csvfile":
             raise ValueError("%s: missing ticker" % sym)
+        for fb in c.get("fallbacks") or []:
+            if fb.get("provider") not in PROVIDERS:
+                raise ValueError("%s: unknown fallback provider %r" % (sym, fb.get("provider")))
+            if not fb.get("ticker") and fb.get("provider") != "csvfile":
+                raise ValueError("%s: fallback %s is missing a ticker" % (sym, fb.get("provider")))
         c["symbol"] = sym
         c.setdefault("enabled", False)
     return providers, symbols
@@ -741,6 +824,120 @@ def compute_since(existing, today):
     return min(today - timedelta(days=FETCH_WINDOW_DAYS), last - timedelta(days=OVERWRITE_DAYS)).isoformat()
 
 
+def chain_for(cfg):
+    """The primary source followed by its fallbacks, each as a full config an adapter can use."""
+    base = {k: v for k, v in cfg.items() if k != "fallbacks"}
+    return [base] + [dict(base, **fb) for fb in (cfg.get("fallbacks") or [])]
+
+
+def drop_unfinished(rows, cfg, ctx):
+    """A US session bar dated today is partial until the session is final (market_calendar.FINAL_AFTER_UTC)."""
+    if not cfg.get("usSession") or ctx.now_utc.time() >= mcal.FINAL_AFTER_UTC:
+        return rows, 0
+    today_iso = ctx.now_utc.date().isoformat()
+    kept = [r for r in rows if r.get("date") != today_iso]
+    return kept, len(rows) - len(kept)
+
+
+def cross_check(reference, rows, tol=CROSS_TOL, min_shared=CROSS_MIN_SHARED):
+    """Compare closes on the dates two sources share. Returns (ok, message)."""
+    ref = {r["date"]: r["c"] for r in reference if _isnum(r.get("c")) and r["c"] > 0}
+    shared = [(r["date"], r["c"], ref[r["date"]]) for r in rows
+              if r.get("date") in ref and _isnum(r.get("c")) and r["c"] > 0]
+    if len(shared) < min_shared:
+        return False, "shares only %d date(s) with the stored closes, so it cannot be checked" % len(shared)
+    d, new, old = max(shared, key=lambda t: abs(t[1] / t[2] - 1))
+    off = abs(new / old - 1)
+    if off > tol:
+        return False, "closes disagree with the stored ones (%s: %s against %s, %.2f%% apart, limit %.1f%%)" % (
+            d, _fmt(new), _fmt(old), off * 100, tol * 100)
+    return True, "agrees with the stored closes on %d shared dates (largest gap %.3f%%)" % (len(shared), off * 100)
+
+
+def _dated(rows):
+    return [r for r in rows if isinstance(r.get("date"), str) and ISO_RE.match(r["date"])]
+
+
+def call_source(c, since, ctx, failures):
+    """Run one adapter. Returns its rows, or None after noting why there are none.
+
+    Once a provider has failed at the network level twice in one run (timeouts, 403, 429, 5xx), it is skipped
+    for the remaining symbols, so an outage costs seconds and not minutes."""
+    pid = c["provider"]
+    if ctx.net_failures.get(pid, 0) >= NET_FAIL_LIMIT:
+        failures.append("%s: skipped, its last %d requests in this run failed" % (pid, NET_FAIL_LIMIT))
+        return None
+    try:
+        return PROVIDERS[pid](c, since, ctx)
+    except ProviderError as e:
+        msg = str(e)
+        if "is not set" in msg:             # a keyed fallback without its key is simply not available
+            return None
+        if msg.startswith(("request failed after", "HTTP ")):
+            ctx.net_failures[pid] = ctx.net_failures.get(pid, 0) + 1
+        failures.append("%s: %s" % (pid, msg))
+    except Exception as e:  # keep the run alive whatever an adapter does
+        failures.append("%s: unexpected %s: %s" % (pid, type(e).__name__, redact(e)))
+    return None
+
+
+def fetch_verified(cfg, ctx, existing, since):
+    """Try the primary source, then each fallback, in order.
+
+    The primary source is used as it always was. A fallback is used only if its closes agree with the closes
+    already stored. If the source that worked is behind the latest finished US session, later sources may add
+    the newer bars once they agree with the rows already in hand. Returns (rows, provider, topUp, notes,
+    failures); rows is None when no source could be used.
+    """
+    notes, failures = [], []
+    chain = chain_for(cfg)
+    rows, used, used_i = None, None, -1
+    for i, c in enumerate(chain):
+        raw = call_source(c, since, ctx, failures)
+        if raw is None:
+            continue
+        raw, dropped = drop_unfinished(raw, c, ctx)
+        if dropped:
+            notes.append("%s: left out %d bar dated today because that session is not final yet" % (c["provider"], dropped))
+        if existing and i > 0:
+            # The primary source is trusted, as it always was; the usual row and jump checks still run on it
+            # afterwards. A different source must first agree with the closes already stored.
+            ok, msg = cross_check(existing, raw)
+            if not ok:
+                failures.append("%s: %s" % (c["provider"], msg))
+                continue
+        rows, used, used_i = raw, c["provider"], i
+        break
+    if rows is None:
+        return None, None, None, notes, failures
+    if used_i > 0:
+        notes.insert(0, "used %s because %s did not deliver" % (used, chain[0]["provider"]))
+    topup = None
+    have = _dated(rows)
+    if cfg.get("usSession") and have and used_i + 1 < len(chain):
+        last = max(r["date"] for r in have)
+        if last < mcal.expected_last_session(ctx.now_utc).isoformat():
+            base = {r["date"]: r for r in existing}
+            base.update({r["date"]: r for r in have})
+            reference = [base[d] for d in sorted(base)]
+            for c in chain[used_i + 1:]:
+                raw = call_source(c, since, ctx, failures)
+                if raw is None:
+                    continue
+                raw, _ = drop_unfinished(raw, c, ctx)
+                ok, msg = cross_check(reference, raw)
+                if not ok:
+                    failures.append("%s: %s" % (c["provider"], msg))
+                    continue
+                tail = [r for r in _dated(raw) if r["date"] > last]
+                if tail:
+                    rows = rows + tail
+                    topup = {"provider": c["provider"], "dates": [r["date"] for r in tail]}
+                    notes.append("%s: added closes for %s; it %s" % (c["provider"], ", ".join(topup["dates"]), msg))
+                    break
+    return rows, used, topup, notes, failures
+
+
 def refresh_symbol(sym, cfg, ctx, hist_dir, dry_run):
     res = new_result(sym, cfg)
     ohlc = is_ohlc(sym, cfg)
@@ -750,15 +947,21 @@ def refresh_symbol(sym, cfg, ctx, hist_dir, dry_run):
     except HistoryError as e:
         return fail(res, "validation", str(e))
     since = compute_since(existing, ctx.today)
-    try:
-        raw = PROVIDERS[cfg["provider"]](cfg, since, ctx)
-    except ProviderError as e:
-        return fail(res, "fetch", str(e))
-    except Exception as e:  # keep the run alive whatever an adapter does
-        return fail(res, "fetch", "unexpected %s: %s" % (type(e).__name__, redact(e)))
+    held = (len(existing), existing[-1]["date"] if existing else None)
+    raw, used, topup, notes, failures = fetch_verified(cfg, ctx, existing, since)
+    if raw is None:
+        res["errors"].extend(failures or ["no source returned data"])
+        res["status"], res["failureKind"] = "failed", "fetch"
+        res["warnings"].extend(notes)
+        res["bars"], res["lastDate"] = held
+        return res
     r = apply_incoming(sym, cfg, existing, raw, ctx.today, hist_path, dry_run, False, "fetch")
+    r["provider"] = used
+    if topup:
+        r["topUp"] = topup
+    r["warnings"] = failures + notes + r["warnings"]
     if r["status"] == "failed":
-        r["bars"], r["lastDate"] = len(existing), existing[-1]["date"] if existing else None
+        r["bars"], r["lastDate"] = held
     return r
 
 
@@ -776,8 +979,39 @@ def bootstrap_symbol(sym, cfg, csv_path, today, hist_dir, dry_run):
 
 # --------------------------------------------------------------------------- market.json
 
-def build_market(histories, cfgs, providers, today, generated_at, min_core, min_opt):
-    """Return (doc or None, errors, warnings). Series that are disabled or too short are omitted."""
+def compute_freshness(newest, cfgs, now_utc):
+    """Compare each series' newest date with the date it should have by now_utc.
+
+    newest: {symbol: 'YYYY-MM-DD'}. US series follow the NYSE calendar; daily crypto series follow the UTC day.
+    One session behind is normal lag; STALE_SESSIONS or more is stale. Returns (freshness dict, notes).
+    """
+    exp_us = mcal.expected_last_session(now_utc)
+    exp_utc = now_utc.date()
+    notes, series, stale = [], {}, []
+    if not mcal.calendar_covers(exp_us):
+        notes.append("market_calendar.py has holidays only through %d; add the next years" % mcal.CALENDAR_LAST_YEAR)
+    for sym, last in sorted(newest.items()):
+        try:
+            last_d = date.fromisoformat(last)
+        except (TypeError, ValueError):
+            continue
+        cal = cfgs[sym].get("calendar") or ("utc" if sym in UTC_CALENDAR_SYMS else "us")
+        if cal == "utc":
+            expected, behind = exp_utc, max(0, (exp_utc - last_d).days)
+        else:
+            expected, behind = exp_us, mcal.sessions_behind(last_d, exp_us)
+        level = "fresh" if behind == 0 else "lagging" if behind < STALE_SESSIONS else "stale"
+        series[sym] = {"lastDate": last, "expected": expected.isoformat(), "behind": behind, "level": level}
+        if level == "stale":
+            stale.append(sym)
+    return {"expectedLastClose": exp_us.isoformat(), "expectedUtcDay": exp_utc.isoformat(),
+            "series": series, "stale": stale}, notes
+
+
+def build_market(histories, cfgs, providers, today, generated_at, min_core, min_opt, used=None):
+    """Return (doc or None, errors, warnings). Series that are disabled or too short are omitted.
+
+    used: {symbol: [provider ids that supplied bars in the latest run]}, so a fallback is credited too."""
     errors, warnings, series = [], [], {}
     cutoff = (today - timedelta(days=OUTPUT_DAYS)).isoformat()
     for sym in ordered(cfgs):
@@ -816,6 +1050,16 @@ def build_market(histories, cfgs, providers, today, generated_at, min_core, min_
         a = cfg.get("attribution")
         if a and a not in e["attribution"]:
             e["attribution"].append(a)
+        for pid2 in (used or {}).get(sym, ()):
+            if pid2 == pid:
+                continue
+            fb = next((f for f in (cfg.get("fallbacks") or []) if f.get("provider") == pid2), {})
+            p2 = providers.get(pid2, {})
+            e2 = srcs.setdefault(pid2, {"id": pid2, "name": p2.get("name", pid2), "url": p2.get("url", ""),
+                                        "license": p2.get("license", ""), "attribution": []})
+            a2 = fb.get("attribution")
+            if a2 and a2 not in e2["attribution"]:
+                e2["attribution"].append(a2)
     sources = [dict(e, attribution="; ".join(e["attribution"])) for e in srcs.values()]
     doc = {"schema": SCHEMA, "generatedAt": generated_at, "asOf": series["SPY"]["dates"][-1],
            "sources": sources, "series": series}
@@ -840,8 +1084,10 @@ def same_ignoring_generated(path, doc):
 # --------------------------------------------------------------------------- CLI / orchestration
 
 def build_parser():
-    p = argparse.ArgumentParser(description="Refresh data/market.json (see docs/DATA.md).")
+    p = argparse.ArgumentParser(description="Refresh data/market.json (see docs/LIVE-DATA.md, section 6).")
     p.add_argument("--offline-fixtures", metavar="DIR", help="read provider payloads from DIR instead of the network")
+    p.add_argument("--now", metavar="ISO", help="treat this UTC date-time as the current time (tests); "
+                   "default: the real clock, or the end of --today when that is given")
     p.add_argument("--dry-run", action="store_true", help="print what would be written; write nothing")
     p.add_argument("--bootstrap-dir", metavar="DIR", help="import <SYM>.csv files from DIR into history (no network)")
     p.add_argument("--only", metavar="SYM[,SYM]", help="refresh only these symbols")
@@ -882,7 +1128,20 @@ def main(argv=None, env=None, http=None):
         targets = [s for s in targets if s in want]
     bootstrap = bool(args.bootstrap_dir)
     dry = args.dry_run
-    ctx = Ctx(today, env, args.offline_fixtures, args.seed_dir or (data_dir / "seed"), http)
+    if args.now:
+        try:
+            now_utc = datetime.fromisoformat(args.now.replace("Z", "+00:00"))
+        except ValueError:
+            print("ERROR: --now must be an ISO date-time such as 2026-12-09T23:35:00Z", file=sys.stderr)
+            return 2
+        now_utc = now_utc.replace(tzinfo=timezone.utc) if now_utc.tzinfo is None else now_utc.astimezone(timezone.utc)
+        if not args.today:
+            today = now_utc.date()
+    elif args.today:
+        now_utc = datetime(today.year, today.month, today.day, 23, 59, 59, tzinfo=timezone.utc)
+    else:
+        now_utc = datetime.now(timezone.utc)
+    ctx = Ctx(today, env, args.offline_fixtures, args.seed_dir or (data_dir / "seed"), http, now_utc)
 
     results = {}
     notes = []
@@ -923,7 +1182,9 @@ def main(argv=None, env=None, http=None):
             except HistoryError as e:
                 build_errs_pre.append(str(e))
     generated_at = ("%sT00:00:00Z" % today.isoformat()) if args.today else datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    doc, b_errors, b_warnings = build_market(histories, cfgs, providers, today, generated_at, min_core, min_opt)
+    used = {s: [p for p in (r.get("provider"), (r.get("topUp") or {}).get("provider")) if p]
+            for s, r in results.items() if r["status"] == "ok"}
+    doc, b_errors, b_warnings = build_market(histories, cfgs, providers, today, generated_at, min_core, min_opt, used)
     b_errors = build_errs_pre + b_errors
 
     validation_failed = any(r["failureKind"] == "validation" for r in results.values())
@@ -942,6 +1203,17 @@ def main(argv=None, env=None, http=None):
         if results[s]["status"] == "disabled":
             errors.append("%s: core symbol is disabled in sources.json" % s)
 
+    freshness, stale = None, []
+    if not bootstrap:
+        freshness, fresh_notes = compute_freshness({s: rows[-1]["date"] for s, rows in histories.items() if rows},
+                                                   cfgs, ctx.now_utc)
+        warnings += fresh_notes
+        stale = freshness["stale"]
+        for s in stale:
+            f = freshness["series"][s]
+            errors.append("%s: newest date %s is %d behind the expected %s, so the series is stale"
+                          % (s, f["lastDate"], f["behind"], f["expected"]))
+
     mj_path = data_dir / "market.json"
     market_state = "skipped"
     if doc is not None and not validation_failed:
@@ -953,12 +1225,14 @@ def main(argv=None, env=None, http=None):
         else:
             atomic_write(mj_path, text)
             market_state = "written"
-    code = 1 if (core_failed or validation_failed) else 0
+    code = 1 if (core_failed or validation_failed or stale) else 0
 
     status = {"schema": SCHEMA, "generatedAt": generated_at, "today": today.isoformat(),
               "mode": "bootstrap" if bootstrap else "refresh", "ok": code == 0, "exitCode": code,
               "marketJson": market_state, "errors": errors, "warnings": warnings,
               "symbols": {s: {k: v for k, v in r.items()} for s, r in results.items()}}
+    if freshness is not None:
+        status["freshness"] = freshness
     if doc is not None:
         status["series"] = {s: {"bars": len(v["c"]), "lastDate": v["dates"][-1]} for s, v in doc["series"].items()}
     print_summary(status, dry)
@@ -975,6 +1249,10 @@ def print_summary(status, dry):
             tag, s, r["status"], r["provider"], r["fetched"], r["rejected"], r["added"], r["updated"], r["bars"],
             r["lastDate"], " (history %s)" % ("would change" if dry else "changed") if r["changed"] else ""))
     print("%smarket.json: %s" % (tag, status["marketJson"]))
+    fr = status.get("freshness")
+    if fr:
+        print("%sfreshness: expected US close %s; %s" % (
+            tag, fr["expectedLastClose"], ("STALE: " + ", ".join(fr["stale"])) if fr["stale"] else "no stale series"))
     for m in status["warnings"]:
         print("WARNING: %s" % m)
     for m in status["errors"]:

@@ -175,10 +175,14 @@
       if (d.status === 'loading') { r.daily.val.textContent = 'Loading…'; r.daily.tag.textContent = ''; r.daily.dot.dataset.level = 'idle'; r.daily.s.textContent = ''; }
       else if (d.status === 'error') { r.daily.val.textContent = 'Unavailable'; r.daily.tag.textContent = ''; r.daily.dot.dataset.level = 'error'; r.daily.s.textContent = 'The data status file could not be read.'; }
       else {
-        const n = bizDaysSince(d.asOf);
-        const level = n === null ? 'idle' : n <= 1 ? 'fresh' : n <= STALE_BDAYS ? 'aging' : 'stale';
-        r.daily.val.textContent = fmtDay(d.asOf); r.daily.tag.textContent = level === 'stale' ? 'Stale' : ''; r.daily.dot.dataset.level = level;
-        setSource(r.daily, null, d.names.join(', ') + ' closes', d.generatedAt ? 'refreshed ' + fmtShort(Date.parse(d.generatedAt)) : '');
+        // How far behind the latest finished US session is this? Weekends and market holidays do not count (assets/market-calendar.js).
+        const m = window.IECal ? window.IECal.measure('SPY', d.asOf) : null;
+        const n = m ? m.behind : bizDaysSince(d.asOf);
+        const level = m ? (m.level === 'lagging' ? 'aging' : m.level) : n === null ? 'idle' : n <= 1 ? 'fresh' : n <= STALE_BDAYS ? 'aging' : 'stale';
+        const tag = level === 'stale' ? 'Stale' : m && level === 'aging' ? 'Delayed' : '';
+        r.daily.val.textContent = fmtDay(d.asOf); r.daily.tag.textContent = tag; r.daily.dot.dataset.level = level;
+        const gap = m && n > 0 ? n + (n === 1 ? ' session' : ' sessions') + ' behind' : '';
+        setSource(r.daily, null, d.names.join(', ') + ' closes', [gap, d.generatedAt ? 'refreshed ' + fmtShort(Date.parse(d.generatedAt)) : ''].filter(Boolean).join(' · '));
       }
     });
   }

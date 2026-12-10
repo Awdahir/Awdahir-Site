@@ -2,8 +2,10 @@ name: Refresh market data
 
 on:
   schedule:
-    - cron: '0 21 * * 1-5'      # after US market close on weekdays
-    - cron: '0 0,6,12,18 * * *'  # every 6 hours (crypto)
+    # Minutes are deliberately not :00. GitHub starts jobs scheduled at the top of the hour hours late;
+    # off-peak minutes ran on time when tested.
+    - cron: '17 22 * * 1-5'       # just after the US close (22:17 UTC), when the day's closes are final
+    - cron: '41 0,6,12,18 * * *'  # every 6 hours: crypto, sentiment, and a second chance to catch the close
   workflow_dispatch:
 
 permissions:
@@ -16,6 +18,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,31 +33,56 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests
 
+      # The tests, the refresh and the output checks never stop one another from running. Fresh data is
+      # committed whenever the JSON outputs are valid, and the last step turns any failure into a red run.
       - name: Run tests
+        id: tests
+        continue-on-error: true
         run: |
           cd research-pipeline
           python -m unittest discover -s tests -p 'test_*.py' -v
 
       - name: Refresh market data
+        id: refresh
+        continue-on-error: true
         run: |
           python research-pipeline/fetch_data.py --root .
 
       - name: Build bands.json
+        id: bands
+        continue-on-error: true
         run: |
           python research-pipeline/build_bands.py --root .
 
       - name: Validate JSON outputs
+        id: validate
+        continue-on-error: true
         run: |
           python research-pipeline/validate_outputs.py .
 
       - name: Commit changed data files
+        if: steps.validate.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/
           if git diff --cached --quiet; then
             echo "No data changes to commit."
-          else
-            git commit -m "Refresh market data [bot]"
-            git push
+            exit 0
           fi
+          git commit -m "Refresh market data [bot]"
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push rejected (attempt ${attempt}); rebasing onto the latest ${GITHUB_REF_NAME} and trying again."
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Could not push the refreshed data after 3 attempts."
+          exit 1
+
+      - name: Fail the run if anything above failed
+        if: always() && (steps.tests.outcome == 'failure' || steps.refresh.outcome == 'failure' || steps.bands.outcome == 'failure' || steps.validate.outcome == 'failure')
+        run: |
+          echo "::error::tests=${{ steps.tests.outcome }} refresh=${{ steps.refresh.outcome }} bands=${{ steps.bands.outcome }} validate=${{ steps.validate.outcome }}. Open the failed step above for the reason. Any data that was fresh and valid has been committed."
+          exit 1

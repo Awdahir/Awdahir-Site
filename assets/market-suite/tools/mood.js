@@ -58,15 +58,12 @@ IE.register({
       sentiment?h('div',null,h('div',{style:{font:'600 42px/1 var(--serif)',margin:'4px 0 8px'}},F.num(sentimentValue,0)+' / 100'),ui.dataBadge(['SENT'])):ui.badge('Data unavailable','warn'),
       h('p',{class:'muted'},sentiment?'A daily crypto-sentiment reading from a separate source. It does not change the six price-based inputs behind Mr. Market.':'When this series is unavailable, no value is estimated or filled in.'),
       h('a',{href:'https://alternative.me/crypto/fear-and-greed-index/',target:'_blank',rel:'noopener noreferrer',style:{fontSize:'12.5px'}},'Crypto Fear & Greed Index by alternative.me ↗'));
-    alternativePanel.style.gridColumn='1/-1';
-    /* Outside sentiment cards: CoinMarketCap (crypto) and SentiSense (stocks). Read from data/sentiment.json, written by the update-sentiment workflow. */
+    /* Outside sentiment card: CoinMarketCap (crypto), beside the Alternative.me panel above. Read from data/sentiment.json, written by the update-sentiment workflow. */
     const cmcBody=h('div',null,ui.badge('Loading…','info'));
-    const ssBody=h('div',null,ui.badge('Loading…','info'));
     const cmcCard=ui.card('CoinMarketCap Crypto Fear & Greed','Crypto sentiment from a separate source, never averaged into the headline',cmcBody);
-    const ssCard=ui.card('SentiSense · SPY news and social sentiment','Stock sentiment from a separate source, never averaged into the headline',ssBody);
     root.appendChild(h('section',{class:'sentiment-connections','aria-labelledby':'sentiment-title'},
-      h('div',{class:'sentiment-heading'},h('p',{class:'kicker'},'Kept apart from the headline score'),h('h3',{id:'sentiment-title'},'Stock and crypto sentiment'),h('p',null,'Each provider is shown under its own name with its own observation date. None of them is averaged into the score, and a missing reading is left blank instead of estimated.')),
-      h('div',{class:'grid g2'},alternativePanel,cmcCard,ssCard)));
+      h('div',{class:'sentiment-heading'},h('p',{class:'kicker'},'Kept apart from the headline score'),h('h3',{id:'sentiment-title'},'Crypto sentiment from outside sources'),h('p',null,'Each provider is shown under its own name with its own observation date. None of them is averaged into the score, and a missing reading is left blank instead of estimated.')),
+      h('div',{class:'grid g2'},alternativePanel,cmcCard)));
     const fillCard=(body,o)=>{
       body.innerHTML='';
       const day=o&&o.observation_utc?new Date(o.observation_utc):null,ok=day&&!isNaN(day);
@@ -74,20 +71,18 @@ IE.register({
       if(!o||!o.connected||!isFinite(Number(o.score))){body.append(ui.badge('Not connected right now','warn'),h('p',{class:'muted'},'No reading is shown until the provider returns one.'));return;}
       body.append(h('div',{style:{font:'600 42px/1 var(--serif)',margin:'4px 0 8px'}},F.num(Number(o.score),0)+(o.scale100?' / 100':'')));
       if(o.label||o.classification)body.append(ui.badge(o.label||o.classification,'info'));
-      body.append(h('p',{class:'faint',style:{fontSize:'12.5px',margin:'8px 0 0'}},(ok?'As of '+day.toISOString().slice(0,10)+' UTC':'Date unavailable')+(age!==null&&age>3?' · stale, older than three days':'')));
+      body.append(h('p',{class:'faint',style:{fontSize:'12.5px',margin:'8px 0 0'}},(ok?'As of '+day.toISOString().slice(0,10)+' UTC':'Date unavailable')+(age!==null&&age>2?' · stale, older than two days':'')));
     };
     fetch('data/sentiment.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
-      const c=d.crypto&&d.crypto.coinmarketcap,t=d.stocks&&d.stocks.sentisense_spy;
+      const c=d.crypto&&d.crypto.coinmarketcap;
       fillCard(cmcBody,c?Object.assign({scale100:true},c):null);
-      fillCard(ssBody,t);
       cmcCard.append(h('a',{href:'https://coinmarketcap.com/charts/fear-and-greed-index/',target:'_blank',rel:'noopener noreferrer',style:{fontSize:'12.5px'}},'CMC Crypto Fear and Greed Index ↗'));
-      ssCard.append(h('a',{href:'https://sentisense.ai',target:'_blank',rel:'noopener noreferrer',style:{fontSize:'12.5px'}},'Data by SentiSense ↗'));
-    }).catch(()=>{fillCard(cmcBody,null);fillCard(ssBody,null);});
+    }).catch(()=>{fillCard(cmcBody,null);});
 
     root.appendChild(ui.method('Method: how the score is built',`
       <p><b>Six price-based inputs, two groups.</b> <i>Regime</i> holds equity trend (25 raw points), breadth (10), momentum (10) and credit appetite (15), and <i>Stress &amp; risk appetite</i> holds volatility (20) and crypto risk appetite (10). The 90 raw points are scaled to a headline from 0 to 100, and each input becomes a score from 0 to 100 on a fixed linear scale. For example, SPY 10% below its 200-day average scores 0 and 10% above scores 100. The headline is the weighted average of the inputs that have fresh data.</p>
       <p><b>Mr. Market.</b> He comes from Benjamin Graham, who described an imaginary business partner who quotes you a price every day and swings between euphoria and despair. The five moods are labels for 20-point bands of the score. A high score means trend, credit, risk appetite and calm are strong, so optimism may already be in the price. A low score means stress dominates, so pessimism may already be in the price.</p>
-      <p><b>Sentiment stays separate.</b> Alternative.me, CoinMarketCap and SentiSense never feed into this score. Each panel is its own dated series, refreshed about every six hours, and it stays empty when its provider returns nothing.</p>
+      <p><b>Sentiment stays separate.</b> Alternative.me and CoinMarketCap never feed into this score. Each panel is its own dated series, refreshed about every six hours, and it stays empty when its provider returns nothing.</p>
       <p><b>Old data is left out.</b> An input more than ${IE.config.staleBusinessDays} business days old is excluded and flagged, and if SPY itself is that old the whole meter is hidden. A missing input is dropped and the remaining weights are rescaled.</p>
       <p><b>What changed from the original five.</b> The original formula used the 200-day trends of SPY, QQQ and BTC plus 63-day momentum and realized volatility, so about 80% of its weight was on directional trend or momentum. QQQ now sits inside the equity trend, volatility now uses the VIX and its term structure, and breadth and credit are new. Outside sentiment is not blended into the headline.</p>
       <p><b>Limits.</b> The weights were set by reasoning and never fitted to history, and the thresholds are conventions. The meter describes conditions today. It does not predict returns, and it is not advice.</p>`));

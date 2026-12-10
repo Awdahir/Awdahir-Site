@@ -9,12 +9,5 @@
       "source": "CoinMarketCap Crypto Fear & Greed Index",
       "last_error_utc": "2026-12-09T11:18:55.058Z"
     }
-  },
-  "stocks": {
-    "sentisense_spy": {
-      "connected": false,
-      "source": "SentiSense Market Intelligence API",
-      "note": "No API key set"
-    }
   }
 }

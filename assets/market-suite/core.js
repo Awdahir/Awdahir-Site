@@ -129,10 +129,18 @@ ui.disclaimer=(extra)=>h('p',{class:'faint',style:{fontSize:'12.5px',marginTop:'
 /* data freshness strip used by market tools: shows source, as-of date, staleness */
 ui.dataBadge=(syms)=>{
   const d=IE.data;const fr=syms.map(s=>d.freshness(s)).filter(Boolean);
-  const worst=fr.reduce((a,b)=>(['fresh','aging','stale'].indexOf(b.level)>['fresh','aging','stale'].indexOf(a.level)?b:a),fr[0]||{level:'stale'});
-  const tone=d.mode==='error'?'bad':worst.level==='fresh'?'good':worst.level==='aging'?'warn':'bad';
-  const label=d.mode==='error'?'Data unavailable':worst.level==='fresh'?'Dated daily data':worst.level==='aging'?'Dated daily data · aging':'Stale data';
-  return h('span',{class:'badge fill '+tone,title:d.mode==='error'?(d.error||'Market data unavailable'):fr.map(x=>`${x.sym}: ${x.lastDate} (${x.bdaysOld} business day(s) old)`).join('\n')},h('span',{class:'dot '+(d.mode==='error'||worst.level==='stale'?'stale':'live')}),label+(fr[0]?` · as of ${f.date(fr[0].lastDate)}`:''));
+  /* With assets/market-calendar.js loaded the badge counts sessions behind what is due now (weekends and market holidays
+     excluded) and says so in words. Without it, it falls back to the old business-day levels. */
+  const cal=fr.length>0&&fr.every(x=>x.cal&&x.cal!=='idle');
+  const rank=cal?{fresh:0,lagging:1,stale:2}:{fresh:0,aging:1,stale:2};const lv=x=>cal?x.cal:x.level;
+  const sev=x=>rank[lv(x)]*1e4+(cal?x.behind:x.bdaysOld);
+  const worst=fr.reduce((a,b)=>(sev(b)>sev(a)?b:a),fr[0]||{level:'stale',cal:'stale'});const wl=lv(worst);
+  const tone=d.mode==='error'?'bad':wl==='fresh'?'good':wl==='stale'?'bad':'warn';
+  const plural=(n,u)=>n+' '+u+(n===1?'':'s')+' behind';
+  const base=d.mode==='error'?'Data unavailable':wl==='fresh'?'Dated daily data':wl==='stale'?'Stale data':'Dated daily data · '+(cal?'delayed':'aging');
+  const gap=cal&&d.mode!=='error'&&worst.behind>0?' · '+plural(worst.behind,worst.unit):'';
+  const title=d.mode==='error'?(d.error||'Market data unavailable'):fr.map(x=>cal?`${x.sym}: ${x.lastDate} (${plural(x.behind,x.unit)})`:`${x.sym}: ${x.lastDate} (${x.bdaysOld} business day(s) old)`).join('\n');
+  return h('span',{class:'badge fill '+tone,title},h('span',{class:'dot '+(d.mode==='error'||wl==='stale'?'stale':'live')}),base+gap+(fr[0]?` · as of ${f.date((cal?worst:fr[0]).lastDate)}`:''));
 };
 
 /* ===== events ===== */
