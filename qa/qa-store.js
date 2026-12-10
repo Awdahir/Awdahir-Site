@@ -211,7 +211,7 @@ async function contentChecks(browser) {
 
 // ---------------------------------------------------------------- checkout wiring
 async function wiringChecks(browser) {
-  const configured = `window.STORE_CONFIG = { storefront: 'https://payhip.com/awdahir', paymentMethods: ['card', 'PayPal', 'bad<script>'], products: {
+  const configured = `window.STORE_CONFIG = { storefront: 'https://payhip.com/ImmigrantEconomist', paymentMethods: ['card', 'PayPal', 'bad<script>'], products: {
     'modern-money': { payhipKey: 'AbC123', url: '', paypal: 'https://www.paypal.com/ncp/payment/ABC123', amazon: 'https://www.amazon.com/dp/TEST', shopify: 'javascript:alert(1)' },
     'money-reset': { payhipKey: '', url: 'https://example.com/pay/reset', paypal: 'https://evil.example.com/paypal.me/x', shopify: 'https://shop.example.com/products/reset' },
     'debt-free-blueprint': { payhipKey: 'bad key!', url: 'http://insecure.example.com', paypal: 'http://www.paypal.com/insecure' },
@@ -233,7 +233,7 @@ async function wiringChecks(browser) {
   const reset = await get('money-reset');
   record(reset.state === 'link' && reset.href === 'https://example.com/pay/reset', 'wiring: a plain https url becomes the button link', JSON.stringify(reset));
   const debt = await get('debt-free-blueprint');
-  record(debt.state === 'fallback' && !debt.cls.includes('payhip-buy-button') && debt.href === 'https://payhip.com/awdahir', 'wiring: an invalid key and an http:// url are both rejected, button keeps the storefront link', JSON.stringify(debt));
+  record(debt.state === 'fallback' && !debt.cls.includes('payhip-buy-button') && debt.href === 'https://payhip.com/ImmigrantEconomist', 'wiring: an invalid key and an http:// url are both rejected, button keeps the storefront link', JSON.stringify(debt));
   const inv = await get('investing-basics');
   record(inv.state === 'fallback', 'wiring: an empty entry keeps the fallback', JSON.stringify(inv));
   const bundle = await get('bundle');

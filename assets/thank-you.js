@@ -12,6 +12,16 @@
   const show = (heading, ...nodes) => { title.textContent = heading; box.textContent = ''; nodes.forEach((n) => box.append(n)); };
   const problem = (msg) => show('We could not confirm your order', mk('p', msg), mk('p', 'If you paid, your receipt email has everything you need, and I will fix any problem fast. Write to ' + contact + '.', 'bk-note'));
 
+  // Payhip sends buyers here only if "redirect after purchase" is switched on in Payhip, with ?src=payhip on the address.
+  // Payhip emails the download link itself, so this page only confirms and records the sale (once, and only with consent).
+  if (new URLSearchParams(location.search).get('src') === 'payhip') {
+    show('Thank you. Your purchase is complete.',
+      mk('p', 'Payhip is emailing your receipt and download link now. It usually arrives within a few minutes. If you cannot find it, check your spam folder, then write to ' + contact + ' and I will send the file myself.'),
+      mk('p', 'Save the file somewhere safe. The book is general education, not personal financial advice.', 'bk-note'));
+    try { if (!sessionStorage.getItem('ie.purchase') && typeof window.IE_TRACK === 'function') { sessionStorage.setItem('ie.purchase', '1'); setTimeout(() => window.IE_TRACK('Purchase', { currency: 'CAD', content_type: 'product' }), 1500); } } catch (e) { /* ignore */ }
+    box.focus({ preventScroll: true });
+    return;
+  }
   if (!api || !/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) { problem('This page needs the link from your receipt, which includes your order reference.'); return; }
 
   let tries = 0;

@@ -41,7 +41,7 @@ window.PAYMENTS_CONFIG = {
 };
 
 window.STORE_CONFIG = {
-  storefront: 'https://payhip.com/awdahir',
+  storefront: 'https://payhip.com/ImmigrantEconomist',
   paypalHosted: {
     clientId: 'BAAZI3BdiA7tWv-zfQBJtpAHeHNgCldk5x9bRL-GKYG1UjzN1LQoeY95xAqLc1dpKbQNqR8F2Q0cHbLYOE',
     buttons: { 'modern-money': 'FH9DXHG7WVJCA' }
