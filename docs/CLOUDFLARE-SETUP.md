@@ -31,6 +31,8 @@ Work in Stripe **test mode** until Part 9. Test mode moves no real money.
    - `investing-basics.pdf`
 4. Leave the bucket private. Do not turn on "Public access" or the r2.dev address. Buyers get expiring links, never the file itself.
 
+You can start with `modern-money.pdf` alone. Checkout refuses any product whose PDF is not in the bucket, so nobody is charged for a file that cannot be delivered. Add the other three when they are ready.
+
 You should see four files in the bucket.
 
 ## Part 2. Put the Worker on Cloudflare

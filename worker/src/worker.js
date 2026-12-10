@@ -166,6 +166,11 @@ async function checkout(request, env) {
   const id = String(body.product || '');
   const product = Object.prototype.hasOwnProperty.call(CATALOG, id) ? CATALOG[id] : null;
   if (!product) throw new HttpError(400, 'That product is not available yet.');
+  // Never take money for a file that cannot be delivered: every PDF in the product must already be in private storage.
+  if (product.files) {
+    if (!env.BUCKET) throw new HttpError(503, 'Downloads are not set up yet.');
+    for (const f of product.files) if (!(await env.BUCKET.head(f.key))) throw new HttpError(400, 'That product is not available yet.');
+  }
   const params = {
     mode: 'payment',
     'line_items[0][quantity]': '1',

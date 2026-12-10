@@ -9,11 +9,13 @@ const SITE = 'https://immigranteconomist.com';
 const WH = 'whsec_test_secret';
 function makeEnv(extra) {
   const store = new Map(), sent = [];
+  ['modern-money.pdf', 'money-reset.pdf', 'debt-free-blueprint.pdf', 'investing-basics.pdf'].forEach((k) => store.set(k, '%PDF-1.4 fake'));   // every product is deliverable unless a test removes a file
   return Object.assign({
     STRIPE_SECRET_KEY: 'sk_test_abc', STRIPE_WEBHOOK_SECRET: WH, LINK_SECRET: 'x'.repeat(40),
     SITE_ORIGIN: SITE, OWNER_EMAIL: 'owner@example.com', FROM_EMAIL: 'orders@example.com', SCHEDULE_URL: 'https://cal.example.com/ab',
     BUCKET: {
       async get(k) { if (!store.has(k)) return null; const v = store.get(k); return { body: v, async json() { return JSON.parse(v); } }; },
+      async head(k) { return store.has(k) ? { key: k } : null; },
       async put(k, v) { store.set(k, typeof v === 'string' ? v : String(v)); }
     },
     EMAIL: { async send(m) { sent.push(m); return { messageId: 'm' + sent.length }; } },
@@ -64,6 +66,17 @@ await t('checkout: book creates a CAD session with server-side price', async () 
   assert.equal(p['line_items[0][price_data][currency]'], 'cad'); assert.equal(p['line_items[0][price_data][unit_amount]'], '3900');
   assert.equal(p.success_url, SITE + '/thank-you.html?session_id={CHECKOUT_SESSION_ID}'); assert.equal(p['metadata[product]'], 'modern-money');
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), SITE);
+});
+
+await t('checkout: a product whose PDF is missing from storage is refused before Stripe is called', async () => {
+  stripeCalls = []; const env = makeEnv();
+  env._store.delete('investing-basics.pdf');                       // bundle needs all four, Modern Money needs only its own file
+  const r = await call(env, 'POST', '/api/checkout', { product: 'bundle' }); const j = await r.json();
+  assert.equal(r.status, 400); assert.match(j.error, /not available yet/); assert.equal(stripeCalls.length, 0);
+  assert.equal((await call(env, 'POST', '/api/checkout', { product: 'investing-basics' })).status, 400); assert.equal(stripeCalls.length, 0);
+  assert.equal((await call(env, 'POST', '/api/checkout', { product: 'modern-money' })).status, 200); assert.equal(stripeCalls.length, 1);
+  const noBucket = makeEnv({ BUCKET: undefined });                 // storage binding missing: books are refused, never charged
+  assert.equal((await call(noBucket, 'POST', '/api/checkout', { product: 'modern-money' })).status, 503); assert.equal(stripeCalls.length, 1);
 });
 
 await t('checkout: unknown product, bad JSON and foreign origin are refused', async () => {

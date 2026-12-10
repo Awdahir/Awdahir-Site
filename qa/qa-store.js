@@ -15,6 +15,8 @@ const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390,
 // Hosts the sandbox blocks or that are third-party; failures there are not site bugs.
 const EXTERNAL_OK = /fonts\.googleapis\.com|fonts\.gstatic\.com|payhip\.com|blockchain\.info/;
 
+const { enableAllProducts } = require('./fixtures');
+
 const results = { passes: [], fails: [] };
 const record = (ok, label, detail = '') => (ok ? results.passes : results.fails).push({ label, detail });
 
@@ -189,7 +191,9 @@ async function contentChecks(browser) {
   record(unsafe.length === 0, 'every target=_blank link has rel=noopener', unsafe.join(', '));
 
   const buttons = await page.evaluate(() => [...document.querySelectorAll('[data-buy]')].map((el) => ({ id: el.dataset.buy, state: el.dataset.state, href: el.getAttribute('href') })));
-  record(buttons.length === 6 && buttons.every((b) => ['fallback', 'checkout'].includes(b.state) && b.href), 'buy buttons: 6, each resolves to a working link (Payhip checkout, storefront or email)', JSON.stringify(buttons.map((b) => b.id + ':' + b.state)));
+  record(buttons.map((b) => b.id).sort().join() === 'bundle-audio,modern-money' && buttons.every((b) => ['fallback', 'checkout'].includes(b.state) && b.href), 'buy buttons: 2 on sale (Modern Money, audio bundle notify-me), each resolves to a working link', JSON.stringify(buttons.map((b) => b.id + ':' + b.state)));
+  const soon = await page.evaluate(() => ['money-reset', 'debt-free-blueprint', 'investing-basics', 'bundle'].map((id) => { const root = document.getElementById(id); const b = root && root.querySelector('button.st-disabled'); return { id, ok: !!b && b.disabled && b.textContent.trim() === 'Not available yet' && !root.querySelector('a[href*="payhip.com"]') && !root.querySelector('[data-buy]') }; }));
+  record(soon.every((x) => x.ok), 'the three short guides and the bundle show a disabled "Not available yet" button, no Payhip link and no buy hook', JSON.stringify(soon));
   const cfgIds = await page.evaluate(() => Object.keys(window.STORE_CONFIG.products));
   record(buttons.every((b) => cfgIds.includes(b.id)), 'every buy button has an entry in assets/store-config.js', cfgIds.join(', '));
 
@@ -224,6 +228,7 @@ async function wiringChecks(browser) {
   const ctx = await browser.newContext({ viewport: VIEWPORTS.desktop });
   // The trailing * matches the ?v=<hash> stamp that scripts/stamp-assets.py adds to the script URL.
   await ctx.route('**/assets/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: configured }));
+  await enableAllProducts(ctx);   // these checks cover every product, so load the page as it looks once all are switched on
   let payhipRequests = 0;
   await ctx.route('https://payhip.com/payhip.js', (r) => { payhipRequests++; r.fulfill({ contentType: 'application/javascript', body: '/* stub */' }); });
   const page = await ctx.newPage();
@@ -264,6 +269,7 @@ async function wiringChecks(browser) {
   const ctx2 = await browser.newContext({ viewport: VIEWPORTS.desktop });
   let payhip2 = 0;
   await ctx2.route('**/assets/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: keyless }));
+  await enableAllProducts(ctx2);
   await ctx2.route('https://payhip.com/**', (r) => { payhip2++; r.abort(); });
   const p2 = await ctx2.newPage();
   await p2.goto(PAGE, { waitUntil: 'load' });
