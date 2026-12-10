@@ -52,6 +52,9 @@ The prices on the page are written in `modern-money.html`. Payhip prices must ma
 - `fix_covers.py`, `fix_figures.py` redraw the images (originals are kept in `build-tools/originals/`).
 - `sitecheck.py` checks links, assets, duplicate ids and tag balance. `audit.js` is the contrast audit. `qa-test.js` is KIMI's test. `qa/qa-store.js` tests the store page.
 
+### Before you commit any .js or .css change
+Run `python3 scripts/stamp-assets.py`. The site's CDN lets browsers keep scripts and styles for 4 hours, so every page links them as `file.js?v=<hash of the file>`, and the hash must change when the file does. Skipping this leaves returning visitors on the old script for up to 4 hours (December 9: the removed SentiSense card kept appearing). `python3 scripts/stamp-assets.py --check` lists stale stamps without changing anything. A faster site-wide fix is in Cloudflare: Caching, Configuration, Browser Cache TTL, "Respect Existing Headers".
+
 ## 5. Test results (final build)
 
 | Check | Result |
