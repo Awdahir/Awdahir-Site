@@ -18,4 +18,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests
-      - run: python scripts/probe_providers.py
+      - run: python scripts/probe_compare.py
