@@ -611,6 +611,8 @@ def load_sources(path):
                 raise ValueError("%s: unknown fallback provider %r" % (sym, fb.get("provider")))
             if not fb.get("ticker") and fb.get("provider") != "csvfile":
                 raise ValueError("%s: fallback %s is missing a ticker" % (sym, fb.get("provider")))
+            if "crossTol" in fb and not (_isnum(fb["crossTol"]) and 0 < fb["crossTol"] <= 0.05):
+                raise ValueError("%s: fallback %s crossTol must be a number above 0 and at most 0.05" % (sym, fb.get("provider")))
         c["symbol"] = sym
         c.setdefault("enabled", False)
     return providers, symbols
@@ -902,7 +904,7 @@ def fetch_verified(cfg, ctx, existing, since):
         if existing and i > 0:
             # The primary source is trusted, as it always was; the usual row and jump checks still run on it
             # afterwards. A different source must first agree with the closes already stored.
-            ok, msg = cross_check(existing, raw)
+            ok, msg = cross_check(existing, raw, tol=c.get("crossTol", CROSS_TOL))
             if not ok:
                 failures.append("%s: %s" % (c["provider"], msg))
                 continue
@@ -925,7 +927,7 @@ def fetch_verified(cfg, ctx, existing, since):
                 if raw is None:
                     continue
                 raw, _ = drop_unfinished(raw, c, ctx)
-                ok, msg = cross_check(reference, raw)
+                ok, msg = cross_check(reference, raw, tol=c.get("crossTol", CROSS_TOL))
                 if not ok:
                     failures.append("%s: %s" % (c["provider"], msg))
                     continue

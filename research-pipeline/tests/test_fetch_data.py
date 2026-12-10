@@ -758,6 +758,42 @@ class TestFetchVerified(ChainCase):
         self.assertEqual(dropped, 0)
 
 
+class TestWiderToleranceForOneBackup(ChainCase):
+    """VIX: Yahoo's ^VIX differs from Cboe's official close by up to about 0.9%, so that one backup carries crossTol."""
+
+    def setUp(self):
+        super().setUp()
+        self.cfg = {"symbol": "VIX", "provider": "nasdaq", "ticker": "VIX_History.csv", "usSession": True,
+                    "fallbacks": [{"provider": "yahoo", "ticker": "^VIX", "crossTol": 0.015}]}
+
+    def yahoo_off_by(self, pct):
+        return [dict(r, c=r["c"] * (1 + pct)) for r in _rows(SESSIONS)]
+
+    def test_a_one_percent_gap_passes_only_with_the_wider_tolerance(self):
+        with self.patch(_rows(SESSIONS[:6]), self.yahoo_off_by(0.009)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertEqual(topup["dates"], ["2026-12-09"])
+        strict = dict(self.cfg, fallbacks=[{"provider": "yahoo", "ticker": "^VIX"}])
+        with self.patch(_rows(SESSIONS[:6]), self.yahoo_off_by(0.009)):
+            rows, used, topup, notes, failures = fd.fetch_verified(strict, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertIsNone(topup)
+        self.assertTrue(any("disagree" in f for f in failures), failures)
+
+    def test_a_three_percent_gap_is_refused_even_with_the_wider_tolerance(self):
+        with self.patch(_rows(SESSIONS[:6]), self.yahoo_off_by(0.03)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 9, 23)), self.existing, "2026-11-01")
+        self.assertIsNone(topup)
+
+    def test_the_tolerance_setting_is_validated(self):
+        for bad in (0, -1, 0.5, "x"):
+            cfg = {"providers": {}, "symbols": {"SPY": {"provider": "nasdaq", "ticker": "SPY",
+                                                          "fallbacks": [{"provider": "yahoo", "ticker": "SPY", "crossTol": bad}]}}}
+            path = Path(tempfile.mkdtemp()) / "s.json"
+            path.write_text(json.dumps(cfg))
+            with self.assertRaises(ValueError):
+                fd.load_sources(path)
+
+
 class TestFreshness(unittest.TestCase):
     CFGS = {"SPY": {"usSession": True}, "VIX": {"usSession": True}, "BTC": {}, "SENT": {}}
 

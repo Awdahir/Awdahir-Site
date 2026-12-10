@@ -81,11 +81,13 @@
     },
     "VIX": {
       "provider": "cboe", "ticker": "VIX_History.csv", "enabled": true, "usSession": true,
+      "fallbacks": [{"provider": "yahoo", "ticker": "^VIX", "crossTol": 0.015, "attribution": "Latest close, until Cboe's file catches up: Yahoo Finance"}],
       "licenseNote": "Cboe publishes official daily index history. Review Cboe terms before redistribution.",
       "attribution": "Index data: Cboe"
     },
     "VIX3M": {
       "provider": "cboe", "ticker": "VIX3M_History.csv", "enabled": true, "usSession": true,
+      "fallbacks": [{"provider": "yahoo", "ticker": "^VIX3M", "attribution": "Latest close, until Cboe's file catches up: Yahoo Finance"}],
       "licenseNote": "Cboe publishes official daily index history. Review Cboe terms before redistribution.",
       "attribution": "Index data: Cboe"
     },
