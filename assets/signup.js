@@ -1,0 +1,76 @@
+/* Email sign-up form, for any email tool that accepts a form POST (Buttondown, MailerLite, Kit, Beehiiv and others).
+   Dormant until action, mailingAddress and list are all set in engage-config.js. Nothing is added to a page, and no request is made, before then.
+   The tool should send a confirmation email (double opt-in). The tool's own record of that confirmation is the proof of consent. */
+(() => {
+  'use strict';
+  const C = ((window.ENGAGE_CONFIG || {}).signup) || {};
+  const https = (v) => { try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' ? u.href : ''; } catch (e) { return ''; } };
+  const action = https(C.action);
+  const address = String(C.mailingAddress || '').trim();
+  const list = String(C.list || '').trim();
+  if (!action || !address || !list) return;
+
+  const path = location.pathname.replace(/index\.html$/, '');
+  const where = /\/articles\//.test(path) ? 'essays' : /modern-money\.html$/.test(path) ? 'book' : /blog\.html$/.test(path) ? 'blog' : (path === '/' || path === '') ? 'home' : '';
+  if (!where || (Array.isArray(C.placement) ? C.placement : []).indexOf(where) < 0) return;
+  const footer = document.querySelector('.site-footer');
+  if (!footer || document.querySelector('.signup')) return;
+
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const me = document.currentScript && document.currentScript.src;
+  const privacy = me ? new URL('../privacy.html#collect', me).href : 'privacy.html#collect';
+  const mk = (tag, props, ...kids) => { const n = document.createElement(tag); Object.assign(n, props || {}); kids.forEach((k) => n.append(k)); return n; };
+
+  const input = mk('input', { id: 'signup-email', type: 'email', name: 'email', autocomplete: 'email', required: true, maxLength: 200 });
+  input.setAttribute('inputmode', 'email');
+  const btn = mk('button', { type: 'submit', className: 'button' }, 'Subscribe');
+  const msg = mk('p', { className: 'signup-msg' });
+  msg.setAttribute('role', 'status');
+  const trap = mk('input', { type: 'text', name: 'website', tabIndex: -1, autocomplete: 'off' });
+  const trapBox = mk('div', {}, trap);
+  trapBox.setAttribute('aria-hidden', 'true');
+  trapBox.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden';
+
+  const form = mk('form', { className: 'signup-form', noValidate: true },
+    mk('label', { htmlFor: 'signup-email' }, 'Email address'),
+    mk('div', { className: 'signup-row' }, input, btn),
+    mk('p', { className: 'signup-consent' },
+      'By subscribing, you agree to receive emails from Abdizalaam Awdahir, Immigrant Economist, ' + address + '. ' +
+      'Contact: awdahir@immigranteconomist.com. You can unsubscribe at any time. ',
+      mk('a', { href: privacy }, 'How I handle your email')),
+    msg, trapBox);
+
+  const section = mk('section', { className: 'signup' });
+  section.setAttribute('aria-labelledby', 'signup-title');
+  section.append(mk('div', { className: 'signup-inner' },
+    mk('div', { className: 'signup-copy' },
+      mk('p', { className: 'eyebrow' }, 'Free by email'),
+      mk('h2', { id: 'signup-title' }, String(C.headline || 'Get the next essay by email')),
+      mk('p', {}, list)),
+    form));
+  footer.parentNode.insertBefore(section, footer);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = input.value.trim();
+    msg.className = 'signup-msg';
+    if (!EMAIL.test(email)) { msg.textContent = 'Enter a valid email address.'; msg.className = 'signup-msg err'; input.focus(); return; }
+    if (trap.value) return;                                  // a bot filled the hidden field
+    btn.disabled = true; btn.textContent = 'Sending…';
+    const body = new URLSearchParams();
+    body.set(String(C.emailField || 'email'), email);
+    const extra = C.hidden && typeof C.hidden === 'object' ? C.hidden : {};
+    Object.keys(extra).forEach((k) => body.set(k, String(extra[k])));
+    try {
+      // no-cors: the tool's reply cannot be read, so success means the request was sent.
+      await fetch(action, { method: 'POST', mode: 'no-cors', credentials: 'omit', body });
+      form.replaceChildren(mk('p', { className: 'signup-done' }, C.doubleOptIn === false
+        ? 'You are on the list. Thank you.'
+        : 'Almost there. Check your inbox for a confirmation email and click the link in it. Nothing starts until you do.'));
+      if (typeof window.IE_TRACK === 'function') window.IE_TRACK('Lead', { content_name: 'email signup' });
+    } catch (x) {
+      btn.disabled = false; btn.textContent = 'Subscribe';
+      msg.textContent = 'I could not reach the sign-up service. Please try again in a minute.'; msg.className = 'signup-msg err';
+    }
+  });
+})();
