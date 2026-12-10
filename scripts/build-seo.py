@@ -38,6 +38,11 @@ X_URL = "https://x.com/awdahir"
 SITE_DESC = "Personal finance for immigrant families: essays, free tools and a book on saving, debt and investing."
 THEME = "#0e2b46"
 PUBLISH_DATES = False
+# The book's price and where it is sold, for the structured data on modern-money.html.
+# Keep these in step with the price printed on that page and the one set in Payhip (assets/store-config.js has the Payhip key).
+BOOK_PRICE = "39.00"
+BOOK_CURRENCY = "CAD"
+BOOK_BUY_URL = "https://payhip.com/b/UqEDt"
 
 SKIP_DIRS = {".git", "node_modules", ".playwright-cli", "qa", "worker", "docs", "scripts", "research-pipeline"}
 LEGAL = [("Privacy", "privacy.html"), ("Terms", "terms.html"), ("Disclosures", "disclosures.html"), ("RSS", "feed.xml")]
@@ -139,6 +144,11 @@ def graph_for(rel, url, m):
         return [{
             "@type": "Book", "@id": url + "#book", "name": "Modern Money", "url": url, "description": m["desc"],
             "image": m["image"], "inLanguage": "en", "author": {"@id": person["@id"], "name": AUTHOR},
+            "bookFormat": "https://schema.org/EBook",
+            "offers": {
+                "@type": "Offer", "price": BOOK_PRICE, "priceCurrency": BOOK_CURRENCY, "url": BOOK_BUY_URL,
+                "availability": "https://schema.org/InStock", "seller": {"@id": person["@id"]},
+            },
         }, person]
     return []
 
