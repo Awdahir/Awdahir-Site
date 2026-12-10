@@ -31,7 +31,7 @@ async function fill(page) {
   // 3. endpoint + payment configured
   ctx = await b.newContext(); page = await ctx.newPage(); page.on('pageerror', (e) => errs.push(e.message));
   let posted = null;
-  await page.route('**/store-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: `window.STORE_CONFIG={products:{'coaching-2h':{url:'https://example.com/pay2',paypal:'https://paypal.me/awdahir/120CAD'}}};window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:'https://formspree.io/f/test',transport:'formspree',scheduleUrl:'https://cal.com/awdahir'};` }));
+  await page.route('**/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: `window.STORE_CONFIG={products:{'coaching-2h':{url:'https://example.com/pay2',paypal:'https://paypal.me/awdahir/120CAD'}}};window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:'https://formspree.io/f/test',transport:'formspree',scheduleUrl:'https://cal.com/awdahir'};` }));
   await page.route('https://formspree.io/**', (r) => { posted = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
   await page.goto(BASE + '/book-coaching.html'); await fill(page); await page.click('#bk-submit'); await page.waitForSelector('#bk-done:not([hidden])');
   rec(posted && posted.email === 'client@example.com' && posted.experience === '2 to 3 years' && /Trading/.test(posted.subjects) && /Education: Bachelor/.test(posted.message), 'endpoint receives all answers', JSON.stringify(posted));
@@ -41,7 +41,7 @@ async function fill(page) {
   await ctx.close();
   // 4. endpoint failure falls back
   ctx = await b.newContext(); page = await ctx.newPage();
-  await page.route('**/store-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: `window.STORE_CONFIG={products:{}};window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:'https://formspree.io/f/test',transport:'formspree'};` }));
+  await page.route('**/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: `window.STORE_CONFIG={products:{}};window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:'https://formspree.io/f/test',transport:'formspree'};` }));
   await page.route('https://formspree.io/**', (r) => r.fulfill({ status: 500, body: 'no' }));
   await page.goto(BASE + '/book-coaching.html'); await fill(page); await page.click('#bk-submit'); await page.waitForSelector('#bk-done:not([hidden])');
   rec(!!(await page.$('#bk-done a[href^="mailto:"]')) && /could not be reached/.test(await page.innerText('#bk-done')), 'endpoint failure falls back to email with a clear message');

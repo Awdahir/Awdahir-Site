@@ -15,7 +15,7 @@ let pass = 0, fail = 0; const rec = (ok, n, i) => { ok ? pass++ : fail++; consol
   rec(await p.isVisible('#ask button.secondary'), 'copy button offered');
   await ctx.close();
   ctx = await b.newContext(); p = await ctx.newPage(); let posted = null;
-  await p.route('**/store-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: "window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:'https://formspree.io/f/test',transport:'formspree'};" }));
+  await p.route('**/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: "window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:'https://formspree.io/f/test',transport:'formspree'};" }));
   await p.route('https://formspree.io/**', (r) => { posted = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
   await p.goto(BASE + '/about.html'); await p.click('a[data-ask]'); await p.fill('#ask-q', 'Q?'); await p.fill('#ask-e', 'r@example.com'); await p.click('#ask button[type=submit]');
   await p.waitForSelector('#ask:has-text("Thank you")');

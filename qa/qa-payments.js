@@ -12,7 +12,7 @@ const STRIPE = 'https://checkout.stripe.com/c/pay/cs_test_FAKE';
 async function ctxWith(b, errs) {
   const ctx = await b.newContext(); const page = await ctx.newPage();
   page.on('pageerror', (e) => errs.push(e.message));
-  await page.route('**/store-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: cfgText }));
+  await page.route('**/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: cfgText }));
   await page.route(STRIPE, (r) => r.fulfill({ contentType: 'text/html', body: '<title>Stripe</title>checkout' }));
   await page.route('https://www.paypal.com/**', (r) => r.abort());
   return { ctx, page };

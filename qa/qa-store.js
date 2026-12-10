@@ -150,7 +150,8 @@ async function contentChecks(browser) {
   const b2 = await page.evaluate(() => { const a = document.getElementById('bundle-audio'); const b = a.querySelector('[data-buy]'); return { upcoming: /upcoming/i.test(a.textContent), mail: b.getAttribute('href'), text: b.textContent.trim(), inEbooks: !!document.getElementById('digital-books').contains(a), covers: a.querySelectorAll('img').length }; });
   record(b2.upcoming && b2.text === 'Notify me' && b2.mail.startsWith('mailto:awdahir@immigranteconomist.com?subject=Notify') && b2.inEbooks && b2.covers === 2, 'bundle 2: upcoming, Notify me email request by default, Modern Money cover shown for ebook and audio', JSON.stringify(b2));
   const pay = await page.evaluate(() => [...document.querySelectorAll('[data-pay-methods]')].map((n) => n.textContent));
-  record(pay.length >= 2 && pay.every((t) => t === ''), 'checkout copy: no payment-methods sentence while no Payhip key is set (default config)', JSON.stringify(pay));
+  const anyKey = await page.evaluate(() => Object.values(window.STORE_CONFIG.products).some((p) => p && p.payhipKey));
+  record(pay.length >= 2 && pay.every((t) => t === (anyKey ? ' Pay by card or PayPal.' : '')), 'checkout copy: the payment-methods sentence appears once a Payhip key is set, and not before', JSON.stringify(pay) + ' anyKey=' + anyKey);
   record(prices.audio === '$39', 'price: audiobook placeholder $39', prices.audio);
   record(prices.h1 === '$90' && prices.h2 === '$120', 'price: coaching 1 hour $90, 2 hours $120', prices.h1 + ' / ' + prices.h2);
 
@@ -188,7 +189,7 @@ async function contentChecks(browser) {
   record(unsafe.length === 0, 'every target=_blank link has rel=noopener', unsafe.join(', '));
 
   const buttons = await page.evaluate(() => [...document.querySelectorAll('[data-buy]')].map((el) => ({ id: el.dataset.buy, state: el.dataset.state, href: el.getAttribute('href') })));
-  record(buttons.length === 6 && buttons.every((b) => b.state === 'fallback' && b.href), 'default state: 6 buy buttons, all fall back to a working link (storefront or email)', JSON.stringify(buttons.map((b) => b.id + ':' + b.state)));
+  record(buttons.length === 6 && buttons.every((b) => ['fallback', 'checkout'].includes(b.state) && b.href), 'buy buttons: 6, each resolves to a working link (Payhip checkout, storefront or email)', JSON.stringify(buttons.map((b) => b.id + ':' + b.state)));
   const cfgIds = await page.evaluate(() => Object.keys(window.STORE_CONFIG.products));
   record(buttons.every((b) => cfgIds.includes(b.id)), 'every buy button has an entry in assets/store-config.js', cfgIds.join(', '));
 
@@ -211,7 +212,7 @@ async function contentChecks(browser) {
 
 // ---------------------------------------------------------------- checkout wiring
 async function wiringChecks(browser) {
-  const configured = `window.STORE_CONFIG = { storefront: 'https://payhip.com/awdahir', paymentMethods: ['card', 'PayPal', 'bad<script>'], products: {
+  const configured = `window.STORE_CONFIG = { storefront: 'https://payhip.com/ImmigrantEconomist', paymentMethods: ['card', 'PayPal', 'bad<script>'], products: {
     'modern-money': { payhipKey: 'AbC123', url: '', paypal: 'https://www.paypal.com/ncp/payment/ABC123', amazon: 'https://www.amazon.com/dp/TEST', shopify: 'javascript:alert(1)' },
     'money-reset': { payhipKey: '', url: 'https://example.com/pay/reset', paypal: 'https://evil.example.com/paypal.me/x', shopify: 'https://shop.example.com/products/reset' },
     'debt-free-blueprint': { payhipKey: 'bad key!', url: 'http://insecure.example.com', paypal: 'http://www.paypal.com/insecure' },
@@ -221,7 +222,8 @@ async function wiringChecks(browser) {
     'coaching-1h': { url: 'https://example.com/book/1h', paypal: 'https://paypal.me/awdahir/90CAD' },
     'coaching-2h': { url: '', paypal: '' } } };`;
   const ctx = await browser.newContext({ viewport: VIEWPORTS.desktop });
-  await ctx.route('**/assets/store-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: configured }));
+  // The trailing * matches the ?v=<hash> stamp that scripts/stamp-assets.py adds to the script URL.
+  await ctx.route('**/assets/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: configured }));
   let payhipRequests = 0;
   await ctx.route('https://payhip.com/payhip.js', (r) => { payhipRequests++; r.fulfill({ contentType: 'application/javascript', body: '/* stub */' }); });
   const page = await ctx.newPage();
@@ -233,7 +235,7 @@ async function wiringChecks(browser) {
   const reset = await get('money-reset');
   record(reset.state === 'link' && reset.href === 'https://example.com/pay/reset', 'wiring: a plain https url becomes the button link', JSON.stringify(reset));
   const debt = await get('debt-free-blueprint');
-  record(debt.state === 'fallback' && !debt.cls.includes('payhip-buy-button') && debt.href === 'https://payhip.com/awdahir', 'wiring: an invalid key and an http:// url are both rejected, button keeps the storefront link', JSON.stringify(debt));
+  record(debt.state === 'fallback' && !debt.cls.includes('payhip-buy-button') && debt.href === 'https://payhip.com/ImmigrantEconomist', 'wiring: an invalid key and an http:// url are both rejected, button keeps the storefront link', JSON.stringify(debt));
   const inv = await get('investing-basics');
   record(inv.state === 'fallback', 'wiring: an empty entry keeps the fallback', JSON.stringify(inv));
   const bundle = await get('bundle');
@@ -254,15 +256,40 @@ async function wiringChecks(browser) {
   record(payhipRequests === 1, 'wiring: payhip.js is loaded exactly once when any key is set', String(payhipRequests));
   await ctx.close();
 
-  // default config: no Payhip script is requested and Amazon/Shopify links stay hidden
+  // keyless config: no Payhip script is requested and Amazon/Shopify links stay hidden
+  const keyless = `window.STORE_CONFIG = { storefront: 'https://payhip.com/ImmigrantEconomist', products: {
+    'modern-money': { payhipKey: '', url: '' }, 'money-reset': { payhipKey: '', url: '' }, 'debt-free-blueprint': { payhipKey: '', url: '' },
+    'investing-basics': { payhipKey: '', url: '' }, 'bundle': { payhipKey: '', url: '' }, 'bundle-audio': { payhipKey: '', url: '' },
+    'coaching-1h': { url: '' }, 'coaching-2h': { url: '' } } };`;
   const ctx2 = await browser.newContext({ viewport: VIEWPORTS.desktop });
   let payhip2 = 0;
+  await ctx2.route('**/assets/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: keyless }));
   await ctx2.route('https://payhip.com/**', (r) => { payhip2++; r.abort(); });
   const p2 = await ctx2.newPage();
   await p2.goto(PAGE, { waitUntil: 'load' });
   const noAlt = await p2.evaluate(() => document.querySelectorAll('.st-alt').length === 0);
-  record(payhip2 === 0 && noAlt, 'default config: no Payhip script requested, no PayPal/Amazon/Shopify rows shown', String(payhip2));
+  record(payhip2 === 0 && noAlt, 'keyless config: no Payhip script requested, no PayPal/Amazon/Shopify rows shown', String(payhip2));
+  const keylessState = await p2.evaluate(() => ({
+    pay: [...document.querySelectorAll('[data-pay-methods]')].map((n) => n.textContent),
+    btns: [...document.querySelectorAll('[data-buy]')].map((el) => ({ id: el.dataset.buy, state: el.dataset.state, href: el.getAttribute('href') }))
+  }));
+  record(keylessState.pay.length >= 2 && keylessState.pay.every((t) => t === ''), 'keyless config: no payment-methods sentence', JSON.stringify(keylessState.pay));
+  record(keylessState.btns.length === 6 && keylessState.btns.every((b) => b.state === 'fallback' && b.href), 'keyless config: 6 buy buttons, all fall back to a working link (storefront or email)', JSON.stringify(keylessState.btns.map((b) => b.id + ':' + b.state)));
   await ctx2.close();
+
+  // the real assets/store-config.js: Modern Money opens Payhip checkout and the PayPal-only button stays off
+  const ctx3 = await browser.newContext({ viewport: VIEWPORTS.desktop });
+  await ctx3.route('https://payhip.com/**', (r) => r.fulfill({ contentType: 'application/javascript', body: '/* stub */' }));
+  await ctx3.route('https://www.paypal.com/**', (r) => r.abort());
+  const p3 = await ctx3.newPage();
+  await p3.goto(PAGE, { waitUntil: 'load' });
+  const live = await p3.evaluate(() => {
+    const el = document.querySelector('[data-buy="modern-money"]');
+    return { cls: el.className, key: el.dataset.product || '', href: el.getAttribute('href'), hosted: document.querySelectorAll('.st-paypal').length, sdk: document.querySelectorAll('script[data-paypal-sdk]').length };
+  });
+  record(live.cls.includes('payhip-buy-button') && /^[A-Za-z0-9]{5,12}$/.test(live.key) && live.href === 'https://payhip.com/b/' + live.key, 'real config: Modern Money opens its Payhip checkout', JSON.stringify(live));
+  record(live.hosted === 0 && live.sdk === 0, 'real config: the PayPal-only button (no file delivery) is not shown', JSON.stringify(live));
+  await ctx3.close();
 }
 
 // ---------------------------------------------------------------- links and downloads

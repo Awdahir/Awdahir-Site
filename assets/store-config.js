@@ -41,14 +41,16 @@ window.PAYMENTS_CONFIG = {
 };
 
 window.STORE_CONFIG = {
-  storefront: 'https://payhip.com/awdahir',
+  storefront: 'https://payhip.com/ImmigrantEconomist',
   paypalHosted: {
     clientId: 'BAAZI3BdiA7tWv-zfQBJtpAHeHNgCldk5x9bRL-GKYG1UjzN1LQoeY95xAqLc1dpKbQNqR8F2Q0cHbLYOE',
-    buttons: { 'modern-money': 'FH9DXHG7WVJCA' }
+    // Switched off while Payhip checkout is live: Payhip takes PayPal and sends the PDF, this button does not.
+    // To bring it back, set buttons to { 'modern-money': 'FH9DXHG7WVJCA' }.
+    buttons: {}
   },
   paymentMethods: ['card', 'PayPal'],
   products: {
-    'modern-money':        { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'modern-money':        { payhipKey: 'UqEDt', url: '', paypal: '', amazon: '', shopify: '' },
     'money-reset':         { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
     'debt-free-blueprint': { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
     'investing-basics':    { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },

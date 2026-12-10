@@ -258,3 +258,48 @@
 .hero.compact h1{max-width:18ch;font-size:clamp(2.6rem,4.4vw,4.8rem);text-wrap:balance}
 .bands-heading h1{max-width:18ch;font-size:clamp(2.5rem,4.4vw,4.6rem);text-wrap:balance}
 @media(max-width:800px){.hero.compact h1{font-size:clamp(2.4rem,9vw,3.4rem)}.bands-heading h1{font-size:clamp(2.4rem,9vw,3.6rem)}}
+
+/* Footer legal row and the 404 page */
+.footer-bottom>span:first-of-type{order:1}
+.footer-bottom>.footer-legal{order:2}
+.footer-bottom>span:last-of-type{order:3}
+.footer-legal{display:flex;flex-wrap:wrap;gap:.35rem 1.25rem}
+.footer-legal a,.footer-legal button{display:inline-flex;align-items:center;min-height:44px;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in oklch,currentColor 40%,transparent)}
+.footer-legal a:hover,.footer-legal a:focus-visible,.footer-legal button:hover,.footer-legal button:focus-visible{color:var(--p-white);text-decoration-color:currentColor}
+.not-found-links{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.not-found-links li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;border-top:1px solid var(--line);padding-top:1rem}
+.not-found-links a{font-size:1.125rem}
+.not-found-links span{color:var(--muted)}
+
+/* Consent banner (assets/consent.js). Both buttons share one style so Accept and Decline carry equal weight. */
+.consent{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--p-white);color:var(--text);border-top:3px solid var(--gold);box-shadow:0 -10px 32px rgba(9,30,50,.2);max-height:70vh;overflow:auto}
+.consent[hidden]{display:none}
+.consent-inner{max-width:1240px;margin:auto;padding:1.1rem var(--step-6);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.5rem;align-items:center}
+.consent h2{font-family:var(--serif);font-weight:400;font-size:1.4rem;line-height:1.2;margin:0 0 .4rem;color:var(--p-navy)}
+.consent p{margin:0;font-size:.93rem;line-height:1.5;max-width:70ch}
+.consent p+p{margin-top:.5rem}
+.consent a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.consent-now{color:var(--muted);font-size:.85rem}
+.consent-actions{display:flex;gap:.75rem}
+.consent-btn{min-height:44px;min-width:7.5rem;padding:.6rem 1.4rem;border:2px solid var(--navy);border-radius:2px;background:var(--navy);color:var(--p-white);font:inherit;font-weight:600;cursor:pointer}
+.consent-btn:hover{background:var(--p-navy);border-color:var(--p-navy)}
+.consent-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:700px){.consent-inner{grid-template-columns:1fr;padding:1rem 1.25rem;gap:1rem}.consent-actions .consent-btn{flex:1}}
+@media print{.consent{display:none}}
+
+/* Email sign-up (assets/signup.js). Hidden from every page until engage-config.js is filled in. */
+.signup{background:var(--navy);color:var(--p-white);padding:var(--step-8) var(--step-6)}
+.signup-inner{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--step-8);align-items:center}
+.signup h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.9rem,3.2vw,2.6rem);line-height:1.1;letter-spacing:-.02em;margin:.4rem 0 .8rem;color:var(--p-white)}
+.signup p{margin:0;color:color-mix(in oklch,var(--p-white) 84%,var(--navy))}
+.signup .eyebrow{color:var(--gold)}
+.signup-form label{display:block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem;color:color-mix(in oklch,var(--p-white) 84%,var(--navy))}
+.signup-row{display:flex;gap:.6rem;flex-wrap:wrap}
+.signup-row input{flex:1 1 15rem;min-height:48px;padding:.6rem .9rem;border:2px solid transparent;border-radius:2px;font:inherit;color:var(--text);background:var(--p-white)}
+.signup-row input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.signup-consent{margin-top:.9rem!important;font-size:.8rem;line-height:1.5}
+.signup-consent a,.signup-msg a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.signup-msg{min-height:1.4em;margin-top:.5rem!important;font-size:.9rem}
+.signup-msg.err{color:#ffd9d3}
+.signup-done{font-family:var(--serif);font-size:1.4rem;line-height:1.35;color:var(--p-white)!important}
+@media(max-width:800px){.signup{padding:3rem 1.25rem}.signup-inner{grid-template-columns:1fr;gap:1.75rem}}

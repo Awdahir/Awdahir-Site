@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /docs/
+Disallow: /qa/
+Disallow: /research-pipeline/
+Disallow: /scripts/
+Disallow: /worker/
+
+Sitemap: https://immigranteconomist.com/sitemap.xml
