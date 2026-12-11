@@ -33,8 +33,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://immigranteconomist.com"
 NAME = "Immigrant Economist"
 AUTHOR = "Abdizalaam Awdahir"
-X_HANDLE = "@awdahir"
-X_URL = "https://x.com/awdahir"
+X_HANDLE = "@Awdahir31"
+X_URL = "https://x.com/Awdahir31"
+SUBSTACK_URL = "https://immigranteconomist.substack.com"
 SITE_DESC = "Personal finance for immigrant families: essays, free tools and a book on saving, debt and investing."
 THEME = "#0e2b46"
 PUBLISH_DATES = False
@@ -110,7 +111,7 @@ def page_meta(rel, text, manifest_by_path):
 
 
 def graph_for(rel, url, m):
-    person = {"@type": "Person", "@id": SITE + "/#author", "name": AUTHOR, "url": SITE + "/about.html", "sameAs": [X_URL]}
+    person = {"@type": "Person", "@id": SITE + "/#author", "name": AUTHOR, "url": SITE + "/about.html", "sameAs": [X_URL, SUBSTACK_URL]}
     website = {
         "@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME,
         "description": SITE_DESC, "inLanguage": "en-CA", "publisher": {"@id": person["@id"]},
