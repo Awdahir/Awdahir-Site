@@ -909,5 +909,138 @@ class TestRefreshWithBackup(TmpCase):
         self.assertEqual([s["id"] for s in doc["sources"]], ["nasdaq"])
 
 
+# Bitcoin: Blockchain.com's value for a date is the price at 00:00 UTC on that date; Yahoo's BTC-USD bar for a date
+# closes at the end of that UTC day. So Yahoo's close for D-1 is Blockchain.com's value for D.
+BTC_DAYS = [(date(2026, 11, 20) + timedelta(days=i)).isoformat() for i in range(22)]     # 2026-11-20 .. 2026-12-11
+
+
+def btc_midnight(d):
+    """A made-up price at 00:00 UTC that swings about 3% a day, so a one-day mislabel cannot pass a 1% check."""
+    i = BTC_DAYS.index(d)
+    return round(50000.0 * (1 + (0.03 if i % 2 else -0.03)) + 40 * i, 2)
+
+
+def blockchain_rows(through):
+    return [{"date": d, "c": btc_midnight(d)} for d in BTC_DAYS if d <= through]
+
+
+def yahoo_btc_rows(through, partial_today=None, gap=0.003):
+    """Yahoo bars labelled the way Yahoo labels them: the bar for D closes at the next 00:00 UTC."""
+    rows = []
+    for d in BTC_DAYS[:-1]:
+        if d > through:
+            break
+        nxt = BTC_DAYS[BTC_DAYS.index(d) + 1]
+        c = round(btc_midnight(nxt) * (1 + gap), 4)
+        rows.append({"date": d, "o": btc_midnight(d), "h": max(c, btc_midnight(d)) * 1.01, "l": min(c, btc_midnight(d)) * 0.99, "c": c})
+    if partial_today:
+        rows.append({"date": partial_today, "o": 1.0, "h": 1.0, "l": 1.0, "c": 1.0})
+    return rows
+
+
+class TestBitcoinBackup(ChainCase):
+    def setUp(self):
+        super().setUp()
+        self.cfg = {"symbol": "BTC", "provider": "blockchain", "ticker": "market-price", "ohlc": False, "calendar": "utc",
+                    "fallbacks": [{"provider": "yahoo", "ticker": "BTC-USD", "shiftDays": 1, "crossTol": 0.01}]}
+        self.existing = blockchain_rows("2026-12-09")
+
+    def patch(self, blockchain, yahoo):
+        def wrap(name, f):
+            def run(cfg, since, ctx):
+                self.calls.append(name)
+                if isinstance(f, Exception):
+                    raise f
+                return [dict(r) for r in f]
+            return run
+        return mock.patch.dict(fd.PROVIDERS, {"blockchain": wrap("blockchain", blockchain), "yahoo": wrap("yahoo", yahoo)})
+
+    def test_shift_relabels_bars_drops_the_bar_still_trading_and_keeps_only_the_close(self):
+        rows = fd.shift_dates(yahoo_btc_rows("2026-12-09", partial_today="2026-12-10"), {"shiftDays": 1},
+                              self.ctx(utc(2026, 12, 10, 18)))
+        self.assertEqual(rows[-1]["date"], "2026-12-10")                 # Yahoo's Dec 9 close, labelled as Dec 10
+        self.assertEqual(rows[-1]["c"], round(btc_midnight("2026-12-10") * 1.003, 4))
+        self.assertEqual(set(rows[-1]), {"date", "c"})
+        self.assertNotIn(1.0, [r["c"] for r in rows])                    # the partial bar dated today is gone
+        self.assertEqual(fd.shift_dates([{"date": "2026-12-01", "c": 5}], {}, self.ctx(utc(2026, 12, 10))),
+                         [{"date": "2026-12-01", "c": 5}])
+
+    def test_backup_fills_the_days_blockchain_is_late_on(self):
+        # 2026-12-11 07:04 UTC: Blockchain.com still ends at Dec 9, two days behind, so the run would end red.
+        with self.patch(blockchain_rows("2026-12-09"), yahoo_btc_rows("2026-12-10", partial_today="2026-12-11")):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 11, 7, 4)), self.existing, "2026-11-20")
+        self.assertEqual(used, "blockchain")
+        self.assertEqual(topup, {"provider": "yahoo", "dates": ["2026-12-10", "2026-12-11"]})
+        self.assertEqual(rows[-1], {"date": "2026-12-11", "c": round(btc_midnight("2026-12-11") * 1.003, 4)})
+        self.assertEqual(failures, [])
+
+    def test_backup_is_not_asked_while_blockchain_is_only_one_day_behind(self):
+        with self.patch(blockchain_rows("2026-12-09"), yahoo_btc_rows("2026-12-09", partial_today="2026-12-10")):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 10, 18)), self.existing, "2026-11-20")
+        self.assertIsNone(topup)
+        self.assertEqual(self.calls, ["blockchain"])
+        self.assertEqual(rows[-1]["date"], "2026-12-09")
+
+    def test_backup_without_the_shift_is_refused(self):
+        cfg = dict(self.cfg, fallbacks=[{"provider": "yahoo", "ticker": "BTC-USD", "crossTol": 0.01}])
+        with self.patch(blockchain_rows("2026-12-09"), yahoo_btc_rows("2026-12-10")):
+            rows, used, topup, notes, failures = fd.fetch_verified(cfg, self.ctx(utc(2026, 12, 11, 7)), self.existing, "2026-11-20")
+        self.assertIsNone(topup)
+        self.assertTrue(any("disagree" in f for f in failures), failures)
+
+    def test_backup_more_than_one_percent_off_is_refused(self):
+        with self.patch(blockchain_rows("2026-12-09"), yahoo_btc_rows("2026-12-10", gap=0.015)):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 11, 7)), self.existing, "2026-11-20")
+        self.assertIsNone(topup)
+        self.assertEqual(rows[-1]["date"], "2026-12-09")
+
+    def test_backup_takes_over_when_blockchain_is_down(self):
+        down = fd.ProviderError("request failed after 3 attempts (ReadTimeout) for https://api.blockchain.info/x")
+        with self.patch(down, yahoo_btc_rows("2026-12-10", partial_today="2026-12-11")):
+            rows, used, topup, notes, failures = fd.fetch_verified(self.cfg, self.ctx(utc(2026, 12, 11, 7)), self.existing, "2026-11-20")
+        self.assertEqual(used, "yahoo")
+        self.assertEqual(rows[-1]["date"], "2026-12-11")
+
+    def test_the_shift_setting_is_validated_and_the_real_config_uses_it(self):
+        for bad in (-1, 4, 1.5, True, "1"):
+            cfg = {"providers": {}, "symbols": {"BTC": {"provider": "blockchain", "ticker": "market-price",
+                                                          "fallbacks": [{"provider": "yahoo", "ticker": "BTC-USD", "shiftDays": bad}]}}}
+            path = Path(tempfile.mkdtemp()) / "s.json"
+            path.write_text(json.dumps(cfg))
+            with self.assertRaises(ValueError):
+                fd.load_sources(path)
+        btc = fd.load_sources(fd.DEFAULT_SOURCES)[1]["BTC"]
+        self.assertEqual([(f["provider"], f["ticker"], f["shiftDays"]) for f in btc["fallbacks"]], [("yahoo", "BTC-USD", 1)])
+
+
+class TestBitcoinBackupHistory(TmpCase):
+    """Through refresh_symbol: the backup only extends the history, and Blockchain.com's own figure replaces it later."""
+
+    def setUp(self):
+        super().setUp()
+        self.hist_dir = self.root / "data" / "history"
+        self.hist_dir.mkdir(parents=True)
+        self.cfg = {"symbol": "BTC", "provider": "blockchain", "ticker": "market-price", "enabled": True, "ohlc": False,
+                    "calendar": "utc", "fallbacks": [{"provider": "yahoo", "ticker": "BTC-USD", "shiftDays": 1, "crossTol": 0.01}]}
+        self.hist_path = self.hist_dir / "BTC.csv"
+        self.hist_path.write_text(fd.serialize_history(blockchain_rows("2026-12-09"), False))
+
+    def run_refresh(self, blockchain, yahoo, now):
+        ctx = fd.Ctx(now.date(), {}, None, None, None, now)
+        with mock.patch.dict(fd.PROVIDERS, {"blockchain": lambda c, s, x: [dict(r) for r in blockchain],
+                                            "yahoo": lambda c, s, x: [dict(r) for r in yahoo]}):
+            return fd.refresh_symbol("BTC", self.cfg, ctx, self.hist_dir, False)
+
+    def test_backup_days_are_added_then_replaced_by_blockchain(self):
+        r = self.run_refresh(blockchain_rows("2026-12-09"), yahoo_btc_rows("2026-12-10", partial_today="2026-12-11"),
+                             utc(2026, 12, 11, 7, 4))
+        self.assertEqual((r["status"], r["lastDate"], r["added"], r["topUp"]["provider"]), ("ok", "2026-12-11", 2, "yahoo"))
+        r = self.run_refresh(blockchain_rows("2026-12-11"), yahoo_btc_rows("2026-12-10"), utc(2026, 12, 11, 20))
+        self.assertEqual((r["status"], r["lastDate"], r["updated"]), ("ok", "2026-12-11", 2))
+        self.assertNotIn("topUp", r)
+        last = self.hist_path.read_text().strip().splitlines()[-1].split(",")
+        self.assertEqual((last[0], float(last[1])), ("2026-12-11", btc_midnight("2026-12-11")))
+
+
 if __name__ == "__main__":
     unittest.main()

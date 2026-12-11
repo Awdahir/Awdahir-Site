@@ -613,6 +613,9 @@ def load_sources(path):
                 raise ValueError("%s: fallback %s is missing a ticker" % (sym, fb.get("provider")))
             if "crossTol" in fb and not (_isnum(fb["crossTol"]) and 0 < fb["crossTol"] <= 0.05):
                 raise ValueError("%s: fallback %s crossTol must be a number above 0 and at most 0.05" % (sym, fb.get("provider")))
+            if "shiftDays" in fb and not (isinstance(fb["shiftDays"], int) and not isinstance(fb["shiftDays"], bool)
+                                          and 0 <= fb["shiftDays"] <= 3):
+                raise ValueError("%s: fallback %s shiftDays must be a whole number from 0 to 3" % (sym, fb.get("provider")))
         c["symbol"] = sym
         c.setdefault("enabled", False)
     return providers, symbols
@@ -832,6 +835,46 @@ def chain_for(cfg):
     return [base] + [dict(base, **fb) for fb in (cfg.get("fallbacks") or [])]
 
 
+def shift_dates(rows, cfg, ctx):
+    """Relabel a source's daily bars by cfg["shiftDays"] so they line up with the primary source's dates.
+
+    Bitcoin: Blockchain.com stamps each point with the price at 00:00 UTC on its date, while Yahoo's BTC-USD bar
+    for a date closes at the end of that UTC day. Yahoo's close for D-1 is therefore Blockchain.com's value for D,
+    so the Yahoo backup carries shiftDays 1. A bar dated today (UTC) is still trading and is left out. A shifted
+    bar keeps only its close, since its open, high and low belong to the day before the new label."""
+    n = cfg.get("shiftDays") or 0
+    if not n:
+        return rows
+    today = ctx.now_utc.date()
+    out = []
+    for r in rows:
+        try:
+            d = date.fromisoformat(r.get("date"))
+        except (TypeError, ValueError):
+            continue
+        if d >= today:
+            continue
+        out.append({"date": (d + timedelta(days=n)).isoformat(), "c": r.get("c")})
+    return out
+
+
+def on_utc_calendar(cfg):
+    cal = cfg.get("calendar")
+    return cal == "utc" if cal else cfg.get("symbol") in UTC_CALENDAR_SYMS
+
+
+def topup_target(cfg, ctx):
+    """The newest date a series should hold before later sources are asked to add newer bars, or None.
+
+    US sessions: the latest finished session. Daily crypto points (UTC calendar): one day of lag is normal, so
+    a backup is asked only once the series would otherwise be stale (STALE_SESSIONS days behind today)."""
+    if cfg.get("usSession"):
+        return mcal.expected_last_session(ctx.now_utc).isoformat()
+    if on_utc_calendar(cfg):
+        return (ctx.now_utc.date() - timedelta(days=STALE_SESSIONS - 1)).isoformat()
+    return None
+
+
 def drop_unfinished(rows, cfg, ctx):
     """A US session bar dated today is partial until the session is final (market_calendar.FINAL_AFTER_UTC)."""
     if not cfg.get("usSession") or ctx.now_utc.time() >= mcal.FINAL_AFTER_UTC:
@@ -870,7 +913,7 @@ def call_source(c, since, ctx, failures):
         failures.append("%s: skipped, its last %d requests in this run failed" % (pid, NET_FAIL_LIMIT))
         return None
     try:
-        return PROVIDERS[pid](c, since, ctx)
+        return shift_dates(PROVIDERS[pid](c, since, ctx), c, ctx)
     except ProviderError as e:
         msg = str(e)
         if "is not set" in msg:             # a keyed fallback without its key is simply not available
@@ -888,7 +931,8 @@ def fetch_verified(cfg, ctx, existing, since):
 
     The primary source is used as it always was. A fallback is used only if its closes agree with the closes
     already stored. If the source that worked is behind the latest finished US session, later sources may add
-    the newer bars once they agree with the rows already in hand. Returns (rows, provider, topUp, notes,
+    the newer bars once they agree with the rows already in hand (for daily crypto series, only once the series
+    would otherwise be stale; see topup_target). Returns (rows, provider, topUp, notes,
     failures); rows is None when no source could be used.
     """
     notes, failures = [], []
@@ -916,9 +960,10 @@ def fetch_verified(cfg, ctx, existing, since):
         notes.insert(0, "used %s because %s did not deliver" % (used, chain[0]["provider"]))
     topup = None
     have = _dated(rows)
-    if cfg.get("usSession") and have and used_i + 1 < len(chain):
+    target = topup_target(cfg, ctx)
+    if target and have and used_i + 1 < len(chain):
         last = max(r["date"] for r in have)
-        if last < mcal.expected_last_session(ctx.now_utc).isoformat():
+        if last < target:
             base = {r["date"]: r for r in existing}
             base.update({r["date"]: r for r in have})
             reference = [base[d] for d in sorted(base)]
