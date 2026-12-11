@@ -1,10 +1,8 @@
 /* Shared QA fixtures for the store tests. */
-const PRODUCTS = {
-  'bundle': { name: 'The money library', label: 'Buy the bundle' }
-};
+const PRODUCTS = {};   // every product is on sale in the HTML now; add an entry here when a new product starts as a disabled button
 
 /*
-  modern-money.html shows a disabled "Not available yet" button for each product that is not for sale yet. Today that is only the money library bundle (still a draft on Payhip), listed in PRODUCTS above; the audiobook button is not a [data-buy] product. It is plain HTML
+  modern-money.html shows a disabled "Not available yet" button for a product that is not for sale yet. Today only the audiobook has one, and it is not a [data-buy] product, so PRODUCTS is empty. It is plain HTML
   on purpose, so it is true without JavaScript. Switching a product on is an edit to that page.
   Several tests exercise assets/store.js for every product, so they load the page as it will look once all products are on: each
   disabled button is swapped for its buy link before the page reaches the browser. `target` is a Playwright page or context.
