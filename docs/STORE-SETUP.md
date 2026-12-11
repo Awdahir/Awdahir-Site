@@ -1,6 +1,6 @@
 # Store setup: going live with payments
 
-The Book page (`modern-money.html`) is finished and works today. Every buy button already points somewhere safe: books and the library bundle go to your Payhip storefront, and coaching and the upcoming audio bundle open an email request. To turn them into real one-click checkout, you create the products in Payhip and paste each product's key into one file. You never edit the page itself.
+The Book page (`modern-money.html`) is finished and works today. Every buy button already points somewhere safe: books and the money library bundle go to your Payhip storefront, and coaching and the upcoming audio bundle open an email request. To turn them into real one-click checkout, you create the products in Payhip and paste each product's key into one file. You never edit the page itself.
 
 All prices are in **Canadian dollars (CAD)**. The page labels every price "CAD".
 
@@ -30,18 +30,26 @@ The line "Pay by card or PayPal." under the buy buttons comes from `paymentMetho
 
 Use these exact prices. The page shows them as `$` amounts labelled CAD, so Payhip must match.
 
+The store has three cohorts: the flagship (Modern Money), the Trading Systems Series (four short books) and the money guides (three short PDFs). Eight books in all.
+
 | Product | Price (CAD) | Notes |
 |---|---|---|
-| Modern Money (PDF) | $39 | Upload the final v5 PDF after the proofreading edits are applied. |
+| Modern Money (PDF) | $39 | Flagship. Upload the final v5 PDF after the proofreading edits are applied. |
+| Trading System Architecture (PDF) | $19.99 | Series book 1. 50 pages. Product id `trading-system-architecture`. |
+| FOMO (PDF) | $14.99 | Series book 2. 49 pages. Product id `fomo`. |
+| The Path to Success in Trading (PDF) | $14.99 | Series book 3. 49 pages. Product id `path-to-success`. |
+| The Psychology of Trading (PDF) | $14.99 | Series book 4. 45 pages. Product id `psychology-of-trading`. |
 | The Awdahir Money Reset (PDF) | $12.99 | 86 pages |
 | Debt-Free Blueprint (PDF + payoff tracker .xlsx) | $12.99 | 78 pages. Upload both files in one product. |
 | Investing Basics Workbook (PDF) | $12.99 | 64 pages |
-| **Bundle 1: the complete library** | $60 | A Payhip bundle of the four products above: Modern Money, Money Reset, Debt-Free Blueprint and Investing Basics. The page says "Bought separately: $77.97, save $17.97", which is 39 + 3 x 12.99. |
+| **Bundle 1: the money library** | $60 | A Payhip bundle of Modern Money and the three money guides: Money Reset, Debt-Free Blueprint and Investing Basics. The page says "Bought separately: $77.97, save $17.97", which is 39 + 3 x 12.99. The Payhip draft is still titled "The Complete Library: All Four Books": rename it to "The money library" so the checkout matches the page. An all-eight-books bundle is a separate product you can add later once the prices are set. |
 | **Bundle 2: Modern Money ebook and audiobook** | $50 | Do not create it until the audiobook exists. See "The audio bundle" below. The page says "Bought separately: $78, save $28", which is 39 + 39. |
 | Coaching, 1 hour | $90 | Payhip coaching product, any booking link, or a PayPal link. |
 | Coaching, 2 hours | $120 | Same. This is the one the page recommends for a first session. |
 
 The audiobook on its own ($39) is a placeholder: "Upcoming", button disabled. Do not create a product for it until it exists.
+
+The three guides, the four trading books and the money library are shown with a disabled "Not available yet" button. Each switches on in two steps: create the product in Payhip, then paste its key into `assets/store-config.js` (step 2) and swap the disabled button in `modern-money.html` for the live one. Copy the markup from the Modern Money buy button and change the product id, the name and the "Buy now" label.
 
 ## Step 2: paste the keys and links
 
@@ -54,6 +62,10 @@ products: {
   'money-reset':         { payhipKey: 'Xy789', url: '', paypal: '', amazon: '', shopify: '' },
   'debt-free-blueprint': { payhipKey: '...',   url: '', paypal: '', amazon: '', shopify: '' },
   'investing-basics':    { payhipKey: '...',   url: '', paypal: '', amazon: '', shopify: '' },
+  'trading-system-architecture': { payhipKey: '...', url: '', paypal: '', amazon: '', shopify: '' },
+  'fomo':                { payhipKey: '...',   url: '', paypal: '', amazon: '', shopify: '' },
+  'path-to-success':     { payhipKey: '...',   url: '', paypal: '', amazon: '', shopify: '' },
+  'psychology-of-trading': { payhipKey: '...', url: '', paypal: '', amazon: '', shopify: '' },
   'bundle':              { payhipKey: '...',   url: '', paypal: '', amazon: '', shopify: '' },
   'bundle-audio':        { payhipKey: '',      url: '', paypal: '' },
   'coaching-1h':         { url: 'https://payhip.com/b/...', paypal: 'https://paypal.me/yourname/90CAD' },
@@ -95,7 +107,7 @@ The Notify me button and the FAQ answer "When can I get the audiobook?" promise 
 
 1. Open the page and press each buy button. Confirm the overlay shows the right product and price in CAD.
 2. Buy one product yourself, using a 100% discount coupon or a small order you refund afterwards. Confirm the email arrives and the download opens.
-3. Open bundle 1 and confirm it delivers all four books.
+3. Open bundle 1 (the money library) and confirm it delivers Modern Money and the three guides.
 4. For each PayPal link, open it and check the amount, the currency (CAD) and your business name.
 5. Press Notify me on bundle 2 and confirm the email opens addressed to you.
 

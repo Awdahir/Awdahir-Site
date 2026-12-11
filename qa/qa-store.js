@@ -63,8 +63,8 @@ async function layoutChecks(browser, name, vp) {
   const noAlt = imgs.filter((i) => i.alt === null).map((i) => i.src);
   record(noAlt.length === 0, `[${name}] every image has an alt attribute (empty is fine for decoration)`, noAlt.join(', '));
 
-  // Covers: the four covers must appear in the store (hero + three cards) at a sensible size.
-  const covers = await page.evaluate(() => ['modern-money', 'money-reset', 'debt-free-blueprint', 'investing-basics'].map((k) => {
+  // Covers: all eight covers must appear in the store (flagship, four trading books, three guides) at a sensible size.
+  const covers = await page.evaluate(() => ['modern-money', 'trading-system-architecture', 'fomo', 'path-to-success', 'psychology-of-trading', 'money-reset', 'debt-free-blueprint', 'investing-basics'].map((k) => {
     const el = [...document.images].find((i) => (i.currentSrc || i.src).includes('/' + k));
     return { k, w: el ? el.getBoundingClientRect().width : 0 };
   }));
@@ -76,12 +76,12 @@ async function layoutChecks(browser, name, vp) {
     const links = [...document.querySelectorAll('.st-subnav a')];
     return { exists: !!nav, missing: links.filter((a) => !document.querySelector(a.getAttribute('href'))).map((a) => a.getAttribute('href')), n: links.length, pos: nav ? getComputedStyle(nav).position : '' };
   });
-  record(sub.exists && sub.n === 4 && sub.missing.length === 0 && sub.pos === 'sticky', `[${name}] sub-navigation: 4 links, all targets exist, sticky`, JSON.stringify(sub));
+  record(sub.exists && sub.n === 5 && sub.missing.length === 0 && sub.pos === 'sticky', `[${name}] sub-navigation: 5 links, all targets exist, sticky`, JSON.stringify(sub));
 
   // Anchor targets land below the sticky header + sub-nav (not hidden behind them).
   const anchors = await page.evaluate(async () => {
     const out = [];
-    for (const id of ['modern-money', 'digital-books', 'free-tools', 'coaching']) {
+    for (const id of ['modern-money', 'trading-series', 'money-guides', 'free-tools', 'coaching']) {
       document.getElementById(id).scrollIntoView();
       await new Promise((r) => setTimeout(r, 60));
       const top = document.getElementById(id).getBoundingClientRect().top;
@@ -93,7 +93,7 @@ async function layoutChecks(browser, name, vp) {
     return out;
   });
   // scrollIntoView ignores scroll-margin only if unset; verify the margin exists instead of the pixel position.
-  const margins = await page.evaluate(() => ['modern-money', 'digital-books', 'free-tools', 'coaching'].map((id) => parseFloat(getComputedStyle(document.getElementById(id)).scrollMarginTop)));
+  const margins = await page.evaluate(() => ['modern-money', 'digital-books', 'trading-series', 'money-guides', 'free-tools', 'coaching', 'trading-system-architecture', 'fomo', 'path-to-success', 'psychology-of-trading'].map((id) => parseFloat(getComputedStyle(document.getElementById(id)).scrollMarginTop)));
   record(margins.every((m) => m >= 120), `[${name}] section anchors reserve room for the sticky header (scroll-margin-top >= 120px)`, margins.join(', '));
   void anchors;
 
@@ -125,6 +125,10 @@ async function contentChecks(browser) {
     const priceOf = (sel) => { const el = document.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
     return {
       mm: priceOf('#modern-money .st-price strong'),
+      tsa: priceOf('#trading-system-architecture .st-price strong'),
+      fomo: priceOf('#fomo .st-price strong'),
+      path: priceOf('#path-to-success .st-price strong'),
+      psych: priceOf('#psychology-of-trading .st-price strong'),
       reset: priceOf('#money-reset .st-price strong'),
       debt: priceOf('#debt-free-blueprint .st-price strong'),
       inv: priceOf('#investing-basics .st-price strong'),
@@ -141,6 +145,8 @@ async function contentChecks(browser) {
   });
   record(prices.mm === '$39', 'price: Modern Money $39', prices.mm);
   record([prices.reset, prices.debt, prices.inv].every((p) => p === '$12.99'), 'price: three ebooks $12.99 each', [prices.reset, prices.debt, prices.inv].join(' '));
+  record(prices.tsa === '$19.99' && prices.fomo === '$14.99', 'price: Trading System Architecture $19.99, FOMO $14.99', prices.tsa + ' / ' + prices.fomo);
+  record(prices.path === '$14.99' && prices.psych === '$14.99', 'price: The Path to Success and The Psychology of Trading are $14.99 each, like FOMO', prices.path + ' / ' + prices.psych);
   record(prices.bundle === '$60', 'price: bundle $60', prices.bundle);
   const sum = Math.round((39 + 3 * 12.99) * 100) / 100;
   record(prices.list.includes('$' + sum.toFixed(2)) && prices.save.toLowerCase().includes('save $' + (sum - 60).toFixed(2)), `bundle arithmetic: list $${sum.toFixed(2)}, save $${(sum - 60).toFixed(2)}`, prices.list + ' / ' + prices.save);
@@ -148,9 +154,11 @@ async function contentChecks(browser) {
   const usd = await page.evaluate(() => [...document.querySelectorAll('.st-price')].filter((p) => !/CAD/.test(p.textContent)).map((p) => p.textContent.trim()));
   record(usd.length === 0, 'currency: every price is labelled CAD', usd.join(' | '));
   const bundle1 = await page.evaluate(() => { const t = document.querySelector('#bundle .st-bundle-body').textContent; return ['Modern Money', 'Money Reset', 'Debt-Free Blueprint', 'Investing Basics Workbook'].filter((n) => !t.includes(n)); });
-  record(bundle1.length === 0, 'bundle 1 lists the four books: Modern Money, Money Reset, Debt-Free Blueprint, Investing Basics', bundle1.join(', '));
-  const b2 = await page.evaluate(() => { const a = document.getElementById('bundle-audio'); const b = a.querySelector('[data-buy]'); return { upcoming: /upcoming/i.test(a.textContent), mail: b.getAttribute('href'), text: b.textContent.trim(), inEbooks: !!document.getElementById('digital-books').contains(a), covers: a.querySelectorAll('img').length }; });
-  record(b2.upcoming && b2.text === 'Notify me' && b2.mail.startsWith('mailto:awdahir@immigranteconomist.com?subject=Notify') && b2.inEbooks && b2.covers === 2, 'bundle 2: upcoming, Notify me email request by default, Modern Money cover shown for ebook and audio', JSON.stringify(b2));
+  record(bundle1.length === 0, 'the money library bundle lists Modern Money and the three guides: Money Reset, Debt-Free Blueprint, Investing Basics', bundle1.join(', '));
+  const bundleTitle = await page.evaluate(() => document.getElementById('bundle-title').textContent.trim());
+  record(bundleTitle === 'The money library', 'the four-book bundle is named "The money library" (the name "complete library" is kept free for an all-eight bundle)', bundleTitle);
+  const b2 = await page.evaluate(() => { const a = document.getElementById('bundle-audio'); const b = a.querySelector('[data-buy]'); return { upcoming: /upcoming/i.test(a.textContent), mail: b.getAttribute('href'), text: b.textContent.trim(), inAudio: !!document.getElementById('audiobook').contains(a), covers: a.querySelectorAll('img').length }; });
+  record(b2.upcoming && b2.text === 'Notify me' && b2.mail.startsWith('mailto:awdahir@immigranteconomist.com?subject=Notify') && b2.inAudio && b2.covers === 2, 'bundle 2: sits with the audiobook under Modern Money, upcoming, Notify me email request by default, cover shown for ebook and audio', JSON.stringify(b2));
   const pay = await page.evaluate(() => [...document.querySelectorAll('[data-pay-methods]')].map((n) => n.textContent));
   const anyKey = await page.evaluate(() => Object.values(window.STORE_CONFIG.products).some((p) => p && p.payhipKey));
   record(pay.length >= 2 && pay.every((t) => t === (anyKey ? ' Pay by card or PayPal.' : '')), 'checkout copy: the payment-methods sentence appears once a Payhip key is set, and not before', JSON.stringify(pay) + ' anyKey=' + anyKey);
@@ -168,14 +176,19 @@ async function contentChecks(browser) {
     reset: document.querySelector('#money-reset .st-meta').textContent,
     debt: document.querySelector('#debt-free-blueprint .st-meta').textContent,
     inv: document.querySelector('#investing-basics .st-meta').textContent,
+    tsa: document.querySelector('#trading-system-architecture .st-meta').textContent,
+    fomo: document.querySelector('#fomo .st-meta').textContent,
+    path: document.querySelector('#path-to-success .st-meta').textContent,
+    psych: document.querySelector('#psychology-of-trading .st-meta').textContent,
   }));
   record(/86 pages/.test(pages.reset) && /78 pages/.test(pages.debt) && /64 pages/.test(pages.inv), 'ebook page counts match the PDFs (86 / 78 / 64)', JSON.stringify(pages));
+  record(/50 pages/.test(pages.tsa) && /49 pages/.test(pages.fomo) && /49 pages/.test(pages.path) && /45 pages/.test(pages.psych), 'trading book page counts match the PDFs (50 / 49 / 49 / 45)', JSON.stringify([pages.tsa, pages.fomo, pages.path, pages.psych]));
 
-  const ids = await page.evaluate(() => ['book-details', 'modern-money', 'audiobook', 'digital-books', 'free-workbooks', 'free-tools', 'coaching', 'bundle', 'bundle-audio', 'buyer-bonuses', 'store-faq', 'money-reset', 'debt-free-blueprint', 'investing-basics', 'coaching-1h', 'coaching-2h'].filter((id) => !document.getElementById(id)));
+  const ids = await page.evaluate(() => ['book-details', 'modern-money', 'audiobook', 'digital-books', 'free-workbooks', 'free-tools', 'coaching', 'bundle', 'bundle-audio', 'buyer-bonuses', 'store-faq', 'money-reset', 'debt-free-blueprint', 'investing-basics', 'trading-series', 'money-guides', 'trading-system-architecture', 'fomo', 'path-to-success', 'psychology-of-trading', 'coaching-1h', 'coaching-2h'].filter((id) => !document.getElementById(id)));
   record(ids.length === 0, 'required anchors exist (including legacy #book-details, #digital-books, #free-workbooks)', ids.join(', '));
 
-  const sections = await page.evaluate(() => ['Modern Money', 'Other digital ebooks', 'Free tools', 'Consultancy'].map((t) => [...document.querySelectorAll('.section-label, .st-subnav a')].some((el) => el.textContent.trim() === t)));
-  record(sections.every(Boolean), 'four store subsections present: Modern Money, Other digital ebooks, Free tools, Consultancy', JSON.stringify(sections));
+  const sections = await page.evaluate(() => ['Modern Money', 'Trading series', 'Money guides', 'Free tools', 'Consultancy'].map((t) => [...document.querySelectorAll('.section-label, .st-subnav a')].some((el) => el.textContent.trim() === t)));
+  record(sections.every(Boolean), 'five store subsections present: Modern Money, Trading series, Money guides, Free tools, Consultancy', JSON.stringify(sections));
 
   const subjects = await page.evaluate(() => [...document.querySelectorAll('#coaching details summary')].map((s) => s.textContent.trim()));
   const want = ['TradingView', 'Technical analysis', 'Trading', 'Operational security', 'Cryptocurrency'];
@@ -192,16 +205,16 @@ async function contentChecks(browser) {
 
   const buttons = await page.evaluate(() => [...document.querySelectorAll('[data-buy]')].map((el) => ({ id: el.dataset.buy, state: el.dataset.state, href: el.getAttribute('href') })));
   record(buttons.map((b) => b.id).sort().join() === 'bundle-audio,modern-money' && buttons.every((b) => ['fallback', 'checkout'].includes(b.state) && b.href), 'buy buttons: 2 on sale (Modern Money, audio bundle notify-me), each resolves to a working link', JSON.stringify(buttons.map((b) => b.id + ':' + b.state)));
-  const soon = await page.evaluate(() => ['money-reset', 'debt-free-blueprint', 'investing-basics', 'bundle'].map((id) => { const root = document.getElementById(id); const b = root && root.querySelector('button.st-disabled'); return { id, ok: !!b && b.disabled && b.textContent.trim() === 'Not available yet' && !root.querySelector('a[href*="payhip.com"]') && !root.querySelector('[data-buy]') }; }));
-  record(soon.every((x) => x.ok), 'the three short guides and the bundle show a disabled "Not available yet" button, no Payhip link and no buy hook', JSON.stringify(soon));
+  const soon = await page.evaluate(() => ['money-reset', 'debt-free-blueprint', 'investing-basics', 'trading-system-architecture', 'fomo', 'path-to-success', 'psychology-of-trading', 'bundle'].map((id) => { const root = document.getElementById(id); const b = root && root.querySelector('button.st-disabled'); return { id, ok: !!b && b.disabled && b.textContent.trim() === 'Not available yet' && !root.querySelector('a[href*="payhip.com"]') && !root.querySelector('[data-buy]') }; }));
+  record(soon.every((x) => x.ok), 'the three guides, the four trading books and the bundle show a disabled "Not available yet" button, no Payhip link and no buy hook', JSON.stringify(soon));
   const cfgIds = await page.evaluate(() => Object.keys(window.STORE_CONFIG.products));
   record(buttons.every((b) => cfgIds.includes(b.id)), 'every buy button has an entry in assets/store-config.js', cfgIds.join(', '));
 
   const order = await page.evaluate(() => {
     const t = (id) => document.getElementById(id).getBoundingClientRect().top + window.scrollY;
-    return t('modern-money') < t('audiobook') && t('audiobook') < t('digital-books') && t('digital-books') < t('free-tools') && t('free-tools') < t('coaching');
+    return t('modern-money') < t('audiobook') && t('audiobook') < t('trading-series') && t('trading-series') < t('money-guides') && t('money-guides') < t('free-tools') && t('free-tools') < t('coaching');
   });
-  record(order, 'section order: book, audiobook, ebooks, free tools, consultancy');
+  record(order, 'section order: flagship, audiobook, trading series, money guides, free tools, consultancy');
 
   // keyboard: Enter and Space toggle an accordion
   const s = await page.$('#coaching details summary');
@@ -212,6 +225,38 @@ async function contentChecks(browser) {
   const afterSpace = await page.evaluate(() => document.querySelector('#coaching details').open);
   record(afterEnter === true && afterSpace === false, 'accordion works from the keyboard (Enter opens, Space closes)');
   await ctx.close();
+}
+
+// ---------------------------------------------------------------- home page: the books section
+async function homeChecks(browser) {
+  for (const [name, vp] of Object.entries(VIEWPORTS)) {
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${BASE}/index.html`, { waitUntil: 'load' });
+    await scrollAll(page);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+    record(!overflow, `[home ${name}] no horizontal overflow`);
+    const books = await page.evaluate(() => ({
+      section: !!document.getElementById('books'),
+      series: document.querySelectorAll('#trading-books .lib-covers li').length,
+      guides: document.querySelectorAll('#money-guides .lib-covers li').length,
+      flagship: !!document.querySelector('.lib-flagship [href="modern-money.html#modern-money"]'),
+      broken: [...document.querySelectorAll('#books img')].filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src')),
+      links: [...document.querySelectorAll('#books a[href^="modern-money.html#"]')].map((a) => a.getAttribute('href').split('#')[1]),
+    }));
+    record(books.section && books.series === 4 && books.guides === 3 && books.flagship, `[home ${name}] books section: flagship, four trading books, three guides`, JSON.stringify(books));
+    record(books.broken.length === 0, `[home ${name}] every book cover on the home page loads`, books.broken.join(', '));
+    if (name === 'desktop') {
+      const res = await ctx.request.get(PAGE);
+      const html = await res.text();
+      const missing = [...new Set(books.links)].filter((id) => !new RegExp('id="' + id + '"').test(html));
+      record(missing.length === 0, 'home page book links all land on an anchor that exists on the store page', missing.join(', '));
+    }
+    record(errors.length === 0, `[home ${name}] no page errors`, errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 // ---------------------------------------------------------------- checkout wiring
@@ -280,7 +325,7 @@ async function wiringChecks(browser) {
     btns: [...document.querySelectorAll('[data-buy]')].map((el) => ({ id: el.dataset.buy, state: el.dataset.state, href: el.getAttribute('href') }))
   }));
   record(keylessState.pay.length >= 2 && keylessState.pay.every((t) => t === ''), 'keyless config: no payment-methods sentence', JSON.stringify(keylessState.pay));
-  record(keylessState.btns.length === 6 && keylessState.btns.every((b) => b.state === 'fallback' && b.href), 'keyless config: 6 buy buttons, all fall back to a working link (storefront or email)', JSON.stringify(keylessState.btns.map((b) => b.id + ':' + b.state)));
+  record(keylessState.btns.length === 10 && keylessState.btns.every((b) => b.state === 'fallback' && b.href), 'keyless config: 10 buy buttons, all fall back to a working link (storefront or email)', JSON.stringify(keylessState.btns.map((b) => b.id + ':' + b.state)));
   await ctx2.close();
 
   // the real assets/store-config.js: Modern Money opens Payhip checkout and the PayPal-only button stays off
@@ -327,6 +372,7 @@ async function linkChecks(browser) {
   try {
     for (const [n, vp] of Object.entries(VIEWPORTS)) await layoutChecks(browser, n, vp);
     await contentChecks(browser);
+    await homeChecks(browser);
     await wiringChecks(browser);
     await linkChecks(browser);
   } catch (e) {
