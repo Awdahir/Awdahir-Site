@@ -1,4 +1,4 @@
-{"schema":1,"asset":"BTC","name":"Bitcoin","pair":"BTC-USD","generatedAt":"2026-12-10T14:15:36Z","asOf":"2026-12-09","first":"2016-01-01","bars":3996,"sources":[{"id":"coinbase","name":"Coinbase Exchange","days":3996}],"note":"Daily candles for whole UTC days. A day without an exchange candle is never estimated.","cols":["d","o","h","l","c"],"rows":[
+{"schema":1,"asset":"BTC","name":"Bitcoin","pair":"BTC-USD","generatedAt":"2026-12-11T14:52:08Z","asOf":"2026-12-10","first":"2016-01-01","bars":3997,"sources":[{"id":"coinbase","name":"Coinbase Exchange","days":3997}],"note":"Daily candles for whole UTC days. A day without an exchange candle is never estimated.","cols":["d","o","h","l","c"],"rows":[
 ["2016-01-01",430.35,437.15,427.92,435.66],
 ["2016-01-02",435.67,437.56,432.41,435.4],
 ["2016-01-03",435.4,435.75,425.02,431.91],
@@ -3994,5 +3994,6 @@
 ["2026-12-06",43021.46,47267.54,42883.56,46390.51],
 ["2026-12-07",46390.51,48736.65,45828.59,47399.07],
 ["2026-12-08",47400.01,48148,46157.89,47283.62],
-["2026-12-09",47283.62,51081.43,46801.84,50438.99]
+["2026-12-09",47283.62,51081.43,46801.84,50438.99],
+["2026-12-10",50437.22,50437.22,46651.01,46884.03]
 ]}
