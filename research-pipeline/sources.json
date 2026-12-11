@@ -76,6 +76,7 @@
       "provider": "blockchain", "ticker": "market-price", "enabled": true, "ohlc": false, "calendar": "utc",
       "historyStart": "2010-07-18",
       "allowJumpDates": ["2010-09-16"],
+      "fallbacks": [{"provider": "yahoo", "ticker": "BTC-USD", "shiftDays": 1, "crossTol": 0.01, "attribution": "Latest Bitcoin price, while Blockchain.com is late: Yahoo Finance"}],
       "licenseNote": "Blockchain.com public charts API requires no key. Review terms before commercial redistribution.",
       "attribution": "Price data: Blockchain.com"
     },
