@@ -12,12 +12,18 @@
                        Canadian anti-spam law (CASL) requires it, so the form will not show without it.
        doubleOptIn     true if the tool emails a confirmation link before anyone is added. Keep this on.
        placement       Where the form appears: 'home', 'blog', 'essays', 'book'.
+       substack        Your Substack address. While action is empty, the site shows Substack's own
+                       subscribe box instead (Substack handles confirmation and unsubscribe).
 
   2. AD MEASUREMENT (assets/consent.js)
      The banner, the "Privacy choices" link and every tracker stay OFF until you fill in an ID below.
      Even then, nothing loads until a visitor clicks Accept. A Global Privacy Control signal counts as Decline.
        metaPixelId     Your Meta (Facebook) pixel ID. Digits only.
        googleTagId     Your Google tag ID: G-XXXXXXXX (Analytics) or AW-XXXXXXXXX (Ads).
+       xPixelId        Your X (Twitter) pixel ID from X Ads > Events Manager, e.g. 'o1abc'. Letters and digits only.
+       xEvents         Optional X event IDs for conversions, e.g. { Lead: 'tw-o1abc-o1def', InitiateCheckout: 'tw-o1abc-o1xyz' }.
+     Purchases happen on Payhip, so add the same Meta pixel and Google tag IDs in Payhip's own settings too,
+     otherwise sales are not counted as conversions.
 
   After you add an ID or an email tool, update privacy.html so it names the tool, then run:
     python3 scripts/stamp-assets.py
@@ -27,14 +33,17 @@ window.ENGAGE_CONFIG = {
     action: '',
     emailField: 'email',
     hidden: {},
-    list: '',
+    list: 'One short money idea every Sunday, free. Unsubscribe any time.',
     headline: 'Get the next essay by email',
     mailingAddress: '',
     doubleOptIn: true,
-    placement: ['home', 'blog', 'essays', 'book']
+    placement: ['blog', 'essays', 'book'],
+    substack: 'https://immigranteconomist.substack.com'
   },
   tracking: {
     metaPixelId: '',
-    googleTagId: ''
+    googleTagId: '',
+    xPixelId: '',
+    xEvents: {}
   }
 };
