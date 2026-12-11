@@ -1,11 +1,11 @@
 {
-  "updated_at_utc": "2026-12-10T22:40:26.176Z",
+  "updated_at_utc": "2026-12-11T15:03:14.702Z",
   "crypto": {
     "coinmarketcap": {
       "connected": true,
       "score": 4,
       "classification": "Extreme fear",
-      "observation_utc": "2026-12-10T22:38:10.098Z",
+      "observation_utc": "2026-12-11T14:53:10.025Z",
       "source": "CoinMarketCap Crypto Fear & Greed Index"
     }
   }
