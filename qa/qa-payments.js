@@ -35,8 +35,9 @@ async function fillBooking(page) {
   await page.route(API + '/api/checkout', (r) => { if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' } }); body = JSON.parse(r.request().postData()); r.fulfill(json(200, { url: STRIPE })); });
   await page.goto(BASE + '/modern-money.html');
   const states = await page.$$eval('[data-buy]', (a) => a.map((x) => x.dataset.buy + ':' + x.dataset.state));
-  rec(states.includes('modern-money:stripe') && !states.some((x) => /^(money-reset|debt-free-blueprint|investing-basics|trading-system-architecture|fomo|path-to-success|psychology-of-trading|bundle):/.test(x)), 'Modern Money uses Stripe; the products not on sale have no buy button', states.join(' '));
-  rec((await page.$$eval('button.st-disabled', (a) => a.filter((x) => x.disabled && x.textContent.trim() === 'Not available yet').length)) === 9, 'nine products show a disabled "Not available yet" button (audiobook, three guides, four trading books, the money library)');
+  rec(['modern-money', 'money-reset', 'debt-free-blueprint', 'investing-basics'].every((id) => states.includes(id + ':stripe')) && !states.some((x) => /^bundle:/.test(x)), 'Modern Money and the three guides use Stripe; the bundle (not on sale) has no buy button', states.join(' '));
+  rec(['trading-system-architecture', 'fomo', 'path-to-success', 'psychology-of-trading'].every((id) => states.includes(id + ':checkout')), 'the four trading books stay on their Payhip checkout, not Stripe', states.join(' '));
+  rec((await page.$$eval('button.st-disabled', (a) => a.filter((x) => x.disabled && x.textContent.trim() === 'Not available yet').length)) === 2, 'two products show a disabled "Not available yet" button (the audiobook and the money library)');
   rec(states.includes('bundle-audio:fallback'), 'audio bundle stays on notify-me');
   rec(/Stripe/.test(await page.innerText('.st-fine')) && !/Payhip/.test(await page.innerText('.st-fine')), 'fine print says Stripe, in CAD', await page.innerText('.st-fine'));
   rec(/Stripe/.test(await page.textContent('details:has(summary:text("How does checkout work"))')), 'FAQ says Stripe');
@@ -50,7 +51,7 @@ async function fillBooking(page) {
   const all = await page.$$eval('[data-buy]', (a) => a.map((x) => x.dataset.buy + ':' + x.dataset.state));
   rec(['modern-money', 'money-reset', 'debt-free-blueprint', 'investing-basics', 'bundle'].every((id) => all.includes(id + ':stripe')), 'with every product switched on, five book buttons use Stripe', all.join(' '));
   // The four trading books are not in the Stripe catalog (worker) yet, so they must keep the Payhip route, never a half-working Stripe button.
-  rec(['trading-system-architecture', 'fomo', 'path-to-success', 'psychology-of-trading'].every((id) => all.includes(id + ':fallback')), 'trading books keep the Payhip route until they are added to the Stripe catalog', all.join(' '));
+  rec(['trading-system-architecture', 'fomo', 'path-to-success', 'psychology-of-trading'].every((id) => all.includes(id + ':checkout')), 'trading books keep the Payhip checkout until they are added to the Stripe catalog', all.join(' '));
   await ctx.close();
 
   // ---- store failure

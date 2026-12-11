@@ -1,17 +1,10 @@
 /* Shared QA fixtures for the store tests. */
 const PRODUCTS = {
-  'money-reset':         { name: 'The Awdahir Money Reset',   label: 'Buy now' },
-  'debt-free-blueprint': { name: 'Debt-Free Blueprint',       label: 'Buy now' },
-  'investing-basics':    { name: 'Investing Basics Workbook', label: 'Buy now' },
-  'trading-system-architecture': { name: 'Trading System Architecture',   label: 'Buy now' },
-  'fomo':                { name: 'FOMO',                      label: 'Buy now' },
-  'path-to-success':     { name: 'The Path to Success in Trading', label: 'Buy now' },
-  'psychology-of-trading': { name: 'The Psychology of Trading', label: 'Buy now' },
-  'bundle':              { name: 'The money library',         label: 'Buy the bundle' }
+  'bundle': { name: 'The money library', label: 'Buy the bundle' }
 };
 
 /*
-  modern-money.html shows a disabled "Not available yet" button for each product whose PDF is not for sale yet. It is plain HTML
+  modern-money.html shows a disabled "Not available yet" button for each product that is not for sale yet. Today that is only the money library bundle (still a draft on Payhip), listed in PRODUCTS above; the audiobook button is not a [data-buy] product. It is plain HTML
   on purpose, so it is true without JavaScript. Switching a product on is an edit to that page.
   Several tests exercise assets/store.js for every product, so they load the page as it will look once all products are on: each
   disabled button is swapped for its buy link before the page reaches the browser. `target` is a Playwright page or context.
