@@ -3,7 +3,11 @@ const PRODUCTS = {
   'money-reset':         { name: 'The Awdahir Money Reset',   label: 'Buy now' },
   'debt-free-blueprint': { name: 'Debt-Free Blueprint',       label: 'Buy now' },
   'investing-basics':    { name: 'Investing Basics Workbook', label: 'Buy now' },
-  'bundle':              { name: 'The complete library',      label: 'Buy the bundle' }
+  'trading-system-architecture': { name: 'Trading System Architecture',   label: 'Buy now' },
+  'fomo':                { name: 'FOMO',                      label: 'Buy now' },
+  'path-to-success':     { name: 'The Path to Success in Trading', label: 'Buy now' },
+  'psychology-of-trading': { name: 'The Psychology of Trading', label: 'Buy now' },
+  'bundle':              { name: 'The money library',         label: 'Buy the bundle' }
 };
 
 /*

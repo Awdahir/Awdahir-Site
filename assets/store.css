@@ -4,10 +4,10 @@
    Uses the site tokens from style.css (--navy, --gold, --accent, --line, --muted, --serif).
    ========================================================================== */
 
-.st-hero h1{max-width:18ch;text-wrap:balance}
+.hero.compact.st-hero h1{max-width:13em;text-wrap:balance}
 .st-nowrap{white-space:nowrap}
 .st-section .section-heading h2{text-wrap:balance}
-.st-section,.st-audio-wrap,#buyer-bonuses{scroll-margin-top:8.5rem}
+.st-section,.st-audio-wrap,#buyer-bonuses,.st-book,.st-card,.st-bundle{scroll-margin-top:8.5rem}
 .st-anchor{display:block;height:0;scroll-margin-top:8.5rem}
 
 /* ---- sticky section navigation ---- */
@@ -220,3 +220,80 @@ p.st-badge.st-badge-gold{color:var(--p-navy-deep)}
 .st-paypal,.st-paypal *{word-break:normal;overflow-wrap:normal}
 
 .st-err{margin:.6rem 0 0;font-size:.9rem;line-height:1.45;color:#8a1c1c}
+
+/* ---- flagship: slogan and scope chips ---- */
+.st-slogan{margin:0 0 1.1rem;font-family:var(--serif);font-size:1.5rem;line-height:1.25;color:var(--accent)}
+.st-scope{list-style:none;margin:1.5rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
+.st-scope li{padding:.3rem .8rem;border:1px solid var(--line);border-radius:2em;background:var(--p-white);color:var(--p-navy);font-size:.82rem;font-weight:600}
+
+/* ---- trading series (white band, light cards) ---- */
+.st-series-wrap{background:var(--p-white);border-block:1px solid var(--line)}
+.st-series{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--step-6)}
+.st-book{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);grid-template-rows:1fr auto;gap:1.25rem 1.75rem;padding:1.75rem;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--p-navy)}
+.st-cover-book{width:100%;grid-row:1/3}
+.st-book-body{min-width:0}
+.st-book h3{margin:0 0 .5rem;font-family:var(--serif);font-size:1.75rem;font-weight:400;line-height:1.1;color:var(--p-navy)}
+.st-book-body p{margin:0 0 .75rem}
+.st-book .st-tagline{color:#7a5a1d;font-weight:600}
+.st-book .st-meta{margin:0;font-size:.82rem;color:var(--muted)}
+.st-book-buy{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+.st-book-buy .st-price{margin:0}
+.st-book-buy .st-price strong{font-size:2rem}
+.st-book-buy .st-price-soon strong{font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--muted)}
+.st-book-buy{flex-wrap:wrap}
+.st-book-buy .st-alt{flex-basis:100%;margin:0}
+.st-series-wrap .st-note{margin-top:2.5rem;color:var(--text)}
+.st-series-wrap .st-note strong{color:var(--p-navy)}
+
+/* ---- home page: the books (index.html loads this file too) ---- */
+.lib{max-width:1240px;margin:auto;padding:4.5rem var(--step-6) 3rem}
+.lib-heading{display:grid;grid-template-columns:1.35fr .65fr;gap:4rem;align-items:end;margin-bottom:2.5rem}
+.lib-heading h2{margin:0;color:var(--p-navy);font-family:var(--serif);font-size:clamp(2.25rem,4.2vw,4rem);font-weight:400;line-height:1.06;letter-spacing:-.03em;max-width:22ch;text-wrap:balance}
+.lib-heading>p{max-width:37ch;margin:0;color:var(--muted)}
+.lib-flagship{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) minmax(0,.75fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center;padding:2rem;background:var(--p-white);border:1px solid var(--line);border-top:5px solid var(--gold)}
+.lib-flagship .st-cover{width:100%}
+.lib-flagship h3{margin:0;color:var(--p-navy);font-family:var(--serif);font-size:clamp(2.4rem,4.4vw,3.8rem);font-weight:400;line-height:1;letter-spacing:-.03em}
+.lib-flagship .st-subtitle{margin:.5rem 0 1.1rem;font-size:1.15rem}
+.lib-flagship-body>p:not(.st-badge):not(.st-subtitle){max-width:58ch;margin:0}
+.lib-flagship .actions{margin-top:1.5rem}
+.lib-points{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--p-navy)}
+.lib-points li{display:grid;gap:.2rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.lib-points strong{color:var(--p-navy);font-size:.98rem}
+.lib-points span{color:var(--muted);font-size:.85rem;line-height:1.5}
+.lib-shelf{margin-top:3rem}
+.lib-shelf-head{display:flex;align-items:end;justify-content:space-between;gap:2rem;margin-bottom:1.5rem;padding-top:1.1rem;border-top:1px solid var(--p-navy)}
+.lib-shelf-head h3{margin:0;color:var(--p-navy);font-family:var(--serif);font-size:clamp(1.7rem,2.6vw,2.3rem);font-weight:400;line-height:1.1}
+.lib-shelf-head p{max-width:60ch;margin:.4rem 0 0;color:var(--muted);font-size:.92rem}
+.lib-covers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem}
+.lib-covers a{display:grid;align-content:start;gap:1rem;color:var(--p-navy)}
+.lib-frame{display:flex;align-items:flex-end;aspect-ratio:2/3;max-width:220px;margin:0}
+.lib-covers.three .lib-frame{aspect-ratio:900/1165}
+.lib-covers a>span:last-child{max-width:26ch}
+.lib-frame picture{display:block;width:100%}
+.lib-frame img{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 1px 2px rgb(15 31 61 / .2),0 22px 38px -24px rgb(15 31 61 / .6);transition:transform .18s ease-out}
+.lib-covers a:hover .lib-frame img{transform:translateY(-4px)}
+.lib-covers strong{display:block;font-family:var(--serif);font-size:1.25rem;font-weight:400;line-height:1.2}
+.lib-covers small{display:block;margin-top:.25rem;color:var(--muted);font-size:.8rem;line-height:1.4}
+.lib-covers a:hover strong{text-decoration:underline;text-underline-offset:.2em}
+
+@media (max-width:1000px){
+  .st-series{grid-template-columns:1fr}
+  .lib-heading{grid-template-columns:1fr;gap:1.25rem}
+  .lib-flagship{grid-template-columns:minmax(130px,190px) minmax(0,1fr)}
+  .lib-points{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}
+}
+@media (max-width:700px){
+  .lib{padding:3rem 1.25rem 2rem}
+  .lib-covers,.lib-covers.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+  .lib-shelf-head{flex-direction:column;align-items:flex-start;gap:.5rem}
+  .lib-flagship{grid-template-columns:1fr;padding:1.5rem}
+  .lib-flagship .st-cover{width:min(190px,58%)}
+  .lib-points{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .st-book{grid-template-columns:1fr;grid-template-rows:auto;padding:1.25rem}
+  .st-cover-book{grid-row:auto;width:min(170px,52%)}
+  .st-book h3{font-size:1.5rem}
+  .st-slogan{font-size:1.3rem}
+}
+@media (prefers-reduced-motion:reduce){.lib-frame img{transition:none}}

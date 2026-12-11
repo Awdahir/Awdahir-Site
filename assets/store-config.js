@@ -50,14 +50,18 @@ window.STORE_CONFIG = {
   },
   paymentMethods: ['card', 'PayPal'],
   products: {
-    'modern-money':        { payhipKey: 'UqEDt', url: '', paypal: '', amazon: '', shopify: '' },
-    'money-reset':         { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
-    'debt-free-blueprint': { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
-    'investing-basics':    { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
-    'bundle':              { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
-    'bundle-audio':        { payhipKey: '', url: '', paypal: '' },
-    'coaching-1h':         { url: '', paypal: '' },
-    'coaching-2h':         { url: '', paypal: '' }
+    'modern-money':                { payhipKey: 'UqEDt', url: '', paypal: '', amazon: '', shopify: '' },
+    'money-reset':                 { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'debt-free-blueprint':         { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'investing-basics':            { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'trading-system-architecture': { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'fomo':                        { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'path-to-success':             { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'psychology-of-trading':       { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'bundle':                      { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'bundle-audio':                { payhipKey: '', url: '', paypal: '' },
+    'coaching-1h':                 { url: '', paypal: '' },
+    'coaching-2h':                 { url: '', paypal: '' }
   }
 };
 
