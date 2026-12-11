@@ -42,14 +42,14 @@ The store has three cohorts: the flagship (Modern Money), the Trading Systems Se
 | The Awdahir Money Reset (PDF) | $12.99 | 86 pages |
 | Debt-Free Blueprint (PDF + payoff tracker .xlsx) | $12.99 | 78 pages. Upload both files in one product. |
 | Investing Basics Workbook (PDF) | $12.99 | 64 pages |
-| **Bundle 1: the money library** | $60 | A Payhip bundle of Modern Money and the three money guides: Money Reset, Debt-Free Blueprint and Investing Basics. The page says "Bought separately: $77.97, save $17.97", which is 39 + 3 x 12.99. The Payhip draft is still titled "The Complete Library: All Four Books": rename it to "The money library" so the checkout matches the page. An all-eight-books bundle is a separate product you can add later once the prices are set. |
+| **Bundle 1: the money library** | $60 | A Payhip bundle of Modern Money and the three money guides: Money Reset, Debt-Free Blueprint and Investing Basics. The page says "Bought separately: $77.97, save $17.97", which is 39 + 3 x 12.99. The Payhip bundle is named "The money library" and is still a draft: publish it from the bundle's Publish tab, then switch it on here. An all-eight-books bundle is a separate product you can add later once the prices are set. |
 | **Bundle 2: Modern Money ebook and audiobook** | $50 | Do not create it until the audiobook exists. See "The audio bundle" below. The page says "Bought separately: $78, save $28", which is 39 + 39. |
 | Coaching, 1 hour | $90 | Payhip coaching product, any booking link, or a PayPal link. |
 | Coaching, 2 hours | $120 | Same. This is the one the page recommends for a first session. |
 
 The audiobook on its own ($39) is a placeholder: "Upcoming", button disabled. Do not create a product for it until it exists.
 
-The three guides, the four trading books and the money library are shown with a disabled "Not available yet" button. Each switches on in two steps: create the product in Payhip, then paste its key into `assets/store-config.js` (step 2) and swap the disabled button in `modern-money.html` for the live one. Copy the markup from the Modern Money buy button and change the product id, the name and the "Buy now" label.
+Modern Money, the three guides and the four trading books are on sale: each has its Payhip key in `assets/store-config.js` and a live Buy button in `modern-money.html`. The audiobook and the money library still show a disabled "Not available yet" button. A product switches on in two steps: create it in Payhip and make it Visible, then paste its key into `assets/store-config.js` (step 2) and swap the disabled button in `modern-money.html` for the live one. Copy the markup from the Modern Money buy button and change the product id, the name and the "Buy now" label.
 
 ## Step 2: paste the keys and links
 
