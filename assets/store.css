@@ -239,7 +239,6 @@ p.st-badge.st-badge-gold{color:var(--p-navy-deep)}
 .st-book-buy{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.1rem;border-top:1px solid var(--line)}
 .st-book-buy .st-price{margin:0}
 .st-book-buy .st-price strong{font-size:2rem}
-.st-book-buy .st-price-soon strong{font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--muted)}
 .st-book-buy{flex-wrap:wrap}
 .st-book-buy .st-alt{flex-basis:100%;margin:0}
 .st-series-wrap .st-note{margin-top:2.5rem;color:var(--text)}

@@ -37,8 +37,8 @@ The store has three cohorts: the flagship (Modern Money), the Trading Systems Se
 | Modern Money (PDF) | $39 | Flagship. Upload the final v5 PDF after the proofreading edits are applied. |
 | Trading System Architecture (PDF) | $19.99 | Series book 1. 50 pages. Product id `trading-system-architecture`. |
 | FOMO (PDF) | $14.99 | Series book 2. 49 pages. Product id `fomo`. |
-| The Path to Success in Trading (PDF) | **to be set** | Series book 3. 49 pages. Product id `path-to-success`. The page says "Price soon" until you choose a price. |
-| The Psychology of Trading (PDF) | **to be set** | Series book 4. 45 pages. Product id `psychology-of-trading`. The page says "Price soon" until you choose a price. |
+| The Path to Success in Trading (PDF) | $14.99 | Series book 3. 49 pages. Product id `path-to-success`. |
+| The Psychology of Trading (PDF) | $14.99 | Series book 4. 45 pages. Product id `psychology-of-trading`. |
 | The Awdahir Money Reset (PDF) | $12.99 | 86 pages |
 | Debt-Free Blueprint (PDF + payoff tracker .xlsx) | $12.99 | 78 pages. Upload both files in one product. |
 | Investing Basics Workbook (PDF) | $12.99 | 64 pages |

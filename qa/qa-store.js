@@ -146,12 +146,12 @@ async function contentChecks(browser) {
   record(prices.mm === '$39', 'price: Modern Money $39', prices.mm);
   record([prices.reset, prices.debt, prices.inv].every((p) => p === '$12.99'), 'price: three ebooks $12.99 each', [prices.reset, prices.debt, prices.inv].join(' '));
   record(prices.tsa === '$19.99' && prices.fomo === '$14.99', 'price: Trading System Architecture $19.99, FOMO $14.99', prices.tsa + ' / ' + prices.fomo);
-  record(prices.path === 'Price soon' && prices.psych === 'Price soon', 'price: The Path to Success and The Psychology of Trading say "Price soon" until the author sets them (no invented prices)', prices.path + ' / ' + prices.psych);
+  record(prices.path === '$14.99' && prices.psych === '$14.99', 'price: The Path to Success and The Psychology of Trading are $14.99 each, like FOMO', prices.path + ' / ' + prices.psych);
   record(prices.bundle === '$60', 'price: bundle $60', prices.bundle);
   const sum = Math.round((39 + 3 * 12.99) * 100) / 100;
   record(prices.list.includes('$' + sum.toFixed(2)) && prices.save.toLowerCase().includes('save $' + (sum - 60).toFixed(2)), `bundle arithmetic: list $${sum.toFixed(2)}, save $${(sum - 60).toFixed(2)}`, prices.list + ' / ' + prices.save);
   record(prices.b2 === '$50' && prices.b2list.includes('$78') && prices.b2save.toLowerCase().includes('save $28') && 39 + 39 - 50 === 28, 'price: ebook + audiobook bundle $50 (bought separately $78, save $28)', [prices.b2, prices.b2list, prices.b2save].join(' / '));
-  const usd = await page.evaluate(() => [...document.querySelectorAll('.st-price:not(.st-price-soon)')].filter((p) => !/CAD/.test(p.textContent)).map((p) => p.textContent.trim()));
+  const usd = await page.evaluate(() => [...document.querySelectorAll('.st-price')].filter((p) => !/CAD/.test(p.textContent)).map((p) => p.textContent.trim()));
   record(usd.length === 0, 'currency: every price is labelled CAD', usd.join(' | '));
   const bundle1 = await page.evaluate(() => { const t = document.querySelector('#bundle .st-bundle-body').textContent; return ['Modern Money', 'Money Reset', 'Debt-Free Blueprint', 'Investing Basics Workbook'].filter((n) => !t.includes(n)); });
   record(bundle1.length === 0, 'the money library bundle lists Modern Money and the three guides: Money Reset, Debt-Free Blueprint, Investing Basics', bundle1.join(', '));
