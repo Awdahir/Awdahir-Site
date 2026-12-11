@@ -155,5 +155,11 @@
     });
   });
 
-  $$('[data-year]').forEach(node => { node.textContent = new Date().getFullYear(); });
+  // Footer copyright runs from the start year in data-start to the current year,
+  // so the range grows on its own every January. Before the start year it shows the start year alone.
+  $$('[data-copyright-years]').forEach(node => {
+    const now = new Date().getFullYear();
+    const start = parseInt(node.getAttribute('data-start'), 10) || now;
+    node.textContent = now > start ? start + '\u2013' + now : String(start);
+  });
 })();
