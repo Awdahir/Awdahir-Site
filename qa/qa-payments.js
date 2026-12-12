@@ -35,9 +35,9 @@ async function fillBooking(page) {
   await page.route(API + '/api/checkout', (r) => { if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' } }); body = JSON.parse(r.request().postData()); r.fulfill(json(200, { url: STRIPE })); });
   await page.goto(BASE + '/modern-money.html');
   const states = await page.$$eval('[data-buy]', (a) => a.map((x) => x.dataset.buy + ':' + x.dataset.state));
-  rec(['modern-money', 'money-reset', 'debt-free-blueprint', 'investing-basics'].every((id) => states.includes(id + ':stripe')) && !states.some((x) => /^bundle:/.test(x)), 'Modern Money and the three guides use Stripe; the bundle (not on sale) has no buy button', states.join(' '));
+  rec(['modern-money', 'money-reset', 'debt-free-blueprint', 'investing-basics', 'bundle'].every((id) => states.includes(id + ':stripe')), 'Modern Money, the three guides and the bundle use Stripe when the Worker is on', states.join(' '));
   rec(['trading-system-architecture', 'fomo', 'path-to-success', 'psychology-of-trading'].every((id) => states.includes(id + ':checkout')), 'the four trading books stay on their Payhip checkout, not Stripe', states.join(' '));
-  rec((await page.$$eval('button.st-disabled', (a) => a.filter((x) => x.disabled && x.textContent.trim() === 'Not available yet').length)) === 2, 'two products show a disabled "Not available yet" button (the audiobook and the money library)');
+  rec((await page.$$eval('button.st-disabled', (a) => a.filter((x) => x.disabled && x.textContent.trim() === 'Not available yet').length)) === 1, 'one product shows a disabled "Not available yet" button (the audiobook)');
   rec(states.includes('bundle-audio:fallback'), 'audio bundle stays on notify-me');
   rec(/Stripe/.test(await page.innerText('.st-fine')) && !/Payhip/.test(await page.innerText('.st-fine')), 'fine print says Stripe, in CAD', await page.innerText('.st-fine'));
   rec(/Stripe/.test(await page.textContent('details:has(summary:text("How does checkout work"))')), 'FAQ says Stripe');

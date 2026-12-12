@@ -58,7 +58,7 @@ window.STORE_CONFIG = {
     'fomo':                        { payhipKey: '0DYh2', url: '', paypal: '', amazon: '', shopify: '' },
     'path-to-success':             { payhipKey: 'Sl1M3', url: '', paypal: '', amazon: '', shopify: '' },
     'psychology-of-trading':       { payhipKey: 'OPsLA', url: '', paypal: '', amazon: '', shopify: '' },
-    'bundle':                      { payhipKey: '', url: '', paypal: '', amazon: '', shopify: '' },
+    'bundle':                      { payhipKey: '', url: 'https://payhip.com/b/kj5PI', paypal: '', amazon: '', shopify: '' },   // a Payhip bundle has a page link, not an overlay button
     'bundle-audio':                { payhipKey: '', url: '', paypal: '' },
     'coaching-1h':                 { url: '', paypal: '' },
     'coaching-2h':                 { url: '', paypal: '' }
