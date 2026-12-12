@@ -22,7 +22,8 @@ Usage (standard library only; safe to run twice)
     python3 scripts/build-seo.py            # rewrite everything
     python3 scripts/build-seo.py --check    # report anything out of date, change nothing, exit 1 if so
 
-Run scripts/make-share-cards.py first when essays are added, and scripts/stamp-assets.py last.
+Run scripts/make-share-cards.py first when essays are added, scripts/build-substack.py after this one,
+and scripts/stamp-assets.py last.
 """
 import argparse
 import html

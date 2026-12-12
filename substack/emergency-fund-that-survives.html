@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Substack copy: How big an emergency fund should be, and where to keep it</title>
+<style>body{font:16px/1.6 Georgia,serif;color:#1c1c1c;max-width:760px;margin:0 auto;padding:24px 18px 80px;background:#fbfaf7}
+h1{font-size:1.5rem;line-height:1.25} .tools{font-family:system-ui,sans-serif;font-size:15px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:16px;margin:18px 0}
+.tools ol{margin:.4em 0 .2em 1.2em;padding:0} .field{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.field span{flex:1;background:#f3f1ec;border-radius:6px;padding:8px 10px} button{font:600 14px system-ui,sans-serif;background:#0e2b46;color:#fff;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+button.done{background:#2f6f4f} .note{color:#555;font-size:14px} #body{background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px 22px}
+#body img{max-width:100%;height:auto} a{color:#0e2b46}</style>
+</head>
+<body>
+<p class="note"><a href="index.html">All essays</a> · Substack copy of <a href="https://immigranteconomist.com/articles/emergency-fund-that-survives.html">the essay on the site</a></p>
+<h1>How big an emergency fund should be, and where to keep it</h1>
+<div class="tools">
+<strong>Post this essay on Substack and email it to subscribers</strong>
+<ol><li>On Substack, start a new post.</li><li>Copy the title and the subtitle below into Substack's title and subtitle boxes.</li><li>Press Copy body and paste it into the post. Check the pictures came across.</li><li>Publish and choose to send it by email, so it reaches subscribers' inboxes.</li><li>Copy the new post's address and add it to this essay as substackUrl in content-manifest.json, so the essay shows a Discuss on Substack link.</li></ol>
+<div class="field"><span id="t">How big an emergency fund should be, and where to keep it</span><button type="button" onclick="copyText('t',this)">Copy title</button></div>
+<div class="field"><span id="s">Three to six months of expenses is good advice that is hard to follow. Here is how to size your fund, where to keep it, and how to protect it from yourself.</span><button type="button" onclick="copyText('s',this)">Copy subtitle</button></div>
+<div class="field"><span class="note">The essay, as it will look on Substack:</span><button type="button" onclick="copyBody(this)">Copy body</button></div>
+</div>
+<div id="body">
+<p><img src="https://immigranteconomist.com/assets/articles/emergency-fund-cover.png" alt="Line chart of the US unemployment rate from 1948 to 2026, with official recessions shaded in gray"></p>
+<p><em>US unemployment rate, 1948 to 2026, with official recessions shaded. Emergencies cluster around recessions. Source: US Bureau of Labor Statistics via FRED (UNRATE), recession dates from NBER.</em></p>
+<p>The standard advice is to save three to six months of expenses. It is correct and almost useless, like being told to “eat healthy,” because it never says which expenses to count, whose three months to use, or where the money should sit.</p>
+<h2>How to size it for your own life</h2>
+<p>Start with your survival number, the least you would spend each month if your income stopped tomorrow: rent or mortgage, utilities, food, transport, insurance and minimum debt payments. For most people that comes to 60 to 70 percent of normal spending, so the target is smaller than it first looks.</p>
+<p>Then adjust for risk. With two incomes, a stable industry and no dependents, three months is probably enough, but with one income, uneven earnings, kids or a job in a shaky sector, aim for six months or more. Freelancers should plan around their slowest quarter and ignore their average month.</p>
+<h2>Where to keep it, and where not to</h2>
+<p>An emergency fund has one job: to be there, in full, the moment you need it. That rules out the stock market, because emergencies often arrive during downturns, and it rules out your everyday checking account, where the money slowly gets spent on lifestyle. The right home is a separate account you do not touch for anything else. Canada has no Islamic bank, and most halal profit-sharing savings products here are not deposit-insured, so keep it in a CDIC-insured account (or one covered by your province’s credit-union insurer) that you can reach at once. If you avoid riba, choose a no-interest account or give away any interest it pays. Riba, the Islamic word for interest, is a serious matter, and your safety money is the last place you want it. You need instant or next-day access. Add just enough hassle that you do not dip into it for a sale.</p>
+<p>Write down what counts as an “emergency” before one happens: job loss, medical bills and urgent repairs count, while wedding flights, a discounted sofa and a festival ticket do not. The definition feels fussy until the day it protects you from yourself, which is the day the fund was built for.</p>
+<hr>
+<p><em>This essay first appeared on <a href="https://immigranteconomist.com/articles/emergency-fund-that-survives.html">Immigrant Economist</a>. I am not a registered adviser, and it is general education, not personal advice.</em></p>
+</div>
+<script>function flash(b,t){var o=b.textContent;b.textContent=t;b.classList.add('done');setTimeout(function(){b.textContent=o;b.classList.remove('done')},2200)}
+function copyText(id,b){var t=document.getElementById(id).textContent;navigator.clipboard.writeText(t).then(function(){flash(b,'Copied')},function(){selectNode(id);flash(b,'Press Ctrl+C')})}
+function selectNode(id){var r=document.createRange();r.selectNodeContents(document.getElementById(id));var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+function copyBody(b){var el=document.getElementById('body');
+ if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+  var item=new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})});
+  navigator.clipboard.write([item]).then(function(){flash(b,'Copied')},function(){fallback(b)})}else{fallback(b)}}
+function fallback(b){selectNode('body');try{document.execCommand('copy');flash(b,'Copied')}catch(e){flash(b,'Press Ctrl+C')}}</script>
+</body>
+</html>
