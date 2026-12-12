@@ -1,5 +1,5 @@
 /* Consent banner and ad-measurement loader.
-   Dormant until a Meta pixel ID or a Google tag ID is set in engage-config.js: no banner, no footer link, no third-party request.
+   Dormant until a Meta pixel ID, a Google tag ID or an X pixel ID is set in engage-config.js: no banner, no footer link, no third-party request.
    Once an ID is set, nothing loads until the visitor clicks Accept. Decline, or a Global Privacy Control signal, keeps everything off.
    The choice is kept in this browser (localStorage) with its date and a version number, and can be changed from "Privacy choices" in the footer. */
 (() => {
@@ -7,8 +7,12 @@
   const cfg = ((window.ENGAGE_CONFIG || {}).tracking) || {};
   const META = /^\d{8,20}$/.test(String(cfg.metaPixelId || '').trim()) ? String(cfg.metaPixelId).trim() : '';
   const GTAG = /^(G|AW|GT)-[A-Z0-9]{4,20}$/i.test(String(cfg.googleTagId || '').trim()) ? String(cfg.googleTagId).trim() : '';
+  const XPIX = /^[a-z0-9]{4,12}$/i.test(String(cfg.xPixelId || '').trim()) ? String(cfg.xPixelId).trim() : '';
+  const XEV = (cfg.xEvents && typeof cfg.xEvents === 'object') ? cfg.xEvents : {};
   window.IE_TRACK = function () {};          // safe no-op until the visitor accepts
-  if (!META && !GTAG) return;
+  if (!META && !GTAG && !XPIX) return;
+  const NAMES = [META ? 'Meta' : '', GTAG ? 'Google' : '', XPIX ? 'X' : ''].filter(Boolean);
+  const WHO = NAMES.length > 1 ? NAMES.slice(0, -1).join(', ') + ' and ' + NAMES[NAMES.length - 1] : NAMES[0];
 
   const KEY = 'ie.consent', VERSION = 1;
   const me = document.currentScript && document.currentScript.src;
@@ -28,6 +32,7 @@
     params = params || {};
     try { if (META && window.fbq) window.fbq(META_STD.indexOf(name) > -1 ? 'track' : 'trackCustom', name, params); } catch (e) { /* ignore */ }
     try { if (GTAG && window.gtag) window.gtag('event', STD[name] || String(name).replace(/[^A-Za-z0-9_]/g, '_').toLowerCase(), params); } catch (e) { /* ignore */ }
+    try { const id = String(XEV[name] || '').trim(); if (XPIX && window.twq && /^tw-[a-z0-9]+-[a-z0-9]+$/i.test(id)) window.twq('event', id, {}); } catch (e) { /* ignore */ }
   }
 
   let loaded = false;
@@ -58,6 +63,16 @@
       s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GTAG);
       document.head.appendChild(s);
     }
+    if (XPIX) {
+      (function (e, t, n, s, u, a) {
+        if (e.twq) return;
+        s = e.twq = function () { s.exe ? s.exe.apply(s, arguments) : s.queue.push(arguments); };
+        s.version = '1.1'; s.queue = [];
+        u = t.createElement(n); u.async = true; u.src = 'https://static.ads-twitter.com/uwt.js';
+        a = t.getElementsByTagName(n)[0]; a.parentNode.insertBefore(u, a);
+      })(window, document, 'script');
+      window.twq('config', XPIX);
+    }
     window.IE_TRACK = track;
     events();
   }
@@ -87,7 +102,7 @@
     const domains = ['', location.hostname, host.length > 2 ? '.' + host.slice(-2).join('.') : '.' + location.hostname];
     document.cookie.split(';').forEach((c) => {
       const name = c.split('=')[0].trim();
-      if (!/^(_fbp|_fbc|_ga|_ga_.*|_gid|_gat.*|_gcl_.*)$/.test(name)) return;
+      if (!/^(_fbp|_fbc|_ga|_ga_.*|_gid|_gat.*|_gcl_.*|_twclid|personalization_id|muc_ads)$/.test(name)) return;
       domains.forEach((d) => { document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : ''); });
     });
   }
@@ -111,7 +126,7 @@
       box.setAttribute('aria-labelledby', 'consent-title');
       box.innerHTML =
         '<div class="consent-inner"><div class="consent-copy"><h2 id="consent-title">Can I measure my ads?</h2>' +
-        '<p>I may run ads for my book on Meta and Google. If you accept, those companies can see which pages you view on this site, so I can tell which ads work. ' +
+        '<p>I may run ads for my books on ' + WHO + '. If you accept, those companies can see which pages you view on this site, so I can tell which ads work. ' +
         'If you decline, nothing loads and the site works the same. <a href="' + policyUrl + '">How this works</a></p>' +
         '<p class="consent-now" hidden></p></div>' +
         '<div class="consent-actions"><button type="button" class="consent-btn" data-choice="decline">Decline</button>' +

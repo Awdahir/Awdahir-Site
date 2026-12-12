@@ -6,11 +6,11 @@ let pass = 0, fail = 0; const rec = (ok, n, i) => { ok ? pass++ : fail++; consol
   let ctx = await b.newContext(); let p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(BASE + '/about.html'); const t = await p.innerText('body');
   rec(!/get insurance for the things that could wreck you/.test(t), 'about: insurance clause removed');
-  rec(!/His lens/.test(t) && /make money\s+make sense/i.test(t), 'about: first-person hero, third-person aside gone');
-  rec(/BSc at the University of Victoria/.test(t) && /MA at the University of Winnipeg/.test(t), 'about: names the BSc and MA universities');
-  rec(/index funds/.test(t) && /productive assets/.test(t) && /wealth-creating system/.test(t), 'about: index-fund and productive-asset story is present');
-  rec(!/did not know what an RRSP or a TFSA was for/.test(t), 'about: TFSA and RRSP are no longer framed as the thing to learn');
-  rec(/a father raising kids in Canada/.test(t) && !/father of (\w+|\d+)\b/i.test(t) && !/\b(two|three|four|five|\d) (kids|children)\b/i.test(t), 'about: says father raising kids in Canada, with no count');
+  rec(/make money\s+make sense/i.test(t) && /Abdizalaam Awdahir is an economist, investor and writer/.test(t), 'about: hero and the author bio are present');
+  rec(/Bachelor of Science in economics at the University of Victoria/.test(t) && /Master of Arts in economics at the University of Winnipeg/.test(t), 'about: names the BSc and MA universities');
+  rec(/while working at the university and at Walmart/.test(t) && !/security guard|construction sites/i.test(t), 'about: work line ends at the university and Walmart');
+  rec(/assets\/awdahir-portrait-2026\.jpg/.test(await p.content()), 'about: uses the new portrait');
+  rec(/his wife and their children/.test(t) && !/father of (\w+|\d+)\b/i.test(t) && !/\b(two|three|four|five|\d) (kids|children)\b/i.test(t), 'about: mentions his children with no count');
   rec(!/\bnative\b/i.test(t), 'about: no ambiguous native wording');
   await p.click('a[data-ask]'); rec(await p.isVisible('#ask textarea'), 'question link opens a form on the page');
   await p.click('#ask button[type=submit]'); rec(await p.isVisible('#ask .bk-error'), 'form blocks an empty question');

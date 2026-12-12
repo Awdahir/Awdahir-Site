@@ -1,5 +1,6 @@
-/* Email sign-up form, for any email tool that accepts a form POST (Buttondown, MailerLite, Kit, Beehiiv and others).
-   Dormant until action, mailingAddress and list are all set in engage-config.js. Nothing is added to a page, and no request is made, before then.
+/* Email sign-up form, for any email tool that accepts a form POST (Buttondown, MailerLite, Kit, Beehiiv and others),
+   or Substack's own subscribe box when `substack` is set in engage-config.js.
+   The POST form is dormant until action, mailingAddress and list are all set in engage-config.js. Nothing is added to a page, and no request is made, before then.
    The tool should send a confirmation email (double opt-in). The tool's own record of that confirmation is the proof of consent. */
 (() => {
   'use strict';
@@ -8,13 +9,46 @@
   const action = https(C.action);
   const address = String(C.mailingAddress || '').trim();
   const list = String(C.list || '').trim();
-  if (!action || !address || !list) return;
+  // Substack mode: Substack's own subscribe box (it handles consent, confirmation and unsubscribe).
+  let sub = '';
+  try { const u = new URL(String(C.substack || '').trim()); if (u.protocol === 'https:' && /^[a-z0-9-]+\.substack\.com$/i.test(u.hostname)) sub = u.origin; } catch (e) { sub = ''; }
+  const useSubstack = !!sub && !(action && address);
+  if (!useSubstack && (!action || !address || !list)) return;
 
   const path = location.pathname.replace(/index\.html$/, '');
   const where = /\/articles\//.test(path) ? 'essays' : /modern-money\.html$/.test(path) ? 'book' : /blog\.html$/.test(path) ? 'blog' : (path === '/' || path === '') ? 'home' : '';
   if (!where || (Array.isArray(C.placement) ? C.placement : []).indexOf(where) < 0) return;
   const footer = document.querySelector('.site-footer');
   if (!footer || document.querySelector('.signup')) return;
+
+  if (useSubstack) {
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    const box = el('section', 'signup');
+    box.setAttribute('aria-labelledby', 'signup-title');
+    const inner = el('div', 'signup-inner');
+    const copy = el('div', 'signup-copy');
+    copy.append(el('p', 'eyebrow', 'Free by email'), el('h2', '', String(C.headline || 'Get the next essay by email')));
+    copy.querySelector('h2').id = 'signup-title';
+    if (list) copy.append(el('p', '', list));
+    const frame = document.createElement('iframe');
+    frame.src = sub + '/embed';
+    frame.title = 'Subscribe on Substack';
+    frame.loading = 'lazy';
+    frame.setAttribute('scrolling', 'no');
+    frame.style.cssText = 'width:100%;max-width:480px;height:320px;border:0;background:transparent';
+    const side = el('div', 'signup-form');
+    const note = el('p', 'signup-consent', 'The sign-up box is Substack’s own form. You can unsubscribe at any time. ');
+    const me2 = document.currentScript && document.currentScript.src;
+    const a = document.createElement('a');
+    a.href = me2 ? new URL('../privacy.html#collect', me2).href : 'privacy.html#collect';
+    a.textContent = 'How your email is handled';
+    note.append(a);
+    side.append(frame, note);
+    inner.append(copy, side);
+    box.append(inner);
+    footer.parentNode.insertBefore(box, footer);
+    return;
+  }
 
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const me = document.currentScript && document.currentScript.src;
