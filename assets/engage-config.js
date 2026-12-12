@@ -14,6 +14,10 @@
        placement       Where the form appears: 'home', 'blog', 'essays', 'book'.
        substack        Your Substack address. While action is empty, the site shows Substack's own
                        subscribe box instead (Substack handles confirmation and unsubscribe).
+       gateDownloads   true asks for an email before the free spreadsheets download (assets/download-gate.js).
+                       With action set, the email goes to that tool and the download starts. With only
+                       substack set, Substack's box is shown with a download button, since the site
+                       cannot check a Substack subscription. Readers are asked once per browser.
 
   2. AD MEASUREMENT (assets/consent.js)
      The banner, the "Privacy choices" link and every tracker stay OFF until you fill in an ID below.
@@ -51,7 +55,8 @@ window.ENGAGE_CONFIG = {
     mailingAddress: '',
     doubleOptIn: true,
     placement: ['blog', 'essays', 'book'],
-    substack: 'https://immigranteconomist.substack.com'
+    substack: 'https://immigranteconomist.substack.com',
+    gateDownloads: true
   },
   tracking: {
     metaPixelId: '',
