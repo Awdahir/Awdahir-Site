@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-12T11:52:08Z",
+  "generatedAt": "2026-12-12T22:44:08Z",
   "today": "2026-12-12",
   "mode": "refresh",
   "ok": true,
   "exitCode": 0,
-  "marketJson": "written",
+  "marketJson": "unchanged",
   "errors": [],
   "warnings": [
-    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
+    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12; it agrees with the stored closes on 30 shared dates (largest gap 0.383%)",
     "BTC: 592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close"
   ],
   "symbols": {
@@ -45,15 +45,15 @@
       "provider": "blockchain",
       "fetched": 6553,
       "rejected": 592,
-      "added": 1,
+      "added": 0,
       "updated": 0,
       "bars": 5961,
       "lastDate": "2026-12-12",
-      "changed": true,
+      "changed": false,
       "failureKind": null,
       "errors": [],
       "warnings": [
-        "yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
+        "yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12; it agrees with the stored closes on 30 shared dates (largest gap 0.383%)",
         "592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close"
       ],
       "topUp": {
