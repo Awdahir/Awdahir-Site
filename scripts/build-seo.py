@@ -111,7 +111,17 @@ def page_meta(rel, text, manifest_by_path):
 
 
 def graph_for(rel, url, m):
-    person = {"@type": "Person", "@id": SITE + "/#author", "name": AUTHOR, "url": SITE + "/about.html", "sameAs": [X_URL, SUBSTACK_URL]}
+    person = {
+        "@type": "Person", "@id": SITE + "/#author", "name": AUTHOR, "url": SITE + "/about.html",
+        "image": SITE + "/assets/awdahir-portrait-2026.jpg", "jobTitle": "Economist",
+        # Taken from the public bio on about.html. Keep the two in step.
+        "alumniOf": [
+            {"@type": "CollegeOrUniversity", "name": "University of Victoria"},
+            {"@type": "CollegeOrUniversity", "name": "University of Winnipeg"},
+        ],
+        "knowsAbout": ["Personal finance", "Investing", "Behavioral economics", "Islamic finance", "Financial literacy for immigrants"],
+        "sameAs": [X_URL, SUBSTACK_URL],
+    }
     website = {
         "@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME,
         "description": SITE_DESC, "inLanguage": "en-CA", "publisher": {"@id": person["@id"]},
@@ -128,7 +138,7 @@ def graph_for(rel, url, m):
         article = {
             "@type": "Article", "@id": url + "#article", "headline": m["short"], "description": m["desc"],
             "url": url, "mainEntityOfPage": url, "image": [m["image"]], "articleSection": e.get("category", ""),
-            "inLanguage": "en-CA", "author": {"@id": person["@id"], "name": AUTHOR},
+            "inLanguage": "en-CA", "author": {"@id": person["@id"], "name": AUTHOR, "url": SITE + "/about.html"},
             "publisher": {"@id": person["@id"], "name": AUTHOR}, "isPartOf": {"@id": website["@id"]},
         }
         if PUBLISH_DATES and e.get("date"):
