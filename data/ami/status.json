@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generatedAt": "2026-12-11T14:52:08Z",
- "asOf": "2026-12-10",
+ "generatedAt": "2026-12-12T14:39:17Z",
+ "asOf": "2026-12-11",
  "engine": {
   "fast": 32,
   "slow": 58,
@@ -11,30 +11,30 @@
   "BTC": {
    "name": "Bitcoin",
    "pair": "BTC-USD",
-   "asOf": "2026-12-10",
+   "asOf": "2026-12-11",
    "state": "down",
    "since": "2026-11-14",
-   "bars": 27,
+   "bars": 28,
    "trend": "down",
    "trendSince": "2026-11-14",
-   "close": 46884.03,
-   "fast": 58558.26,
-   "slow": 64437.46,
-   "gap": -0.0912
+   "close": 46934.52,
+   "fast": 57853.23,
+   "slow": 63843.8,
+   "gap": -0.0938
   },
   "ETH": {
    "name": "Ether",
    "pair": "ETH-USD",
-   "asOf": "2026-12-10",
+   "asOf": "2026-12-11",
    "state": "down",
    "since": "2026-11-10",
-   "bars": 31,
+   "bars": 32,
    "trend": "down",
    "trendSince": "2026-11-10",
-   "close": 1448.06,
-   "fast": 1703.68,
-   "slow": 1886.01,
-   "gap": -0.0967
+   "close": 1449.03,
+   "fast": 1688.23,
+   "slow": 1871.18,
+   "gap": -0.0978
   }
  }
 }
