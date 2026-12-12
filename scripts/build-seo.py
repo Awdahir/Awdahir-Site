@@ -5,8 +5,9 @@ What it writes
   - a managed <head> block on every real page (canonical, Open Graph, Twitter card,
     RSS link, JSON-LD), between <!-- seo:start --> and <!-- seo:end -->
   - a managed legal-links row in every footer, between <!--legal:start--> and <!--legal:end-->
-  - a managed script block before </body> (engage-config, consent, signup), between <!--engage:start--> and <!--engage:end-->
-  - sitemap.xml, robots.txt, feed.xml and 404.html
+  - a managed author note at the end of every essay, between <!--author:start--> and <!--author:end-->
+  - a managed script block before </body> (engage-config, consent, signup, revenue), between <!--engage:start--> and <!--engage:end-->
+  - sitemap.xml, robots.txt, feed.xml, 404.html, and ads.txt once an AdSense ID is set
 
 What it does not do
   - It never prints or syndicates an essay's date while PUBLISH_DATES is False. The dates in
@@ -51,8 +52,16 @@ DEFAULT_ALT = "Immigrant Economist: money lessons for people building a life in 
 
 SEO_START, SEO_END = "<!-- seo:start -->", "<!-- seo:end -->"
 LEGAL_START, LEGAL_END = "<!--legal:start-->", "<!--legal:end-->"
+AUTHOR_START, AUTHOR_END = "<!--author:start-->", "<!--author:end-->"
+AUTHOR_BLOCK = re.compile(re.escape(AUTHOR_START) + r".*?" + re.escape(AUTHOR_END), re.S)
+# The short author note under every essay. Facts only from the bio on about.html; keep the two in step.
+AUTHOR_NOTE = (
+    "Economist, investor and writer. He holds economics degrees from the University of Victoria and the "
+    "University of Winnipeg, and spent five years in the Canadian public service. He is not a registered adviser, "
+    "and this essay is general education."
+)
 ENGAGE_START, ENGAGE_END = "<!--engage:start-->", "<!--engage:end-->"
-ENGAGE_SCRIPTS = ("engage-config.js", "consent.js", "signup.js")
+ENGAGE_SCRIPTS = ("engage-config.js", "consent.js", "signup.js", "revenue.js")
 SEO_BLOCK = re.compile(re.escape(SEO_START) + r".*?" + re.escape(SEO_END) + r"\n?", re.S)
 LEGAL_BLOCK = re.compile(re.escape(LEGAL_START) + r".*?" + re.escape(LEGAL_END), re.S)
 ENGAGE_BLOCK = re.compile(r"[ \t]*" + re.escape(ENGAGE_START) + r".*?" + re.escape(ENGAGE_END) + r"\n?", re.S)
@@ -111,7 +120,17 @@ def page_meta(rel, text, manifest_by_path):
 
 
 def graph_for(rel, url, m):
-    person = {"@type": "Person", "@id": SITE + "/#author", "name": AUTHOR, "url": SITE + "/about.html", "sameAs": [X_URL, SUBSTACK_URL]}
+    person = {
+        "@type": "Person", "@id": SITE + "/#author", "name": AUTHOR, "url": SITE + "/about.html",
+        "image": SITE + "/assets/awdahir-portrait-2026.jpg", "jobTitle": "Economist",
+        # Taken from the public bio on about.html. Keep the two in step.
+        "alumniOf": [
+            {"@type": "CollegeOrUniversity", "name": "University of Victoria"},
+            {"@type": "CollegeOrUniversity", "name": "University of Winnipeg"},
+        ],
+        "knowsAbout": ["Personal finance", "Investing", "Behavioral economics", "Islamic finance", "Financial literacy for immigrants"],
+        "sameAs": [X_URL, SUBSTACK_URL],
+    }
     website = {
         "@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME,
         "description": SITE_DESC, "inLanguage": "en-CA", "publisher": {"@id": person["@id"]},
@@ -128,7 +147,7 @@ def graph_for(rel, url, m):
         article = {
             "@type": "Article", "@id": url + "#article", "headline": m["short"], "description": m["desc"],
             "url": url, "mainEntityOfPage": url, "image": [m["image"]], "articleSection": e.get("category", ""),
-            "inLanguage": "en-CA", "author": {"@id": person["@id"], "name": AUTHOR},
+            "inLanguage": "en-CA", "author": {"@id": person["@id"], "name": AUTHOR, "url": SITE + "/about.html"},
             "publisher": {"@id": person["@id"], "name": AUTHOR}, "isPartOf": {"@id": website["@id"]},
         }
         if PUBLISH_DATES and e.get("date"):
@@ -200,6 +219,17 @@ def legal_row(rel):
     return '%s<nav class="footer-legal" aria-label="Legal and feeds">%s</nav>%s' % (LEGAL_START, links, LEGAL_END)
 
 
+def author_box(rel):
+    p = prefix_for(rel)
+    return (
+        '%s<aside class="author-box" aria-label="About the author">'
+        '<img src="%sassets/awdahir-avatar-2026.jpg" alt="" width="486" height="486" loading="lazy" decoding="async">'
+        '<div><p class="author-box-name">Written by <a href="%sabout.html">%s</a></p><p>%s</p>'
+        '<p class="author-box-links"><a href="%sdisclosures.html#earn">How I earn</a><a href="%sdisclosures.html#corrections">Report an error</a></p>'
+        "</div></aside>%s" % (AUTHOR_START, p, p, AUTHOR, html.escape(AUTHOR_NOTE), p, p, AUTHOR_END)
+    )
+
+
 def engage_block(prefix):
     tags = "".join('<script src="%sassets/%s"></script>' % (prefix, n) for n in ENGAGE_SCRIPTS)
     return "%s%s%s\n" % (ENGAGE_START, tags, ENGAGE_END)
@@ -212,6 +242,13 @@ def rewrite_page(rel, text, manifest_by_path):
     new = re.sub(r"(</title>[ \t]*\n?)", lambda mo: mo.group(1) + (block if mo.group(1).endswith("\n") else "\n" + block), new, count=1)
     new = LEGAL_BLOCK.sub("", new)
     new = new.replace('<div class="footer-bottom">', '<div class="footer-bottom">' + legal_row(rel), 1)
+    new = AUTHOR_BLOCK.sub("", new)
+    if m["entry"] and '<article class="article-body">' in new:
+        box = author_box(rel)
+        callout = new.find('<section class="callout">', new.find('<article class="article-body">'))
+        end = new.find("</article>", new.find('<article class="article-body">'))
+        at = callout if 0 <= callout < end else end
+        new = new[:at] + box + new[at:]
     new = ENGAGE_BLOCK.sub("", new)
     new = new.replace("</body>", engage_block(prefix_for(rel)) + "</body>", 1)
     return new
@@ -227,8 +264,9 @@ def make_sitemap(pages):
 
 def make_robots():
     return (
-        "User-agent: *\nAllow: /\n"
-        "Disallow: /docs/\nDisallow: /qa/\nDisallow: /research-pipeline/\nDisallow: /scripts/\nDisallow: /worker/\n\n"
+        # The maintainer folders are kept off the published site by _config.yml, so they 404 there.
+        # Listing them here would only advertise their paths.
+        "User-agent: *\nAllow: /\n\n"
         "Sitemap: %s/sitemap.xml\n" % SITE
     )
 
@@ -259,6 +297,15 @@ def make_feed(manifest):
         '    <atom:link href="%s/feed.xml" rel="self" type="application/rss+xml"/>\n%s\n  </channel>\n</rss>\n'
         % (xml_escape(NAME), SITE, xml_escape(SITE_DESC), SITE, "\n".join(items))
     )
+
+
+def make_ads_txt():
+    """ads.txt authorises Google to sell ad space on this domain. Written only once a publisher ID is set in engage-config.js."""
+    cfg = (ROOT / "assets" / "engage-config.js").read_text(encoding="utf-8")
+    m = re.search(r"adsenseClient:\s*'ca-pub-(\d{16})'", cfg)
+    if not m:
+        return ""
+    return "google.com, pub-%s, DIRECT, f08c47fec0942fa0\n" % m.group(1)
 
 
 def absolutise(fragment):
@@ -331,6 +378,9 @@ def main(argv=None):
     outputs["sitemap.xml"] = make_sitemap(indexable)
     outputs["robots.txt"] = make_robots()
     outputs["feed.xml"] = make_feed(manifest)
+    ads_txt = make_ads_txt()
+    if ads_txt:
+        outputs["ads.txt"] = ads_txt
 
     stale = [rel for rel, text in outputs.items() if not (ROOT / rel).exists() or (ROOT / rel).read_text(encoding="utf-8") != text]
     if args.check:
