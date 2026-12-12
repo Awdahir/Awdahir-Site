@@ -303,3 +303,9 @@
 .signup-msg.err{color:#ffd9d3}
 .signup-done{font-family:var(--serif);font-size:1.4rem;line-height:1.35;color:var(--p-white)!important}
 @media(max-width:800px){.signup{padding:3rem 1.25rem}.signup-inner{grid-template-columns:1fr;gap:1.75rem}}
+/* author note under each essay (scripts/build-seo.py) */
+.author-box{display:grid;grid-template-columns:72px minmax(0,1fr);gap:1.1rem;align-items:start;margin:2.5rem 0 1.5rem;padding:1.25rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.author-box img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}.author-box p{margin:0 0 .45rem;font-size:.85rem;line-height:1.6;color:var(--muted)}.author-box .author-box-name{color:var(--text);font-weight:600;font-size:.9rem}.author-box .author-box-name a,.author-box-links a{color:var(--p-navy);text-decoration:underline;text-underline-offset:3px}.author-box-links{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;margin:0}.author-box-links a{font-size:.8rem;min-height:auto}
+/* affiliate disclosure and ad slots (assets/revenue.js) */
+.affiliate-note{margin:1.25rem 0;padding:.75rem 1rem;border-left:3px solid var(--gold);background:var(--surface-raised);color:var(--muted);font-size:.8rem;line-height:1.6}.affiliate-note a{color:var(--p-navy);text-decoration:underline;min-height:auto}
+.ad-slot{margin:2.25rem 0;min-height:300px;padding-top:.4rem;border-top:1px solid var(--line);contain:layout}.ad-slot .ad-label{display:block;margin-bottom:.4rem;color:var(--muted);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase}.ad-slot-end{min-height:280px}
+@media print{.ad-slot{display:none}}

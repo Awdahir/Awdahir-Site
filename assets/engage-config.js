@@ -25,6 +25,19 @@
      Purchases happen on Payhip, so add the same Meta pixel and Google tag IDs in Payhip's own settings too,
      otherwise sales are not counted as conversions.
 
+  3. ADS ON ESSAYS (assets/revenue.js). Full steps: docs/ADS-SETUP.md
+     Dormant until adsenseClient is set. Never shown on the book, store, coaching or checkout pages.
+       adsenseClient   Your AdSense publisher ID: 'ca-pub-' and 16 digits. Setting it also turns on the consent banner,
+                       and scripts/build-seo.py then writes ads.txt for you.
+       slots           Optional ad unit IDs (digits) from AdSense > Ads > By ad unit. Leave empty to use Auto ads.
+       places          Page types that may show ads: 'essays' and/or 'blog'.
+       beforeConsent   'none' (default): no ads until the visitor clicks Accept.
+                       'non-personalized': visitors who have not accepted see ads that do not use their browsing history.
+
+  4. AFFILIATE LINKS (assets/revenue.js)
+     Add data-affiliate to any paid link in an essay. The site marks it sponsored and puts this note above the first one.
+       disclosure      The note's wording.
+
   After you add an ID or an email tool, update privacy.html so it names the tool, then run:
     python3 scripts/stamp-assets.py
 */
@@ -45,5 +58,14 @@ window.ENGAGE_CONFIG = {
     googleTagId: '',
     xPixelId: '',
     xEvents: {}
+  },
+  ads: {
+    adsenseClient: '',
+    slots: { inArticle: '', endOfArticle: '' },
+    places: ['essays'],
+    beforeConsent: 'none'
+  },
+  affiliate: {
+    disclosure: 'This page has affiliate links. If you open an account or buy through one, I may earn a fee, at no extra cost to you. It never changes what I recommend.'
   }
 };

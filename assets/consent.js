@@ -9,9 +9,12 @@
   const GTAG = /^(G|AW|GT)-[A-Z0-9]{4,20}$/i.test(String(cfg.googleTagId || '').trim()) ? String(cfg.googleTagId).trim() : '';
   const XPIX = /^[a-z0-9]{4,12}$/i.test(String(cfg.xPixelId || '').trim()) ? String(cfg.xPixelId).trim() : '';
   const XEV = (cfg.xEvents && typeof cfg.xEvents === 'object') ? cfg.xEvents : {};
+  const SOFT = ((((window.ENGAGE_CONFIG || {}).ads) || {}).beforeConsent) === 'non-personalized';
+  const ADS = /^ca-pub-\d{16}$/.test(String((((window.ENGAGE_CONFIG || {}).ads) || {}).adsenseClient || '').trim());
   window.IE_TRACK = function () {};          // safe no-op until the visitor accepts
-  if (!META && !GTAG && !XPIX) return;
-  const NAMES = [META ? 'Meta' : '', GTAG ? 'Google' : '', XPIX ? 'X' : ''].filter(Boolean);
+  if (!META && !GTAG && !XPIX && !ADS) return;
+  const NAMES = [META ? 'Meta' : '', (GTAG || ADS) ? 'Google' : '', XPIX ? 'X' : ''].filter(Boolean);
+  const announce = (choice) => { try { document.dispatchEvent(new CustomEvent('ie:consent', { detail: choice })); } catch (e) { /* ignore */ } };
   const WHO = NAMES.length > 1 ? NAMES.slice(0, -1).join(', ') + ' and ' + NAMES[NAMES.length - 1] : NAMES[0];
 
   const KEY = 'ie.consent', VERSION = 1;
@@ -102,7 +105,7 @@
     const domains = ['', location.hostname, host.length > 2 ? '.' + host.slice(-2).join('.') : '.' + location.hostname];
     document.cookie.split(';').forEach((c) => {
       const name = c.split('=')[0].trim();
-      if (!/^(_fbp|_fbc|_ga|_ga_.*|_gid|_gat.*|_gcl_.*|_twclid|personalization_id|muc_ads)$/.test(name)) return;
+      if (!/^(_fbp|_fbc|_ga|_ga_.*|_gid|_gat.*|_gcl_.*|_twclid|personalization_id|muc_ads|__gads|__gpi|__eoi)$/.test(name)) return;
       domains.forEach((d) => { document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (d ? '; domain=' + d : ''); });
     });
   }
@@ -114,8 +117,8 @@
     const prev = read();
     write(choice);
     hide();
-    if (choice === 'accept') load();
-    else { clearCookies(); if (prev && prev.choice === 'accept') location.reload(); }
+    if (choice === 'accept') { load(); announce('accept'); }
+    else { clearCookies(); announce('decline'); if (prev && prev.choice === 'accept') location.reload(); }
   }
   function show(focus) {
     reopened = !!focus;
@@ -125,9 +128,12 @@
       box.className = 'consent';
       box.setAttribute('aria-labelledby', 'consent-title');
       box.innerHTML =
-        '<div class="consent-inner"><div class="consent-copy"><h2 id="consent-title">Can I measure my ads?</h2>' +
-        '<p>I may run ads for my books on ' + WHO + '. If you accept, those companies can see which pages you view on this site, so I can tell which ads work. ' +
-        'If you decline, nothing loads and the site works the same. <a href="' + policyUrl + '">How this works</a></p>' +
+        '<div class="consent-inner"><div class="consent-copy"><h2 id="consent-title">' + (META || GTAG || XPIX ? 'Can I measure my ads?' : 'Can Google choose the ads you see?') + '</h2>' +
+        '<p>' + (META || GTAG || XPIX ? 'I may run ads for my books on ' + WHO + '. ' : '') +
+        (ADS ? 'Essays on this site show ads from Google, which help keep the writing free. ' : '') +
+        'If you accept, ' + (NAMES.length > 1 ? 'those companies' : WHO) + ' can see which pages you view on this site' +
+        (ADS ? ' and use that to choose the ads you see' : '') + (META || GTAG || XPIX ? ', so I can tell which ads work' : '') + '. ' +
+        (ADS && SOFT ? 'If you decline, you may still see ads, but they will not be chosen from your browsing. ' : 'If you decline, nothing loads and the site works the same. ') + '<a href="' + policyUrl + '">How this works</a></p>' +
         '<p class="consent-now" hidden></p></div>' +
         '<div class="consent-actions"><button type="button" class="consent-btn" data-choice="decline">Decline</button>' +
         '<button type="button" class="consent-btn" data-choice="accept">Accept</button></div></div>';
