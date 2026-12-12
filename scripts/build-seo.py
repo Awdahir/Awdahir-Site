@@ -227,8 +227,9 @@ def make_sitemap(pages):
 
 def make_robots():
     return (
-        "User-agent: *\nAllow: /\n"
-        "Disallow: /docs/\nDisallow: /qa/\nDisallow: /research-pipeline/\nDisallow: /scripts/\nDisallow: /worker/\n\n"
+        # The maintainer folders are kept off the published site by _config.yml, so they 404 there.
+        # Listing them here would only advertise their paths.
+        "User-agent: *\nAllow: /\n\n"
         "Sitemap: %s/sitemap.xml\n" % SITE
     )
 
