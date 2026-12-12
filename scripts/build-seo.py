@@ -5,7 +5,10 @@ What it writes
   - a managed <head> block on every real page (canonical, Open Graph, Twitter card,
     RSS link, JSON-LD), between <!-- seo:start --> and <!-- seo:end -->
   - a managed legal-links row in every footer, between <!--legal:start--> and <!--legal:end-->
-  - a managed author note at the end of every essay, between <!--author:start--> and <!--author:end-->
+  - a managed author note at the end of every essay, between <!--author:start--> and <!--author:end-->.
+    When an essay's entry in content-manifest.json has "substackUrl" (the https address of the same
+    essay posted on Substack), the note also shows a "Discuss on Substack" link to it, since
+    readers comment there and not on this site. Essays without one show no such link.
   - a managed script block before </body> (engage-config, consent, signup, revenue), between <!--engage:start--> and <!--engage:end-->
   - sitemap.xml, robots.txt, feed.xml, 404.html, and ads.txt once an AdSense ID is set
 
@@ -33,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SITE = "https://immigranteconomist.com"
 NAME = "Immigrant Economist"
+SUBSTACK_HOME = "https://immigranteconomist.substack.com"  # keep in step with signup.substack in assets/engage-config.js
 AUTHOR = "Abdizalaam Awdahir"
 X_HANDLE = "@Awdahir31"
 X_URL = "https://x.com/Awdahir31"
@@ -219,14 +223,25 @@ def legal_row(rel):
     return '%s<nav class="footer-legal" aria-label="Legal and feeds">%s</nav>%s' % (LEGAL_START, links, LEGAL_END)
 
 
-def author_box(rel):
+def discuss_link(entry):
+    """The "Discuss on Substack" link for an essay, or "" when it has no Substack post yet."""
+    url = (entry or {}).get("substackUrl", "").strip()
+    if not url:
+        return ""
+    if not re.match(r"^https://[A-Za-z0-9.-]+\.substack\.com/p/[A-Za-z0-9-]+/?$", url):
+        raise SystemExit("substackUrl for %s must be a Substack post address like %s/p/post-name, got %r"
+                         % (entry.get("canonical"), SUBSTACK_HOME, url))
+    return '<a class="author-box-discuss" href="%s">Discuss on Substack</a>' % html.escape(url, quote=True)
+
+
+def author_box(rel, entry=None):
     p = prefix_for(rel)
     return (
         '%s<aside class="author-box" aria-label="About the author">'
         '<img src="%sassets/awdahir-avatar-2026.jpg" alt="" width="486" height="486" loading="lazy" decoding="async">'
         '<div><p class="author-box-name">Written by <a href="%sabout.html">%s</a></p><p>%s</p>'
-        '<p class="author-box-links"><a href="%sdisclosures.html#earn">How I earn</a><a href="%sdisclosures.html#corrections">Report an error</a></p>'
-        "</div></aside>%s" % (AUTHOR_START, p, p, AUTHOR, html.escape(AUTHOR_NOTE), p, p, AUTHOR_END)
+        '<p class="author-box-links">%s<a href="%sdisclosures.html#earn">How I earn</a><a href="%sdisclosures.html#corrections">Report an error</a></p>'
+        "</div></aside>%s" % (AUTHOR_START, p, p, AUTHOR, html.escape(AUTHOR_NOTE), discuss_link(entry), p, p, AUTHOR_END)
     )
 
 
@@ -244,7 +259,7 @@ def rewrite_page(rel, text, manifest_by_path):
     new = new.replace('<div class="footer-bottom">', '<div class="footer-bottom">' + legal_row(rel), 1)
     new = AUTHOR_BLOCK.sub("", new)
     if m["entry"] and '<article class="article-body">' in new:
-        box = author_box(rel)
+        box = author_box(rel, m["entry"])
         callout = new.find('<section class="callout">', new.find('<article class="article-body">'))
         end = new.find("</article>", new.find('<article class="article-body">'))
         at = callout if 0 <= callout < end else end
