@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Substack copy: Debt snowball or debt avalanche: how to choose</title>
+<style>body{font:16px/1.6 Georgia,serif;color:#1c1c1c;max-width:760px;margin:0 auto;padding:24px 18px 80px;background:#fbfaf7}
+h1{font-size:1.5rem;line-height:1.25} .tools{font-family:system-ui,sans-serif;font-size:15px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:16px;margin:18px 0}
+.tools ol{margin:.4em 0 .2em 1.2em;padding:0} .field{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.field span{flex:1;background:#f3f1ec;border-radius:6px;padding:8px 10px} button{font:600 14px system-ui,sans-serif;background:#0e2b46;color:#fff;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+button.done{background:#2f6f4f} .note{color:#555;font-size:14px} #body{background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px 22px}
+#body img{max-width:100%;height:auto} a{color:#0e2b46}</style>
+</head>
+<body>
+<p class="note"><a href="index.html">All essays</a> · Substack copy of <a href="https://immigranteconomist.com/articles/debt-snowball-vs-avalanche.html">the essay on the site</a></p>
+<h1>Debt snowball or debt avalanche: how to choose</h1>
+<div class="tools">
+<strong>Post this essay on Substack and email it to subscribers</strong>
+<ol><li>On Substack, start a new post.</li><li>Copy the title and the subtitle below into Substack's title and subtitle boxes.</li><li>Press Copy body and paste it into the post. Check the pictures came across.</li><li>Publish and choose to send it by email, so it reaches subscribers' inboxes.</li><li>Copy the new post's address and add it to this essay as substackUrl in content-manifest.json, so the essay shows a Discuss on Substack link.</li></ol>
+<div class="field"><span id="t">Debt snowball or debt avalanche: how to choose</span><button type="button" onclick="copyText('t',this)">Copy title</button></div>
+<div class="field"><span id="s">One method saves more money on paper and the other works better in practice, so the right choice depends on whether you push through or drift when you cannot see results.</span><button type="button" onclick="copyText('s',this)">Copy subtitle</button></div>
+<div class="field"><span class="note">The essay, as it will look on Substack:</span><button type="button" onclick="copyBody(this)">Copy body</button></div>
+</div>
+<div id="body">
+<p><img src="https://immigranteconomist.com/assets/articles/debt-snowball-cover.png" alt="Line chart of the average credit-card interest rate and the 10-year Treasury yield, with the credit-card line well above the Treasury line"></p>
+<p><em>Average credit-card interest rate vs the 10-year Treasury yield, 1994 to 2026. The card rate ends at 22.4% and the Treasury yield at 4.8%. Source: Federal Reserve via FRED.</em></p>
+<p>If you carry several debts, such as a credit card, a car loan and maybe a store card from a moment of weakness, you have probably heard two competing strategies. The avalanche says to attack the highest interest rate first, and the snowball says to attack the smallest balance first. People who write about money argue over this as if it were life or death. The choice matters, though less than the arguing suggests.</p>
+<h2>The math</h2>
+<p>The avalanche wins on paper. Paying off a 24 percent credit card before a 6 percent car loan saves real money, sometimes hundreds or thousands over the life of the debts, depending on your balances. If you ran your finances like a spreadsheet, that would end the discussion.</p>
+<p>But you are not a spreadsheet, and research on debt repayment keeps finding that people who close small accounts early are more likely to pay off all of their debt. Every account you close is a visible win, and visible wins keep you going. The snowball costs more in interest and works more often in practice.</p>
+<h2>How to choose</h2>
+<p>Ask yourself one question: when a project gets hard and you cannot see results, do you push through or do you drift? If you push through, take the avalanche and keep the savings, but if you drift, and most of us drift, take the snowball and do not apologize. The best method is the one still running in month nine.</p>
+<p>Whichever you pick, the mechanics are the same: minimum payments on everything, every spare dollar aimed at one target, and a small celebration each time a balance hits zero. Then roll the freed-up payment into the next target, because both methods depend on momentum.</p>
+<hr>
+<p><em>This essay first appeared on <a href="https://immigranteconomist.com/articles/debt-snowball-vs-avalanche.html">Immigrant Economist</a>. I am not a registered adviser, and it is general education, not personal advice.</em></p>
+</div>
+<script>function flash(b,t){var o=b.textContent;b.textContent=t;b.classList.add('done');setTimeout(function(){b.textContent=o;b.classList.remove('done')},2200)}
+function copyText(id,b){var t=document.getElementById(id).textContent;navigator.clipboard.writeText(t).then(function(){flash(b,'Copied')},function(){selectNode(id);flash(b,'Press Ctrl+C')})}
+function selectNode(id){var r=document.createRange();r.selectNodeContents(document.getElementById(id));var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+function copyBody(b){var el=document.getElementById('body');
+ if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+  var item=new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})});
+  navigator.clipboard.write([item]).then(function(){flash(b,'Copied')},function(){fallback(b)})}else{fallback(b)}}
+function fallback(b){selectNode('body');try{document.execCommand('copy');flash(b,'Copied')}catch(e){flash(b,'Press Ctrl+C')}}</script>
+</body>
+</html>

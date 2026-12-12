@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Substack copy: How to make your first budget with three numbers</title>
+<style>body{font:16px/1.6 Georgia,serif;color:#1c1c1c;max-width:760px;margin:0 auto;padding:24px 18px 80px;background:#fbfaf7}
+h1{font-size:1.5rem;line-height:1.25} .tools{font-family:system-ui,sans-serif;font-size:15px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:16px;margin:18px 0}
+.tools ol{margin:.4em 0 .2em 1.2em;padding:0} .field{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.field span{flex:1;background:#f3f1ec;border-radius:6px;padding:8px 10px} button{font:600 14px system-ui,sans-serif;background:#0e2b46;color:#fff;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+button.done{background:#2f6f4f} .note{color:#555;font-size:14px} #body{background:#fff;border:1px solid #ddd;border-radius:10px;padding:8px 22px}
+#body img{max-width:100%;height:auto} a{color:#0e2b46}</style>
+</head>
+<body>
+<p class="note"><a href="index.html">All essays</a> · Substack copy of <a href="https://immigranteconomist.com/articles/first-budget-framework.html">the essay on the site</a></p>
+<h1>How to make your first budget with three numbers</h1>
+<div class="tools">
+<strong>Post this essay on Substack and email it to subscribers</strong>
+<ol><li>On Substack, start a new post.</li><li>Copy the title and the subtitle below into Substack's title and subtitle boxes.</li><li>Press Copy body and paste it into the post. Check the pictures came across.</li><li>Publish and choose to send it by email, so it reaches subscribers' inboxes.</li><li>Copy the new post's address and add it to this essay as substackUrl in content-manifest.json, so the essay shows a Discuss on Substack link.</li></ol>
+<div class="field"><span id="t">How to make your first budget with three numbers</span><button type="button" onclick="copyText('t',this)">Copy title</button></div>
+<div class="field"><span id="s">A budget that works uses three numbers and a ten-minute weekly check, with room left for the things you did not plan.</span><button type="button" onclick="copyText('s',this)">Copy subtitle</button></div>
+<div class="field"><span class="note">The essay, as it will look on Substack:</span><button type="button" onclick="copyBody(this)">Copy body</button></div>
+</div>
+<div id="body">
+<p><img src="https://immigranteconomist.com/assets/articles/first-budget-cover.png" alt="Line chart of real median household income and consumer prices (CPI), both rebased to 100 in 1984, with income ending at 390 and prices at 319"></p>
+<p><em>Real median household income vs consumer prices (CPI), rebased to 100 in 1984. Source: US Census and US Bureau of Labor Statistics via FRED.</em></p>
+<p>Most budgets fail for the same reason most diets fail: they are built for an imaginary person with endless willpower and no social life. The spreadsheet has nineteen categories and every dollar is assigned, and by day eleven the whole thing collapses after one unplanned dinner.</p>
+<p>A budget that survives real life is simpler and has three numbers: what comes in, what must go out, and what is left to decide on. Everything else can wait until the habit exists.</p>
+<h2>The three numbers</h2>
+<p>Number one is your take-home income, the amount that really lands in your account, not your salary. Number two is your fixed obligations: rent, utilities, debt minimums, insurance and subscriptions, which you add up once because they barely change month to month. Number three is income minus obligations, and that remainder is your decision pool: groceries, transport, fun, savings and anything flexible.</p>
+<p>Now split that pool on purpose. A reasonable starting ratio for most households is 60 percent to living, 30 percent to your future (savings, extra debt payments, investing) and 10 percent to a buffer for the things you forgot. Change the ratio to fit your life: choosing it on purpose matters more than the exact numbers.</p>
+<h2>The weekly ten minutes</h2>
+<p>The habit that makes this work is a weekly review, since a monthly one comes after the money is gone. On Sunday evening, or whenever suits you, open your banking app and compare what you planned with what happened, which takes ten minutes, with no guilt and no spreadsheets full of conditional formatting. You ask only two things: am I roughly on track, and does next week need a change?</p>
+<p>Build in slack on purpose. A budget with zero room for spontaneity is a budget you will abandon, so the buffer line stays: you are a human being, and human beings sometimes buy the concert tickets.</p>
+<hr>
+<p><em>This essay first appeared on <a href="https://immigranteconomist.com/articles/first-budget-framework.html">Immigrant Economist</a>. I am not a registered adviser, and it is general education, not personal advice.</em></p>
+</div>
+<script>function flash(b,t){var o=b.textContent;b.textContent=t;b.classList.add('done');setTimeout(function(){b.textContent=o;b.classList.remove('done')},2200)}
+function copyText(id,b){var t=document.getElementById(id).textContent;navigator.clipboard.writeText(t).then(function(){flash(b,'Copied')},function(){selectNode(id);flash(b,'Press Ctrl+C')})}
+function selectNode(id){var r=document.createRange();r.selectNodeContents(document.getElementById(id));var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+function copyBody(b){var el=document.getElementById('body');
+ if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+  var item=new ClipboardItem({'text/html':new Blob([el.innerHTML],{type:'text/html'}),'text/plain':new Blob([el.innerText],{type:'text/plain'})});
+  navigator.clipboard.write([item]).then(function(){flash(b,'Copied')},function(){fallback(b)})}else{fallback(b)}}
+function fallback(b){selectNode('body');try{document.execCommand('copy');flash(b,'Copied')}catch(e){flash(b,'Press Ctrl+C')}}</script>
+</body>
+</html>
