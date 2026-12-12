@@ -61,7 +61,7 @@ AUTHOR_NOTE = (
     "and this essay is general education."
 )
 ENGAGE_START, ENGAGE_END = "<!--engage:start-->", "<!--engage:end-->"
-ENGAGE_SCRIPTS = ("engage-config.js", "consent.js", "signup.js", "revenue.js")
+ENGAGE_SCRIPTS = ("engage-config.js", "consent.js", "signup.js", "download-gate.js", "revenue.js")
 SEO_BLOCK = re.compile(re.escape(SEO_START) + r".*?" + re.escape(SEO_END) + r"\n?", re.S)
 LEGAL_BLOCK = re.compile(re.escape(LEGAL_START) + r".*?" + re.escape(LEGAL_END), re.S)
 ENGAGE_BLOCK = re.compile(r"[ \t]*" + re.escape(ENGAGE_START) + r".*?" + re.escape(ENGAGE_END) + r"\n?", re.S)
