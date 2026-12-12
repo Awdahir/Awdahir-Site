@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-11T11:34:59Z",
-  "today": "2026-12-11",
+  "generatedAt": "2026-12-12T06:09:03Z",
+  "today": "2026-12-12",
   "mode": "refresh",
   "ok": true,
   "exitCode": 0,
-  "marketJson": "unchanged",
+  "marketJson": "written",
   "errors": [],
   "warnings": [
-    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11; it agrees with the stored closes on 30 shared dates (largest gap 0.383%)",
+    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
     "BTC: 592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close"
   ],
   "symbols": {
@@ -17,11 +17,11 @@
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 4261,
-      "lastDate": "2026-12-10",
-      "changed": false,
+      "bars": 4262,
+      "lastDate": "2026-12-11",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -31,11 +31,11 @@
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 6975,
-      "lastDate": "2026-12-10",
-      "changed": false,
+      "bars": 6976,
+      "lastDate": "2026-12-11",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -53,7 +53,7 @@
       "failureKind": null,
       "errors": [],
       "warnings": [
-        "yahoo: added closes for 2026-12-10, 2026-12-11; it agrees with the stored closes on 30 shared dates (largest gap 0.383%)",
+        "yahoo: added closes for 2026-12-10, 2026-12-11; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
         "592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close"
       ],
       "topUp": {
@@ -67,13 +67,13 @@
     "VIX": {
       "status": "ok",
       "provider": "cboe",
-      "fetched": 9335,
+      "fetched": 9336,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 9335,
-      "lastDate": "2026-12-10",
-      "changed": false,
+      "bars": 9336,
+      "lastDate": "2026-12-11",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -81,13 +81,13 @@
     "VIX3M": {
       "status": "ok",
       "provider": "cboe",
-      "fetched": 4334,
+      "fetched": 4335,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 4334,
-      "lastDate": "2026-12-10",
-      "changed": false,
+      "bars": 4335,
+      "lastDate": "2026-12-11",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -97,11 +97,11 @@
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 4261,
-      "lastDate": "2026-12-10",
-      "changed": false,
+      "bars": 4262,
+      "lastDate": "2026-12-11",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -111,11 +111,11 @@
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 4261,
-      "lastDate": "2026-12-10",
-      "changed": false,
+      "bars": 4262,
+      "lastDate": "2026-12-11",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -125,11 +125,11 @@
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 4261,
-      "lastDate": "2026-12-10",
-      "changed": false,
+      "bars": 4262,
+      "lastDate": "2026-12-11",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -137,13 +137,13 @@
     "SENT": {
       "status": "ok",
       "provider": "altme_fng",
-      "fetched": 3232,
+      "fetched": 3233,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 3232,
-      "lastDate": "2026-12-11",
-      "changed": false,
+      "bars": 3233,
+      "lastDate": "2026-12-12",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -178,60 +178,60 @@
     }
   },
   "freshness": {
-    "expectedLastClose": "2026-12-10",
-    "expectedUtcDay": "2026-12-11",
+    "expectedLastClose": "2026-12-11",
+    "expectedUtcDay": "2026-12-12",
     "series": {
       "BTC": {
         "lastDate": "2026-12-11",
-        "expected": "2026-12-11",
-        "behind": 0,
-        "level": "fresh"
+        "expected": "2026-12-12",
+        "behind": 1,
+        "level": "lagging"
       },
       "HYG": {
-        "lastDate": "2026-12-10",
-        "expected": "2026-12-10",
+        "lastDate": "2026-12-11",
+        "expected": "2026-12-11",
         "behind": 0,
         "level": "fresh"
       },
       "IEF": {
-        "lastDate": "2026-12-10",
-        "expected": "2026-12-10",
-        "behind": 0,
-        "level": "fresh"
-      },
-      "QQQ": {
-        "lastDate": "2026-12-10",
-        "expected": "2026-12-10",
-        "behind": 0,
-        "level": "fresh"
-      },
-      "RSP": {
-        "lastDate": "2026-12-10",
-        "expected": "2026-12-10",
-        "behind": 0,
-        "level": "fresh"
-      },
-      "SENT": {
         "lastDate": "2026-12-11",
         "expected": "2026-12-11",
         "behind": 0,
         "level": "fresh"
       },
+      "QQQ": {
+        "lastDate": "2026-12-11",
+        "expected": "2026-12-11",
+        "behind": 0,
+        "level": "fresh"
+      },
+      "RSP": {
+        "lastDate": "2026-12-11",
+        "expected": "2026-12-11",
+        "behind": 0,
+        "level": "fresh"
+      },
+      "SENT": {
+        "lastDate": "2026-12-12",
+        "expected": "2026-12-12",
+        "behind": 0,
+        "level": "fresh"
+      },
       "SPY": {
-        "lastDate": "2026-12-10",
-        "expected": "2026-12-10",
+        "lastDate": "2026-12-11",
+        "expected": "2026-12-11",
         "behind": 0,
         "level": "fresh"
       },
       "VIX": {
-        "lastDate": "2026-12-10",
-        "expected": "2026-12-10",
+        "lastDate": "2026-12-11",
+        "expected": "2026-12-11",
         "behind": 0,
         "level": "fresh"
       },
       "VIX3M": {
-        "lastDate": "2026-12-10",
-        "expected": "2026-12-10",
+        "lastDate": "2026-12-11",
+        "expected": "2026-12-11",
         "behind": 0,
         "level": "fresh"
       }
@@ -240,40 +240,40 @@
   },
   "series": {
     "SPY": {
-      "bars": 2518,
-      "lastDate": "2026-12-10"
+      "bars": 2519,
+      "lastDate": "2026-12-11"
     },
     "QQQ": {
-      "bars": 2518,
-      "lastDate": "2026-12-10"
+      "bars": 2519,
+      "lastDate": "2026-12-11"
     },
     "BTC": {
-      "bars": 3661,
+      "bars": 3660,
       "lastDate": "2026-12-11"
     },
     "VIX": {
-      "bars": 2552,
-      "lastDate": "2026-12-10"
+      "bars": 2553,
+      "lastDate": "2026-12-11"
     },
     "VIX3M": {
-      "bars": 2518,
-      "lastDate": "2026-12-10"
+      "bars": 2519,
+      "lastDate": "2026-12-11"
     },
     "HYG": {
-      "bars": 2518,
-      "lastDate": "2026-12-10"
+      "bars": 2519,
+      "lastDate": "2026-12-11"
     },
     "IEF": {
-      "bars": 2518,
-      "lastDate": "2026-12-10"
+      "bars": 2519,
+      "lastDate": "2026-12-11"
     },
     "RSP": {
-      "bars": 2518,
-      "lastDate": "2026-12-10"
+      "bars": 2519,
+      "lastDate": "2026-12-11"
     },
     "SENT": {
-      "bars": 3232,
-      "lastDate": "2026-12-11"
+      "bars": 3233,
+      "lastDate": "2026-12-12"
     }
   }
 }
