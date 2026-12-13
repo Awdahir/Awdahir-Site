@@ -11,9 +11,9 @@
     { id: 'ETH', name: 'Ether', pair: 'ETH / USD', file: 'eth.json' },
   ];
   const STATES = {
-    '1': { key: 'up', label: 'Up', icon: '▲', text: 'All fourteen averages are in order, fastest on top, so the trend is clear and pointing up.' },
+    '1': { key: 'up', label: 'Up', icon: '▲', text: 'The ribbon is in order, fastest on top, so the trend is clear and pointing up.' },
     '0': { key: 'flat', label: 'Inconclusive', icon: '◆', text: 'The averages are tangled and in no clear order, so the ribbon makes no call on the trend.' },
-    '-1': { key: 'down', label: 'Down', icon: '▼', text: 'All fourteen averages are in order, fastest at the bottom, so the trend is clear and pointing down.' },
+    '-1': { key: 'down', label: 'Down', icon: '▼', text: 'The ribbon is in order, fastest at the bottom, so the trend is clear and pointing down.' },
   };
   const S = (v) => STATES[String(v)];
   const money = (x) => '$' + F.price(x);
@@ -69,10 +69,7 @@
       if (c.state === 0 && c.trend) kids.push(h('p', { class: 'muted' }, 'Last clear reading: ', tag(c.trend), ' since ' + F.date(c.trendSince) + '.'));
       kids.push(
         h('div', { class: 'ami-nums' },
-          ui.stat({ label: 'Close', value: money(a.c[a.c.length - 1]), mono: true, sub: F.date(a.d[a.d.length - 1]) }),
-          ui.stat({ label: 'EMA 32', value: money(c.fast), mono: true, sub: 'fast edge' }),
-          ui.stat({ label: 'EMA 58', value: money(c.slow), mono: true, sub: 'slow edge' })),
-        h('p', { class: 'faint ami-gap' }, 'The fast edge sits ' + F.pct(Math.abs(c.gap), 1) + (c.gap >= 0 ? ' above' : ' below') + ' the slow edge.'));
+          ui.stat({ label: 'Close', value: money(a.c[a.c.length - 1]), mono: true, sub: F.date(a.d[a.d.length - 1]) })));
     }
     kids.push(h('button', { class: 'btn small', type: 'button', onclick: () => onChart(a.id) }, 'See ' + a.name + ' on the chart'));
     return h('section', { class: 'card ami-card', 'aria-label': a.name + ' reading' }, ...kids);
@@ -159,8 +156,6 @@
     const show = (i) => o.readout.replaceChildren(
       h('span', null, F.date(dates[i])),
       h('span', null, 'Close ', h('b', null, money(closes[i]))),
-      h('span', null, 'EMA 32 ', h('b', null, money(fast[i]))),
-      h('span', null, 'EMA 58 ', h('b', null, money(slow[i]))),
       tag(st[i]));
     const keyOf = (t) => (typeof t === 'string' ? t : t.year + '-' + String(t.month).padStart(2, '0') + '-' + String(t.day).padStart(2, '0'));
     let sel = n - 1;
@@ -178,7 +173,7 @@
       chart.setCrosshairPosition(closes[sel], dates[sel], closeS);
       show(sel);
     });
-    host.setAttribute('aria-label', a.name + ' daily close with the 32 and 58 day exponential averages. Reading: ' + S(a.cur.state).label + ' since ' + F.date(a.cur.since) + '. Focus the chart and use the arrow keys to step through the days. The table below lists the latest days.');
+    host.setAttribute('aria-label', a.name + ' daily close with the fast and slow edges of the ribbon. Reading: ' + S(a.cur.state).label + ' since ' + F.date(a.cur.since) + '. Focus the chart and use the arrow keys to step through the days. The table below lists the latest days.');
     show(n - 1);
     const api = {
       setRange(days) {
@@ -203,11 +198,10 @@
       if (!LC) { host.replaceWith(ui.callout({ tone: 'warn', title: 'The chart library did not load', text: 'The table below has the same readings, and no substitute chart has been drawn.' })); }
       else ctl = mountChart(host, cur, { range, log, readout });
       const rows = [];
-      for (let i = cur.d.length - 1; i >= Math.max(cur.r.warm, cur.d.length - 30); i--) rows.push({ date: cur.d[i], close: cur.c[i], fast: cur.r.fast[i], slow: cur.r.slow[i], state: cur.r.state[i] });
+      for (let i = cur.d.length - 1; i >= Math.max(cur.r.warm, cur.d.length - 30); i--) rows.push({ date: cur.d[i], close: cur.c[i], state: cur.r.state[i] });
       const det = ui.method('View the latest 30 days as a table', '');
       det.querySelector('.mb').appendChild(ui.table({ maxHeight: 360, rows, cols: [
         { key: 'date', label: 'Date (UTC)', fmt: F.date }, { key: 'close', label: 'Close', r: true, fmt: money },
-        { key: 'fast', label: 'EMA 32', r: true, fmt: money }, { key: 'slow', label: 'EMA 58', r: true, fmt: money },
         { key: 'state', label: 'State', fmt: (s) => tag(s) }] }));
       tableBox.replaceChildren(det);
     };
@@ -220,7 +214,7 @@
       h('span', null, h('i', { class: 'up', 'aria-hidden': 'true' }), 'Up'),
       h('span', null, h('i', { class: 'flat', 'aria-hidden': 'true' }), 'Inconclusive'),
       h('span', null, h('i', { class: 'down', 'aria-hidden': 'true' }), 'Down'),
-      h('span', { class: 'faint' }, 'The two coloured lines are EMA 32 and EMA 58, and the band between them takes the ribbon’s colour.'));
+      h('span', { class: 'faint' }, 'The two coloured lines are the fast and slow edges of the ribbon, and the band between them takes the ribbon’s colour.'));
     const el = section('ribbon', 'The ribbon', 'Price and the two edges of the ribbon',
       'The band is gold when the averages are in clear upward order, blue when they are in clear downward order, and gray when they are not.',
       h('div', { class: 'card' }, h('div', { class: 'ami-tools' }, assetSeg, rangeSeg, scaleSeg), key, readout, host,
@@ -245,12 +239,12 @@
           rows.length > 12 ? h('button', { class: 'btn small', type: 'button', onclick: () => { all = !all; paint(); } }, all ? 'Show the latest 12' : 'Show all ' + rows.length) : null,
           h('button', { class: 'btn small', type: 'button', onclick: () => {
             const out = [];
-            for (let i = a.r.warm; i < a.d.length; i++) out.push({ date: a.d[i], close: a.c[i], ema32: +a.r.fast[i].toFixed(2), ema58: +a.r.slow[i].toFixed(2), state: AMI.label(a.r.state[i]) });
-            IE.u.exportData('ami-' + a.id.toLowerCase() + '-daily.csv', IE.u.csv(out, ['date', 'close', 'ema32', 'ema58', 'state']));
+            for (let i = a.r.warm; i < a.d.length; i++) out.push({ date: a.d[i], close: a.c[i], state: AMI.label(a.r.state[i]) });
+            IE.u.exportData('ami-' + a.id.toLowerCase() + '-daily.csv', IE.u.csv(out, ['date', 'close', 'state']));
           } }, 'Export daily readings (CSV)')));
     };
     paint();
-    return ui.card(a.name + ': every change of state', 'Newest first, with one row each time the ribbon moves between Up, Inconclusive and Down. The first 57 days of data are warm-up and are not listed.', box);
+    return ui.card(a.name + ': every change of state', 'Newest first, with one row each time the ribbon moves between Up, Inconclusive and Down.', box);
   }
 
   /* ---------- historical record ---------- */
@@ -290,7 +284,7 @@
         h('div', { style: { marginTop: '16px' } }, gc),
         ui.legend([{ color: '--brass', label: 'Up only' }, { color: '--s3', label: 'Last clear reading' }, { color: '--ink2', label: 'Buy and hold' }]),
         h('ul', { class: 'ami-sim-note' },
-          h('li', null, h('b', null, 'Hindsight: '), 'the lengths, 32 to 58, were fixed in advance and never tuned on these results. They were chosen to reproduce a published chart reading on Bitcoin, so Bitcoin is not a fresh test of the rule.'),
+          h('li', null, h('b', null, 'Hindsight: '), 'the settings were fixed in advance and never tuned on these results. They were chosen to reproduce a published chart reading on Bitcoin, so Bitcoin is not a fresh test of the rule.'),
           h('li', null, h('b', null, 'Two markets: '), 'only Bitcoin and Ether have been examined, so nothing here shows that the ribbon works on stocks, bonds or anything else.'),
           h('li', null, h('b', null, 'Fees only: '), 'each switch costs 0.1% (10 basis points), and a signal at one daily close is traded at the next close. Taxes, spreads beyond that fee, exchange risk and custody risk are ignored.'),
           h('li', null, h('b', null, 'Not a forecast: '), 'a record shows what a rule would have done, and the next cycle does not have to look like the last one.')));
