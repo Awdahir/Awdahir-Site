@@ -139,7 +139,6 @@ export function readingOf(a, p) {
   return {
     name: a.name, pair: a.coinbase, asOf: p.asOf, state: AMI.label(cur.state), since: cur.since, bars: cur.bars,
     trend: cur.trend ? AMI.label(cur.trend) : null, trendSince: cur.trendSince, close: p.rows[p.rows.length - 1][4],
-    fast: +cur.fast.toFixed(2), slow: +cur.slow.toFixed(2), gap: +cur.gap.toFixed(4),
   };
 }
 
@@ -159,7 +158,7 @@ export async function run(opts = {}) {
   await mkdir(outDir, { recursive: true });
 
   const old = await readJson(path.join(outDir, 'status.json'));
-  const status = { schema: 1, generatedAt, asOf: last, engine: { fast: AMI.DEFAULTS.fast, slow: AMI.DEFAULTS.slow, step: AMI.DEFAULTS.step }, assets: { ...(old && old.assets) } };
+  const status = { schema: 1, generatedAt, asOf: last, assets: { ...(old && old.assets) } };
   const report = { ok: [], problems: [], written: [] };
 
   for (const a of ASSETS) {
