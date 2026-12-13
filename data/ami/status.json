@@ -1,12 +1,7 @@
 {
  "schema": 1,
- "generatedAt": "2026-12-13T13:08:46Z",
+ "generatedAt": "2026-12-13T20:43:39Z",
  "asOf": "2026-12-12",
- "engine": {
-  "fast": 32,
-  "slow": 58,
-  "step": 2
- },
  "assets": {
   "BTC": {
    "name": "Bitcoin",
@@ -17,10 +12,7 @@
    "bars": 29,
    "trend": "down",
    "trendSince": "2026-11-14",
-   "close": 47606.49,
-   "fast": 57232.22,
-   "slow": 63293.38,
-   "gap": -0.0958
+   "close": 47606.49
   },
   "ETH": {
    "name": "Ether",
@@ -31,10 +23,7 @@
    "bars": 33,
    "trend": "down",
    "trendSince": "2026-11-10",
-   "close": 1457.75,
-   "fast": 1674.27,
-   "slow": 1857.17,
-   "gap": -0.0985
+   "close": 1457.75
   }
  }
 }
