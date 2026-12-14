@@ -6,6 +6,7 @@
  *   node scripts/halal-refresh.js --mode bootstrap         write research-pipeline/halal-refresh/companies.json from the data file (once)
  *   node scripts/halal-refresh.js --mode discover          learn each company's XBRL tag recipe from its stored, hand-checked numbers
  *   node scripts/halal-refresh.js --mode verify-prices --as-of 2026-12-11   compare Yahoo's closes with the stored ones
+ *   node scripts/halal-refresh.js --mode replay                            read each stored filing as if it were new and compare with the hand-checked numbers
  *   node scripts/halal-refresh.js --mode inspect --tickers CEG,ROST       show what the SEC file holds near a company's stored numbers (for a person updating by hand)
  *
  * Options: --tickers A,B  --prices auto|skip  --filings auto|skip  --as-of YYYY-MM-DD  --dry-run  --report FILE
@@ -113,6 +114,38 @@ async function inspectAll(data, cfg, sec, only) {
   return L;
 }
 
+/* Pretends the data is one filing behind, lets the refresh read the filing that is really stored, and compares what it reads with the hand-checked numbers. */
+async function replayAll(data, cfg, sec, only) {
+  const S = lib('sec.js'), { runRefresh } = lib('refresh.js');
+  const copy = JSON.parse(JSON.stringify(data)); const checked = [];
+  for (const c of copy.companies) {
+    const e = cfg.companies[c.ticker];
+    if (!e || e.mode !== 'auto' || (only && !only.includes(c.ticker))) continue;
+    let list;
+    try { list = S.periodicList(await sec.submissions(e.cik), ['10-K', '10-Q']); } catch (err) { console.log(c.ticker.padEnd(6), 'NO LIST', err.message); continue; }
+    const i = list.findIndex(x => x.accession === c.filing.accession);
+    if (i < 0 || !list[i + 1]) { console.log(c.ticker.padEnd(6), 'skipped: no earlier filing in the list'); continue; }
+    c.filing = Object.assign({}, c.filing, { accession: list[i + 1].accession, filed: list[i + 1].filed, form: list[i + 1].form });
+    checked.push(c.ticker);
+  }
+  const sub = { companies: copy.companies, meta: copy.meta };
+  const rep = await runRefresh({ data: sub, config: cfg, sec, yahoo: null, today: todayUtc(), options: { prices: 'skip', filings: 'auto', tickers: checked } });
+  const bad = [];
+  for (const t of checked) {
+    const o = data.companies.find(c => c.ticker === t), n = rep.data.companies.find(c => c.ticker === t);
+    const diffs = [];
+    for (const k of ['totalAssets', 'debt', 'cash', 'receivables', 'revenue', 'interest']) if (Math.abs(n.input[k] - o.input[k]) > Math.max(0.51, Math.abs(o.input[k]) * 0.0005)) diffs.push(k + ' ' + o.input[k] + ' → ' + n.input[k]);
+    if (n.filing.accession !== o.filing.accession) diffs.push('accession ' + o.filing.accession + ' → ' + n.filing.accession);
+    if (n.filing.desc !== o.filing.desc) diffs.push('description “' + o.filing.desc + '” → “' + n.filing.desc + '”');
+    if (n.filing.docUrl !== o.filing.docUrl) diffs.push('document link differs');
+    if (n.filing.indexUrl !== o.filing.indexUrl) diffs.push('index link differs');
+    const man = rep.manual.find(m => m.ticker === t);
+    if (man) diffs.push('left for a person: ' + man.why);
+    if (diffs.length) bad.push({ ticker: t, diffs });
+  }
+  return { checked, bad, rep };
+}
+
 async function verifyPrices(data, cfg, yahoo, asOf, only) {
   const P = lib('prices.js'), R = lib('rows.js');
   const rows = []; const bad = [];
@@ -149,6 +182,12 @@ async function main() {
     const md = ['# Tag discovery, ' + today, '', JSON.stringify(m), '', '| Ticker | Result | Notes |', '| --- | --- | --- |'].concat(rows.map(r => '| ' + r.ticker + ' | ' + (r.ok ? 'matched' : 'manual: ' + r.unmatched.join(', ')) + ' | ' + r.notes.join('; ') + (Object.keys(r.ambiguous).length ? ' ambiguous: ' + JSON.stringify(r.ambiguous) : '') + ' |')).join('\n');
     fs.writeFileSync(path.join(ROOT, 'research-pipeline', 'halal-refresh', 'discover-report.md'), md + '\n');
     summary(md); console.log(m); return;
+  }
+  if (o.mode === 'replay') {
+    const r = await replayAll(data, cfg, secClient(), o.tickers);
+    const md = ['# Replay of the stored filings, ' + today, '', r.checked.length + ' companies read as if their stored filing were new; ' + (r.checked.length - r.bad.length) + ' read exactly as stored.', ''].concat(r.bad.map(b => '- **' + b.ticker + '**: ' + b.diffs.join('; '))).join('\n');
+    summary(md); console.log(md);
+    if (r.bad.length && !o.dry) process.exitCode = 1; return;
   }
   if (o.mode === 'inspect') {
     const L = await inspectAll(data, cfg, secClient(), o.tickers || []);

@@ -83,14 +83,18 @@ function solve(field, cands, target, maxTerms) {
   return sols.sort((a, b) => scoreOf(field, a) - scoreOf(field, b)).slice(0, 4).map(s => ({ tags: s.map(x => x.tag) }));
 }
 
-/* Earlier 10-Q and 10-K filings of the same company, newest first: [{ accn, end, filed }]. */
+/* Earlier 10-Q and 10-K filings of the same company, newest first: [{ accn, end, filed }].
+ * A filing's balance sheet shows its own date and an earlier comparison date, so each filing is dated by its latest one. */
 function earlierFilings(facts, accn, n) {
-  const list = (facts.facts['us-gaap'] && facts.facts['us-gaap'].Assets && facts.facts['us-gaap'].Assets.units.USD) || [];
+  const us = facts.facts['us-gaap'] || {};
+  const tag = ['Assets', 'LiabilitiesAndStockholdersEquity'].find(t => us[t] && us[t].units && us[t].units.USD);
+  const list = tag ? us[tag].units.USD : [];
   const cur = list.find(x => x.accn === accn);
   const seen = new Map();
   for (const x of list) {
     if (x.start || x.accn === accn || !/^10-[KQ]$/.test(x.form || '') || (cur && x.filed >= cur.filed)) continue;
-    if (!seen.has(x.accn)) seen.set(x.accn, { accn: x.accn, end: x.end, filed: x.filed });
+    const prev = seen.get(x.accn);
+    if (!prev || x.end > prev.end) seen.set(x.accn, { accn: x.accn, end: x.end, filed: x.filed });
   }
   return [...seen.values()].sort((a, b) => (a.filed < b.filed ? 1 : -1)).slice(0, n);
 }
@@ -102,10 +106,15 @@ function discover(facts, stored) {
   const label = t => { labels[t] = X.labelOf(facts, t); };
 
   /* the balance-sheet date: the one where Assets equals the stored total assets */
-  const assets = X.entriesFor(facts, 'Assets', 'USD', accn).filter(x => !x.start && Math.abs(x.val / 1e6 - input.totalAssets) <= tol(input.totalAssets));
-  if (!assets.length) return { ok: false, unmatched: ['totalAssets'], notes: ['Assets in filing ' + accn + ' does not equal the stored total assets ' + input.totalAssets], recipe: {} };
+  let assets = [], taTag = null;
+  for (const t of ['Assets', 'LiabilitiesAndStockholdersEquity']) {
+    assets = X.entriesFor(facts, t, 'USD', accn).filter(x => !x.start && Math.abs(x.val / 1e6 - input.totalAssets) <= tol(input.totalAssets));
+    if (assets.length) { taTag = t; break; }
+  }
+  if (!assets.length) return { ok: false, unmatched: ['totalAssets'], notes: ['neither Assets nor LiabilitiesAndStockholdersEquity in filing ' + accn + ' equals the stored total assets ' + input.totalAssets], recipe: {} };
   const end = assets[assets.length - 1].end;
-  recipe.totalAssets = ['Assets']; label('Assets');
+  recipe.totalAssets = [taTag]; label(taTag);
+  if (taTag !== 'Assets') notes.push('total assets read from ' + taTag);
 
   const inst = collectInstants(facts, accn, end);
   const alt = {};
@@ -212,7 +221,11 @@ function inspect(facts, stored, label) {
   if (!end) return L;
   const near = (list, target) => list.filter(x => x.v > 0 && Math.abs(x.v - target) <= Math.max(1, target * 0.3)).sort((a, b) => Math.abs(a.v - target) - Math.abs(b.v - target)).slice(0, 16).map(x => x.tag + '=' + Math.round(x.v * 100) / 100).join(', ');
   const inst = collectInstants(facts, accn, end);
-  for (const f of ['debt', 'cash', 'receivables']) L.push('   ' + f + ' stored ' + input[f] + ' | at ' + end + ' near: ' + near(inst, input[f]));
+  for (const f of ['debt', 'cash', 'receivables']) {
+    L.push('   ' + f + ' stored ' + input[f] + ' | at ' + end + ' near: ' + near(inst, input[f]));
+    const pool = inst.filter(x => x.v > 0 && x.v <= input[f] + tol(input[f]) && (PREFERRED[f].includes(x.tag) || (INCLUDE[f].test(x.tag) && !EXCLUDE[f].test(x.tag)))).sort((a, b) => b.v - a.v).slice(0, 24);
+    L.push('      the solver chooses from: ' + (pool.map(x => x.tag + '=' + Math.round(x.v * 100) / 100).join(', ') || 'nothing'));
+  }
   const dur = collectDurations(facts, accn, end);
   for (const s of [...new Set(dur.map(d => d.start))]) {
     const c = dur.filter(d => d.start === s);

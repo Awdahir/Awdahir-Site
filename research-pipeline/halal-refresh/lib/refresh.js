@@ -153,6 +153,8 @@ async function runRefresh({ data, config, sec, yahoo, today, options = {}, log =
         const facts = await sec.facts(cfg.cik);
         const ex = X.extractFiling(facts, cfg.recipe, { accn: latest.accession, end: latest.reportDate });
         if (!ex.ok) { report.manual.push(Object.assign(entry, { why: 'the numbers could not be read: ' + ex.problems.join('; ') })); continue; }
+        const dropped = ['debt', 'cash', 'receivables', 'interest'].filter(k => c.input[k] > 0 && ex.values[k] === 0);
+        if (dropped.length) { report.manual.push(Object.assign(entry, { why: dropped.join(', ') + (dropped.length > 1 ? ' were' : ' was') + ' above zero before and read as zero now; a tag may have been dropped' })); continue; }
         const moves = bigMoves(c.input, ex);
         const shareMove = ex.shares && Math.abs(ex.shares.value / prRows.shares - 1) > 0.1;
         filings.set(c.ticker, { meta: latest, ex, warnings: moves.concat(shareMove ? ['share count moved more than 10%'] : []) });

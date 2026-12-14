@@ -31,18 +31,20 @@ class SecClient {
   facts(cik) { return this.getJson('https://data.sec.gov/api/xbrl/companyfacts/CIK' + pad10(cik) + '.json'); }
 }
 
-/* The newest periodic report in a submissions file. `forms` limits which kinds count. */
-function latestPeriodic(sub, forms) {
+/* The periodic reports in a submissions file, newest first. `forms` limits which kinds count. */
+function periodicList(sub, forms) {
   const r = sub && sub.filings && sub.filings.recent;
-  if (!r || !r.form) return null;
+  const out = [];
+  if (!r || !r.form) return out;
   for (let i = 0; i < r.form.length; i++) {
     if (!forms.includes(r.form[i])) continue;
-    return { form: r.form[i], accession: r.accessionNumber[i], filed: r.filingDate[i], reportDate: r.reportDate[i], primaryDocument: r.primaryDocument[i] };
+    out.push({ form: r.form[i], accession: r.accessionNumber[i], filed: r.filingDate[i], reportDate: r.reportDate[i], primaryDocument: r.primaryDocument[i] });
   }
-  return null;
+  return out.sort((a, b) => (a.filed < b.filed ? 1 : a.filed > b.filed ? -1 : 0));
 }
+const latestPeriodic = (sub, forms) => periodicList(sub, forms)[0] || null;
 const accNo = accession => accession.replace(/-/g, '');
 const docUrl = (cik, f) => 'https://www.sec.gov/Archives/edgar/data/' + cik + '/' + accNo(f.accession) + '/' + f.primaryDocument;
 const indexUrl = (cik, f) => 'https://www.sec.gov/Archives/edgar/data/' + cik + '/' + accNo(f.accession) + '/' + f.accession + '-index.htm';
 
-module.exports = { SecClient, latestPeriodic, pad10, docUrl, indexUrl, accNo };
+module.exports = { SecClient, periodicList, latestPeriodic, pad10, docUrl, indexUrl, accNo };

@@ -25,7 +25,7 @@ function parseChart(json, symbol) {
 }
 
 class YahooClient {
-  constructor({ fetchImpl, minIntervalMs = 250, retries = 3, backoffMs = 3000, range = '3y' } = {}) {
+  constructor({ fetchImpl, minIntervalMs = 250, retries = 3, backoffMs = 3000, range = '5y' } = {}) {
     this.fetch = fetchImpl || fetch; this.gap = minIntervalMs; this.retries = retries; this.backoff = backoffMs; this.range = range; this.last = 0;
   }
   async chart(symbol) {
