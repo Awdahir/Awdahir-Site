@@ -3,8 +3,8 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:8000';
 let pass = 0, fail = 0;
 const rec = (ok, name, info) => { ok ? pass++ : fail++; console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  ' + (info || ''))); };
-async function fill(page) {
-  await page.check('input[name=session][value="2h"]'); await page.click('#bk-next');
+async function fill(page, session = '2h') {
+  await page.check('input[name=session][value="' + session + '"]'); await page.click('#bk-next');
   await page.check('input[name=subjects][value="Trading"]'); await page.check('input[name=subjects][value="Cryptocurrency"]'); await page.click('#bk-next');
   await page.check('input[name=experience][value="2 to 3 years"]'); await page.selectOption('select[name=education]', "Bachelor’s degree"); await page.click('#bk-next');
   await page.fill('input[name=name]', 'Test Client'); await page.fill('input[name=email]', 'client@example.com'); await page.fill('input[name=times]', 'MT evenings');
@@ -22,7 +22,25 @@ async function fill(page) {
   const mail = await page.getAttribute('#bk-done a[href^="mailto:"]', 'href');
   rec(/^mailto:awdahir@immigranteconomist\.com\?subject=/.test(mail) && decodeURIComponent(mail).includes('Experience: 2 to 3 years') && decodeURIComponent(mail).includes('Education: Bachelor'), 'fallback builds an email with every answer', mail);
   rec(await page.isVisible('#bk-done button'), 'fallback offers a copy button');
-  rec(/Payment is not switched on/.test(await page.innerText('#bk-done')), 'no payment link: says a link will be emailed, no fake button');
+  const pay2 = await page.$('#bk-done a.bk-pay');
+  rec(!!pay2 && (await pay2.innerText()).includes('$120 CAD') && /^https:\/\/payhip\.com\/order\?link=W7XcE&pricing_plan=/.test(await pay2.getAttribute('href')), 'end screen: a pay button shows the 2-hour price ($120 CAD) and opens the Payhip checkout', pay2 && await pay2.innerText());
+  rec(!/Payment is not switched on/.test(await page.innerText('#bk-done')), 'end screen: no "payment is not switched on" placeholder');
+  const sec = await page.$eval('#bk-done .button.secondary', (el) => getComputedStyle(el).color);
+  rec(sec !== 'rgb(255, 255, 255)', 'end screen: secondary buttons are not white on the white card', sec);
+  await ctx.close();
+  // 1b. the 1-hour choice shows $90 and its own checkout link
+  ctx = await b.newContext(); page = await ctx.newPage(); page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(BASE + '/book-coaching.html'); await fill(page, '1h'); await page.click('#bk-submit');
+  const pay1 = await page.$('#bk-done a.bk-pay');
+  rec(!!pay1 && (await pay1.innerText()).includes('$90 CAD') && /^https:\/\/payhip\.com\/order\?link=rD5tg&pricing_plan=/.test(await pay1.getAttribute('href')), 'end screen: a pay button shows the 1-hour price ($90 CAD) and opens the Payhip checkout', pay1 && await pay1.innerText());
+  rec((await page.innerText('#bk-submit')) === 'Continue to payment', 'last step button reads "Continue to payment" when answers go by email');
+  await ctx.close();
+  // 1c. no payment link configured: a plain sentence, no placeholder wording, no pay button
+  ctx = await b.newContext(); page = await ctx.newPage();
+  await page.route('**/store-config.js*', (r) => r.fulfill({ contentType: 'application/javascript', body: `window.STORE_CONFIG={products:{}};window.BOOKING_CONFIG={email:'awdahir@immigranteconomist.com',endpoint:''};` }));
+  await page.goto(BASE + '/book-coaching.html'); await fill(page); await page.click('#bk-submit');
+  const t1c = await page.innerText('#bk-done');
+  rec(!(await page.$('#bk-done a.bk-pay')) && /secure payment link/.test(t1c) && !/not switched on/.test(t1c), 'no payment link configured: sentence says a payment link will be emailed, no pay button');
   await ctx.close();
   // 2. query param preselect
   ctx = await b.newContext(); page = await ctx.newPage(); await page.goto(BASE + '/book-coaching.html?session=1h');

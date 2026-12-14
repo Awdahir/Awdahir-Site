@@ -15,9 +15,10 @@
   let cur = 0;
   // Stripe through the Cloudflare Worker: the questionnaire is saved, then the client goes straight to secure checkout.
   const api = (() => { try { const u = new URL(String((window.PAYMENTS_CONFIG || {}).api || '').trim()); return u.protocol === 'https:' ? u.origin : ''; } catch (e) { return ''; } })();
-  if (api) submit.textContent = 'Continue to payment';
-
   const https = (v, host) => { try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' && (!host || host.test(u.hostname)) ? u.href : null; } catch (e) { return null; } };
+  // With no booking inbox configured, the last button leads to the payment screen. With one, it sends the answers first.
+  const submitLabel = api || !https(B.endpoint) ? 'Continue to payment' : 'Send my answers';
+  submit.textContent = submitLabel;
   const val = (n) => (form.elements[n] && form.elements[n].value || '').trim();
   const checked = (n) => [...form.querySelectorAll(`[name="${n}"]:checked`)].map((i) => i.value);
   const data = () => ({
@@ -69,14 +70,32 @@
     const h2 = document.createElement('h2'); done.append(h2);
     const mk = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
     const link = (text, href, cls) => { const a = document.createElement('a'); a.className = cls || 'button'; a.textContent = text; a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
-    if (how === 'sent') {
+    const canPay = !!(payUrl || paypal), sent = how === 'sent';
+    const num = (n, t) => (sent ? '' : n + '. ') + t;
+    if (sent) {
       h2.textContent = 'Thank you, ' + d.name.split(' ')[0] + '. Your answers are with me.';
       done.append(mk('p', 'I have your subjects, experience and education. A copy of your request is on its way to me at ' + (B.email || '') + '.'));
     } else {
-      h2.textContent = 'One more step: send your answers.';
-      done.append(mk('p', 'Your answers are ready. Send them to ' + B.email + ' so I can prepare.'));
+      h2.textContent = 'Your answers are ready.';
+      done.append(mk('p', 'Two things are left: pay for your session, and send me your answers so I can prepare.'));
+    }
+    // Payment comes first. The button names the session and shows the price the client chose.
+    done.append(mk('h3', num(1, 'Pay for your session')));
+    if (canPay) {
+      const act2 = mk('div', '', 'bk-actions');
+      if (payUrl) act2.append(link('Pay ' + s.price + ' for ' + s.label, payUrl, 'button bk-pay'));
+      if (paypal) act2.append(link('Pay with PayPal', paypal, payUrl ? 'button secondary' : 'button bk-pay'));
+      if (cal) act2.append(link('Pick a time', cal, 'button secondary'));
+      done.append(act2);
+      if (payUrl) done.append(mk('p', 'Secure checkout through Payhip, by card or PayPal. Sales tax is added at checkout where it applies.', 'bk-note'));
+    } else {
+      done.append(mk('p', 'After I read your answers I will email you a secure payment link and a few times to choose from, usually within one business day.'));
+    }
+    if (!sent) {
+      done.append(mk('h3', num(2, 'Send me your answers')));
+      done.append(mk('p', 'I read them before we meet, so our time goes to your situation.'));
       const act = mk('div', '', 'bk-actions');
-      const m = document.createElement('a'); m.className = 'button'; m.textContent = 'Open an email with my answers';
+      const m = document.createElement('a'); m.className = canPay ? 'button secondary' : 'button'; m.textContent = 'Open an email with my answers';
       m.href = 'mailto:' + B.email + '?subject=' + encodeURIComponent('Coaching booking: ' + s.label) + '&body=' + encodeURIComponent(body(d));
       const c = document.createElement('button'); c.type = 'button'; c.className = 'button secondary'; c.textContent = 'Copy my answers';
       c.addEventListener('click', () => { const t = 'To: ' + B.email + '\n\n' + body(d); const ok = () => { c.textContent = 'Copied. Paste it into an email.'; };
@@ -84,14 +103,7 @@
       act.append(m, c); done.append(act);
       done.append(mk('p', 'If nothing opens, your device has no email app set up. Use “Copy my answers” and paste them into any email to ' + B.email + '.', 'bk-note'));
     }
-    done.append(mk('h3', 'Pay and pick a time'));
-    const act2 = mk('div', '', 'bk-actions');
-    if (payUrl) act2.append(link('Pay for ' + s.label + ' of coaching (' + s.price + ')', payUrl));
-    if (paypal) act2.append(link('Pay with PayPal', paypal, payUrl ? 'button secondary' : 'button'));
-    if (cal) act2.append(link('Pick a time', cal, 'button secondary'));
-    if (act2.children.length) done.append(act2);
-    if (!payUrl && !paypal) done.append(mk('p', 'Payment is not switched on for this page yet. After I read your answers I will email you a secure payment link and a few times to choose from, usually within one business day.'));
-    else if (!cal) done.append(mk('p', 'After you pay, I will email you a few times to choose from.', 'bk-note'));
+    if (canPay && !cal) done.append(mk('p', 'After you pay, I email you a few times to choose from, usually within one business day.'));
     done.append(mk('p', 'Prefer to write to me? ' + B.email, 'bk-note'));
     done.focus(); done.scrollIntoView({ block: 'start' });
   }
@@ -128,7 +140,7 @@
       }
       finish(d, 'sent');
     } catch (x) {
-      submit.disabled = false; submit.textContent = 'Send my answers';
+      submit.disabled = false; submit.textContent = submitLabel;
       finish(d, 'email');
       done.insertBefore(Object.assign(document.createElement('p'), { className: 'bk-error', textContent: 'The booking inbox could not be reached just now, so send your answers by email instead.' }), done.children[1]);
     }
