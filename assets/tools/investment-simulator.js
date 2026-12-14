@@ -13,11 +13,11 @@
   }
   T.bindLiveForm(form, render);
   T.$('#child-scenario')?.addEventListener('click', () => {
-    const values = { initial: 0, monthly: 200, returnPct: 7, years: 18, inflationPct: 2.5, growthPct: 0 };
+    const values = { initial: 0, monthly: 500, returnPct: 7, years: 18, inflationPct: 2.5, growthPct: 0 };
     Object.entries(values).forEach(([name, value]) => { form.elements[name].value = value; });
     render(T.numericForm(form));
     const status = T.$('#child-scenario-status');
-    if (status) status.textContent = 'Loaded: $200 at each month-end for 18 years, with a hypothetical 7% annual return and 2.5% inflation.';
+    if (status) status.textContent = 'Loaded: $500 at each month-end for 18 years, with a hypothetical 7% annual return and 2.5% inflation.';
     T.$('#investment-output').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
   T.$('#investment-export').addEventListener('click', () => { if (latest) T.downloadFile('household-investment-scenario.csv', T.toCSV(['Year', 'Total deposits (USD)', 'Nominal balance (USD)', 'Real balance (USD)', 'Nominal growth (USD)'], latest.annual.map(r => [r.year, r.deposited, r.balance, r.realBalance, r.gain]))); });

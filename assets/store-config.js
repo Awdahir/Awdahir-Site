@@ -60,8 +60,9 @@ window.STORE_CONFIG = {
     'psychology-of-trading':       { payhipKey: 'OPsLA', url: '', paypal: '', amazon: '', shopify: '' },
     'bundle':                      { payhipKey: '', url: 'https://payhip.com/b/kj5PI', paypal: '', amazon: '', shopify: '' },   // a Payhip bundle has a page link, not an overlay button
     'bundle-audio':                { payhipKey: '', url: '', paypal: '' },
-    'coaching-1h':                 { url: '', paypal: '' },
-    'coaching-2h':                 { url: '', paypal: '' }
+    // Coaching: Payhip checkout links for each plan (the questionnaire's last screen shows them). Both products are Unlisted on Payhip, so they are reachable only from this site.
+    'coaching-1h':                 { url: 'https://payhip.com/order?link=rD5tg&pricing_plan=yZGjQEj9BN', paypal: '' },
+    'coaching-2h':                 { url: 'https://payhip.com/order?link=W7XcE&pricing_plan=91zwZ3QJWL', paypal: '' }
   }
 };
 

@@ -31,7 +31,7 @@ test('Backtest includes entry and exit costs in each trade return', () => {
   assert.ok(Math.abs(bt.trades[0].ret - (-0.0199)) < 1e-12);
 });
 
-test('Awdahir Line produces only disclosed states', () => {
+test('The 200D MA produces only disclosed states', () => {
   const c = Array.from({length:400}, (_,i) => 100 + i * 0.2 + Math.sin(i/9));
   const bars = {dates:c.map((_,i) => `2020-01-${String(i%28+1).padStart(2,'0')}`),c,h:c,l:c};
   const A = E.awdahir(bars);

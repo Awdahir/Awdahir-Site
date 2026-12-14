@@ -1,4 +1,4 @@
-/* IE.engine: indicator math, trend toolkit, The Awdahir Line, backtest, Mood Meter math, snapshots.
+/* IE.engine: indicator math, trend toolkit, The 200D MA, backtest, Mood Meter math, snapshots.
  * Pure functions, no DOM. Bars = {dates:[], o:[], h:[], l:[], c:[]} (h/l/o optional; close-only series fall back to c).
  */
 (function(){
@@ -80,7 +80,7 @@ E.trendAnalyze=function(bars,params){
     stateAt:i=>stateAt(T,i,p),ladderAt:i=>ladderAt(T,p,i)};
 };
 
-/* ---------- The Awdahir Line: a 200-day trend line with a confirmation band ----------
+/* ---------- The 200D MA: a 200-day trend line with a confirmation band ----------
  * line = simple moving average of the close over `len` days (default 200).
  * State flips to UP only when the close finishes above line*(1+band) and to DOWN only when it finishes below line*(1-band).
  * Between the two it keeps its previous state (hysteresis), so small wiggles around the line do not trade.
@@ -265,7 +265,7 @@ E.weeklyChange=function(sym){
   const nm={aligned:'Aligned',mixed:'Mixed',broken:'Broken',up:'Above the line',down:'Below the line',none:'No trend'};
   notes.push(`${sym} ${ret>=0?'rose':'fell'} ${Math.abs(ret*100).toFixed(1)}% over the week to ${bars.dates[i]}.`);
   if(tNow!==tPrev)notes.push(`Trend toolkit state changed from ${nm[tPrev]} to ${nm[tNow]}.`);else notes.push(`Trend toolkit state is unchanged: ${nm[tNow]}.`);
-  if(aNow!==aPrev)notes.push(`The Awdahir Line changed from ${nm[aPrev]} to ${nm[aNow]}.`);else notes.push(`The Awdahir Line is unchanged: ${nm[aNow]}.`);
+  if(aNow!==aPrev)notes.push(`The 200D MA changed from ${nm[aPrev]} to ${nm[aNow]}.`);else notes.push(`The 200D MA is unchanged: ${nm[aNow]}.`);
   levels.forEach(l=>{if(l.breachedPrev!==null&&l.breached!==l.breachedPrev)notes.push(`Price ${l.breached?'closed below':'reclaimed'} the ${l.name.toLowerCase()}.`);});
   return{sym,asOf:bars.dates[i],prevDate:bars.dates[j],close:bars.c[i],prevClose:bars.c[j],ret,trendNow:tNow,trendPrev:tPrev,trendChanged:tNow!==tPrev,awdNow:aNow,awdPrev:aPrev,awdChanged:aNow!==aPrev,levels,notes};
 };

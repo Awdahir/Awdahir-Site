@@ -8,9 +8,11 @@ A static site cannot store or email anything by itself. Two settings in `assets/
    - **Formspree (simplest).** Create a free form at formspree.io with awdahir@immigranteconomist.com as the recipient, paste its URL (`https://formspree.io/f/xxxx`). Every request lands in your inbox and in Formspree's submissions list, which you can export.
    - **Google Sheet (best for tracking).** Set `transport: 'sheet'` and paste a Google Apps Script web-app URL. The script below adds one row per booking and emails you.
 2. `BOOKING_CONFIG.scheduleUrl`: a Cal.com, Calendly or Google appointment link. Optional.
-3. Payment: paste links into `coaching-1h` and `coaching-2h` (`url` for Payhip or any checkout, `paypal` for a PayPal.Me link).
+3. Payment: paste links into `coaching-1h` and `coaching-2h` (`url` for Payhip or any checkout, `paypal` for a PayPal.Me link). The last screen shows a button with the price the client chose ("Pay $90 CAD for 1 hour" or "Pay $120 CAD for 2 hours") that opens that link in a new tab.
 
-Until the endpoint is set, the page falls back to an email draft with a copy button and says so.
+Live setup (December 2026): two Payhip coaching products, "Coaching session: 1 hour" ($90 CAD) and "Coaching session: 2 hours" ($120 CAD), both set to Unlisted so every client comes through the questionnaire and its disclosures. The `url` values are each plan's direct checkout link (Payhip, Products, the product, Pricing tab, "Copy URL"). Payhip adds sales tax at checkout where it applies, and the page says so. A plan's price cannot be edited in Payhip: to change it, add a new plan, delete the old one and paste the new checkout link here.
+
+Until the endpoint is set, the answers go by an email draft with a copy button, and the page says so. With no payment link set, the page says a payment link will be emailed after the answers are read.
 
 ## Tracking bookings
 - Requests: the Google Sheet (or Formspree list) is your booking log. Add a Status column and fill it by hand (requested, paid, scheduled, done).

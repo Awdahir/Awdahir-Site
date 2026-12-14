@@ -33,7 +33,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&amp;family=Rubik:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
-<link href="assets/style.css?v=2bb32fb2" rel="stylesheet"/>
+<link href="assets/style.css?v=493f3477" rel="stylesheet"/>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="terminal-body bands-body">
@@ -51,9 +51,9 @@
 </nav>
 </div>
 </header>
-<nav aria-label="Public Insights tools" class="research-nav"><a href="ami.html">Insights overview</a><a href="awdahir-market-intelligence.html">Awdahir Market Intelligence</a><a aria-current="page" class="active" href="awdahir-bands.html">Awdahir Bands</a><a href="mood-meter.html#mood">Mood Meter</a><a href="mood-meter.html#awdahir">Awdahir Line</a><a href="investment-simulator.html">Investment Simulator</a><a href="risk-lab.html">Household Risk</a></nav>
+<nav aria-label="Public Insights tools" class="research-nav"><a href="ami.html">Insights overview</a><a href="awdahir-market-intelligence.html">Awdahir Market Intelligence</a><a aria-current="page" class="active" href="awdahir-bands.html">Awdahir Bands</a><a href="mood-meter.html#mood">Mood Meter</a><a href="mood-meter.html#awdahir">200D MA</a><a href="investment-simulator.html">Investment Simulator</a><a href="risk-lab.html">Household Risk</a></nav>
 <main class="bands-main" id="main">
-<header class="bands-heading"><div><p class="bands-kicker">Awdahir Bands / Bitcoin and QQQ</p><h1>Two bands around<br/>one slow average</h1><p>This page plots the price of Bitcoin and Nasdaq QQQ against an upper and a lower band, with every line calculated from the formula published below and every observation dated.</p></div><div class="bands-snapshot"><strong>Loading dated observations</strong><span>No substitute prices are ever shown</span></div></header>
+<header class="bands-heading"><div><p class="bands-kicker">Awdahir Bands / Bitcoin and QQQ</p><h1>Two bands around<br/>one slow average</h1><p>This page plots the price of Bitcoin and Nasdaq QQQ against an upper and a lower band, and every observation is dated.</p></div><div class="bands-snapshot"><strong>Loading dated observations</strong><span>No substitute prices are ever shown</span></div></header>
 <section class="bands-live-status" id="bands-data-status" aria-live="polite"><div><strong>Loading data status</strong><span>Requesting the checked daily history.</span></div></section>
 <aside class="bitcoin-spot" id="bitcoin-spot" aria-live="polite"><span class="bands-kicker">Bitcoin / Current spot</span><strong>Waiting for daily history</strong><p>The spot price is requested separately.</p></aside>
 <div id="bands-tool">
@@ -71,7 +71,7 @@
 <div aria-live="polite" class="bands-summary" id="bands-summary"></div>
 </section>
 <section class="bands-context"><div class="bands-reading" id="bands-reading"></div><div class="bands-source" id="bands-source"></div></section>
-<section class="bands-method" id="method"><div class="bands-method-heading"><p class="bands-kicker">Method / The formula</p><h2>How the bands are calculated</h2><p>“20WMA” here means a 20-week <strong>simple</strong> moving average of weekly closes, not a weighted moving average. Weeks run Monday to Sunday in UTC, the last observation supplied in each week is its close, and the latest week shown may be partial.</p></div><div class="bands-formulas"><div><span>Upper band</span><code>(20WMA × 16 × π²) ÷ √days</code></div><div><span>Lower band</span><code>(20WMA × √days) ÷ 100</code></div><div><span>Day count</span><code>observation date − asset anchor</code></div></div><div class="bands-notes"><details open=""><summary>How Fill MA Gaps works</summary><p>With filling off, the ratio charts use weekly closes only. With filling on, each daily close uses the most recent weekly average available on that date and the bands are recalculated with that day’s day count, so an earlier day never receives a later weekly average. A UTC calendar week that is missing completely resets the 20-week warm-up.</p></details><details><summary>Where the data starts and what the levels mean</summary><p>Bitcoin’s day count starts on 2010-07-18. The source’s first positive price is 2010-08-18, and earlier zero values are excluded. QQQ’s day count starts on its 1999-03-10 inception date. Bitcoin’s 0.6, 0.8 and 1.0 reference levels are my proposed rules for reading the bands, not forecasts or validated return promises, and I have not carried them over to QQQ as proven thresholds.</p></details><details><summary>Data refresh and household risk</summary><p>A scheduled job retrieves the providers’ observations, validates them and writes dated static JSON for this website. QQQ is shown as a daily close. Blockchain.com’s current Bitcoin spot price is requested separately in your browser, labelled with the provider’s timestamp and refreshed while this page is open, and never mixed into the historical band calculations or exports. If either request fails, the page reports the failure and generates no prices. The providers’ terms still govern public display and redistribution. Band position alone cannot decide your allocation, debt repayment, emergency savings, position size or suitability. Educational use only.</p></details></div></section>
+<p class="bands-fineprint">Band position alone cannot decide your allocation, debt repayment, emergency savings, position size or suitability. This page is for education only. If a price request fails, the page says so and shows no substitute prices. The data providers’ terms still govern public display and redistribution.</p>
 </div>
 </main>
 <footer class="site-footer">
@@ -83,7 +83,7 @@
 </div>
 <div class="footer-bottom"><!--legal:start--><nav class="footer-legal" aria-label="Legal and feeds"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="disclosures.html">Disclosures</a><a href="feed.xml">RSS</a></nav><!--legal:end--><span>© <span data-copyright-years data-start="2025">2025–2026</span> Abdizalaam Awdahir. Educational content only.</span><span>I show my sources and assumptions next to the numbers.</span></div>
 </footer>
-<script src="assets/social-footer.js?v=ecc92664"></script><script src="assets/site.js?v=4368842b"></script><script src="assets/vendor/lightweight-charts.js?v=fcbc703b"></script><script src="assets/tools/engines.js?v=2e9632a1"></script><script src="assets/tools/research-engine.js?v=9f10e692"></script><script src="assets/tools/core.js?v=ae148e9a"></script><script src="assets/tools/research-core.js?v=adc4562f"></script><script src="assets/tools/bands-engine.js?v=ab96d38b"></script><script src="assets/tools/awdahir-bands.js?v=cfda8aa9"></script>
+<script src="assets/social-footer.js?v=ecc92664"></script><script src="assets/site.js?v=4368842b"></script><script src="assets/vendor/lightweight-charts.js?v=fcbc703b"></script><script src="assets/tools/engines.js?v=2e9632a1"></script><script src="assets/tools/research-engine.js?v=9f10e692"></script><script src="assets/tools/core.js?v=43433ed4"></script><script src="assets/tools/research-core.js?v=adc4562f"></script><script src="assets/tools/bands-engine.js?v=ab96d38b"></script><script src="assets/live-feed.js?v=1e789c15"></script><script src="assets/tools/awdahir-bands.js?v=bf539e99"></script>
 <!--engage:start--><script src="assets/engage-config.js?v=c3149cfe"></script><script src="assets/consent.js?v=db83176f"></script><script src="assets/signup.js?v=c8b49286"></script><script src="assets/download-gate.js?v=c8bbc8a7"></script><script src="assets/revenue.js?v=0acdc9cc"></script><!--engage:end-->
 </body>
 </html>

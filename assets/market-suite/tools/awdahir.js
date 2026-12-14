@@ -1,4 +1,4 @@
-/* The Awdahir Line: a 200-day trend line with a confirmation band. Long above, cash below; the record against buy and hold sits beside it. */
+/* The 200D MA: a 200-day trend line with a confirmation band. Long above, cash below; the record against buy and hold sits beside it. */
 (function(){
 const IE=window.IE,{h}=IE.u,F=IE.fmt,E=IE.engine,ui=IE.ui;
 const STATE={up:{label:'Above the line',icon:'▲',tone:'good',color:'good',text:'Price closed above the 200-day line and its band, so the trend rule says hold.'},
@@ -7,12 +7,12 @@ const PUB={len:200,band:0.02};
 const BH_WORD=(a,b)=>a>=b?'more':'less';
 
 IE.register({
-  id:'awdahir',group:'markets',nav:'The Awdahir Line',navSub:'200-day trend line with its record',kicker:'Markets · Trend',
-  title:'The Awdahir Line',question:'Is price above or below its 200-day line, and how has following that rule compared with holding?',needsData:true,
+  id:'awdahir',group:'markets',nav:'The 200D MA',navSub:'200-day trend line with its record',kicker:'Markets · Trend',
+  title:'The 200D MA',question:'Is price above or below its 200-day line, and how has following that rule compared with holding?',needsData:true,
   render(root){
     const D=IE.data;
     const assets=['SPY','QQQ','BTC'].filter(s=>D.has(s)&&D.get(s).c.length>=400);
-    if(!assets.length){root.appendChild(ui.empty('No price history available','The Awdahir Line needs at least 400 daily bars for SPY, QQQ or BTC.'));return;}
+    if(!assets.length){root.appendChild(ui.empty('No price history available','The 200D MA needs at least 400 daily bars for SPY, QQQ or BTC.'));return;}
     let asset=assets[0],range=756,len=PUB.len,band=PUB.band;
     const top=h('div',{class:'row',style:{marginBottom:'14px'}});
     const out=h('div',null);
@@ -37,7 +37,7 @@ IE.register({
       const st=STATE[snap.state],custom=len!==PUB.len||band!==PUB.band;
       const bt=E.backtest({dates:bars.dates,c:bars.c,h:bars.h||bars.c,l:bars.l||bars.c},A.state,{costBps:10,cashRate:0});
       if(stale)out.appendChild(ui.callout({tone:'bad',title:'Data is stale',text:'The latest '+asset+' bar is more than '+IE.config.staleBusinessDays+' business days old, so the reading is hidden.'}));
-      if(custom)out.appendChild(ui.callout({tone:'info',title:'Custom settings',text:'You changed the published settings, so this is an experiment and no longer The Awdahir Line as published.'}));
+      if(custom)out.appendChild(ui.callout({tone:'info',title:'Custom settings',text:'You changed the published settings, so this is an experiment and no longer the 200D MA as published.'}));
 
       /* hero + record */
       const exit=E.awdahirExitLevel(A,i);
@@ -59,7 +59,7 @@ IE.register({
         const dC=bt.cagr-bt.bhCagr,dD=bt.maxDd-bt.bhMaxDd;
         const win=dC>=0;
         out.appendChild(ui.callout({tone:win?'good':'info',title:'The record on this data',
-          html:`Holding ${asset} only while the line reads Above, over ${bt.years.toFixed(1)} years with 10 bps of cost on each switch, earned <b>${F.pct(bt.cagr,1)} a year against ${F.pct(bt.bhCagr,1)}</b> for buy and hold (${Math.abs(dC*100).toFixed(1)} points ${BH_WORD(bt.cagr,bt.bhCagr)}), and its worst drawdown was <b>${F.pct(bt.maxDd,0)} against ${F.pct(bt.bhMaxDd,0)}</b> (${Math.abs(dD*100).toFixed(0)} points ${dD>=0?'shallower':'deeper'}). It was invested ${F.pct(bt.pctInMarket,0)} of the time. ${win?'On this asset the line beat holding on both return and drawdown.':'The line gave up some return in exchange for a shallower drawdown, which is what a trend filter usually does.'} <a href="#honesty">Open the Honesty Lab</a> for every trade and the checks on nearby settings.`}));
+          html:`Holding ${asset} only while the line reads Above, over ${bt.years.toFixed(1)} years with 10 bps of cost on each switch, earned <b>${F.pct(bt.cagr,1)} a year against ${F.pct(bt.bhCagr,1)}</b> for buy and hold (${Math.abs(dC*100).toFixed(1)} points ${BH_WORD(bt.cagr,bt.bhCagr)}), and its worst drawdown was <b>${F.pct(bt.maxDd,0)} against ${F.pct(bt.bhMaxDd,0)}</b> (${Math.abs(dD*100).toFixed(0)} points ${dD>=0?'shallower':'deeper'}). It was invested ${F.pct(bt.pctInMarket,0)} of the time. ${win?'On this asset the line beat holding on both return and drawdown.':'The line gave up some return in exchange for a shallower drawdown, which is what a trend filter usually does.'} <a href="#honesty">Open the 200D MA Honesty Lab</a> for every trade and the checks on nearby settings.`}));
       }
 
       /* chart: price, line, band */
@@ -77,10 +77,10 @@ IE.register({
       /* growth of 1 */
       if(bt&&bt.years>=2){
         const gc=h('div',{class:'chart'});
-        out.appendChild(ui.card('Growth of 1 unit','Log scale, full history, with both lines starting on the same date. The Awdahir Line is long while Above and in cash while Below, and a signal at one close is traded at the next close.',gc,
-          ui.legend([{color:'brass',label:'Awdahir Line'},{color:'ink2',label:'Buy & hold'}])));
+        out.appendChild(ui.card('Growth of 1 unit','Log scale, full history, with both lines starting on the same date. The 200D MA rule is long while Above and in cash while Below, and a signal at one close is traded at the next close.',gc,
+          ui.legend([{color:'brass',label:'200D MA'},{color:'ink2',label:'Buy & hold'}])));
         IE.charts.line(gc,{x:bt.dates,xFormat:d=>F.ym(d),yScale:'log',height:280,yFormat:v=>v.toFixed(v<10?1:0)+'×',directLabels:true,aria:'Growth of one unit, the line against buy and hold',
-          series:[{name:'Awdahir Line',short:'Line',values:bt.equity,color:'brass',width:2.2,fmt:v=>v.toFixed(2)+'×'},{name:'Buy & hold',short:'Hold',values:bt.buyHold,color:'ink2',width:1.8,fmt:v=>v.toFixed(2)+'×'}]});
+          series:[{name:'200D MA',short:'Line',values:bt.equity,color:'brass',width:2.2,fmt:v=>v.toFixed(2)+'×'},{name:'Buy & hold',short:'Hold',values:bt.buyHold,color:'ink2',width:1.8,fmt:v=>v.toFixed(2)+'×'}]});
       }
 
       ex.open=ex.open||custom;

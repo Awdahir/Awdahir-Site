@@ -105,13 +105,14 @@ Minimal diffs, each one documented. Nothing outside this list was edited in this
 | `qa/qa-store.js`, `qa/qa-live.js` (new) | Tests for the above. |
 | `docs/STORE-SETUP.md`, `docs/LIVE-DATA.md` (new), `docs/HANDOFF.md`, `research-pipeline/DATA.md` | Documentation. |
 
-Left alone on purpose: `awdahir-bands.html` and `assets/tools/awdahir-bands.js` still read Bitcoin spot from Blockchain.com only. Switching them to `IELive.fetchBtc()` would add the Coinbase and CoinGecko fallbacks there. That is a small change KIMI can make and test.
+Update (Dec 14): `awdahir-bands.html` and `assets/tools/awdahir-bands.js` now read Bitcoin spot through `IELive.fetchBtc()` too (Coinbase, then Blockchain.com, then CoinGecko). The panel formats its quote time with explicit date and time fields, because mixing `dateStyle` or `timeStyle` with `timeZoneName` throws in current Chrome and blanked the old panel. `qa/qa-live.js` section 14 covers it.
 
 ## 8. Publishing to GitHub and the domain
 
 Not done yet. It needs a GitHub token from the author. Use a fine-grained token limited to the one repository, with Contents read and write only, and a short expiry. Do not paste it into any file in this folder.
 
 ## Awdahir Line remake (Dec 7)
+- Renamed on Dec 14: the tool is now "The 200D MA" and its backtest "The 200D MA Honesty Lab" in every visible label. Ids and URL slugs are unchanged.
 - The line is now a 200-day simple moving average with a 2% confirmation band (state flips only on a close beyond the band; hysteresis between). Long above, cash below, next-close execution, 10 bps cost. The old 21/34/55 EMA consensus with ATR buffer and efficiency filter is gone.
 - Files touched: `assets/market-suite/engine.js` (E.awdahir, awdahirAt, awdahirExitLevel, sensitivity now line length x band), `tools/awdahir.js` (rewritten, adds record callout and growth chart), `tools/honesty.js` (grid is line length x band; no "No trend" state), `ami.html` and `mood-meter.html` copy.
 - Result on `data/market.json` (about 9 years, costs in): BTC 43.1% a year vs 36.1% hold, max drawdown -64% vs -83%. SPY 6.9% vs 12.3%, drawdown -24% vs -34%. QQQ 14.4% vs 17.6%, drawdown -24% vs -36%. Beats hold on BTC only; cuts drawdown on all three. Do not describe it as beating the market on stocks.

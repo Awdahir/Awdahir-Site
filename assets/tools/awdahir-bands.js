@@ -37,21 +37,37 @@
     snapshot.innerHTML = `<strong>Scheduled data refresh</strong><span>Bitcoin daily history · ${T.escapeHtml(T.date(btc[0]))}</span><span>QQQ daily close · ${T.escapeHtml(T.date(qqq[0]))}</span>`;
   }
 
+  // Bitcoin spot: Coinbase first, then Blockchain.com, then CoinGecko (assets/live-feed.js, one shared reader for the whole site).
+  // The reading is labelled with the provider's own quote time and never enters the bands, ratios, exports or backtests.
+  const SPOT_POLL_MS = 15000, SPOT_STALE_MS = 15 * 60 * 1000;
+  // Explicit fields only. Mixing dateStyle or timeStyle with timeZoneName throws in current Chrome, which blanked this panel.
+  const spotTime = ms => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }).format(new Date(ms));
+  let lastSpot = null, spotBusy = false;
+
+  function paintSpot(host, quote) {
+    const credit = quote.provider.credit ? ` · <a href="${T.escapeHtml(quote.provider.credit.href)}" target="_blank" rel="noopener noreferrer">${T.escapeHtml(quote.provider.credit.text)}</a>` : '';
+    const stale = quote.stale || Date.now() - quote.ts > SPOT_STALE_MS;
+    host.innerHTML = `<span class="bands-kicker">Bitcoin / Current spot</span><strong>${money(quote.price)}</strong><p>${T.escapeHtml(quote.provider.name)} · quote time ${T.escapeHtml(spotTime(quote.ts))}${credit}${stale ? ' · <b>Stale: this quote is more than 15 minutes old.</b>' : ''}</p><small>This is the current spot price, not a completed daily close, and it stays outside every band calculation and export.</small>`;
+  }
+
   async function refreshBitcoinSpot() {
     const host = T.$('#bitcoin-spot');
+    if (!host || spotBusy) return;
+    spotBusy = true;
     host.setAttribute('aria-busy', 'true');
-    host.innerHTML = '<span class="bands-kicker">Bitcoin / Current spot</span><strong>Loading…</strong><p>Requesting Blockchain.com’s current market-price statistic.</p>';
+    if (!lastSpot) host.innerHTML = '<span class="bands-kicker">Bitcoin / Current spot</span><strong>Loading…</strong><p>Requesting the current Bitcoin price.</p>';
     try {
-      const response = await fetch('https://api.blockchain.info/stats', { cache: 'no-store', credentials: 'omit' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const stats = await response.json();
-      const price = Number(stats.market_price_usd), stamp = Number(stats.timestamp);
-      if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(stamp) || stamp <= 0) throw new Error('Invalid spot response');
-      const retrieved = new Date(stamp);
-      host.innerHTML = `<span class="bands-kicker">Bitcoin / Current spot</span><strong>${money(price)}</strong><p>Blockchain.com market price · provider timestamp ${T.escapeHtml(retrieved.toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short', timeZoneName: 'short' }))}</p><small>This is the current spot price, not a completed daily close, and it stays outside every band calculation and export.</small>`;
+      const live = window.IELive;
+      if (!live || typeof live.fetchBtc !== 'function') throw new Error('The live price script did not load');
+      const quote = await live.fetchBtc();
+      if (!quote.ok) throw new Error('No provider answered');
+      lastSpot = quote;
+      paintSpot(host, quote);
     } catch (error) {
-      host.innerHTML = '<span class="bands-kicker">Bitcoin / Current spot</span><strong>Spot unavailable</strong><p>The current-price request failed. The dated historical chart is unchanged, and no substitute spot price is shown.</p>';
-    } finally { host.removeAttribute('aria-busy'); }
+      // A good reading stays on screen and ages visibly. With no reading at all, the panel says so and shows no substitute price.
+      if (lastSpot) paintSpot(host, lastSpot);
+      else host.innerHTML = '<span class="bands-kicker">Bitcoin / Current spot</span><strong>Spot unavailable</strong><p>The current-price request failed. The dated historical chart is unchanged, and no substitute spot price is shown.</p>';
+    } finally { host.removeAttribute('aria-busy'); spotBusy = false; }
   }
 
   async function start() {
@@ -60,7 +76,8 @@
     D = await loadData();
     renderDataStatus();
     refreshBitcoinSpot();
-    window.setInterval(() => { if (document.visibilityState === 'visible') refreshBitcoinSpot(); }, 300000);
+    window.setInterval(() => { if (document.visibilityState === 'visible') refreshBitcoinSpot(); }, SPOT_POLL_MS);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshBitcoinSpot(); });
     const form = T.$('#bands-controls');
     const params = new URLSearchParams(location.search);
     const initial = {
@@ -159,7 +176,7 @@
       } else if (values.metric === 'lower' && values.asset === 'BTC-USD') {
         reading = `<p class="bands-kicker">Bitcoin / Proposed lower-band rule</p><h2>Near 1.0, price is meeting the lower band</h2><p>A Price ÷ Lower Band reading close to <strong>1.0</strong> is my proposed accumulation watch zone. I keep “close to” vague on purpose, because an exact threshold would suggest a precision the method lacks. A reading below 1.0 is not proof of capitulation or safety.</p><p>${filled ? 'Daily filling shows approaches to 1.0 within a week, using only the latest weekly average available at each date.' : 'Turn on Fill MA Gaps to inspect daily approaches that a weekly close can miss.'}</p>`;
       } else {
-        reading = `<p class="bands-kicker">QQQ / Same formula, separate test</p><h2>The formula carries over to QQQ, and Bitcoin’s thresholds do not</h2><p>This view applies the same published formula to QQQ, anchored at its inception date, and it does not assume that Bitcoin’s 0.6, 0.8 or accumulation readings are validated for QQQ. The QQQ close fields may include corporate-action adjustments, so this is neither a clean raw-price series nor a total-return series.</p><p>Treat the plot as a description of where price sits, and test any QQQ decision thresholds on their own dated, out-of-sample data first.</p>`;
+        reading = `<p class="bands-kicker">QQQ / Same bands, separate test</p><h2>The bands carry over to QQQ, and Bitcoin’s thresholds do not</h2><p>This view applies the same calculation to QQQ, anchored at its inception date, and it does not assume that Bitcoin’s 0.6, 0.8 or accumulation readings are validated for QQQ. The QQQ close fields may include corporate-action adjustments, so this is neither a clean raw-price series nor a total-return series.</p><p>Treat the plot as a description of where price sits, and test any QQQ decision thresholds on their own dated, out-of-sample data first.</p>`;
       }
       T.$('#bands-reading').innerHTML = reading;
 
