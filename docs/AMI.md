@@ -84,7 +84,7 @@ The engine and the page need no other change.
 
 ## Naming
 
-The 200-day line on `awdahir-bands.html` already goes by "Awdahir Line". AMI is a different instrument with a different job, and the two names now sit side by side. Rename one before the page gets wide exposure.
+The 200-day trend tool used to be called "The Awdahir Line", which sat too close to AMI's "Awdahir line" ribbon. It is now "The 200D MA" (and "The 200D MA Honesty Lab"), so the Awdahir name belongs to AMI and the Bands page only. The ids and page slugs (`awdahir`, `honesty`, `awdahir-line.html`, `awdahir-line-lab.html`) were kept so old links still work.
 
 ## Run the tests
 
