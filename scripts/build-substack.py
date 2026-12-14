@@ -141,7 +141,8 @@ class Renderer:
         if isinstance(node, str):
             return esc(node)
         tag, cls = node.tag, node.classes()
-        if tag in DROP:
+        if tag in DROP or "no-substack" in cls:
+            # web-only furniture (colour key, in-page contents) stays out of the Substack copy
             return ""
         if "bar-chart" in cls:
             rows = []

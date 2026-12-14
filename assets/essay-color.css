@@ -1,0 +1,159 @@
+/* Colour-coded notes for long essays. Linked only from essays that use them.
+   Every note carries a text label, so colour is never the only signal.
+   Body text inside a note is dark ink; labels use a dark shade of the note colour (WCAG AA). */
+
+:root {
+  --ec-blue: oklch(25% .065 263);
+  --ec-blue-bg: oklch(95.5% .02 255);
+  --ec-blue-ink: oklch(25% .065 263);
+  --ec-gold: oklch(78% .16 88);
+  --ec-gold-bg: oklch(96.5% .055 92);
+  --ec-gold-ink: oklch(36% .09 75);
+  --ec-red: oklch(56% .19 32);
+  --ec-red-bg: oklch(96% .03 30);
+  --ec-red-ink: oklch(41% .17 30);
+  --ec-green: oklch(56% .11 165);
+  --ec-green-bg: oklch(96.5% .026 165);
+  --ec-green-ink: oklch(33% .08 165);
+}
+
+.article-body [id] { scroll-margin-top: 96px }
+
+/* Read by screen readers and copied text, hidden on screen */
+.vh {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Bold phrases that carry the argument */
+.article-body strong.hl {
+  color: var(--p-ink);
+  background: linear-gradient(transparent 56%, color-mix(in oklch, var(--ec-gold) 52%, white) 56%);
+  padding: 0 .12em;
+  border-radius: 2px;
+}
+
+/* Before you read: sources, colour key, contents */
+.article-body .essay-before {
+  margin: 2rem 0 2.75rem; padding: 1.25rem 1.4rem;
+  background: var(--surface-raised); border: 1px solid var(--line); border-radius: 6px;
+  font-size: .93rem; line-height: 1.65; color: var(--p-ink);
+}
+.article-body .essay-before p { margin: 0 0 .8rem; color: var(--p-ink) }
+.article-body .essay-before > :last-child { margin-bottom: 0 }
+.article-body .essay-before a { color: var(--p-navy); text-decoration: underline; text-underline-offset: 3px }
+.article-body .essay-key {
+  margin: 0 0 .9rem; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem;
+}
+.article-body .essay-key .key { position: relative; margin: 0; padding: 0 0 0 1.6rem; color: var(--p-ink) }
+.article-body .essay-key .key::before {
+  content: ""; position: absolute; left: 0; top: .32rem; width: 1rem; height: 1rem; border-radius: 3px; background: var(--sw);
+}
+.article-body .essay-key .key-parallel { --sw: var(--ec-blue) }
+.article-body .essay-key .key-number { --sw: var(--ec-gold) }
+.article-body .essay-key .key-warning { --sw: var(--ec-red) }
+.article-body .essay-key .key-practice { --sw: var(--ec-green) }
+.article-body .essay-toc { margin: 0 }
+
+/* Minute-by-minute headings */
+.article-body h3.minute {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .85rem;
+  margin: 3rem 0 .85rem; font-family: var(--serif); font-weight: 400;
+  font-size: 1.75rem; line-height: 1.2; color: var(--p-navy);
+}
+.article-body h3.minute .stamp {
+  flex: none; padding: .3rem .6rem; border-radius: 3px; background: var(--p-navy); color: var(--p-white);
+  font: 700 .74rem/1.2 var(--sans); letter-spacing: .09em; text-transform: uppercase; white-space: nowrap;
+}
+.article-body h3.sub {
+  margin: 2.75rem 0 .8rem; font-family: var(--serif); font-weight: 400;
+  font-size: 1.7rem; line-height: 1.2; color: var(--p-navy);
+}
+
+/* Notes */
+.article-body .note {
+  margin: 1.9rem 0; padding: 1.1rem 1.35rem 1.25rem;
+  border-left: 6px solid var(--n); background: var(--nb); border-radius: 0 6px 6px 0; color: var(--p-ink);
+}
+.article-body .note p, .article-body .note li { color: var(--p-ink) }
+.article-body .note p { margin: 0 0 .8rem }
+.article-body .note > :last-child { margin-bottom: 0 }
+.article-body .note .note-head { margin: 0 0 .6rem }
+.article-body .note-label {
+  display: block; font: 700 .72rem/1.3 var(--sans); letter-spacing: .11em; text-transform: uppercase; color: var(--ni);
+}
+.article-body .note ol, .article-body .note ul { margin: 0; padding-left: 1.3rem }
+.article-body .note li { margin: 0 0 .8rem; padding-left: .2rem }
+.article-body .note li:last-child { margin-bottom: 0 }
+.article-body .note li::marker { color: var(--ni); font-weight: 700 }
+.article-body .note .ratio-list, .article-body .note .habits { padding-left: 0 }
+.article-body .note-parallel { --n: var(--ec-blue); --nb: var(--ec-blue-bg); --ni: var(--ec-blue-ink) }
+.article-body .note-number { --n: var(--ec-gold); --nb: var(--ec-gold-bg); --ni: var(--ec-gold-ink) }
+.article-body .note-warning { --n: var(--ec-red); --nb: var(--ec-red-bg); --ni: var(--ec-red-ink) }
+.article-body .note-practice { --n: var(--ec-green); --nb: var(--ec-green-bg); --ni: var(--ec-green-ink) }
+
+/* Two ratios */
+.article-body .ratio-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem }
+.article-body .ratio-list li { margin: 0; padding: 1rem 1.1rem 1.05rem; background: var(--surface-raised); border: 1px solid color-mix(in oklch, var(--ec-gold) 55%, white); border-radius: 6px }
+.article-body .ratio-list li::marker { content: "" }
+.article-body .ratio-list .ratio { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.6rem; line-height: 1.05; color: var(--ec-gold-ink) }
+.article-body .ratio-list .ratio-text { display: block; margin-top: .35rem }
+
+/* The two hidden dreams */
+.article-body .dream-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.75rem 0 }
+.article-body .dream {
+  margin: 0; padding: 1.1rem 1.2rem 1.2rem; background: var(--surface-raised);
+  border: 1px solid var(--line); border-top: 5px solid var(--ec-blue); border-radius: 0 0 6px 6px;
+  font-family: var(--serif); font-size: 1.18rem; line-height: 1.45; color: var(--p-navy);
+}
+.article-body .dream p { margin: 0 0 .65rem; color: var(--p-navy) }
+.article-body .dream p:last-child { margin-bottom: 0 }
+.article-body .dream .dream-who {
+  font: 700 .72rem/1.3 var(--sans); letter-spacing: .11em; text-transform: uppercase; color: var(--p-ink);
+}
+
+/* Six habits */
+.article-body .habits { list-style: none; counter-reset: habit; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem }
+.article-body .note .habits li { margin: 0 }
+.article-body .habits li {
+  counter-increment: habit; position: relative; margin: 0; padding: .95rem 1rem 1rem 3.2rem;
+  background: var(--surface-raised); border: 1px solid color-mix(in oklch, var(--ec-green) 42%, white); border-radius: 6px;
+}
+.article-body .habits li::marker { content: "" }
+.article-body .habits li::before {
+  content: counter(habit); position: absolute; left: .95rem; top: .95rem; width: 1.6rem; height: 1.6rem;
+  display: grid; place-items: center; border-radius: 50%; background: var(--ec-green-ink); color: var(--p-white);
+  font: 700 .82rem/1 var(--sans);
+}
+.article-body .habits strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.25; color: var(--ec-green-ink) }
+.article-body .habits .habit-time { display: block; margin: .2rem 0 .35rem; font: 700 .8rem/1.4 var(--sans); letter-spacing: .04em; color: var(--p-ink) }
+.article-body .habits .habit-what { display: block }
+
+/* The closing thesis */
+.article-body .closing-quote {
+  margin: 2.25rem 0 2rem; padding: 1.5rem 1.6rem; font-family: var(--serif); font-style: normal;
+  font-size: 1.5rem; line-height: 1.4; letter-spacing: 0; color: var(--p-white);
+  background: var(--p-navy); border-top: 0; border-left: 6px solid var(--p-gold); border-radius: 0 6px 6px 0;
+}
+.article-body .closing-quote p { margin: 0; color: inherit }
+.article-body .closing-quote strong { color: var(--p-gold) }
+
+@media (max-width: 640px) {
+  .article-body .bar-row { grid-template-columns: 74px 1fr 46px; gap: .5rem }
+  .article-body .essay-key,
+  .article-body .ratio-list,
+  .article-body .dream-pair,
+  .article-body .habits { grid-template-columns: minmax(0, 1fr) }
+  .article-body .note { padding: 1rem 1.05rem 1.1rem }
+  .article-body h3.minute { font-size: 1.5rem; margin-top: 2.5rem }
+  .article-body h3.sub { font-size: 1.5rem }
+  .article-body .closing-quote { font-size: 1.3rem; padding: 1.25rem 1.15rem }
+  .article-body .ratio-list .ratio { font-size: 2.2rem }
+}
+
+@media print {
+  .article-body .note, .article-body .ratio-list li, .article-body .habits li, .article-body .dream {
+    break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
