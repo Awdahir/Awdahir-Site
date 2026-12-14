@@ -170,6 +170,8 @@ function buildFragment(data) {
     return '<tr><td><b>' + esc(r.short) + '</b><br><span class="hl-mut">' + esc(r.name) + '</span></td><td>' + esc(r.maker) + '</td><td>' + esc(r.approvedBy) + '</td><td>' + esc(BASE[r.base]) + '</td></tr>';
   }));
 
+  const auto = list.filter(r => (r.tags || []).includes('refreshed automatically'));
+  const autoNote = auto.length ? ' ' + auto.length + (auto.length === 1 ? ' entry has' : ' entries have') + ' since been refreshed automatically from the SEC’s structured data and carry the tag “refreshed automatically”. A person has not yet compared those with the filing pages.' : '';
   const n100 = meta.nasdaq100;
   const html = [
     '<div class="metrics hl-metrics"><div class="metric"><strong>' + ticked + '</strong><span>✓ ticked: pass at least one rulebook</span></div><div class="metric"><strong>' + count.all5 + '</strong><span>pass all five</span></div><div class="metric"><strong>' + count.doubt + '</strong><span>doubtful</span></div><div class="metric"><strong>' + count.fail + '</strong><span>fail all five</span></div></div>',
@@ -185,7 +187,7 @@ function buildFragment(data) {
       '<button class="hl-filter" type="button" data-f="all" aria-pressed="true">All</button><button class="hl-filter" type="button" data-f="tick" aria-pressed="false">✓ Ticked</button><button class="hl-filter" type="button" data-f="all5" aria-pressed="false">All five</button><button class="hl-filter" type="button" data-f="doubt" aria-pressed="false">Doubtful</button><button class="hl-filter" type="button" data-f="fail" aria-pressed="false">Fails all five</button><button class="hl-filter" type="button" data-f="na" aria-pressed="false">Not screened</button></div>' +
       '<label class="field hl-search"><span>Search ticker or company</span><input id="hl-q" type="search" autocomplete="off" placeholder="For example NVDA or Netflix"></label><p class="hl-count" id="hl-count" role="status" aria-live="polite"></p></div>',
     '<div class="hl-list">' + list.map(entry).join('\n') + '</div>',
-    '<div class="source-note"><p><strong>How the numbers were gathered.</strong> Market value is the ' + esc(dmy(meta.prices)) + ' close times the share count on the filing’s cover page. The 36- and 24-month averages are mean daily closes (split-adjusted, not dividend-adjusted) times today’s share count. Debt, cash, receivables, revenue and interest come from the latest 10-Q or 10-K, or the latest annual 20-F or 40-F for foreign filers. Euro figures use ' + meta.eurUsd.rate + ' US dollars per euro (' + esc(dmy(meta.eurUsd.date)) + '). Where a filing does not itemise interest income, the “other income, net” line stands in as an upper bound, and the entry says so. Every balance sheet was compared with the filing’s own financial-statement pages before this list was built.</p>' +
+    '<div class="source-note"><p><strong>How the numbers were gathered.</strong> Market value is the ' + esc(dmy(meta.prices)) + ' close times the share count on the filing’s cover page. The 36- and 24-month averages are mean daily closes (split-adjusted, not dividend-adjusted) times today’s share count. Debt, cash, receivables, revenue and interest come from the latest 10-Q or 10-K, or the latest annual 20-F or 40-F for foreign filers. Euro figures use ' + meta.eurUsd.rate + ' US dollars per euro (' + esc(dmy(meta.eurUsd.date)) + '). Where a filing does not itemise interest income, the “other income, net” line stands in as an upper bound, and the entry says so. Every balance sheet was compared with the filing’s own financial-statement pages before this list was built.' + autoNote + '</p>' +
       '<p>Rulebook figures were checked on ' + esc(dmy(meta.rulebooksChecked)) + '. <a href="halal-methodology.html">Read the methodology</a> · <a href="halal-screen.html">Screen a company of your own</a> · <a href="mailto:awdahir@immigranteconomist.com?subject=Halal%20screen%20correction">Report a wrong number or rule</a>.</p></div>'
   ].join('\n');
   return { html, count, screened, ticked, list };
@@ -193,18 +195,27 @@ function buildFragment(data) {
 
 function load() { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'halal', 'screened.json'), 'utf8')); }
 
+const ASOF_START = '<!--halal-asof:start-->', ASOF_END = '<!--halal-asof:end-->';
+function asOfText(meta) { return 'Filings and prices as of ' + dmy(meta.built); }
+function spliceAsOf(page, meta) {
+  const i = page.indexOf(ASOF_START), j = page.indexOf(ASOF_END);
+  if (i < 0 || j < i) throw new Error('halal-list.html has no ' + ASOF_START + ' … ' + ASOF_END + ' marker');
+  return page.slice(0, i + ASOF_START.length) + esc(asOfText(meta)) + page.slice(j);
+}
+
 function splice(page, fragment) {
   const i = page.indexOf(START), j = page.indexOf(END);
   if (i < 0 || j < i) throw new Error('halal-list.html has no ' + START + ' … ' + END + ' block');
   return page.slice(0, i + START.length) + '\n' + fragment + '\n' + page.slice(j);
 }
 
-module.exports = { buildFragment, splice, load, group, START, END };
+module.exports = { buildFragment, splice, spliceAsOf, asOfText, load, group, START, END };
 
 if (require.main === module) {
   const file = path.join(ROOT, 'halal-list.html');
   const page = fs.readFileSync(file, 'utf8');
-  const next = splice(page, buildFragment(load()).html);
+  const data = load();
+  const next = spliceAsOf(splice(page, buildFragment(data).html), data.meta);
   if (process.argv.includes('--check')) {
     if (next !== page) { console.error('halal-list.html is out of date: run node scripts/build-halal-list.js'); process.exit(1); }
     console.log('halal-list.html is up to date');

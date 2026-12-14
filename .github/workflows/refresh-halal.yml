@@ -1,0 +1,114 @@
+name: Refresh halal list
+
+# Four times a year, after most companies have filed, this job reads new closing prices and any new SEC reports for the
+# companies on the halal list, rebuilds data/halal/screened.json and halal-list.html, and opens a pull request.
+# It never changes the live site by itself: nothing is published until someone merges the pull request.
+# Details: research-pipeline/halal-refresh/README.md
+
+on:
+  schedule:
+    - cron: '17 14 10 3 *'       # 10 March: the annual reports of calendar-year companies were due 1 March
+    - cron: '17 14 20 5,8,11 *'  # 20 May, 20 August, 20 November: quarterly reports are due about 40 days after quarter end
+  workflow_dispatch:             # run it by hand from the Actions tab whenever you want fresher prices
+    inputs:
+      prices:
+        description: 'Closing prices'
+        type: choice
+        options: [auto, skip]
+        default: auto
+      filings:
+        description: 'New SEC reports'
+        type: choice
+        options: [auto, skip]
+        default: auto
+      tickers:
+        description: 'Only these tickers, separated by commas (empty means all)'
+        type: string
+        default: ''
+      dry_run:
+        description: 'Report only: change nothing and open no pull request'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: halal-refresh
+  cancel-in-progress: false
+
+env:
+  BRANCH: halal-data-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run tests
+        run: |
+          node research-pipeline/tests/test_halal_engine.js
+          node research-pipeline/tests/test_halal_list.js
+          node research-pipeline/tests/test_halal_refresh.js
+
+      - name: Read prices and new filings
+        id: refresh
+        env:
+          # The SEC asks automated readers to say who they are. Set the repository variable SEC_USER_AGENT to change this.
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+          PRICES: ${{ inputs.prices || 'auto' }}
+          FILINGS: ${{ inputs.filings || 'auto' }}
+          TICKERS: ${{ inputs.tickers }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          ARGS=(--mode update --prices "$PRICES" --filings "$FILINGS" --report "$RUNNER_TEMP/halal-report.md")
+          if [ -n "$TICKERS" ]; then ARGS+=(--tickers "$TICKERS"); fi
+          if [ "$DRY_RUN" = "true" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then ARGS+=(--dry-run); fi
+          node scripts/halal-refresh.js "${ARGS[@]}"
+
+      - name: Check the rebuilt page
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          node scripts/build-halal-list.js --check
+          node research-pipeline/tests/test_halal_list.js
+          python3 scripts/stamp-assets.py --check
+
+      - name: Open or update the pull request
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data/halal halal-list.html
+          git commit -m "Refresh the halal list, $(date -u '+%-d %B %Y')"
+          git push --force origin "$BRANCH"
+          TITLE="Halal list refresh, $(date -u '+%-d %B %Y')"
+          NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=$GITHUB_REPOSITORY_OWNER:$BRANCH&state=open" --jq '.[0].number // empty')
+          if [ -n "$NUMBER" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -f title="$TITLE" -F body=@"$RUNNER_TEMP/halal-report.md" --jq '"Updated pull request #" + (.number|tostring)'
+          elif OUT=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="$TITLE" -f head="$BRANCH" -f base=main -F body=@"$RUNNER_TEMP/halal-report.md" --jq '"Opened pull request #" + (.number|tostring)' 2>&1); then
+            echo "$OUT"
+          else
+            echo "$OUT"
+            {
+              echo
+              echo "## The pull request could not be opened"
+              echo
+              echo "The new data is saved on the branch \`$BRANCH\`. Open it yourself: https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+              echo
+              echo "To let this job open it next time, turn on *Allow GitHub Actions to create and approve pull requests* in the repository's Settings, under Actions, General, Workflow permissions."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

@@ -29,23 +29,26 @@ function rescreen(c) {
   return results;
 }
 
-test('The data file lists 135 companies once each, with a build date and the dates it relies on', () => {
-  assert.equal(data.companies.length, 135);
-  assert.equal(new Set(data.companies.map(c => c.ticker)).size, 135);
-  assert.match(data.meta.built, /^2026-12-\d\d$/);
-  assert.match(data.meta.prices, /^2026-12-\d\d$/);
-  assert.match(data.meta.rulebooksChecked, /^2026-12-\d\d$/);
-  assert.equal(data.meta.nasdaq100.effective, '2026-12-21');
-  assert.deepEqual(data.meta.nasdaq100.leaving, ['ALNY', 'CRWV', 'DXCM', 'MCHP', 'ODFL']);
-  assert.ok(data.meta.nasdaq100.joining.includes('GM') && data.meta.nasdaq100.joining.includes('HLT'));
+test('The data file lists every company once, with a build date and the dates it relies on', () => {
+  assert.ok(data.companies.length >= 135);
+  assert.equal(new Set(data.companies.map(c => c.ticker)).size, data.companies.length);
+  ['built', 'prices', 'rulebooksChecked'].forEach(k => assert.match(data.meta[k], /^\d{4}-\d\d-\d\d$/, 'meta.' + k));
+  assert.ok(data.meta.prices <= data.meta.built, 'prices are not newer than the build');
+  const n = data.meta.nasdaq100, tickers = new Set(data.companies.map(c => c.ticker));
+  assert.match(n.effective, /^\d{4}-\d\d-\d\d$/);
+  [...n.leaving, ...n.joining].forEach(t => assert.ok(tickers.has(t), t + ' is in the list'));
+  assert.ok(data.meta.djimFilm.every(t => tickers.has(t)));
 });
 
-test('Verdict counts: 99 ticked (41 pass all five), 3 doubtful, 31 fail all five, 2 not screenable', () => {
+test('Verdict counts add up, the two names that cannot be screened say so, and the doubtful ones are not ticked', () => {
   const g = { all5: 0, tick: 0, doubt: 0, fail: 0, na: 0 };
   data.companies.forEach(c => g[L.group(c)]++);
-  assert.deepEqual(g, { all5: 41, tick: 58, doubt: 3, fail: 31, na: 2 });
+  assert.equal(g.all5 + g.tick + g.doubt + g.fail + g.na, data.companies.length);
+  assert.ok(g.all5 > 0 && g.tick > 0 && g.fail > 0);
   assert.deepEqual(data.companies.filter(c => c.verdict === 'na').map(c => c.ticker).sort(), ['KRKNF', 'XFAB']);
-  assert.deepEqual(data.companies.filter(c => c.verdict === 'doubtful').map(c => c.ticker).sort(), ['KDP', 'PYPL', 'TTWO']);
+  data.companies.filter(c => c.verdict === 'doubtful').forEach(c => assert.equal(c.acceptedBy.length, 0, c.ticker + ' is doubtful, not ticked'));
+  const text = page.replace(/<[^>]+>/g, ' ');
+  assert.ok(text.includes(String(g.all5 + g.tick)), 'the page states the number of ticks');
 });
 
 test('Every verdict follows the rule: any one rulebook that passes outright earns the tick', () => {
@@ -114,8 +117,8 @@ test('Wording: arithmetic against published rulebooks, never a bare halal ruling
 
 test('Page structure: unique company anchors, the filter bar, and the script loads without the engine', () => {
   const ids = [...page.matchAll(/<details class="hl-co [^"]*" id="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(ids.length, 135);
-  assert.equal(new Set(ids).size, 135);
+  assert.equal(ids.length, data.companies.length);
+  assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.includes('NVDA') && ids.includes('NFLX') && ids.includes('PYPL'));
   ['all', 'tick', 'all5', 'doubt', 'fail', 'na'].forEach(f => assert.ok(page.includes('data-f="' + f + '"'), 'filter ' + f));
   assert.ok(page.includes('id="hl-q"') && page.includes('id="hl-count"'));
