@@ -1,0 +1,134 @@
+
+/* Node-only checks for the screened halal list: data file, verdict rule, engine agreement, page freshness and wording. No network. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..', '..');
+const H = require(path.join(root, 'assets', 'tools', 'halal-engine.js'));
+const L = require(path.join(root, 'scripts', 'build-halal-list.js'));
+let passed = 0;
+function test(name, fn) { fn(); passed++; console.log('ok', name); }
+
+const data = L.load();
+const IDS = H.RULEBOOKS.map(r => r.id);
+const screened = data.companies.filter(c => c.verdict !== 'na');
+const page = fs.readFileSync(path.join(root, 'halal-list.html'), 'utf8');
+
+/* The rule the list uses: a tick when at least one rulebook passes outright; doubtful is not a pass. */
+const verdictOf = chips => {
+  const v = IDS.map(id => chips[id]);
+  return v.includes('pass') ? 'accepted' : v.includes('doubtful') ? 'doubtful' : 'fail';
+};
+
+/* Re-run the engine on the stored inputs, the way the data was built. Dow Jones Islamic's own list names cinema,
+   movies and shows, so for those companies it is run with the main business set to core. */
+function rescreen(c) {
+  const all = H.screenAll(c.input);
+  const results = all.results.map(r => (data.meta.djimFilm.includes(c.ticker) && r.id === 'djim'
+    ? H.screen(Object.assign({}, c.input, { mainBusiness: 'core' }), 'djim') : r));
+  return results;
+}
+
+test('The data file lists 135 companies once each, with a build date and the dates it relies on', () => {
+  assert.equal(data.companies.length, 135);
+  assert.equal(new Set(data.companies.map(c => c.ticker)).size, 135);
+  assert.match(data.meta.built, /^2026-12-\d\d$/);
+  assert.match(data.meta.prices, /^2026-12-\d\d$/);
+  assert.match(data.meta.rulebooksChecked, /^2026-12-\d\d$/);
+  assert.equal(data.meta.nasdaq100.effective, '2026-12-21');
+  assert.deepEqual(data.meta.nasdaq100.leaving, ['ALNY', 'CRWV', 'DXCM', 'MCHP', 'ODFL']);
+  assert.ok(data.meta.nasdaq100.joining.includes('GM') && data.meta.nasdaq100.joining.includes('HLT'));
+});
+
+test('Verdict counts: 99 ticked (41 pass all five), 3 doubtful, 31 fail all five, 2 not screenable', () => {
+  const g = { all5: 0, tick: 0, doubt: 0, fail: 0, na: 0 };
+  data.companies.forEach(c => g[L.group(c)]++);
+  assert.deepEqual(g, { all5: 41, tick: 58, doubt: 3, fail: 31, na: 2 });
+  assert.deepEqual(data.companies.filter(c => c.verdict === 'na').map(c => c.ticker).sort(), ['KRKNF', 'XFAB']);
+  assert.deepEqual(data.companies.filter(c => c.verdict === 'doubtful').map(c => c.ticker).sort(), ['KDP', 'PYPL', 'TTWO']);
+});
+
+test('Every verdict follows the rule: any one rulebook that passes outright earns the tick', () => {
+  screened.forEach(c => {
+    assert.equal(c.verdict, verdictOf(c.chips), c.ticker);
+    assert.equal(c.allFive, IDS.every(id => c.chips[id] === 'pass'), c.ticker + ' allFive');
+    assert.deepEqual(c.acceptedBy, IDS.filter(id => c.chips[id] === 'pass'), c.ticker + ' acceptedBy');
+    assert.equal(c.verdict === 'accepted', c.acceptedBy.length > 0, c.ticker + ' tick needs a named rulebook');
+  });
+});
+
+test('The stored results agree with the screening engine run again on the stored numbers', () => {
+  screened.forEach(c => {
+    const results = rescreen(c);
+    results.forEach(r => {
+      assert.equal(r.status, c.chips[r.id], c.ticker + ' ' + r.id + ' status');
+      const stored = c.tests.find(t => t.id === r.id);
+      assert.equal(stored.status, r.status, c.ticker + ' ' + r.id + ' stored test status');
+      r.tests.forEach(t => {
+        const s = stored.tests.find(x => x.key === t.key);
+        assert.ok(s, c.ticker + ' ' + r.id + ' has a stored ' + t.key + ' test');
+        assert.equal(s.status, t.status, c.ticker + ' ' + r.id + ' ' + t.key);
+        if (Number.isFinite(t.value)) assert.ok(Math.abs(s.value - t.value) < 1e-3, c.ticker + ' ' + r.id + ' ' + t.key + ' value');
+      });
+    });
+  });
+});
+
+test('Each tick names the organisation and the approving board behind the rulebook', () => {
+  screened.filter(c => c.verdict === 'accepted').forEach(c => {
+    c.acceptedBy.forEach(id => {
+      const rb = H.RULEBOOKS.find(r => r.id === id);
+      assert.ok(rb && rb.maker && rb.approvedBy && rb.version, id + ' needs maker, board and version');
+      assert.ok(page.includes(rb.maker.replace(/&/g, '&amp;')) || page.includes(rb.maker), 'page names ' + rb.maker);
+      assert.ok(page.includes(rb.approvedBy.replace(/&/g, '&amp;')) || page.includes(rb.approvedBy), 'page names ' + rb.approvedBy);
+    });
+  });
+});
+
+test('Every screened company links to its SEC filing and says which period the numbers cover', () => {
+  screened.forEach(c => {
+    assert.ok(c.filing, c.ticker + ' has a filing');
+    assert.match(c.filing.docUrl, /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/\d{18}\//, c.ticker + ' document link');
+    assert.match(c.filing.indexUrl, /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/\d{18}\//, c.ticker + ' index link');
+    assert.match(c.filing.filed, /^20\d\d-\d\d-\d\d$/, c.ticker + ' filing date');
+    assert.ok(c.filing.desc.length > 8, c.ticker + ' period text');
+    assert.ok(c.rows.length >= 5, c.ticker + ' lists the numbers used');
+  });
+});
+
+test('The page block is exactly what the generator writes from the data file', () => {
+  const next = L.splice(page, L.buildFragment(data).html);
+  assert.equal(next, page, 'run: node scripts/build-halal-list.js');
+});
+
+test('Wording: arithmetic against published rulebooks, never a bare halal ruling, and no scholar claimed', () => {
+  const text = page.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&');
+  assert.ok(/not a religious ruling/i.test(text));
+  assert.ok(/no scholar has reviewed/i.test(text) || /no named scholar has reviewed/i.test(text));
+  assert.ok(/not a government regulator|none of these bodies is a government regulator/i.test(text));
+  assert.ok(!/\b(is|are|was|were|be|being|deemed|certified|declared)\s+halal\b/i.test(text), 'no bare halal verdict');
+  assert.ok(!/\b(is|are)\s+(shari[’']?ah|sharia)[ -]compliant\b/i.test(text), 'no compliance verdict');
+  assert.ok(/Passes under/.test(text) && /Passes all five/.test(text));
+  assert.ok(/Preview/.test(text), 'page says it is a preview under review');
+});
+
+test('Page structure: unique company anchors, the filter bar, and the script loads without the engine', () => {
+  const ids = [...page.matchAll(/<details class="hl-co [^"]*" id="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.length, 135);
+  assert.equal(new Set(ids).size, 135);
+  assert.ok(ids.includes('NVDA') && ids.includes('NFLX') && ids.includes('PYPL'));
+  ['all', 'tick', 'all5', 'doubt', 'fail', 'na'].forEach(f => assert.ok(page.includes('data-f="' + f + '"'), 'filter ' + f));
+  assert.ok(page.includes('id="hl-q"') && page.includes('id="hl-count"'));
+  assert.ok(/assets\/tools\/halal-list\.js\?v=[0-9a-f]{8}/.test(page));
+  assert.ok(page.indexOf('<!--halal-list:start-->') > 0 && page.indexOf('<!--halal-list:end-->') > page.indexOf('<!--halal-list:start-->'));
+  const links = [...page.matchAll(/<a href="#([^"]+)" data-open="([^"]+)"/g)];
+  assert.ok(links.length > 20, 'the look-at-these-first lists link to companies');
+  links.forEach(m => assert.ok(ids.includes(m[2]) && m[1] === m[2], 'link target ' + m[2]));
+});
+
+test('The screen, the methodology page and the Insights page all link to the list; it is in the sitemap', () => {
+  ['halal-screen.html', 'halal-methodology.html', 'ami.html'].forEach(f => assert.ok(fs.readFileSync(path.join(root, f), 'utf8').includes('halal-list.html'), f + ' links to the list'));
+  assert.ok(fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').includes('/halal-list.html'));
+});
+
+console.log(`\n${passed} tests passed`);
