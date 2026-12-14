@@ -124,7 +124,7 @@
     const page = location.pathname.split('/').pop() || 'index.html';
     const publicTools = ['risk-lab.html', 'investment-simulator.html'];
     if (publicTools.includes(page)) {
-      const links = [['ami.html', 'Insights overview'], ['awdahir-bands.html', 'Awdahir Bands'], ['mood-meter.html#mood', 'Mood Meter'], ['mood-meter.html#awdahir', 'Awdahir Line'], ['investment-simulator.html', 'Investment Simulator'], ['risk-lab.html', 'Household Risk']];
+      const links = [['ami.html', 'Insights overview'], ['awdahir-bands.html', 'Awdahir Bands'], ['mood-meter.html#mood', 'Mood Meter'], ['mood-meter.html#awdahir', '200D MA'], ['investment-simulator.html', 'Investment Simulator'], ['risk-lab.html', 'Household Risk']];
       $('.site-header')?.insertAdjacentHTML('afterend', `<nav class="research-nav" aria-label="Public Insights tools">${links.map(([href, label]) => `<a href="${href}" class="${page === href ? 'active' : ''}" ${page === href ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`);
     }
   }

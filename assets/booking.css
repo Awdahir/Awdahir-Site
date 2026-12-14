@@ -31,6 +31,11 @@
 .bk-done h2{margin-top:0}
 .bk-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}
 .bk-note{font-size:.92rem;color:var(--muted,#667)}
+.bk-done h3{margin:1.6rem 0 .4rem}
+.bk-done .bk-pay{font-size:1.05rem;padding:.9rem 1.5rem}
+/* The shared .button.secondary is made for dark backgrounds (white text). On these light surfaces it needs dark text and a visible border. */
+.bk-nav .button.secondary,.bk-done .button.secondary{background:#fff;border-color:var(--p-slate,#5b6b7d);color:var(--p-navy,#10243f)}
+.bk-nav .button.secondary:hover,.bk-done .button.secondary:hover{background:var(--surface-raised,#f4f1ea);border-color:var(--p-navy,#10243f)}
 @media(max-width:640px){.bk-choices-3,.bk-opts,.bk-grid{grid-template-columns:1fr}.bk-progress li{font-size:.75rem}.bk-summary dl{grid-template-columns:1fr}}
 .ask{margin:1.5rem 0 2rem;padding:1.5rem;border:1px solid var(--line);border-radius:12px;background:#fff;max-width:640px}
 .ask[hidden]{display:none}

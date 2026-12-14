@@ -1,11 +1,11 @@
-/* Awdahir Line Honesty Lab — reproducible backtest vs buy-and-hold, with robustness checks and no headline "accuracy". */
+/* The 200D MA Honesty Lab — reproducible backtest vs buy-and-hold, with robustness checks and no headline "accuracy". */
 (function(){
 const IE=window.IE,{h}=IE.u,F=IE.fmt,E=IE.engine,ui=IE.ui;
 const LENS=[100,150,200,250,300],BANDS=[0,.01,.02,.03,.05];
 
 IE.register({
-  id:'honesty',group:'markets',nav:'Awdahir Line Honesty Lab',navSub:'Backtest against buy and hold',kicker:'Markets · Backtest',
-  title:'Awdahir Line Honesty Lab',question:'If someone had followed The Awdahir Line, would it have beaten holding, what would it have cost, and how fragile is that answer?',needsData:true,
+  id:'honesty',group:'markets',nav:'The 200D MA Honesty Lab',navSub:'Backtest against buy and hold',kicker:'Markets · Backtest',
+  title:'The 200D MA Honesty Lab',question:'If someone had followed the 200D MA rule, would it have beaten holding, what would it have cost, and how fragile is that answer?',needsData:true,
   render(root){
     const D=IE.data;
     const assets=['SPY','QQQ','BTC'].filter(s=>D.has(s)&&D.get(s).c.length>=500);
@@ -49,7 +49,7 @@ IE.register({
         ['Cost assumption',`${cost} bps per switch`,'none'],
         ['Cash return when out',`${cash.toFixed(2)}% / yr`,'–']];
       out.appendChild(ui.card('Scorecard','Same period, same data. I show no “accuracy” figure because a trend line has no single right or wrong answer.',
-        ui.table({cols:[{key:'a',label:'Measure'},{key:'b',label:'Awdahir Line',r:true},{key:'c',label:'Buy & hold',r:true}],rows:rows.map(r=>({a:r[0],b:r[1],c:r[2]}))})));
+        ui.table({cols:[{key:'a',label:'Measure'},{key:'b',label:'200D MA',r:true},{key:'c',label:'Buy & hold',r:true}],rows:rows.map(r=>({a:r[0],b:r[1],c:r[2]}))})));
 
       /* state time */
       out.appendChild(h('div',{class:'grid g2'},
@@ -59,12 +59,12 @@ IE.register({
 
       /* curves */
       const c1=h('div',{class:'chart'}),c2=h('div',{class:'chart'});
-      out.appendChild(ui.card('Growth of 1 unit','Log scale. Both start at 1.0 on the first tested day.',c1,ui.legend([{color:'brass',label:'Awdahir Line (long when Above, else cash)'},{color:'ink2',label:'Buy & hold'}])));
+      out.appendChild(ui.card('Growth of 1 unit','Log scale. Both start at 1.0 on the first tested day.',c1,ui.legend([{color:'brass',label:'200D MA (long when Above, else cash)'},{color:'ink2',label:'Buy & hold'}])));
       out.appendChild(ui.card('Drawdowns','How far each was below its previous peak.',c2));
       IE.charts.line(c1,{x:bt.dates,xFormat:d=>F.ym(d),yScale:'log',height:320,yFormat:v=>v.toFixed(v<10?1:0)+'×',directLabels:true,aria:'Equity curves',
-        series:[{name:'Awdahir Line',short:'Line',values:bt.equity,color:'brass',width:2.2,fmt:v=>v.toFixed(2)+'×'},{name:'Buy & hold',short:'Hold',values:bt.buyHold,color:'ink2',width:1.8,fmt:v=>v.toFixed(2)+'×'}]});
+        series:[{name:'200D MA',short:'Line',values:bt.equity,color:'brass',width:2.2,fmt:v=>v.toFixed(2)+'×'},{name:'Buy & hold',short:'Hold',values:bt.buyHold,color:'ink2',width:1.8,fmt:v=>v.toFixed(2)+'×'}]});
       IE.charts.line(c2,{x:bt.dates,xFormat:d=>F.ym(d),height:220,yMax:0,yFormat:v=>F.pct(v,0),aria:'Drawdowns',
-        series:[{name:'Awdahir Line',values:bt.dd,color:'brass',area:true,width:1.8,fmt:v=>F.pct(v,1)},{name:'Buy & hold',values:bt.bhDd,color:'ink2',width:1.5,fmt:v=>F.pct(v,1)}]});
+        series:[{name:'200D MA',values:bt.dd,color:'brass',area:true,width:1.8,fmt:v=>F.pct(v,1)},{name:'Buy & hold',values:bt.bhDd,color:'ink2',width:1.5,fmt:v=>F.pct(v,1)}]});
 
       /* robustness: neighbourhood */
       const grid=E.sensitivity(bars,LENS,BANDS,{costBps:cost,cashRate:cash/100});

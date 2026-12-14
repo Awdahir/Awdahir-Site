@@ -192,6 +192,56 @@ const cellText = (page, k) => page.evaluate((k) => { const c = document.querySel
       record(/^Stale data · 3 sessions behind · as of/.test(out.stale.text) && out.stale.tone === 'bad', 'tool badge: three sessions behind reads Stale data', JSON.stringify(out.stale));
       await ctx.close();
     }
+    // 14. Awdahir Bands: the Bitcoin spot panel. It once read "Spot unavailable" in current Chrome because of an invalid date-format option,
+    //     and the mocks here run in a real Chrome engine, so that kind of break shows up. The panel also reads Coinbase first.
+    {
+      const openBands = async (mocks) => {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        for (const [k, pattern] of Object.entries(HOSTS)) {
+          await ctx.route(pattern, (route) => { const m = mocks[k]; if (!m || m === 'abort') return route.abort(); return route.fulfill(typeof m === 'function' ? m() : m); });
+        }
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.goto(`${BASE}/awdahir-bands.html`, { waitUntil: 'load' });
+        await page.waitForFunction(() => { const h = document.querySelector('#bitcoin-spot strong'); return h && !/Loading|Waiting/.test(h.textContent); }, null, { timeout: 15000 });
+        return { ctx, page, errors };
+      };
+      const spot = (page) => page.evaluate(() => { const h = document.querySelector('#bitcoin-spot'); return { price: h.querySelector('strong').textContent, text: h.querySelector('p').textContent, links: [...h.querySelectorAll('a')].map((a) => a.href) }; });
+      {
+        const { ctx, page, errors } = await openBands({ coinbase: () => json({ trade_id: 1, price: '47170.31', time: iso(-4000) }) });
+        const s = await spot(page);
+        record(s.price === '$47,170' && /^Coinbase · quote time /.test(s.text) && /\d{1,2}:\d{2}:\d{2}/.test(s.text) && !/Stale/.test(s.text), 'bands spot: Coinbase price shown with the provider and its quote time to the second', JSON.stringify(s));
+        record(errors.length === 0, 'bands spot: no page errors', errors.join(' | '));
+        const gone = await page.evaluate(() => ({ method: !!document.querySelector('#method, .bands-method, .bands-formulas'), text: /How the bands are calculated|16 × π|÷ √days|simple<\/strong> moving average/.test(document.body.innerHTML) || /How the bands are calculated|16 × π|÷ √days|not a weighted moving average/.test(document.body.textContent), intro: document.querySelector('.bands-heading p:not(.bands-kicker)').textContent }));
+        record(!gone.method && !gone.text && !/published below/.test(gone.intro), 'bands page: the formula section is gone and the intro no longer points to it', JSON.stringify(gone));
+        await ctx.close();
+      }
+      {
+        const { ctx, page } = await openBands({ coinbase: 'abort', blockchain: () => json({ market_price_usd: 47000.5, timestamp: Date.now() - 3000 }) });
+        const s = await spot(page);
+        record(s.price === '$47,001' && /^Blockchain\.com · quote time /.test(s.text), 'bands spot: falls over to Blockchain.com when Coinbase is down', JSON.stringify(s));
+        await ctx.close();
+      }
+      {
+        const { ctx, page } = await openBands({ coinbase: 'abort', blockchain: () => json('<html>no</html>'), coingecko: () => json({ bitcoin: { usd: 46999.9, last_updated_at: Math.floor(Date.now() / 1000) - 10 } }) });
+        const s = await spot(page);
+        record(s.price === '$47,000' && /^CoinGecko · quote time /.test(s.text) && s.links.some((h) => h.startsWith('https://www.coingecko.com/')), 'bands spot: CoinGecko answers with its required credit link', JSON.stringify(s));
+        await ctx.close();
+      }
+      {
+        const { ctx, page } = await openBands({ coinbase: () => json({ price: '47170.31', time: iso(-20 * 60 * 1000) }), blockchain: 'abort', coingecko: 'abort' });
+        const s = await spot(page);
+        record(s.price === '$47,170' && /Stale/.test(s.text), 'bands spot: a quote older than 15 minutes is flagged stale', JSON.stringify(s));
+        await ctx.close();
+      }
+      {
+        const { ctx, page } = await openBands({ coinbase: 'abort', blockchain: 'abort', coingecko: 'abort' });
+        const s = await spot(page);
+        record(s.price === 'Spot unavailable' && /no substitute spot price/.test(s.text), 'bands spot: with every provider down, the panel says so and shows no price', JSON.stringify(s));
+        await ctx.close();
+      }
+    }
   } catch (e) {
     record(false, 'script error', e.stack || String(e));
   } finally {

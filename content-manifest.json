@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 35,
+  "articleCount": 37,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -630,6 +630,39 @@
       "aliases": [],
       "collections": [
         "basics"
+      ],
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "gottman-marriage-and-money",
+      "title": "What Gottman’s marriage research shows about money in an immigrant home",
+      "description": "A four-minute video by Dr. John Gottman changed how I see marriage and money. I walk through it minute by minute and show what his research means for an immigrant household.",
+      "category": "Newcomers",
+      "date": "2026-12-14",
+      "dateDisplay": "Dec 14, 2026",
+      "readTime": "14 min read",
+      "canonical": "articles/gottman-marriage-and-money.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "bitcoin-bottom-is-in-or-weeks-away",
+      "title": "Bitcoin’s bottom is in, or weeks away",
+      "description": "Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close. Here is the evidence, the odds and what would prove me wrong.",
+      "category": "Awdahir Analysis",
+      "date": "2026-12-14",
+      "dateDisplay": "Dec 14, 2026",
+      "readTime": "13 min read",
+      "canonical": "articles/bitcoin-bottom-is-in-or-weeks-away.html",
+      "aliases": [],
+      "collections": [
+        "analysis",
+        "insights"
       ],
       "cover": null,
       "sourceUrl": null

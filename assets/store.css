@@ -175,10 +175,8 @@ p.st-badge.st-badge-gold{color:var(--p-navy-deep)}
 .st-card .st-price span,.st-session .st-price span{color:#c6d1dc}
 .st-bundle-audio{grid-template-columns:250px minmax(0,1fr) auto}
 .st-bundle-audio .st-bundle-covers{max-width:250px}
-.st-bundle-audio .st-badge{background:transparent;border:1px dashed color-mix(in oklch,var(--p-white) 55%,transparent);color:var(--p-white)}
-.st-bundle-audio .st-muted-cover{position:relative}
-.st-bundle-audio .st-muted-cover img{filter:grayscale(.65) brightness(.8)}
-.st-bundle-audio .st-muted-cover::after{content:"Audio";position:absolute;left:.4rem;bottom:.4rem;padding:.12rem .45rem;border-radius:2px;background:var(--gold);color:var(--p-navy-deep);font-size:.7rem;font-weight:700;letter-spacing:.04em}
+.st-bundle-audio .st-audio-cover{position:relative}
+.st-bundle-audio .st-audio-cover::after{content:"Audio";position:absolute;left:.4rem;bottom:.4rem;padding:.12rem .45rem;border-radius:2px;background:var(--gold);color:var(--p-navy-deep);font-size:.7rem;font-weight:700;letter-spacing:.04em}
 
 /* ---- keep dark-section links readable ---- */
 .navy .st-link,.navy .st-retail{color:var(--gold)}
