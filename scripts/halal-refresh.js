@@ -7,6 +7,7 @@
  *   node scripts/halal-refresh.js --mode discover          learn each company's XBRL tag recipe from its stored, hand-checked numbers
  *   node scripts/halal-refresh.js --mode verify-prices --as-of 2026-12-11   compare Yahoo's closes with the stored ones
  *   node scripts/halal-refresh.js --mode replay                            read each stored filing as if it were new and compare with the hand-checked numbers
+ *   node scripts/halal-refresh.js --mode links                             check that each filing link on the page is the filing the SEC lists under that accession
  *   node scripts/halal-refresh.js --mode inspect --tickers CEG,ROST       show what the SEC file holds near a company's stored numbers (for a person updating by hand)
  *
  * Options: --tickers A,B  --prices auto|skip  --filings auto|skip  --as-of YYYY-MM-DD  --dry-run  --report FILE
@@ -145,6 +146,26 @@ async function replayAll(data, cfg, sec, only) {
   return { checked, bad, wording, rep };
 }
 
+/* Every filing link on the page should point at the filing the SEC lists under that accession. */
+async function linksAll(data, cfg, sec, only) {
+  const S = lib('sec.js'); const bad = []; let ok = 0;
+  for (const c of data.companies) {
+    const e = cfg.companies[c.ticker];
+    if (!e || (only && !only.includes(c.ticker))) continue;
+    let sub; try { sub = await sec.submissions(e.cik); } catch (err) { bad.push(c.ticker + ': could not read the SEC filing list (' + err.message + ')'); continue; }
+    const r = sub.filings.recent, i = r.accessionNumber.indexOf(c.filing.accession);
+    if (i < 0) { bad.push(c.ticker + ': accession ' + c.filing.accession + ' is not in the SEC’s recent filing list'); continue; }
+    const diffs = [];
+    if (r.form[i] !== c.filing.form) diffs.push('form ' + c.filing.form + ' vs ' + r.form[i]);
+    if (r.filingDate[i] !== c.filing.filed) diffs.push('filed ' + c.filing.filed + ' vs ' + r.filingDate[i]);
+    const want = S.docUrl(e.cik, { accession: c.filing.accession, primaryDocument: r.primaryDocument[i] });
+    if (want !== c.filing.docUrl) diffs.push('document link ' + c.filing.docUrl + ' vs ' + want);
+    if (S.indexUrl(e.cik, { accession: c.filing.accession }) !== c.filing.indexUrl) diffs.push('index link differs');
+    if (diffs.length) bad.push(c.ticker + ': ' + diffs.join('; ')); else ok++;
+  }
+  return { ok, bad };
+}
+
 async function verifyPrices(data, cfg, yahoo, asOf, only) {
   const P = lib('prices.js'), R = lib('rows.js');
   const rows = []; const bad = [];
@@ -187,6 +208,11 @@ async function main() {
     const md = ['# Replay of the stored filings, ' + today, '', r.checked.length + ' companies read as if their stored filing were new; ' + (r.checked.length - r.bad.length) + ' read exactly as stored (numbers, filing and links).', ''].concat(r.bad.map(b => '- **' + b.ticker + '**: ' + b.diffs.join('; '))).concat(r.wording.length ? ['', 'Only the wording of the period differs for ' + r.wording.length + ': ' + r.wording.join('; ')] : []).join('\n');
     summary(md); console.log(md);
     if (r.bad.length && !o.dry) process.exitCode = 1; return;
+  }
+  if (o.mode === 'links') {
+    const r = await linksAll(data, cfg, secClient(), o.tickers);
+    const md = ['# Filing links, ' + today, '', r.ok + ' filing links match the SEC’s list; ' + r.bad.length + ' do not.', ''].concat(r.bad.map(b => '- ' + b)).join('\n');
+    summary(md); console.log(md); if (r.bad.length && !o.dry) process.exitCode = 1; return;
   }
   if (o.mode === 'inspect') {
     const L = await inspectAll(data, cfg, secClient(), o.tickers || []);

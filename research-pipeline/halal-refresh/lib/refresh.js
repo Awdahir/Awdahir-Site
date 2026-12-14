@@ -153,10 +153,11 @@ async function runRefresh({ data, config, sec, yahoo, today, options = {}, log =
         const facts = await sec.facts(cfg.cik);
         const ex = X.extractFiling(facts, cfg.recipe, { accn: latest.accession, end: latest.reportDate });
         if (!ex.ok) { report.manual.push(Object.assign(entry, { why: 'the numbers could not be read: ' + ex.problems.join('; ') })); continue; }
-        const dropped = ['debt', 'cash', 'receivables', 'interest'].filter(k => c.input[k] > 0 && ex.values[k] === 0);
+        const dropped = ['totalAssets', 'debt', 'cash', 'receivables', 'revenue', 'interest'].filter(k => c.input[k] > 0 && ex.values[k] === 0);
         if (dropped.length) { report.manual.push(Object.assign(entry, { why: dropped.join(', ') + (dropped.length > 1 ? ' were' : ' was') + ' above zero before and read as zero now; a tag may have been dropped' })); continue; }
         const moves = bigMoves(c.input, ex);
         const shareMove = ex.shares && Math.abs(ex.shares.value / prRows.shares - 1) > 0.1;
+        if (cfg.recipe.shares === 'carry') moves.push('the share count is not updated automatically (the cover page does not match the stored count), so market values still use the old count');
         filings.set(c.ticker, { meta: latest, ex, warnings: moves.concat(shareMove ? ['share count moved more than 10%'] : []) });
         report.filingsRead.push(Object.assign(entry, { warnings: moves.concat(shareMove ? ['share count moved more than 10%'] : []), period: ex.period }));
       } catch (e) { report.manual.push(Object.assign(entry, { why: 'could not read the SEC numbers (' + e.message + ')' })); }
