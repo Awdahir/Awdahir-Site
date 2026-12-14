@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 35,
+  "articleCount": 36,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -627,6 +627,22 @@
       "dateDisplay": "Nov 29, 2026",
       "readTime": "4 min read",
       "canonical": "articles/one-light-day.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "gottman-marriage-and-money",
+      "title": "What Gottman’s marriage research shows about money in an immigrant home",
+      "description": "A four-minute video by Dr. John Gottman changed how I see marriage and money. I walk through it minute by minute and show what his research means for an immigrant household.",
+      "category": "Newcomers",
+      "date": "2026-12-14",
+      "dateDisplay": "Dec 14, 2026",
+      "readTime": "14 min read",
+      "canonical": "articles/gottman-marriage-and-money.html",
       "aliases": [],
       "collections": [
         "basics"
