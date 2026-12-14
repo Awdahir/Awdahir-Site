@@ -181,4 +181,44 @@ function discover(facts, stored) {
   return { ok: unmatched.length === 0, unmatched, recipe, labels, period, notes, stability, ambiguous: Object.fromEntries(Object.entries(alt).filter(([, v]) => v.length > 1).map(([k, v]) => [k, v.length])) };
 }
 
-module.exports = { discover, subsetSums, solve, collectInstants, collectDurations, earlierFilings, tol, PREFERRED };
+/* Does the recipe, applied the way a refresh applies it, give the stored numbers for the stored filing, and read the filings before it without trouble? */
+function verifyRecipe(facts, recipe, stored, end) {
+  const out = { reproduces: false, problems: [], earlierChecked: 0, earlierOk: 0, earlierProblems: [] };
+  const ex = X.extractFiling(facts, recipe, { accn: stored.accn, end });
+  if (!ex.ok) { out.problems = ex.problems; return out; }
+  for (const k of ['totalAssets', 'debt', 'cash', 'receivables', 'revenue', 'interest']) if (Math.abs(ex.values[k] - stored.input[k]) > tol(stored.input[k])) out.problems.push(k + ' reads ' + ex.values[k] + ', stored ' + stored.input[k]);
+  if (recipe.shares !== 'carry' && stored.shares && (!ex.shares || Math.abs(ex.shares.value - stored.shares) > stored.shares * 0.006)) out.problems.push('shares do not reproduce');
+  out.reproduces = out.problems.length === 0;
+  for (const e of earlierFilings(facts, stored.accn, 3)) {
+    out.earlierChecked++;
+    const x = X.extractFiling(facts, recipe, { accn: e.accn, end: e.end });
+    if (x.ok) out.earlierOk++; else out.earlierProblems.push(e.accn + ': ' + x.problems.slice(0, 2).join('; '));
+  }
+  return out;
+}
+
+/* For a person: what the SEC file holds near the stored numbers. Used to see why a recipe could not be found. */
+function inspect(facts, stored, label) {
+  const L = []; const input = stored.input, accn = stored.accn;
+  const us = (facts.facts && facts.facts['us-gaap']) || {};
+  const A = (us.Assets && us.Assets.units && us.Assets.units.USD) || [];
+  const mine = A.filter(x => x.accn === accn);
+  L.push('== ' + label + ' | accession ' + accn + ' | stored total assets ' + input.totalAssets);
+  L.push('   Assets in this accession: ' + (mine.map(x => (x.start ? x.start + '→' : '') + x.end + ' ' + x.val / 1e6).join('; ') || 'none'));
+  L.push('   Assets equal to the stored number in: ' + (A.filter(x => Math.abs(x.val / 1e6 - input.totalAssets) <= tol(input.totalAssets)).map(x => x.accn + ' ' + x.form + ' end ' + x.end + ' filed ' + x.filed).join('; ') || 'no filing'));
+  const recent = [...new Map(A.filter(x => !x.start).sort((a, b) => (a.filed < b.filed ? 1 : -1)).map(x => [x.accn, x])).values()].slice(0, 4);
+  L.push('   Latest Assets by filing: ' + recent.map(x => x.accn + ' ' + x.form + ' end ' + x.end + ' = ' + x.val / 1e6).join('; '));
+  const end = (mine.filter(x => !x.start).map(x => x.end).sort().pop()) || null;
+  if (!end) return L;
+  const near = (list, target) => list.filter(x => x.v > 0 && Math.abs(x.v - target) <= Math.max(1, target * 0.3)).sort((a, b) => Math.abs(a.v - target) - Math.abs(b.v - target)).slice(0, 16).map(x => x.tag + '=' + Math.round(x.v * 100) / 100).join(', ');
+  const inst = collectInstants(facts, accn, end);
+  for (const f of ['debt', 'cash', 'receivables']) L.push('   ' + f + ' stored ' + input[f] + ' | at ' + end + ' near: ' + near(inst, input[f]));
+  const dur = collectDurations(facts, accn, end);
+  for (const s of [...new Set(dur.map(d => d.start))]) {
+    const c = dur.filter(d => d.start === s);
+    L.push('   from ' + s + ' (' + c[0].days + ' days): revenue stored ' + input.revenue + ' near: ' + near(c, input.revenue) + ' | interest stored ' + input.interest + ' near: ' + near(c, input.interest));
+  }
+  return L;
+}
+
+module.exports = { discover, verifyRecipe, inspect, subsetSums, solve, collectInstants, collectDurations, earlierFilings, tol, PREFERRED };

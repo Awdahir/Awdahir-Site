@@ -6,6 +6,7 @@
  *   node scripts/halal-refresh.js --mode bootstrap         write research-pipeline/halal-refresh/companies.json from the data file (once)
  *   node scripts/halal-refresh.js --mode discover          learn each company's XBRL tag recipe from its stored, hand-checked numbers
  *   node scripts/halal-refresh.js --mode verify-prices --as-of 2026-12-11   compare Yahoo's closes with the stored ones
+ *   node scripts/halal-refresh.js --mode inspect --tickers CEG,ROST       show what the SEC file holds near a company's stored numbers (for a person updating by hand)
  *
  * Options: --tickers A,B  --prices auto|skip  --filings auto|skip  --as-of YYYY-MM-DD  --dry-run  --report FILE
  * Environment: SEC_USER_AGENT (the SEC wants a name and a contact address), GITHUB_OUTPUT and GITHUB_STEP_SUMMARY when run by Actions. */
@@ -76,15 +77,22 @@ async function discoverAll(data, cfg, sec, only) {
   for (const c of data.companies) {
     const e = cfg.companies[c.ticker];
     if (!e || e.fixed || (only && !only.includes(c.ticker))) continue;
+    const stored = { accn: c.filing.accession, shares: R.parsePriceRows(c.rows).shares, input: c.input };
     let r;
     try {
       const facts = await sec.facts(e.cik);
-      r = D.discover(facts, { accn: c.filing.accession, shares: R.parsePriceRows(c.rows).shares, input: c.input });
+      r = D.discover(facts, stored);
+      if (r.ok) {
+        const v = D.verifyRecipe(facts, r.recipe, stored, r.period.end);
+        if (!v.reproduces) { r.ok = false; r.unmatched = ['recipe check']; r.notes = (r.notes || []).concat(v.problems); }
+        else {
+          e.mode = 'auto'; e.recipe = r.recipe; delete e.why;
+          e.verified = { filing: c.filing.accession, period: r.period.months + ' months to ' + r.period.end, earlierChecked: v.earlierChecked, earlierOk: v.earlierOk };
+          if (v.earlierOk < v.earlierChecked) r.notes = (r.notes || []).concat('earlier filings that did not read cleanly: ' + v.earlierProblems.join(' | '));
+        }
+      }
     } catch (err) { r = { ok: false, unmatched: ['fetch'], notes: [err.message], recipe: {} }; }
-    if (r.ok) {
-      e.mode = 'auto'; e.recipe = r.recipe; delete e.why;
-      e.verified = { filing: c.filing.accession, period: r.period ? r.period.months + ' months to ' + r.period.end : null, earlierChecked: r.stability ? r.stability.checked : 0 };
-    } else {
+    if (!r.ok) {
       e.mode = 'prices-only'; delete e.recipe; delete e.verified;
       e.why = 'the SEC tags could not be matched to the stored numbers (' + r.unmatched.join(', ') + ')';
     }
@@ -92,6 +100,17 @@ async function discoverAll(data, cfg, sec, only) {
     console.log((r.ok ? 'ok     ' : 'MANUAL ') + c.ticker.padEnd(6) + (r.ok ? '' : ' unmatched: ' + r.unmatched.join(',')) + ((r.notes || []).length ? ' | ' + r.notes.join('; ') : ''));
   }
   return rows;
+}
+
+async function inspectAll(data, cfg, sec, only) {
+  const D = lib('discover.js'), R = lib('rows.js');
+  const L = [];
+  for (const c of data.companies) {
+    if (!cfg.companies[c.ticker] || !only || !only.includes(c.ticker)) continue;
+    try { D.inspect(await sec.facts(cfg.companies[c.ticker].cik), { accn: c.filing.accession, shares: R.parsePriceRows(c.rows).shares, input: c.input }, c.ticker + ' (' + c.filing.desc + ')').forEach(x => L.push(x)); }
+    catch (err) { L.push('== ' + c.ticker + ': ' + err.message); }
+  }
+  return L;
 }
 
 async function verifyPrices(data, cfg, yahoo, asOf, only) {
@@ -130,6 +149,10 @@ async function main() {
     const md = ['# Tag discovery, ' + today, '', JSON.stringify(m), '', '| Ticker | Result | Notes |', '| --- | --- | --- |'].concat(rows.map(r => '| ' + r.ticker + ' | ' + (r.ok ? 'matched' : 'manual: ' + r.unmatched.join(', ')) + ' | ' + r.notes.join('; ') + (Object.keys(r.ambiguous).length ? ' ambiguous: ' + JSON.stringify(r.ambiguous) : '') + ' |')).join('\n');
     fs.writeFileSync(path.join(ROOT, 'research-pipeline', 'halal-refresh', 'discover-report.md'), md + '\n');
     summary(md); console.log(m); return;
+  }
+  if (o.mode === 'inspect') {
+    const L = await inspectAll(data, cfg, secClient(), o.tickers || []);
+    fs.writeFileSync(path.join(ROOT, 'research-pipeline', 'halal-refresh', 'inspect-report.txt'), L.join('\n') + '\n'); console.log(L.join('\n')); return;
   }
   const P = lib('prices.js');
   const yahoo = new P.YahooClient();
