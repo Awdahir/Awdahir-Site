@@ -173,9 +173,15 @@ async function runRefresh({ data, config, sec, yahoo, today, options = {}, log =
     const wantPrices = summaries.has(c.ticker), wantFiling = filings.has(c.ticker);
     const stale = options.prices !== 'skip' && report.pricesRefreshed && cfg && !wantPrices && picked.includes(c);
     if (c.verdict === 'na' || !cfg || (!wantPrices && !wantFiling && !stale)) { next.companies.push(c); after[k] = (after[k] || 0) + 1; continue; }
+    const n = refreshRecord(c, { cfg, meta, today, djimFilm: meta.djimFilm || [], prices: wantPrices ? summaries.get(c.ticker) : null, priceInfo: infos.get(c.ticker), filing: filings.get(c.ticker) || null, stalePrices: stale });
+    if (wantPrices) {
+      const po = Rw.parsePriceRows(c.rows), pn = Rw.parsePriceRows(n.rows);
+      for (const [lbl, a, b] of [['36-month', po.a36, pn.a36], ['24-month', po.a24, pn.a24]]) {
+        if (Math.abs(b / a - 1) > 0.05) report.warnings.push(c.ticker + ': the ' + lbl + ' average price moved from $' + a.toFixed(2) + ' to $' + b.toFixed(2) + ' (' + (b / a > 1 ? '+' : '') + (Math.round((b / a - 1) * 1000) / 10) + '%)' + (/approximation|only/.test(c.rows[1][1]) ? '; the earlier figure was an approximation or covered a short history, so part of this is the method' : '') + '.');
+      }
+    }
     const gap = averageGap(c);
     if (gap > 0.002) report.warnings.push(c.ticker + ': the earlier average market values were an approximation, ' + (Math.round(gap * 1000) / 10) + '% away from average price × shares; they are now worked out directly, so part of any change in this entry comes from the method.');
-    const n = refreshRecord(c, { cfg, meta, today, djimFilm: meta.djimFilm || [], prices: wantPrices ? summaries.get(c.ticker) : null, priceInfo: infos.get(c.ticker), filing: filings.get(c.ticker) || null, stalePrices: stale });
     next.companies.push(n);
     const k2 = n.allFive ? 'all5' : n.verdict === 'accepted' ? 'tick' : n.verdict === 'doubtful' ? 'doubt' : 'fail';
     after[k2] = (after[k2] || 0) + 1;

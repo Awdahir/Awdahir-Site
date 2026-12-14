@@ -17,7 +17,6 @@ const path = require('path');
 const ROOT = process.cwd();
 const DATA = path.join(ROOT, 'data', 'halal', 'screened.json');
 const CONFIG = path.join(ROOT, 'research-pipeline', 'halal-refresh', 'companies.json');
-const LAST = path.join(ROOT, 'data', 'halal', 'last-refresh.md');
 const lib = n => require(path.join(ROOT, 'research-pipeline', 'halal-refresh', 'lib', n));
 
 function args(argv) {
@@ -130,20 +129,20 @@ async function replayAll(data, cfg, sec, only) {
   }
   const sub = { companies: copy.companies, meta: copy.meta };
   const rep = await runRefresh({ data: sub, config: cfg, sec, yahoo: null, today: todayUtc(), options: { prices: 'skip', filings: 'auto', tickers: checked } });
-  const bad = [];
+  const bad = [], wording = [];
   for (const t of checked) {
     const o = data.companies.find(c => c.ticker === t), n = rep.data.companies.find(c => c.ticker === t);
     const diffs = [];
     for (const k of ['totalAssets', 'debt', 'cash', 'receivables', 'revenue', 'interest']) if (Math.abs(n.input[k] - o.input[k]) > Math.max(0.51, Math.abs(o.input[k]) * 0.0005)) diffs.push(k + ' ' + o.input[k] + ' → ' + n.input[k]);
     if (n.filing.accession !== o.filing.accession) diffs.push('accession ' + o.filing.accession + ' → ' + n.filing.accession);
-    if (n.filing.desc !== o.filing.desc) diffs.push('description “' + o.filing.desc + '” → “' + n.filing.desc + '”');
+    if (n.filing.desc !== o.filing.desc) wording.push(t + ': “' + o.filing.desc + '” → “' + n.filing.desc + '”');
     if (n.filing.docUrl !== o.filing.docUrl) diffs.push('document link differs');
     if (n.filing.indexUrl !== o.filing.indexUrl) diffs.push('index link differs');
     const man = rep.manual.find(m => m.ticker === t);
     if (man) diffs.push('left for a person: ' + man.why);
     if (diffs.length) bad.push({ ticker: t, diffs });
   }
-  return { checked, bad, rep };
+  return { checked, bad, wording, rep };
 }
 
 async function verifyPrices(data, cfg, yahoo, asOf, only) {
@@ -185,7 +184,7 @@ async function main() {
   }
   if (o.mode === 'replay') {
     const r = await replayAll(data, cfg, secClient(), o.tickers);
-    const md = ['# Replay of the stored filings, ' + today, '', r.checked.length + ' companies read as if their stored filing were new; ' + (r.checked.length - r.bad.length) + ' read exactly as stored.', ''].concat(r.bad.map(b => '- **' + b.ticker + '**: ' + b.diffs.join('; '))).join('\n');
+    const md = ['# Replay of the stored filings, ' + today, '', r.checked.length + ' companies read as if their stored filing were new; ' + (r.checked.length - r.bad.length) + ' read exactly as stored (numbers, filing and links).', ''].concat(r.bad.map(b => '- **' + b.ticker + '**: ' + b.diffs.join('; '))).concat(r.wording.length ? ['', 'Only the wording of the period differs for ' + r.wording.length + ': ' + r.wording.join('; ')] : []).join('\n');
     summary(md); console.log(md);
     if (r.bad.length && !o.dry) process.exitCode = 1; return;
   }
@@ -220,7 +219,6 @@ async function main() {
   const B = require(path.join(ROOT, 'scripts', 'build-halal-list.js'));
   const pageFile = path.join(ROOT, 'halal-list.html');
   fs.writeFileSync(pageFile, B.spliceAsOf(B.splice(fs.readFileSync(pageFile, 'utf8'), B.buildFragment(rep.data).html), rep.data.meta));
-  fs.writeFileSync(LAST, md);
   out('changed', 'true');
   out('verdicts', String(rep.changes.filter(c => c.verdictFrom !== c.verdictTo).length));
   console.log(md);

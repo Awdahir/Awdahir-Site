@@ -150,6 +150,13 @@ const fakeYahoo = (map, fail = []) => ({ chart: async sym => { if (fail.includes
     assert.equal(short.monthsOfHistory, 6);
   });
 
+  await test('A stock that stopped trading for a while is counted by the months it really traded in the window', () => {
+    const dates = []; for (let d = new Date('2021-12-01T00:00:00Z'); d.toISOString().slice(0, 10) <= '2026-12-11'; d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6) dates.push(d.toISOString().slice(0, 10));
+    const bars = dates.filter(d => d <= '2022-02-25' || d >= '2024-10-21').map(d => ({ date: d, close: d < '2023' ? 20 : 100 }));
+    const s = P.summarize({ bars, firstTrade: '2011-06-01', currency: 'USD' }, '2026-12-11');
+    assert.equal(s.monthsOfHistory, 26); assert.equal(s.firstDate, '2024-10-21'); assert.equal(s.a36, 100);
+  });
+
   await test('The common price date ignores a session that is still open (a bar dated today)', () => {
     const mk = last => ({ bars: [{ date: '2026-12-10', close: 1 }, { date: last, close: 1 }] });
     assert.equal(P.commonPriceDate([mk('2026-12-11'), mk('2026-12-11'), mk('2026-12-14')], '2026-12-14'), '2026-12-11');

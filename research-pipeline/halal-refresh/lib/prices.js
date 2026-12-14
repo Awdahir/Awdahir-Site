@@ -51,16 +51,17 @@ function addMonths(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCMon
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const mean = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
 
-/* Last close on or before priceDate, and the mean close over the 36 and 24 months to that date. */
+/* Last close on or before priceDate, and the mean close over the 36 and 24 months to that date.
+ * monthsOfHistory is how much of the 36 months the prices really cover: a recent listing, or a stock that did not trade for a while, covers less. */
 function summarize(chart, priceDate) {
   const bars = chart.bars.filter(b => b.date <= priceDate);
   if (!bars.length) return null;
   const last = bars[bars.length - 1];
   const in36 = bars.filter(b => b.date > addMonths(priceDate, -36));
   const in24 = bars.filter(b => b.date > addMonths(priceDate, -24));
-  const first = bars[0].date;
-  const monthsOfHistory = Math.round(daysBetween(chart.firstTrade && chart.firstTrade > first ? chart.firstTrade : first, priceDate) / 30.44);
-  return { close: last.close, closeDate: last.date, a36: mean(in36.map(b => b.close)), a24: mean(in24.map(b => b.close)), n36: in36.length, n24: in24.length, firstDate: chart.firstTrade || first, monthsOfHistory, currency: chart.currency };
+  const firstIn = in36.length ? in36[0].date : last.date;
+  const monthsOfHistory = Math.min(36, Math.round(daysBetween(firstIn, priceDate) / 30.44));
+  return { close: last.close, closeDate: last.date, a36: mean(in36.map(b => b.close)), a24: mean(in24.map(b => b.close)), n36: in36.length, n24: in24.length, firstDate: firstIn, monthsOfHistory, currency: chart.currency };
 }
 
 /* The date most symbols' latest bar falls on, ignoring bars dated today or later (a session still in progress). */
