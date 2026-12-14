@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 36,
+  "articleCount": 37,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -646,6 +646,23 @@
       "aliases": [],
       "collections": [
         "basics"
+      ],
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "bitcoin-bottom-is-in-or-weeks-away",
+      "title": "Bitcoin’s bottom is in, or weeks away",
+      "description": "Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close. Here is the evidence, the odds and what would prove me wrong.",
+      "category": "Awdahir Analysis",
+      "date": "2026-12-14",
+      "dateDisplay": "Dec 14, 2026",
+      "readTime": "13 min read",
+      "canonical": "articles/bitcoin-bottom-is-in-or-weeks-away.html",
+      "aliases": [],
+      "collections": [
+        "analysis",
+        "insights"
       ],
       "cover": null,
       "sourceUrl": null
