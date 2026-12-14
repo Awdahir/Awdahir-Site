@@ -8,8 +8,8 @@
     1. payhipKey filled   -> the button opens Payhip's checkout as an overlay, on this page.
                              (The key is the code at the end of the product link: payhip.com/b/XXXXX)
     2. url filled         -> the button links to that page (new tab). Works for any checkout or booking link.
-    3. both empty         -> books and bundles link to the Payhip storefront; coaching and the
-                             upcoming audio bundle open an email request.
+    3. both empty         -> books and bundles link to the Payhip storefront; coaching opens an
+                             email request.
 
   Other ways to buy (all optional, any product): paste a full https:// link and a small
   "Or buy through: PayPal / Amazon / Shopify" row appears under that product's button.
@@ -60,7 +60,7 @@ window.STORE_CONFIG = {
     'path-to-success':             { payhipKey: 'Sl1M3', url: '', paypal: '', amazon: '', shopify: '' },
     'psychology-of-trading':       { payhipKey: 'OPsLA', url: '', paypal: '', amazon: '', shopify: '' },
     'bundle':                      { payhipKey: '', url: 'https://payhip.com/b/kj5PI', paypal: '', amazon: '', shopify: '' },   // a Payhip bundle has a page link, not an overlay button
-    'bundle-audio':                { payhipKey: '', url: '', paypal: '' },
+    'bundle-audio':                { payhipKey: '', url: 'https://payhip.com/b/F9K1s', paypal: '', amazon: '', shopify: '' },   // a Payhip bundle has a page link, not an overlay button
     // Coaching: Payhip checkout links for each plan (the questionnaire's last screen shows them). Both products are Unlisted on Payhip, so they are reachable only from this site.
     'coaching-1h':                 { url: 'https://payhip.com/order?link=rD5tg&pricing_plan=yZGjQEj9BN', paypal: '' },
     'coaching-2h':                 { url: 'https://payhip.com/order?link=W7XcE&pricing_plan=91zwZ3QJWL', paypal: '' }
