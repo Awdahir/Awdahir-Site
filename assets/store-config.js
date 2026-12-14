@@ -51,6 +51,7 @@ window.STORE_CONFIG = {
   paymentMethods: ['card', 'PayPal'],
   products: {
     'modern-money':                { payhipKey: 'UqEDt', url: '', paypal: '', amazon: '', shopify: '' },
+    'audiobook':                   { payhipKey: '8cMJy', url: '', paypal: '', amazon: '', shopify: '' },
     'money-reset':                 { payhipKey: 'pXJUm', url: '', paypal: '', amazon: '', shopify: '' },
     'debt-free-blueprint':         { payhipKey: 'VCHAo', url: '', paypal: '', amazon: '', shopify: '' },
     'investing-basics':            { payhipKey: 'IZXcw', url: '', paypal: '', amazon: '', shopify: '' },
