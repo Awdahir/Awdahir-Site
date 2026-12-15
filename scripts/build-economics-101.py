@@ -240,7 +240,7 @@ def page(title, desc, p, body, rel, js=(), css=(), main_class=""):
     scripts = "".join('<script src="%sassets/%s"></script>\n' % (p, j) for j in js)
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '<meta name="description" content="%s">\n<title>%s · Immigrant Economist</title>\n%s\n%s\n<script>document.documentElement.classList.add(\'js\')</script>\n</head>\n'
+        '<meta name="description" content="%s">\n<title>%s · An Immigrant Economist</title>\n%s\n%s\n<script>document.documentElement.classList.add(\'js\')</script>\n</head>\n'
         '<body>\n<a class="skip" href="#main">Skip to content</a>\n%s\n<main id="main"%s>\n%s</main>\n<!--frame:end-->%s<!--/frame:end-->\n%s\n'
         '<script src="%sassets/social-footer.js"></script><script src="%sassets/site.js"></script>\n<script src="%sassets/frame.js" defer></script>\n%s</body>\n</html>\n'
         % (A(desc), T(title), icons, sheets, siteframe.header_html(rel), (' class="%s"' % main_class) if main_class else "", body, siteframe.end_html(rel), siteframe.footer_html(rel), p, p, p, scripts)

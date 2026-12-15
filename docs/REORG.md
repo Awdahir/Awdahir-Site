@@ -98,6 +98,8 @@ Where to edit:
 - Tool Description and Usage: `scripts/toolintro.py`
 - Economics 101 hub: `scripts/economics-101/hub.md`
 - Halal List page: `scripts/build-halal-list.js` (the quarterly refresh job still uses it unchanged)
+- Site name ("An Immigrant Economist"): `BRAND` in `scripts/siteframe.py` and `NAME` in `scripts/build-sections.py` and `scripts/build-seo.py`. Page titles also carry the name as a suffix ("... · An Immigrant Economist") in each page's own `<title>`, and the SEO build strips that suffix by matching `NAME`, so a name change needs the suffix changed in the pages too.
+- Logo and every icon (browser tab, phone home screen, header mark, share-card mark): `scripts/make-favicon.py`. It draws the mark and writes all the files; run it by hand when the logo changes, then run the build steps above. `scripts/stamp-assets.py` puts `?v=` on the icon links so browsers fetch a changed icon instead of keeping the old one.
 - Sub-bar, hover panels and page-end link styles: `assets/frame.css`; section pages and tool intros: `assets/sections.css`
 
 ## Still to do

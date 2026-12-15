@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BRAND = "Immigrant Economist"
+BRAND = "An Immigrant Economist"
 AUTHOR = "Mr. Awdahir"   # the author's name as shown everywhere on the site
 TAGLINE = "Money lessons for people building a life in a new country."
 
@@ -211,7 +211,7 @@ def header_html(rel):
     return (
         '<header class="site-header" data-frame%(bar_attr)s>\n'
         '  <div class="nav-shell">\n'
-        '    <a class="brand" href="%(p)sindex.html" aria-label="%(brand)s home"><span class="brand-mark" aria-hidden="true">IE</span>'
+        '    <a class="brand" href="%(p)sindex.html" aria-label="%(brand)s home"><img class="brand-mark" src="%(p)sassets/favicon/favicon.svg" alt="" width="46" height="46">'
         '<span>%(brand)s<small>%(author)s</small></span></a>\n'
         '    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" '
         'aria-label="Open navigation"><span data-menu-label>Menu</span></button>\n'

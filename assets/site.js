@@ -137,7 +137,7 @@
     tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.7 2c.35 2.13 1.6 3.43 3.8 3.58v3.14a8.7 8.7 0 0 1-3.73-1.05v6.5a6.35 6.35 0 1 1-6.34-6.35c.35 0 .7.03 1.03.1v3.25a3.2 3.2 0 1 0 2.23 3.05V2h3.01Z"/></svg>',
     youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.12-2.13C19.5 3.58 12 3.58 12 3.58s-7.5 0-9.38.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.12 2.13c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3 3 0 0 0 2.12-2.13A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.83 12 9.6 15.6Z"/></svg>'
   };
-  const labels = { email: 'Email Immigrant Economist', payhip: 'Payhip store', substack: 'Substack', x: 'X', linkedin: 'LinkedIn', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
+  const labels = { email: 'Email An Immigrant Economist', payhip: 'Payhip store', substack: 'Substack', x: 'X', linkedin: 'LinkedIn', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
   $$('[data-social-links]').forEach(container => {
     const config = window.IMMIGRANT_ECONOMIST_SOCIAL || {};
     container.innerHTML = '';
