@@ -2,7 +2,7 @@
 
 > The site was reorganized in December 2026 (five sections, frozen subsection bars, shorter pages). Read `docs/REORG.md` first. Where this file names an old page, anchor or tool name, REORG.md says where it went.
 
-For KIMI and for Abdizalaam. This file says what changed, where it lives, what must not be broken, how it was tested, and what still needs a decision from the author.
+For KIMI and for Mr. Awdahir. This file says what changed, where it lives, what must not be broken, how it was tested, and what still needs a decision from the author.
 
 The site is still plain static HTML, CSS and JS. Nothing needs a build step to deploy. Upload the `Immigrant Economist Website` folder as is.
 
