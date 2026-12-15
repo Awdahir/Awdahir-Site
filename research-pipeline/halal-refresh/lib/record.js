@@ -75,7 +75,7 @@ function deriveFields(ticker, company, djimFilm) {
   const caveats = [];
   const excl = run.explanations.filter(e => e.kind === 'activity').map(e => e.text.replace('main business is hotel.', 'main business is classed as hotels and lodging.'));
   if (verdict === 'accepted') {
-    if (acceptedBy.length === 1) caveats.push('The tick rests on ' + RB[acceptedBy[0]].short + ' alone. The other four rulebooks do not pass it.');
+    if (acceptedBy.length === 1) caveats.push('The pass rests on ' + RB[acceptedBy[0]].short + ' alone. The other four rulebooks do not pass it.');
     if (ticker === 'NFLX') caveats.push('Main business is film and series streaming. AAOIFI’s standard does not list media, so it passes there. S&P, MSCI and FTSE exclude media, and Dow Jones Islamic’s own list names cinema, movies and shows.');
     else for (const e of excl) caveats.push(e);
     const bizFail = res.filter(r => r.status !== 'pass' && r.tests.some(t => t.key === 'business' && t.status === 'fail'));

@@ -7,7 +7,7 @@ const PUB={len:200,band:0.02};
 const BH_WORD=(a,b)=>a>=b?'more':'less';
 
 IE.register({
-  id:'awdahir',group:'markets',nav:'The 200D MA',navSub:'200-day trend line with its record',kicker:'Markets · Trend',
+  id:'ma200',group:'markets',nav:'The 200D MA',navSub:'200-day trend line with its record',kicker:'Markets · Trend',
   title:'The 200D MA',question:'Is price above or below its 200-day line, and how has following that rule compared with holding?',needsData:true,
   render(root){
     const D=IE.data;
@@ -39,21 +39,17 @@ IE.register({
       if(stale)out.appendChild(ui.callout({tone:'bad',title:'Data is stale',text:'The latest '+asset+' bar is more than '+IE.config.staleBusinessDays+' business days old, so the reading is hidden.'}));
       if(custom)out.appendChild(ui.callout({tone:'info',title:'Custom settings',text:'You changed the published settings, so this is an experiment and no longer the 200D MA as published.'}));
 
-      /* hero + record */
-      const exit=E.awdahirExitLevel(A,i);
-      out.appendChild(h('div',{class:'grid g-main'},
-        ui.card(null,null,h('div',{class:'lab faint',style:{fontSize:'11.5px',letterSpacing:'.1em',textTransform:'uppercase'}},asset+' · current state'),
-          stale?h('div',{class:'big mono',style:{fontSize:'38px'}},'—'):h('div',{style:{font:'600 clamp(34px,5vw,54px)/1.05 var(--serif)',letterSpacing:'-.02em'},class:st.tone},st.icon+' '+st.label),
-          stale?null:h('p',{class:'muted',style:{margin:'8px 0 12px'}},st.text),
-          stale?null:h('div',{class:'row'},ui.badge(F.pct(snap.distToLine,1,true)+' from the '+len+'-day line','info'),
-            h('span',{class:'faint',style:{fontSize:'12.5px'}},`Since ${F.date(snap.since)} · ${snap.daysInState} bar${snap.daysInState===1?'':'s'} in state`)),
-          stale?null:ui.callout({tone:'info',title:'What would flip it',text:`A close ${snap.state==='up'?'below':'above'} about ${F.price(exit.level)} (${F.pct(exit.dist,1,true)} from ${F.price(snap.close)}) would turn the state ${snap.state==='up'?'Below':'Above'} the line. The figure is approximate because the line itself drifts a little each day.`})),
-        ui.card('Stability',null,
-          ui.stat({label:'State changes, last 252 bars',value:String(countChanges(A,252)),sub:countChanges(A,252)>=4?'Choppy: expect more whipsaws':'Calm by trend-following standards'}),
-          h('hr',{class:'sep'}),
+      /* state, with the numbers behind it */
+      const exit=E.awdahirExitLevel(A,i),flips=countChanges(A,252);
+      out.appendChild(ui.card(null,null,h('div',{class:'lab faint',style:{fontSize:'11.5px',letterSpacing:'.1em',textTransform:'uppercase'}},asset+' · current state'),
+        stale?h('div',{class:'big mono',style:{fontSize:'38px'}},'—'):h('div',{style:{font:'600 clamp(34px,5vw,54px)/1.05 var(--serif)',letterSpacing:'-.02em'},class:st.tone},st.icon+' '+st.label),
+        stale?null:h('p',{class:'muted',style:{margin:'8px 0 12px'}},st.text),
+        stale?null:h('div',{class:'row'},ui.badge(F.pct(snap.distToLine,1,true)+' from the '+len+'-day line','info'),
+          h('span',{class:'faint',style:{fontSize:'12.5px'}},`Since ${F.date(snap.since)} · ${snap.daysInState} bar${snap.daysInState===1?'':'s'} in state`)),
+        stale?null:h('div',{class:'ma-facts'},
           ui.stat({label:len+'-day line',value:F.price(snap.line),sub:'Band: '+F.price(snap.downLevel)+' to '+F.price(snap.upLevel)}),
-          h('hr',{class:'sep'}),
-          ui.stat({label:'ATR(14)',value:F.price(snap.atr),sub:F.pct(snap.atr/snap.close,1)+' of price'}))));
+          ui.stat({label:'Would flip at',value:'about '+F.price(exit.level),sub:'A close '+(snap.state==='up'?'below':'above')+' that level, '+F.pct(exit.dist,1,true)+' from the last close'}),
+          ui.stat({label:'State changes, last year',value:String(flips),sub:flips>=4?'Choppy: expect false flips':'Calm for a trend line'}))));
 
       if(bt&&bt.years>=2){
         const dC=bt.cagr-bt.bhCagr,dD=bt.maxDd-bt.bhMaxDd;
@@ -62,35 +58,29 @@ IE.register({
           html:`Holding ${asset} only while the line reads Above, over ${bt.years.toFixed(1)} years with 10 bps of cost on each switch, earned <b>${F.pct(bt.cagr,1)} a year against ${F.pct(bt.bhCagr,1)}</b> for buy and hold (${Math.abs(dC*100).toFixed(1)} points ${BH_WORD(bt.cagr,bt.bhCagr)}), and its worst drawdown was <b>${F.pct(bt.maxDd,0)} against ${F.pct(bt.bhMaxDd,0)}</b> (${Math.abs(dD*100).toFixed(0)} points ${dD>=0?'shallower':'deeper'}). It was invested ${F.pct(bt.pctInMarket,0)} of the time. ${win?'On this asset the line beat holding on both return and drawdown.':'The line gave up some return in exchange for a shallower drawdown, which is what a trend filter usually does.'} <a href="#honesty">Open the 200D MA Honesty Lab</a> for every trade and the checks on nearby settings.`}));
       }
 
-      /* chart: price, line, band */
+      /* charts: price with its line, and growth of 1 beside it */
+      const charts=h('div',{class:'ma-charts'});out.appendChild(charts);
       const from=Math.max(A.start,n-Math.min(range,n-A.start)),x=bars.dates.slice(from);
       const sl=a=>a.slice(from);
       const up=A.lines[0].map(v=>v*(1+band)),dn=A.lines[0].map(v=>v*(1-band));
       const regions=[];let s0=0;for(let k=1;k<=x.length;k++){if(k===x.length||A.state[from+k]!==A.state[from+s0]){const stt=A.state[from+s0];if(stt==='up'||stt==='down')regions.push({x0:s0,x1:k-1,color:STATE[stt].color,opacity:.1});s0=k;}}
       const cc=h('div',{class:'chart'});
-      out.appendChild(ui.card('Price and the '+len+'-day line','Shading shows the state, green for Above and red for Below, and the thin lines mark the confirmation band.',cc,
+      charts.appendChild(ui.card('Price and the '+len+'-day line','Green shading is Above, red is Below. The thin lines mark the band.',cc,
         ui.legend([{color:'ink2',label:asset+' close'},{color:'brass',label:len+'-day line'},{color:'ink3',label:'Band'}])));
-      IE.charts.line(cc,{x,xFormat:d=>F.ym(d),regions,height:340,yScale:asset==='BTC'?'log':'linear',yFormat:v=>asset==='BTC'?'$'+F.compact(v):F.price(v),directLabels:true,aria:asset+' with its trend line',
+      IE.charts.line(cc,{x,xFormat:d=>F.ym(d),regions,height:300,yScale:asset==='BTC'?'log':'linear',yFormat:v=>asset==='BTC'?'$'+F.compact(v):F.price(v),directLabels:true,aria:asset+' with its trend line',
         series:[{name:asset,values:sl(bars.c),color:'ink2',width:1.8,fmt:F.price},{name:len+'D',values:sl(A.lines[0]),color:'brass',width:2.2,fmt:F.price},{name:'Upper',values:sl(up),color:'ink3',width:1,fmt:F.price},{name:'Lower',values:sl(dn),color:'ink3',width:1,fmt:F.price}],
         tip:k=>{const g=from+k,stt=A.state[g];return `<b>${F.date(x[k])}</b><br>Close: <b>${F.price(bars.c[g])}</b><br>${len}-day line: ${F.price(A.lines[0][g])}<br>State: <b class="${stt?STATE[stt].tone:''}">${stt?STATE[stt].icon+' '+STATE[stt].label:'n/a'}</b>`;}});
 
       /* growth of 1 */
       if(bt&&bt.years>=2){
         const gc=h('div',{class:'chart'});
-        out.appendChild(ui.card('Growth of 1 unit','Log scale, full history, with both lines starting on the same date. The 200D MA rule is long while Above and in cash while Below, and a signal at one close is traded at the next close.',gc,
+        charts.appendChild(ui.card('Growth of 1 unit','Both lines start on the same date, on a log scale. The rule trades at the next close.',gc,
           ui.legend([{color:'brass',label:'200D MA'},{color:'ink2',label:'Buy & hold'}])));
-        IE.charts.line(gc,{x:bt.dates,xFormat:d=>F.ym(d),yScale:'log',height:280,yFormat:v=>v.toFixed(v<10?1:0)+'×',directLabels:true,aria:'Growth of one unit, the line against buy and hold',
+        IE.charts.line(gc,{x:bt.dates,xFormat:d=>F.ym(d),yScale:'log',height:300,yFormat:v=>v.toFixed(v<10?1:0)+'×',directLabels:true,aria:'Growth of one unit, the line against buy and hold',
           series:[{name:'200D MA',short:'Line',values:bt.equity,color:'brass',width:2.2,fmt:v=>v.toFixed(2)+'×'},{name:'Buy & hold',short:'Hold',values:bt.buyHold,color:'ink2',width:1.8,fmt:v=>v.toFixed(2)+'×'}]});
       }
 
       ex.open=ex.open||custom;
-      out.appendChild(ui.method('Method: how the line works',`
-        <p><b>The line.</b> The line is the simple average of the last ${len} daily closes, one of the oldest trend filters there is, and nothing about it was fitted to make a chart look good.</p>
-        <p><b>The band.</b> The state flips to <i>Above</i> only when the close finishes more than ${(band*100).toFixed(1)}% over the line, and to <i>Below</i> only when it finishes more than ${(band*100).toFixed(1)}% under. Inside the band it keeps its last state, which cuts the false flips that happen when price hugs the line.</p>
-        <p><b>The rule tested.</b> Hold the asset while the state is Above and hold cash while it is Below, trading each signal at the next close with 10 basis points of cost per switch and no return on cash.</p>
-        <p><b>What to expect.</b> A trend line does not beat holding in every market. It works by sidestepping the long drawdowns, which pays off most on assets that crash hard, such as Bitcoin, and costs return on assets that mostly rise. It loses to buy and hold when markets chop sideways or a crash reverses fast.</p>
-        <p><b>Original work.</b> I built this line from standard ingredients. It describes the trend as it is now and does not forecast.</p>`));
-      out.appendChild(ui.disclaimer());
     }
     const paintDebounced=IE.u.debounce(paint,120);
     paint();

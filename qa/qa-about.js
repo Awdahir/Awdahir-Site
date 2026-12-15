@@ -6,7 +6,7 @@ let pass = 0, fail = 0; const rec = (ok, n, i) => { ok ? pass++ : fail++; consol
   let ctx = await b.newContext(); let p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(BASE + '/about.html'); const t = await p.innerText('body');
   rec(!/get insurance for the things that could wreck you/.test(t), 'about: insurance clause removed');
-  rec(/make money\s+make sense/i.test(t) && /Abdizalaam Awdahir is an economist, investor and writer/.test(t), 'about: hero and the author bio are present');
+  rec(/make money\s+make sense/i.test(t) && /Mr. Awdahir is an economist, investor and writer/.test(t), 'about: hero and the author bio are present');
   rec(/Bachelor of Science in economics at the University of Victoria/.test(t) && /Master of Arts in economics at the University of Winnipeg/.test(t), 'about: names the BSc and MA universities');
   rec(/while working at the university and at Walmart/.test(t) && !/security guard|construction sites/i.test(t), 'about: work line ends at the university and Walmart');
   rec(/assets\/awdahir-portrait-2026\.jpg/.test(await p.content()), 'about: uses the new portrait');
@@ -31,11 +31,11 @@ let pass = 0, fail = 0; const rec = (ok, n, i) => { ok ? pass++ : fail++; consol
     const c = await b.newContext(); const pg = await c.newPage();
     await pg.addInitScript(`(() => { const R = Date, fixed = new R('${iso}').getTime(); class D extends R { constructor(...a) { a.length ? super(...a) : super(fixed); } static now() { return fixed; } } window.Date = D; })();`);
     await pg.goto(BASE + '/about.html'); const foot = await pg.innerText('.footer-bottom');
-    rec(foot.includes('\u00a9 ' + want + ' Abdizalaam Awdahir'), 'footer: clock ' + iso.slice(0, 4) + ' shows \u00a9 ' + want, foot.slice(0, 90));
+    rec(foot.includes('\u00a9 ' + want + ' Mr. Awdahir'), 'footer: clock ' + iso.slice(0, 4) + ' shows \u00a9 ' + want, foot.slice(0, 90));
     await c.close();
   }
   { const c = await b.newContext(); const pg = await c.newPage(); await pg.route('**/assets/site.js*', (r) => r.abort());
     await pg.goto(BASE + '/about.html'); const foot = await pg.innerText('.footer-bottom');
-    rec(foot.includes('\u00a9 2025\u20132026 Abdizalaam Awdahir'), 'footer: without scripts the static range still reads 2025\u20132026', foot.slice(0, 90)); await c.close(); }
+    rec(foot.includes('\u00a9 2025\u20132026 Mr. Awdahir'), 'footer: without scripts the static range still reads 2025\u20132026', foot.slice(0, 90)); await c.close(); }
   console.log('errors', JSON.stringify(errs), `${pass} pass, ${fail} fail`); await b.close(); process.exit(fail ? 1 : 0);
 })();

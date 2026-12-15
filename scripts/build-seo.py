@@ -5,7 +5,7 @@ What it writes
   - a managed <head> block on every real page (canonical, Open Graph, Twitter card,
     RSS link, JSON-LD), between <!-- seo:start --> and <!-- seo:end -->
   - a managed legal-links row in every footer, between <!--legal:start--> and <!--legal:end-->
-  - a managed author note at the end of every essay, between <!--author:start--> and <!--author:end-->.
+  - a managed author note at the end of every essay and every Economics 101 lesson, between <!--author:start--> and <!--author:end-->.
     When an essay's entry in content-manifest.json has "substackUrl" (the https address of the same
     essay posted on Substack), the note also shows a "Discuss on Substack" link to it, since
     readers comment there and not on this site. Essays without one show no such link.
@@ -34,11 +34,13 @@ from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import siteframe as frame  # noqa: E402  (the shared header, section bar, back link and footer)
 
 SITE = "https://immigranteconomist.com"
 NAME = "Immigrant Economist"
 SUBSTACK_HOME = "https://immigranteconomist.substack.com"  # keep in step with signup.substack in assets/engage-config.js
-AUTHOR = "Abdizalaam Awdahir"
+AUTHOR = "Mr. Awdahir"
 X_HANDLE = "@Awdahir31"
 X_URL = "https://x.com/Awdahir31"
 SUBSTACK_URL = "https://immigranteconomist.substack.com"
@@ -53,6 +55,7 @@ BOOK_BUY_URL = "https://payhip.com/b/UqEDt"
 
 SKIP_DIRS = {".git", "node_modules", ".playwright-cli", "qa", "worker", "docs", "scripts", "research-pipeline"}
 LEGAL = [("Privacy", "privacy.html"), ("Terms", "terms.html"), ("Disclosures", "disclosures.html"), ("RSS", "feed.xml")]
+HUB_PAGE = "economics-101.html"  # the Economics 101 section page, in the breadcrumb trail of its lessons
 DEFAULT_ALT = "Immigrant Economist: money lessons for people building a life in a new country"
 
 SEO_START, SEO_END = "<!-- seo:start -->", "<!-- seo:end -->"
@@ -107,6 +110,19 @@ def html_files():
 
 
 # ---------------------------------------------------------------- per page
+def section_label(entry):
+    """The Blog subsection an essay sits in (Investment 101 Basics, Mental Models ...), or its topic when it has none."""
+    entry = entry or {}
+    if entry.get("section") in frame.BLOG_SECTIONS:
+        return frame.BLOG_SECTIONS[entry["section"]][0]
+    return entry.get("category", "")
+
+
+def page_kind(entry):
+    """What an entry in content-manifest.json is: an essay (in "articles"), or a lesson, hub or glossary page (in "coursePages")."""
+    return None if not entry else entry.get("type", "essay")
+
+
 def page_meta(rel, text, manifest_by_path):
     head = text.split("</head>")[0]
     t = re.search(r"<title>(.*?)</title>", head, re.S)
@@ -121,7 +137,7 @@ def page_meta(rel, text, manifest_by_path):
         image, alt = "assets/share/modern-money.png", "Modern Money, a book by %s" % AUTHOR
     else:
         image, alt = "assets/share/default.png", DEFAULT_ALT
-    return {"title": title, "short": short, "desc": desc, "entry": entry, "image": SITE + "/" + image, "alt": alt}
+    return {"title": title, "short": short, "desc": desc, "entry": entry, "kind": page_kind(entry), "image": SITE + "/" + image, "alt": alt}
 
 
 def graph_for(rel, url, m):
@@ -149,21 +165,46 @@ def graph_for(rel, url, m):
         }, person]
     if m["entry"]:
         e = m["entry"]
+        kind = m["kind"]
+        trail = [("Home", SITE + "/"), ("Blog", SITE + "/blog.html")]
+        if kind in ("lesson", "glossary"):
+            trail.append((e["category"], SITE + "/" + HUB_PAGE))
+        elif kind == "essay" and e.get("section") in frame.BLOG_SECTIONS:
+            label, href = frame.BLOG_SECTIONS[e["section"]]
+            trail.append((label, SITE + "/" + href))
+        trail.append((e["title"] if kind in ("lesson", "glossary") else m["short"], url))
+        if kind == "hub":
+            trail = trail[:2] + [(e["category"], url)]
+        crumbs = {
+            "@type": "BreadcrumbList", "@id": url + "#breadcrumbs", "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": name, "item": item} for i, (name, item) in enumerate(trail, 1)
+            ],
+        }
+        if kind == "hub":
+            page = {
+                "@type": "CollectionPage", "@id": url + "#webpage", "url": url, "name": e["title"], "description": m["desc"],
+                "inLanguage": "en-CA", "isPartOf": {"@id": website["@id"]}, "author": {"@id": person["@id"], "name": AUTHOR},
+                "image": [m["image"]],
+                "mainEntity": {"@type": "ItemList", "name": "Economics 101 lessons", "numberOfItems": len(e.get("lessons", [])), "itemListElement": [
+                    {"@type": "ListItem", "position": i, "name": l["title"], "url": SITE + "/" + l["canonical"]} for i, l in enumerate(e.get("lessons", []), 1)
+                ]},
+            }
+            return [page, crumbs, person]
+        if kind == "glossary":
+            page = {
+                "@type": "WebPage", "@id": url + "#webpage", "url": url, "name": e["title"], "description": m["desc"],
+                "inLanguage": "en-CA", "isPartOf": {"@id": website["@id"]}, "author": {"@id": person["@id"], "name": AUTHOR},
+                "image": [m["image"]],
+            }
+            return [page, crumbs, person]
         article = {
             "@type": "Article", "@id": url + "#article", "headline": m["short"], "description": m["desc"],
-            "url": url, "mainEntityOfPage": url, "image": [m["image"]], "articleSection": e.get("category", ""),
+            "url": url, "mainEntityOfPage": url, "image": [m["image"]], "articleSection": section_label(e),
             "inLanguage": "en-CA", "author": {"@id": person["@id"], "name": AUTHOR, "url": SITE + "/about.html"},
             "publisher": {"@id": person["@id"], "name": AUTHOR}, "isPartOf": {"@id": website["@id"]},
         }
         if PUBLISH_DATES and e.get("date"):
             article["datePublished"] = e["date"]
-        crumbs = {
-            "@type": "BreadcrumbList", "@id": url + "#breadcrumbs", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
-                {"@type": "ListItem", "position": 2, "name": "Blog", "item": SITE + "/blog.html"},
-                {"@type": "ListItem", "position": 3, "name": m["short"], "item": url},
-            ],
-        }
         return [article, crumbs, person]
     if rel == "modern-money.html":
         return [{
@@ -180,7 +221,7 @@ def graph_for(rel, url, m):
 
 def seo_block(rel, m):
     url = url_for(rel)
-    is_article = bool(m["entry"])
+    is_article = m["kind"] in ("essay", "lesson")
     lines = [
         SEO_START,
         '<link rel="canonical" href="%s">' % attr(url),
@@ -199,8 +240,8 @@ def seo_block(rel, m):
     ]
     if is_article:
         lines.append('<meta property="article:author" content="%s">' % attr(SITE + "/about.html"))
-        if m["entry"].get("category"):
-            lines.append('<meta property="article:section" content="%s">' % attr(m["entry"]["category"]))
+        if section_label(m["entry"]):
+            lines.append('<meta property="article:section" content="%s">' % attr(section_label(m["entry"])))
     lines += [
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:site" content="%s">' % X_HANDLE,
@@ -235,14 +276,15 @@ def discuss_link(entry):
     return '<a class="author-box-discuss" href="%s">Discuss on Substack</a>' % html.escape(url, quote=True)
 
 
-def author_box(rel, entry=None):
+def author_box(rel, entry=None, noun="essay"):
     p = prefix_for(rel)
+    note = AUTHOR_NOTE.replace("this essay", "this " + noun)
     return (
         '%s<aside class="author-box" aria-label="About the author">'
         '<img src="%sassets/awdahir-avatar-2026.jpg" alt="" width="486" height="486" loading="lazy" decoding="async">'
         '<div><p class="author-box-name">Written by <a href="%sabout.html">%s</a></p><p>%s</p>'
         '<p class="author-box-links">%s<a href="%sdisclosures.html#earn">How I earn</a><a href="%sdisclosures.html#corrections">Report an error</a></p>'
-        "</div></aside>%s" % (AUTHOR_START, p, p, AUTHOR, html.escape(AUTHOR_NOTE), discuss_link(entry), p, p, AUTHOR_END)
+        "</div></aside>%s" % (AUTHOR_START, p, p, AUTHOR, html.escape(note), discuss_link(entry), p, p, AUTHOR_END)
     )
 
 
@@ -259,12 +301,15 @@ def rewrite_page(rel, text, manifest_by_path):
     new = LEGAL_BLOCK.sub("", new)
     new = new.replace('<div class="footer-bottom">', '<div class="footer-bottom">' + legal_row(rel), 1)
     new = AUTHOR_BLOCK.sub("", new)
-    if m["entry"] and '<article class="article-body">' in new:
+    if m["kind"] == "essay" and '<article class="article-body">' in new:
         box = author_box(rel, m["entry"])
         callout = new.find('<section class="callout">', new.find('<article class="article-body">'))
         end = new.find("</article>", new.find('<article class="article-body">'))
         at = callout if 0 <= callout < end else end
         new = new[:at] + box + new[at:]
+    elif m["kind"] == "lesson" and '<article class="lesson-body">' in new:
+        end = new.find("</article>", new.find('<article class="lesson-body">'))
+        new = new[:end] + author_box(rel, m["entry"], "lesson") + new[end:]
     new = ENGAGE_BLOCK.sub("", new)
     new = new.replace("</body>", engage_block(prefix_for(rel)) + "</body>", 1)
     return new
@@ -335,20 +380,19 @@ def absolutise(fragment):
 
 
 def make_404(home_text):
-    header = re.search(r'<header class="site-header">.*?</header>', home_text, re.S).group(0)
-    footer = re.search(r'<footer class="site-footer">.*?</footer>', home_text, re.S).group(0)
-    header = re.sub(r'\s+aria-current="page"', "", absolutise(header))
-    footer = absolutise(footer)
+    header = absolutise(frame.header_html("404.html"))
+    footer = absolutise(frame.footer_html("404.html"))
     css = re.search(r'<link rel="stylesheet" href="assets/style\.css[^"]*">', home_text).group(0)
+    css += '<link rel="stylesheet" href="assets/frame.css">'
     icons = "".join(re.findall(r'<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>', home_text))
     scripts = "".join(
         '<script src="/assets/%s"></script>' % n for n in ("social-footer.js", "site.js") + ENGAGE_SCRIPTS
-    )
+    ) + '<script src="/assets/frame.js" defer></script>'
     links = [
         ("index.html", "Home", "The latest essays and the book."),
-        ("blog.html", "The Blog", "Every essay, by topic."),
-        ("modern-money.html", "Modern Money", "The book, and what is inside it."),
-        ("ami.html", "Insights", "Charts, tools and the numbers behind the essays."),
+        ("blog.html", "The Blog", "Essays and a lecture series, in four categories."),
+        ("modern-money.html", "Modern Money", "The book, and where to buy it."),
+        ("ami.html", "Insights", "Eight free tools that show the numbers."),
         ("about.html", "About", "Who writes this, and why."),
     ]
     items = "".join('<li><a href="/%s"><strong>%s</strong></a> <span>%s</span></li>' % l for l in links)
@@ -377,6 +421,10 @@ def main(argv=None):
 
     manifest = json.loads((ROOT / "content-manifest.json").read_text(encoding="utf-8"))
     by_path = {a["canonical"]: a for a in manifest["articles"]}
+    course = manifest.get("coursePages", [])      # Economics 101: section page, lessons and glossary
+    lessons = [c for c in course if c["type"] == "lesson"]
+    for c in course:
+        by_path[c["canonical"]] = dict(c, lessons=lessons) if c["type"] == "hub" else c
 
     outputs, indexable = {}, []
     for rel, path in html_files():

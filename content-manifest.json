@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 37,
+  "articleCount": 39,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -16,8 +16,9 @@
         "blog/psychology-of-spending/"
       ],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/psychology-spending-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/psychology-of-spending/"
     },
@@ -36,6 +37,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/emergency-fund-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/emergency-fund-that-survives/"
     },
@@ -54,6 +56,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/index-funds-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/index-funds-explained/"
     },
@@ -72,6 +75,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/debt-snowball-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/debt-snowball-vs-avalanche/"
     },
@@ -90,6 +94,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/first-budget-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/first-budget-framework/"
     },
@@ -108,6 +113,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/pay-yourself-first-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/pay-yourself-first/"
     },
@@ -124,8 +130,9 @@
         "blog/psychology-of-money-lessons/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/psychology-money-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/psychology-of-money-lessons/"
     },
@@ -142,8 +149,9 @@
         "blog/meet-the-frugalwoods-lessons/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/meet-frugalwoods-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/meet-the-frugalwoods-lessons/"
     },
@@ -160,8 +168,9 @@
         "blog/wealthy-barber-lessons/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/wealthy-barber-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/wealthy-barber-lessons/"
     },
@@ -178,8 +187,9 @@
         "blog/newcomers-money-routine/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/newcomers-routine-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/newcomers-money-routine/"
     },
@@ -196,8 +206,9 @@
         "blog/investing-101-graham-felix/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/investing-101-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/investing-101-graham-felix/"
     },
@@ -216,6 +227,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/what-is-money-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/what-is-money-history/"
     },
@@ -232,8 +244,9 @@
         "blog/antifragile-25-lessons/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/antifragile-25-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/antifragile-25-lessons/"
     },
@@ -250,8 +263,9 @@
         "blog/antifragile-barbell-strategy/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/barbell-strategy-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/antifragile-barbell-strategy/"
     },
@@ -268,8 +282,9 @@
         "blog/antifragile-stronger-from-storm/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/stronger-storm-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/antifragile-stronger-from-storm/"
     },
@@ -288,6 +303,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/avoiding-predators-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/avoiding-predators/"
     },
@@ -306,6 +322,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/employee-investor-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/employee-to-investor/"
     },
@@ -322,8 +339,9 @@
         "blog/immigrant-money-mindset/"
       ],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/immigrant-mindset-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/immigrant-money-mindset/"
     },
@@ -342,6 +360,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/financial-infra-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/financial-infrastructure-crash-course/"
     },
@@ -360,6 +379,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/survival-budget-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/survival-budget/"
     },
@@ -376,9 +396,9 @@
         "insights/hard-assets-bid/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/hard-assets-bid-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/hard-assets-bid/"
     },
@@ -395,9 +415,9 @@
         "insights/two-numbers-i-watch/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/two-numbers-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/two-numbers-i-watch/"
     },
@@ -416,6 +436,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/side-hustle-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/side-hustle-to-main-hustle/"
     },
@@ -432,9 +453,9 @@
         "insights/concentration-risk/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/concentration-risk-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/concentration-risk/"
     },
@@ -453,8 +474,26 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/generational-wealth-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/generational-wealth-new-country/"
+    },
+    {
+      "slug": "letter-to-immigrant-parents",
+      "title": "A letter to immigrant parents: start saving when your child is born",
+      "description": "Open an account when your child is born, save steadily until they turn eighteen and let them see what patient saving can do.",
+      "category": "Newcomers",
+      "date": "2026-12-15",
+      "dateDisplay": "Dec 15, 2026",
+      "readTime": "2 min read",
+      "canonical": "articles/letter-to-immigrant-parents.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
     },
     {
       "slug": "reading-trend-shifts",
@@ -469,9 +508,9 @@
         "insights/reading-trend-shifts/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/reading-trends-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/reading-trend-shifts/"
     },
@@ -488,9 +527,9 @@
         "insights/205-trillion-mirage/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/205-trillion-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/205-trillion-mirage/"
     },
@@ -507,9 +546,9 @@
         "blog/illusion-of-the-average-balance-sheet/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/205-trillion-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/illusion-of-the-average-balance-sheet/"
     },
@@ -521,8 +560,9 @@
       "canonical": "articles/the-printing-press-humanitys-greatest-invention.html",
       "aliases": [],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null,
       "date": "2026-09-21",
@@ -537,8 +577,9 @@
       "canonical": "articles/why-reading-is-the-ultimate-human-experience.html",
       "aliases": [],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null,
       "date": "2026-10-02",
@@ -558,8 +599,9 @@
         "blog/take-back-your-attention-read-instead-of-scroll/"
       ],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/take-back-attention-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/take-back-your-attention-read-instead-of-scroll/"
     },
@@ -576,8 +618,9 @@
         "blog/simple-path-to-wealth-explained/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/simple-path-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/simple-path-to-wealth-explained/"
     },
@@ -595,9 +638,9 @@
         "insights/six-mental-models-for-immigrant-wealth/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/six-mental-models-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/six-mental-models-for-immigrant-wealth/"
     },
@@ -605,16 +648,16 @@
       "slug": "snake-eating-its-tail",
       "title": "How interest on government debt can feed on itself",
       "description": "This essay explains how interest can push government debt higher, why the picture of a snake eating its tail can mislead, and what the official U.S. numbers show.",
-      "category": "Awdahir Analysis",
+      "category": "Macro",
       "date": "2026-11-17",
       "dateDisplay": "Nov 17, 2026",
       "readTime": "5 min read",
       "canonical": "articles/snake-eating-its-tail.html",
       "aliases": [],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     },
@@ -629,8 +672,9 @@
       "canonical": "articles/one-light-day.html",
       "aliases": [],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     },
@@ -645,8 +689,9 @@
       "canonical": "articles/gottman-marriage-and-money.html",
       "aliases": [],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     },
@@ -654,18 +699,207 @@
       "slug": "bitcoin-bottom-is-in-or-weeks-away",
       "title": "Bitcoin’s bottom is in, or weeks away",
       "description": "Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close. Here is the evidence, the odds and what would prove me wrong.",
-      "category": "Awdahir Analysis",
+      "category": "Markets",
       "date": "2026-12-14",
       "dateDisplay": "Dec 14, 2026",
       "readTime": "13 min read",
       "canonical": "articles/bitcoin-bottom-is-in-or-weeks-away.html",
       "aliases": [],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
+    },
+    {
+      "slug": "time-preference-generational-wealth-immigrant-families",
+      "title": "Time Preference and Generational Wealth: An Immigrant Family’s Guide",
+      "description": "A plain-English guide to delayed gratification, early saving, low-fee index funds, consumerism, and generational wealth for immigrant families.",
+      "category": "Economics 101",
+      "date": "2026-12-14",
+      "dateDisplay": "Dec 14, 2026",
+      "readTime": "12 min read",
+      "canonical": "articles/time-preference-generational-wealth-immigrant-families.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    }
+  ],
+  "coursePages": [
+    {
+      "slug": "economics-101",
+      "type": "hub",
+      "title": "Economics 101: a 15-lesson crash course",
+      "description": "Fifteen short lessons on how people choose, work, save, trade and cooperate, with slides, notes and practice. Start with one essay on time preference.",
+      "category": "Economics 101",
+      "canonical": "economics-101.html",
+      "label": "Economics 101",
+      "subtitle": "Fifteen short lessons for people building a life in a new country."
+    },
+    {
+      "slug": "economics-101-lesson-01",
+      "type": "lesson",
+      "title": "Why Do People Act? Purpose, Choice, and Scarcity",
+      "description": "Start economics with one person making one choice. Learn ends, means and scarcity, and why a rational choice can still go wrong. Lesson 1 of 15, with slides.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-01-why-do-people-act.html",
+      "label": "Economics 101 · Lesson 1 of 15",
+      "subtitle": "What can we learn by starting with a person making a choice?"
+    },
+    {
+      "slug": "economics-101-lesson-02",
+      "type": "lesson",
+      "title": "Why Do People Value the Same Thing Differently?",
+      "description": "Value lives in a person’s ranking, not inside the object. Learn utility, ordinal ranking and marginal utility, and why trade can help both sides. Lesson 2 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-02-why-people-value-things-differently.html",
+      "label": "Economics 101 · Lesson 2 of 15",
+      "subtitle": "If value is subjective, how can exchange benefit both sides?"
+    },
+    {
+      "slug": "economics-101-lesson-03",
+      "type": "lesson",
+      "title": "Time Is the One Resource Everyone Spends",
+      "description": "Time is finite, uncertain and gone once spent. Learn opportunity cost and time preference, without moral labels. Lesson 3 of 15, with slides and practice.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-03-time-is-the-one-resource-everyone-spends.html",
+      "label": "Economics 101 · Lesson 3 of 15",
+      "subtitle": "What does a choice cost when every hour has another possible use?"
+    },
+    {
+      "slug": "economics-101-lesson-04",
+      "type": "lesson",
+      "title": "Work, Leisure, and Production: What Labor Does",
+      "description": "Why people work, what leisure is, and how effort becomes the goods that meet wants. Includes marginal revenue product with a small worked example. Lesson 4 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-04-work-leisure-and-production.html",
+      "label": "Economics 101 · Lesson 4 of 15",
+      "subtitle": "Why do people work, and how does labor become goods that satisfy wants?"
+    },
+    {
+      "slug": "economics-101-lesson-05",
+      "type": "lesson",
+      "title": "Why Property and Ownership Matter",
+      "description": "Property is control over scarce goods. Learn how ownership shapes planning, why a laptop can be two kinds of good, and where the book’s wider argument is contested. Lesson 5 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-05-why-property-and-ownership-matter.html",
+      "label": "Economics 101 · Lesson 5 of 15",
+      "subtitle": "How does control over scarce goods help people plan, produce, and reduce conflict?"
+    },
+    {
+      "slug": "economics-101-lesson-06",
+      "type": "lesson",
+      "title": "Saving Today to Produce More Tomorrow: Capital",
+      "description": "Capital is a produced means of further production, and saving makes it possible. Learn the difference between liquid saving and capital, and why a tool is never a guaranteed return. Lesson 6 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-06-saving-today-capital.html",
+      "label": "Economics 101 · Lesson 6 of 15",
+      "subtitle": "How can giving up a present use of resources increase future production?"
+    },
+    {
+      "slug": "economics-101-lesson-07",
+      "type": "lesson",
+      "title": "Doing More with Knowledge and Energy",
+      "description": "Technology is knowledge, not just machines, and energy is not the same as power. See why tools alone do not raise output, and where the book’s intellectual property argument is contested. Lesson 7 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-07-knowledge-and-energy.html",
+      "label": "Economics 101 · Lesson 7 of 15",
+      "subtitle": "Why do better methods and usable power matter as much as having tools?"
+    },
+    {
+      "slug": "economics-101-lesson-08",
+      "type": "lesson",
+      "title": "Why Trade Can Benefit Both Sides",
+      "description": "Why trade helps both sides even when one person is better at everything. Learn absolute and comparative advantage with a short worked example you can check yourself. Lesson 8 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-08-why-trade-benefits-both-sides.html",
+      "label": "Economics 101 · Lesson 8 of 15",
+      "subtitle": "How can trade help even when one person is better at every task?"
+    },
+    {
+      "slug": "economics-101-lesson-09",
+      "type": "lesson",
+      "title": "Why Money Makes Exchange Easier",
+      "description": "Why we use money instead of swapping goods directly. Learn the coincidence-of-wants problem, indirect exchange, salability and money’s three jobs. Lesson 9 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-09-why-money-makes-exchange-easier.html",
+      "label": "Economics 101 · Lesson 9 of 15",
+      "subtitle": "Why use money instead of trading every good directly for another?"
+    },
+    {
+      "slug": "economics-101-lesson-10",
+      "type": "lesson",
+      "title": "What Prices Do: Markets and Coordination",
+      "description": "How prices carry information and coordinate buyers and sellers who never meet. Read a supply and demand schedule, find shortages and surpluses, and see where the price control argument is contested. Lesson 10 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-10-what-prices-do.html",
+      "label": "Economics 101 · Lesson 10 of 15",
+      "subtitle": "How do prices coordinate choices without one person directing everyone?"
+    },
+    {
+      "slug": "economics-101-lesson-11",
+      "type": "lesson",
+      "title": "Profit, Loss, and Entrepreneurship",
+      "description": "Who funds a business, who bets on the future and who runs the day, and what profit and loss actually tell you. Includes a worked example and the book’s calculation argument, with the other side. Lesson 11 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-11-profit-loss-and-entrepreneurship.html",
+      "label": "Economics 101 · Lesson 11 of 15",
+      "subtitle": "How do people decide whether a business is using resources well?"
+    },
+    {
+      "slug": "economics-101-lesson-12",
+      "type": "lesson",
+      "title": "Saving, the Future, and Civilization",
+      "description": "Saving keeps your options open, investment commits them to a plan. Learn the difference, why time preference moves with circumstances and the book’s link from saving to civilization. Lesson 12 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-12-saving-the-future-and-civilization.html",
+      "label": "Economics 101 · Lesson 12 of 15",
+      "subtitle": "How do people provide for an uncertain future without confusing saving and investment?"
+    },
+    {
+      "slug": "economics-101-lesson-13",
+      "type": "lesson",
+      "title": "Credit, Banking, and Interest",
+      "description": "Interest as the price of time, and the book’s distinction between credit backed by real saving and credit created without it. Learn maturity matching with a simple example, plus the other side of the argument. Lesson 13 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-13-credit-banking-and-interest.html",
+      "label": "Economics 101 · Lesson 13 of 15",
+      "subtitle": "When does a loan transfer real saving, and when does credit expand without it?"
+    },
+    {
+      "slug": "economics-101-lesson-14",
+      "type": "lesson",
+      "title": "Monetary Expansion and Business Cycles",
+      "description": "The book’s Austrian business cycle theory, told in the right causal order, with a simple housing example. Learn to separate financial claims from the real resources needed to finish a plan. Lesson 14 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-14-monetary-expansion-and-business-cycles.html",
+      "label": "Economics 101 · Lesson 14 of 15",
+      "subtitle": "How can more credit encourage plans that real resources cannot complete?"
+    },
+    {
+      "slug": "economics-101-lesson-15",
+      "type": "lesson",
+      "title": "Voluntary Exchange, Violence, Defense, and Civilization",
+      "description": "The book’s closing argument. Voluntary exchange versus coercion, why defense is a scarce good, and how saving, property and cooperation build civilization. Includes the other side of the debate. Lesson 15 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-15-voluntary-exchange-defense-and-civilization.html",
+      "label": "Economics 101 · Lesson 15 of 15",
+      "subtitle": "Why does the book treat peaceful cooperation as the foundation of civilization?"
+    },
+    {
+      "slug": "economics-101-glossary",
+      "type": "glossary",
+      "title": "Economics 101 glossary",
+      "description": "Plain-English definitions of every term in the Economics 101 course, with links to the lessons that teach them.",
+      "category": "Economics 101",
+      "canonical": "economics-101/glossary.html",
+      "label": "Economics 101 · Reference",
+      "subtitle": "Every term in the course, in plain words."
     }
   ]
 }

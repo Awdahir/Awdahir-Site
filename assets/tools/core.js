@@ -119,15 +119,5 @@
     return `<p class="source-note"><strong>Data status:</strong> ${text}</p>`;
   }
 
-  function mountResearchNav() {
-    if (document.body.classList.contains('terminal-body') || $('.research-nav')) return;
-    const page = location.pathname.split('/').pop() || 'index.html';
-    const publicTools = ['risk-lab.html', 'investment-simulator.html'];
-    if (publicTools.includes(page)) {
-      const links = [['ami.html', 'Insights overview'], ['awdahir-bands.html', 'Awdahir Bands'], ['mood-meter.html#mood', 'Mood Meter'], ['mood-meter.html#awdahir', '200D MA'], ['investment-simulator.html', 'Investment Simulator'], ['risk-lab.html', 'Household Risk']];
-      $('.site-header')?.insertAdjacentHTML('afterend', `<nav class="research-nav" aria-label="Public Insights tools">${links.map(([href, label]) => `<a href="${href}" class="${page === href ? 'active' : ''}" ${page === href ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`);
-    }
-  }
-  mountResearchNav();
-  window.IE_TOOLS = { $, $$, money, number, percent, date, escapeHtml, showError, downloadFile, toCSV, lineChart, numericForm, bindLiveForm, requireData, sourceNote, mountResearchNav };
+  window.IE_TOOLS = { $, $$, money, number, percent, date, escapeHtml, showError, downloadFile, toCSV, lineChart, numericForm, bindLiveForm, requireData, sourceNote };
 })();

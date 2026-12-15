@@ -2,7 +2,7 @@
 /* The note that goes in the pull request: what changed, and what a person has to look at. */
 const R = require('./record.js');
 
-const LABEL = { all5: 'passes all five', tick: 'ticked (some rulebooks)', doubt: 'doubtful', fail: 'fails all five', na: 'not screenable' };
+const LABEL = { all5: 'passes all five', tick: 'passes under some rulebooks', doubt: 'doubtful', fail: 'fails all five', na: 'not screenable' };
 const pct = v => (v === null || v === undefined ? 'n/a' : (Math.round(v * 10) / 10).toFixed(1) + '%');
 const arrow = (a, b) => (a === b ? pct(a) : pct(a) + ' → ' + pct(b));
 const chipLine = c => ['aaoifi', 'sp', 'djim', 'msci', 'ftse'].map(id => ({ aaoifi: 'AAOIFI', sp: 'S&P', djim: 'DJIM', msci: 'MSCI', ftse: 'FTSE' }[id] + ' ' + (c[id] === 'pass' ? '✓' : c[id] === 'doubtful' ? '?' : '✗'))).join(' · ');

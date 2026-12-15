@@ -30,9 +30,21 @@ const lim = s => (s || '').replace('at most ', '≤ ').replace('under ', '< ').r
 const CHIP = { pass: ['p', '✓'], doubtful: ['d', '?'], fail: ['f', '✗'], incomplete: ['n', '–'], missing: ['n', '–'] };
 const BASE = { market: 'market value today', avg36: '36-month average market value', avg24: '24-month average market value', assets: 'total assets' };
 
-/* A record's group: all5, tick (some but not all rulebooks pass), doubt, fail, na */
+/* A record's group: all5, tick (some but not all rulebooks pass), doubt, fail, na. Only used to word the one-line reason. */
 const group = r => (r.verdict === 'accepted' ? (r.allFive ? 'all5' : 'tick') : r.verdict === 'doubtful' ? 'doubt' : r.verdict === 'fail' ? 'fail' : 'na');
-const rank = r => ({ all5: 0, tick: 1, doubt: 2, fail: 3, na: 4 })[group(r)];
+
+/* The Current Permissibility Status of a record. It is the screening tool's own rule (H.permissibility) applied to the stored
+   results, so the list and the tool cannot disagree. key: compliant, purify, doubt, non or na (cannot be screened). */
+const KEY = { compliant: 'compliant', purify: 'purify', doubtful: 'doubt', noncompliant: 'non' };
+const ORDER = { compliant: 0, purify: 1, doubt: 2, non: 3, na: 4 };
+const LABELS = { compliant: 'Compliant', purify: 'Purification required', doubt: 'Doubtful', non: 'Non-compliant', na: 'Not screened' };
+function status(r) {
+  if (!r.chips) return { key: 'na', label: LABELS.na, count: 0, impurePct: null };
+  const imp = Object.fromEntries((r.impure || []).map(x => [x.id, x.pct]));
+  const p = H.permissibility(IDS.map(id => ({ id, status: r.chips[id], impurePct: imp[id] })));
+  const key = KEY[p.key] || 'na';
+  return { key, label: LABELS[key], count: p.count, impurePct: p.impurePct };
+}
 
 function accepted(r) { return (r.acceptedBy || []).map(id => RB[id]); }
 
@@ -45,11 +57,11 @@ function chips(r) {
 }
 
 function badge(r) {
-  const g = group(r);
-  if (g === 'all5') return '<span class="hl-vb ok">✓ Passes all five</span>';
-  if (g === 'tick') return '<span class="hl-vb ok">✓ Passes ' + r.acceptedBy.length + ' of 5</span>';
-  if (g === 'doubt') return '<span class="hl-vb dd">? Doubtful</span>';
-  if (g === 'fail') return '<span class="hl-vb ff">✗ Fails all five</span>';
+  const s = status(r), n = s.count;
+  if (s.key === 'compliant') return '<span class="hl-vb c" title="Passes under ' + n + ' of 5 rulebooks. No impermissible income shows in the figures used.">✓ Compliant</span>';
+  if (s.key === 'purify') return '<span class="hl-vb pu" title="Passes under ' + n + ' of 5 rulebooks. Some income is impermissible, so that share of any dividend is given away.">✓ Purification required</span>';
+  if (s.key === 'doubt') return '<span class="hl-vb dd" title="No rulebook passes it outright.">? Doubtful</span>';
+  if (s.key === 'non') return '<span class="hl-vb ff" title="Every rulebook fails it.">✕ Non-compliant</span>';
   return '<span class="hl-vb nn">Not screened</span>';
 }
 
@@ -113,19 +125,20 @@ function purify(r) {
   const pcts = (r.impure || []).filter(x => r.acceptedBy.includes(x.id) && x.pct !== null);
   if (!pcts.length) return '';
   const hi = pcts.reduce((a, b) => (b.pct > a.pct ? b : a));
+  if (hi.pct <= 1e-9) return '<h4>Purification</h4><p>Nothing to give away on these figures. No interest income or other impermissible income shows in the numbers used. Where a filing does not itemise interest income, it is counted as zero. <a href="halal-methodology.html#purification">How purification works</a>.</p>';
   return '<h4>Purification</h4><p>Give away about <b>' + hi.pct.toFixed(2) + '%</b> of any dividend (' + n0(hi.amount) + ' USD m of impermissible income, measured the way ' + esc(SHORT[hi.id]) + ' counts it). This is the highest figure among the rulebooks that pass it. <a href="halal-methodology.html#purification">How purification works</a>.</p>';
 }
 
 function entry(r) {
-  const g = group(r);
+  const g = status(r).key;
   const tags = (r.tags || []).map(t => '<span class="hl-tag">' + esc(t) + '</span>').join('');
   const closeTag = r.close && r.close.length ? '<span class="hl-tag warn">close call</span>' : '';
   const nearTag = r.nearMiss && r.nearMiss.length ? '<span class="hl-tag warn">near miss</span>' : '';
   const head = '<summary><span class="hl-tk">' + esc(r.ticker) + '</span><span class="hl-nm">' + esc(r.name) + '</span><span class="hl-mc">' + cap(r.marketCap) + '</span>' + badge(r) + chips(r) +
-    '<span class="hl-why">' + whyLine(r) + '</span><span class="hl-tags">' + closeTag + nearTag + tags + '<span class="hl-more">Details</span></span></summary>';
+    '<span class="hl-tags">' + closeTag + nearTag + '<span class="hl-more">Details</span></span></summary>';
   const open = '<details class="hl-co ' + g + '" id="' + esc(r.ticker) + '" data-v="' + g + '" data-q="' + esc((r.ticker + ' ' + r.name).toLowerCase()) + '">';
   if (g === 'na') return open + head + '<div class="hl-bd"><p>' + esc(r.why) + '</p></div></details>';
-  let body = '<div class="hl-bd">' + acceptedTable(r);
+  let body = '<div class="hl-bd"><p class="hl-why">' + whyLine(r) + '</p>' + (tags ? '<p class="hl-pills">' + tags + '</p>' : '') + purify(r) + acceptedTable(r);
   const notes = [];
   (r.caveats || []).forEach(c => notes.push(c));
   (r.close || []).forEach(c => notes.push('Close to the limit: ' + c.text + ' (' + c.by.join(', ') + ').'));
@@ -136,16 +149,17 @@ function entry(r) {
   if (notes.length) body += '<h4>Things to know</h4><ul>' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>';
   if (r.filing) body += '<h4>Source filing</h4><p>' + esc(r.filing.desc) + ', filed ' + esc(r.filing.filed) + '. <a href="' + esc(r.filing.docUrl) + '" target="_blank" rel="noopener">Filing document</a> · <a href="' + esc(r.filing.indexUrl) + '" target="_blank" rel="noopener">Filing index</a><br><span class="hl-mut hl-sm">' + esc(r.filing.check || '') + '</span></p>';
   if (r.business) body += '<h4>Business</h4><p>' + esc(r.business) + '</p>';
-  body += testsTable(r) + numbersTable(r) + purify(r) + '</div>';
+  body += testsTable(r) + numbersTable(r) + '</div>';
   return open + head + body + '</details>';
 }
 
 function buildFragment(data) {
   const meta = data.meta;
-  const list = data.companies.slice().sort((a, b) => rank(a) - rank(b) || (b.marketCap || 0) - (a.marketCap || 0));
-  const count = { all5: 0, tick: 0, doubt: 0, fail: 0, na: 0 };
-  list.forEach(r => count[group(r)]++);
-  const screened = list.length - count.na, ticked = count.all5 + count.tick;
+  const st = new Map(data.companies.map(r => [r, status(r)]));
+  const list = data.companies.slice().sort((a, b) => ORDER[st.get(a).key] - ORDER[st.get(b).key] || st.get(b).count - st.get(a).count || (b.marketCap || 0) - (a.marketCap || 0));
+  const count = { compliant: 0, purify: 0, doubt: 0, non: 0, na: 0 };
+  list.forEach(r => count[st.get(r).key]++);
+  const screened = list.length - count.na, passing = count.compliant + count.purify;
 
   const links = rs => rs.map(r => '<a href="#' + esc(r.ticker) + '" data-open="' + esc(r.ticker) + '">' + esc(r.ticker) + '</a>').join(', ');
   const single = list.filter(r => group(r) === 'tick' && r.acceptedBy.length === 1);
@@ -156,11 +170,11 @@ function buildFragment(data) {
   const annual = list.filter(r => (r.tags || []).includes('annual report only') || (r.filing && /^(20-F|40-F)/.test(r.filing.desc || '')));
   const shortH = list.filter(r => (r.tags || []).includes('short price history'));
   const first = [
-    ['Ticked on one rulebook only', links(single), 'The other four do not pass them. These are the weakest ticks on the page.'],
-    ['Ticked, but a rulebook that skips the activity is doing the work', links(activity), 'Media, hotels or defence revenue that MSCI, FTSE, S&P or Dow Jones Islamic count and AAOIFI does not.'],
-    ['Ticked, close to a limit', links(closeCalls), 'Within about a point of the 5% income limit or 2 points of a ratio limit. A small change in the data could flip them.'],
+    ['Passes under one rulebook only', links(single), 'The other four do not pass them. These are the weakest passes on the page.'],
+    ['Passes, but a rulebook that skips the activity is doing the work', links(activity), 'Media, hotels or defence revenue that MSCI, FTSE, S&P or Dow Jones Islamic count and AAOIFI does not.'],
+    ['Passes, close to a limit', links(closeCalls), 'Within about a point of the 5% income limit or 2 points of a ratio limit. A small change in the data could flip them.'],
     ['Doubtful', links(doubt), 'No rulebook passes them outright.'],
-    ['Fails by a small margin', links(near), 'Within about 15% of a limit. Worth a second look if the company matters to you.'],
+    ['Non-compliant by a small margin', links(near), 'Within about 15% of a limit. Worth a second look if the company matters to you.'],
     ['Annual report only (foreign filers)', links(annual), 'No later quarterly figures exist on SEC EDGAR, so the numbers can be up to a year old.'],
     ['Short price history', links(shortH), 'Recent listings or spin-offs: the 36- and 24-month averages cover only a few months.']
   ].filter(x => x[1]);
@@ -173,24 +187,25 @@ function buildFragment(data) {
   const auto = list.filter(r => (r.tags || []).includes('refreshed automatically'));
   const autoNote = auto.length ? ' ' + auto.length + (auto.length === 1 ? ' entry has' : ' entries have') + ' since been refreshed automatically from the SEC’s structured data and carry the tag “refreshed automatically”. A person has not yet compared those with the filing pages.' : '';
   const n100 = meta.nasdaq100;
+  const firstBlock = '<details class="tp-more hl-first"><summary>Names worth a second look</summary><ul class="halal-why">' +
+    first.map(f => '<li><strong>' + f[0] + '</strong>' + f[1] + '<br><span class="hl-mut hl-sm">' + f[2] + '</span></li>').join('') + '</ul></details>';
+  const srcBlock = '<details class="tp-more hl-src"><summary>What is covered and how the numbers were gathered</summary><div class="hl-srcbody">' +
+    '<p>The Nasdaq-100 companies held by Invesco QQQ (read on ' + esc(dmy(n100.read)) + '), plus smaller names in AI, quantum computing, energy, blockchain and biotech. The index changes on ' + esc(dmy(n100.effective)) + ': ' + esc(n100.leaving.join(', ')) + ' leave, and ' + esc(n100.joining.join(', ')) + ' join. All of them are screened, whichever side of that date they sit on.' + (count.na ? ' ' + count.na + ' more are listed but cannot be screened, because their reports are not on SEC EDGAR.' : '') + '</p>' +
+    '<p>Market value is the ' + esc(dmy(meta.prices)) + ' close times the share count on the filing’s cover page. The 36- and 24-month averages are mean daily closes (split-adjusted, not dividend-adjusted) times today’s share count. Debt, cash, receivables, revenue and interest come from the latest 10-Q or 10-K, or the latest annual 20-F or 40-F for foreign filers. Euro figures use ' + meta.eurUsd.rate + ' US dollars per euro (' + esc(dmy(meta.eurUsd.date)) + '). Where a filing does not itemise interest income, the “other income, net” line stands in as an upper bound, and the entry says so.' + autoNote + '</p>' +
+    '<p>Rulebook figures were checked on ' + esc(dmy(meta.rulebooksChecked)) + '. <a href="halal-methodology.html">How the five rulebooks differ</a> · <a href="halal-screen.html">Screen a company of your own</a> · <a href="mailto:awdahir@immigranteconomist.com?subject=Halal%20screen%20correction">Report a wrong number or rule</a></p></div></details>';
   const html = [
-    '<div class="metrics hl-metrics"><div class="metric"><strong>' + ticked + '</strong><span>✓ ticked: pass at least one rulebook</span></div><div class="metric"><strong>' + count.all5 + '</strong><span>pass all five</span></div><div class="metric"><strong>' + count.doubt + '</strong><span>doubtful</span></div><div class="metric"><strong>' + count.fail + '</strong><span>fail all five</span></div></div>',
-    '<p class="halal-lead">' + screened + ' companies screened against five published rulebooks, using figures from each company’s SEC filing and closing prices of ' + esc(dmy(meta.prices)) + '.' + (count.na ? ' ' + count.na + ' more are listed but cannot be screened, because their reports are not on SEC EDGAR.' : '') + '</p>',
-    '<div class="hl-box"><p><b>How a tick is decided.</b> A company earns ✓ when <b>at least one</b> of the five rulebooks passes it. Every tick names the organisation behind the rulebook and the board that approved it. “Passes under S&amp;P” means the company’s numbers sit inside S&amp;P’s limits on the day of the screen.</p>' +
-      '<p><b>What a tick is not.</b> It is arithmetic against a published rulebook. It is not a religious ruling, and no scholar has reviewed this list. A tick from one rulebook is weaker than a tick from all five, and each company’s page shows where the rulebooks disagree. None of these bodies is a government regulator: they are standard-setters and index providers, each with its own scholars.</p>' +
-      '<p><b>“Doubtful”</b> means no rulebook passes the company outright, but at least one leaves it in its buffer zone or cannot judge its main business.</p></div>',
-    '<h2 class="hl-h2">The five rulebooks</h2>' + orgTable,
-    '<h2 class="hl-h2">Look at these first</h2><ul class="halal-why">' + first.map(f => '<li><strong>' + f[0] + '</strong>' + f[1] + '<br><span class="hl-mut hl-sm">' + f[2] + '</span></li>').join('') + '</ul>',
-    '<h2 class="hl-h2">What is covered</h2><p class="halal-lead">The Nasdaq-100 companies held by Invesco QQQ (read on ' + esc(dmy(n100.read)) + '), plus smaller names in AI, quantum computing, energy, blockchain and biotech. The index changes on ' + esc(dmy(n100.effective)) + ': ' + esc(n100.leaving.join(', ')) + ' leave, and ' + esc(n100.joining.join(', ')) + ' join. All of them are screened, whichever side of that date they sit on.</p>',
-    '<h2 class="hl-h2" id="all">All companies</h2>',
-    '<div class="hl-bar"><div class="hl-filters" role="group" aria-label="Filter the list">' +
-      '<button class="hl-filter" type="button" data-f="all" aria-pressed="true">All</button><button class="hl-filter" type="button" data-f="tick" aria-pressed="false">✓ Ticked</button><button class="hl-filter" type="button" data-f="all5" aria-pressed="false">All five</button><button class="hl-filter" type="button" data-f="doubt" aria-pressed="false">Doubtful</button><button class="hl-filter" type="button" data-f="fail" aria-pressed="false">Fails all five</button><button class="hl-filter" type="button" data-f="na" aria-pressed="false">Not screened</button></div>' +
+    '<p class="hl-stats"><span class="hl-asof"><!--halal-asof:start-->' + esc(asOfText(meta)) + '<!--halal-asof:end--></span></p>',
+    firstBlock,
+    '<div class="hl-bar" id="all"><div class="hl-filters" role="group" aria-label="Filter by Current Permissibility Status">' +
+      [['all', 'All', list.length], ['compliant', LABELS.compliant, count.compliant], ['purify', LABELS.purify, count.purify], ['doubt', LABELS.doubt, count.doubt], ['non', LABELS.non, count.non], ['na', LABELS.na, count.na]]
+        .filter(f => f[0] === 'all' || f[2] > 0)
+        .map(f => '<button class="hl-filter" type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === 'all') + '">' + f[1] + ' <span class="hl-n">' + f[2] + '</span></button>').join('') + '</div>' +
       '<label class="field hl-search"><span>Search ticker or company</span><input id="hl-q" type="search" autocomplete="off" placeholder="For example NVDA or Netflix"></label><p class="hl-count" id="hl-count" role="status" aria-live="polite"></p></div>',
     '<div class="hl-list">' + list.map(entry).join('\n') + '</div>',
-    '<div class="source-note"><p><strong>How the numbers were gathered.</strong> Market value is the ' + esc(dmy(meta.prices)) + ' close times the share count on the filing’s cover page. The 36- and 24-month averages are mean daily closes (split-adjusted, not dividend-adjusted) times today’s share count. Debt, cash, receivables, revenue and interest come from the latest 10-Q or 10-K, or the latest annual 20-F or 40-F for foreign filers. Euro figures use ' + meta.eurUsd.rate + ' US dollars per euro (' + esc(dmy(meta.eurUsd.date)) + '). Where a filing does not itemise interest income, the “other income, net” line stands in as an upper bound, and the entry says so. Every balance sheet was compared with the filing’s own financial-statement pages before this list was built.' + autoNote + '</p>' +
-      '<p>Rulebook figures were checked on ' + esc(dmy(meta.rulebooksChecked)) + '. <a href="halal-methodology.html">Read the methodology</a> · <a href="halal-screen.html">Screen a company of your own</a> · <a href="mailto:awdahir@immigranteconomist.com?subject=Halal%20screen%20correction">Report a wrong number or rule</a>.</p></div>'
+    '<nav class="hl-pager" id="hl-pager" aria-label="Pages of the list" hidden><button class="hl-pg" type="button" data-p="prev">← Previous</button><span id="hl-page" role="status"></span><button class="hl-pg" type="button" data-p="next">Next →</button></nav>',
+    srcBlock
   ].join('\n');
-  return { html, count, screened, ticked, list };
+  return { html, count, screened, passing, list };
 }
 
 function load() { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'halal', 'screened.json'), 'utf8')); }
@@ -209,7 +224,7 @@ function splice(page, fragment) {
   return page.slice(0, i + START.length) + '\n' + fragment + '\n' + page.slice(j);
 }
 
-module.exports = { buildFragment, splice, spliceAsOf, asOfText, load, group, START, END };
+module.exports = { buildFragment, splice, spliceAsOf, asOfText, load, group, status, START, END };
 
 if (require.main === module) {
   const file = path.join(ROOT, 'halal-list.html');

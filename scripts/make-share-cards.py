@@ -118,14 +118,14 @@ def card(path, label, title, subtitle=None, cover=None):
 
     if subtitle:
         sf = font(SANS["Regular"], 27)
-        y += 10
+        y += 22
         for ln in wrap(d, subtitle, sf, max_w)[:3]:
             d.text((PAD, y), ln, font=sf, fill=MUTED)
             y += 38
 
     d.rectangle([PAD, H - 96 + 26, PAD + 64, H - 96 + 29], fill=GOLD)
     d.text((PAD, H - 38), "immigranteconomist.com", font=font(SANS["Medium"], 23), fill=PAPER, anchor="ls")
-    d.text((W - PAD, H - 38), "Abdizalaam Awdahir", font=font(SANS["Regular"], 23), fill=MUTED, anchor="rs")
+    d.text((W - PAD, H - 38), "Mr. Awdahir", font=font(SANS["Regular"], 23), fill=MUTED, anchor="rs")
 
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.save(path, "PNG", optimize=True)
@@ -148,7 +148,11 @@ def main():
     )
     for a in manifest["articles"]:
         card(os.path.join(OUT, a["slug"] + ".png"), a.get("category") or "Essay", a["title"])
-    print("wrote", 2 + len(manifest["articles"]), "cards to", os.path.relpath(OUT, ROOT))
+    # Economics 101: the section page, its 15 lessons and the glossary (written by build-economics-101.py)
+    pages = manifest.get("coursePages", [])
+    for c in pages:
+        card(os.path.join(OUT, c["slug"] + ".png"), c["label"], c["title"], c.get("subtitle"))
+    print("wrote", 2 + len(manifest["articles"]) + len(pages), "cards to", os.path.relpath(OUT, ROOT))
 
 
 if __name__ == "__main__":

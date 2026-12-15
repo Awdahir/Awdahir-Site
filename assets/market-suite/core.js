@@ -124,7 +124,7 @@ ui.table=({cols,rows,maxHeight,empty})=>{
     h('tbody',null,rows.length?rows.map(r=>h('tr',null,cols.map(c=>{const v=c.fmt?c.fmt(r[c.key],r):r[c.key];return h('td',{class:c.r?'r':''},v===undefined?'':v);}))):h('tr',null,h('td',{colspan:cols.length,class:'faint'},empty||'No rows'))));
   return h('div',{class:'scroll-x'+(maxHeight?' scroll-y':''),style:maxHeight?{maxHeight:maxHeight+'px'}:null},t);
 };
-ui.legend=items=>h('div',{class:'legend'},items.map(i=>h('span',null,h('i',{style:{background:i.color.startsWith('--')?`var(${i.color})`:/^s\d$|^(good|warn|bad|info|ink)$/.test(i.color)?`var(--${i.color})`:i.color,...(i.dash?{backgroundImage:'repeating-linear-gradient(90deg,var(--bg) 0 3px,transparent 3px 6px)'}:{})}}),i.label)));
+ui.legend=items=>h('div',{class:'legend'},items.map(i=>h('span',null,h('i',{style:{background:i.color.startsWith('--')?`var(${i.color})`:/^s\d$|^(good|warn|bad|info|ink|ink2|ink3|brass)$/.test(i.color)?`var(--${i.color})`:i.color,...(i.dash?{backgroundImage:'repeating-linear-gradient(90deg,var(--bg) 0 3px,transparent 3px 6px)'}:{})}}),i.label)));
 ui.disclaimer=(extra)=>h('p',{class:'faint',style:{fontSize:'12.5px',marginTop:'14px'}},(extra?extra+' ':'')+'Educational information, not investment advice. Past results, backtests and projections are not forecasts.');
 /* data freshness strip used by market tools: shows source, as-of date, staleness */
 ui.dataBadge=(syms)=>{
@@ -155,21 +155,23 @@ const GROUPS=[['markets','Tools on this page']];
 let dispose=null,current=null;
 
 function buildRail(){
-  const rail=u.$('#rail');rail.innerHTML='';
+  const rail=u.$('#rail');if(!rail)return;rail.innerHTML='';
   GROUPS.forEach(([gid,gname])=>{
     const items=tools.filter(t=>t.group===gid);if(!items.length)return;
     rail.appendChild(h('div',{class:'rail-group'},h('h4',null,gname),items.map(t=>h('a',{href:'#'+t.id,'data-id':t.id},t.nav||t.title,t.navSub?h('small',null,t.navSub):null))));
   });
 }
 async function show(){
-  const id=(location.hash||'').slice(1);
+  /* old links: #awdahir was renamed #ma200 */
+  const raw=(location.hash||'').slice(1),id=raw==='awdahir'?'ma200':raw;
   const t=tools.find(x=>x.id===id)||tools[0];if(!t)return;
-  current=t;
+  const same=!!current&&current.id===t.id;current=t;
   document.title=t.title+' · Immigrant Economist';
   u.$$('#rail a').forEach(a=>a.getAttribute('data-id')===t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(typeof dispose==='function'){try{dispose();}catch(e){}}dispose=null;
   const stage=u.$('#stage');stage.innerHTML='';
-  stage.appendChild(h('header',{class:'tool-head'},h('div',{class:'kicker'},t.kicker||''),h('h2',null,t.title),h('p',null,t.question||'')));
+  /* the Description and Usage block for this route comes from scripts/toolintro.py, already in the page */
+  u.$$('.tp-head[data-tool]').forEach(el=>{el.hidden=el.getAttribute('data-tool')!==t.id;});
   const root=h('div',{id:'tool-root'});stage.appendChild(root);
   try{
     if(t.needsData!==false&&!IE.data.loaded)root.appendChild(ui.skeleton(320));
@@ -185,7 +187,7 @@ async function show(){
     console.error(e);root.innerHTML='';
     root.appendChild(ui.callout({tone:'bad',title:'This tool hit an error',text:String(e&&e.message||e)}));
   }
-  if(!stage._first){stage._first=true;}else{window.scrollTo({top:Math.max(0,u.$('.shell').offsetTop-92),behavior:'smooth'});}
+  if(!stage._first){stage._first=true;}else if(!same){window.scrollTo({top:0,behavior:'smooth'});}
 }
 IE.rerender=()=>show();
 

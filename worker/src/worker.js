@@ -233,9 +233,9 @@ async function fulfil(env, base, session) {
       await trySend(env, { kind: 'buyer', to: buyer, replyTo: cfg.owner, subject: tag + 'Your coaching session is paid. Next step: pick a time',
         html: wrap('<p>Thank you' + (booking.name ? ', ' + esc(booking.name.split(' ')[0]) : '') + '. I received your payment of ' + esc(amount) + ' for ' + esc(product.label) + ' of coaching, and I have your answers.</p>' +
           (cal ? '<p>Pick a time that suits you:</p>' + btn(cal, 'Pick a time') : '<p>I will email you a few times to choose from within one business day.</p>') +
-          '<p>Reply to this email if you want to add anything before we meet.</p><p>Abdizalaam Awdahir</p>'),
+          '<p>Reply to this email if you want to add anything before we meet.</p><p>Mr. Awdahir</p>'),
         text: 'Thank you. I received your payment of ' + amount + ' for ' + product.label + ' of coaching, and I have your answers.\n\n' +
-          (cal ? 'Pick a time: ' + cal : 'I will email you a few times to choose from within one business day.') + '\n\nReply to this email if you want to add anything before we meet.\n\nAbdizalaam Awdahir' }, errors);
+          (cal ? 'Pick a time: ' + cal : 'I will email you a few times to choose from within one business day.') + '\n\nReply to this email if you want to add anything before we meet.\n\nMr. Awdahir' }, errors);
     }
   } else {
     const items = await itemsFor(env, base, product);
@@ -243,9 +243,9 @@ async function fulfil(env, base, session) {
       await trySend(env, { kind: 'buyer', to: buyer, replyTo: cfg.owner, subject: tag + 'Your download: ' + product.name,
         html: wrap('<p>Thank you for your order of <strong>' + esc(product.name) + '</strong> (' + esc(amount) + ').</p><p>Your download links work for 7 days:</p>' +
           '<ul>' + items.map((i) => '<li><a href="' + esc(i.url) + '">' + esc(i.name) + '</a></li>').join('') + '</ul>' +
-          '<p>If a link expires, open <a href="' + esc(orderPage) + '">your order page</a> for a fresh one. Reply to this email if anything goes wrong.</p><p>Abdizalaam Awdahir</p>'),
+          '<p>If a link expires, open <a href="' + esc(orderPage) + '">your order page</a> for a fresh one. Reply to this email if anything goes wrong.</p><p>Mr. Awdahir</p>'),
         text: 'Thank you for your order of ' + product.name + ' (' + amount + ').\n\nYour download links work for 7 days:\n' + items.map((i) => i.name + ': ' + i.url).join('\n') +
-          '\n\nIf a link expires, open your order page for a fresh one: ' + orderPage + '\n\nAbdizalaam Awdahir' }, errors);
+          '\n\nIf a link expires, open your order page for a fresh one: ' + orderPage + '\n\nMr. Awdahir' }, errors);
     }
     await trySend(env, { kind: 'owner', to: cfg.owner, replyTo: buyer || undefined, subject: tag + 'Sale: ' + product.name + ', ' + amount,
       html: wrap('<p><strong>' + esc(amount) + ' received.</strong></p>' + rows([['Product', product.name], ['Buyer', buyer || 'unknown'], ['Stripe', stripeUrl]])),

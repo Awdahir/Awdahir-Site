@@ -1,4 +1,4 @@
-/* AMI engine: the three-state trend ribbon behind Awdahir Market Intelligence.
+/* AMI engine: the three-state trend ribbon behind Market Intelligence.
  * Fourteen exponential moving averages of the daily close, lengths 32, 34 ... 58. Pure functions, no DOM.
  *   +1 Up            every average sits above the next slower one
  *   -1 Down          every average sits below the next slower one

@@ -1,0 +1,1232 @@
+{
+ "1": {
+  "n": 1,
+  "title": "Why Do People Act? Purpose, Choice, and Scarcity",
+  "module": "Foundations",
+  "minutes": "20–30 minutes",
+  "question": "What can we learn by starting with a person making a choice?",
+  "basis": "Chapter 1, PDF pp. 19–32",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "Why do people act?",
+    "shows": "The lesson cover introduces the essential question and the book basis.",
+    "title": "Why Do People Act? Purpose, Choice, and Scarcity"
+   },
+   {
+    "n": 2,
+    "ms_title": "Start with a real constraint: one evening, three uses",
+    "shows": "A fictional evening decision appears beside three learning objectives.",
+    "title": "Start with a real constraint: one evening, three uses"
+   },
+   {
+    "n": 3,
+    "ms_title": "Human action is behavior directed toward an end",
+    "shows": "A definition is followed by three labeled parts: end, means, and choice.",
+    "title": "Human action is behavior directed toward an end"
+   },
+   {
+    "n": 4,
+    "ms_title": "“Rational” does not mean “always correct”",
+    "shows": "Two unequal panels separate deliberative action from guaranteed success.",
+    "title": "“Rational” does not mean “always correct”"
+   },
+   {
+    "n": 5,
+    "ms_title": "One evening can serve different ranked ends",
+    "shows": "A small table shows three options and the end each could serve.",
+    "title": "One evening can serve different ranked ends"
+   },
+   {
+    "n": 6,
+    "ms_title": "Economic explanation starts with an acting person",
+    "shows": "Five steps run from a perceived need to learning from a result.",
+    "title": "Economic explanation starts with an acting person"
+   },
+   {
+    "n": 7,
+    "ms_title": "Description is not the same as causal explanation",
+    "shows": "A summary measure is contrasted with questions about individual causation.",
+    "title": "Description is not the same as causal explanation"
+   },
+   {
+    "n": 8,
+    "ms_title": "An extra shift can serve more than one end",
+    "shows": "A fictional worker considers an extra shift through four questions.",
+    "title": "An extra shift can serve more than one end"
+   },
+   {
+    "n": 9,
+    "ms_title": "Scarcity turns preferences into economizing",
+    "shows": "Limited means and competing ends lead to choice, action, and later revision.",
+    "title": "Scarcity turns preferences into economizing"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: map Lena’s Saturday decision",
+    "shows": "The practice slide gives a scenario, four tasks, and completion criteria.",
+    "title": "Your turn: map Lena’s Saturday decision"
+   },
+   {
+    "n": 11,
+    "ms_title": "A good answer explains the choice without dictating it",
+    "shows": "A suggested action map is paired with three checks.",
+    "title": "A good answer explains the choice without dictating it"
+   },
+   {
+    "n": 12,
+    "ms_title": "Purposeful action is the course’s starting point",
+    "shows": "Four takeaways, a transfer action, and the next lesson close the lesson.",
+    "title": null
+   }
+  ]
+ },
+ "2": {
+  "n": 2,
+  "title": "Why Do People Value the Same Thing Differently?",
+  "module": "Foundations",
+  "minutes": "20–30 minutes",
+  "question": "If value is subjective, how can exchange benefit both sides?",
+  "basis": "Chapter 2, PDF pp. 33–46",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "Why does the same thing matter differently to different people?",
+    "shows": "The cover links subjective value with the puzzle of mutually beneficial exchange.",
+    "title": "Why Do People Value the Same Thing Differently?"
+   },
+   {
+    "n": 2,
+    "ms_title": "Similar objects can occupy very different places in a life",
+    "shows": "The bicycle scenario introduces three learning objectives.",
+    "title": "Similar objects can occupy very different places in a life"
+   },
+   {
+    "n": 3,
+    "ms_title": "A good becomes an economic good when useful means are scarce",
+    "shows": "Definitions of good, utility, and economic good appear as a short progression.",
+    "title": "A good becomes an economic good when useful means are scarce"
+   },
+   {
+    "n": 4,
+    "ms_title": "Value can be ranked without being measured like weight",
+    "shows": "An ordinal list is contrasted with a crossed-out imaginary utility scale.",
+    "title": "Value can be ranked without being measured like weight"
+   },
+   {
+    "n": 5,
+    "ms_title": "A weekly ranking puts urgent needs before less urgent ones",
+    "shows": "A four-row ranking shows one fictional household’s priorities for a week.",
+    "title": "A weekly ranking puts urgent needs before less urgent ones"
+   },
+   {
+    "n": 6,
+    "ms_title": "Marginal utility asks about the next unit",
+    "shows": "Successive units are allocated from a higher-ranked use to lower-ranked uses.",
+    "title": "Marginal utility asks about the next unit"
+   },
+   {
+    "n": 7,
+    "ms_title": "Price is observed; value is personally ranked",
+    "shows": "Price and value are separated, followed by a voluntary-exchange value-bound statement.",
+    "title": "Price is observed; value is personally ranked"
+   },
+   {
+    "n": 8,
+    "ms_title": "Family priorities can differ without either side being “wrong”",
+    "shows": "A fictional family discussion illustrates different rankings of the same income.",
+    "title": "Family priorities can differ without either side being “wrong”"
+   },
+   {
+    "n": 9,
+    "ms_title": "Different rankings make voluntary exchange possible",
+    "shows": "Two people rank two goods differently and then choose to exchange.",
+    "title": "Different rankings make voluntary exchange possible"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: rank the service of four identical containers",
+    "shows": "The container scenario asks for an ordinal, marginal explanation.",
+    "title": "Your turn: rank the service of four identical containers"
+   },
+   {
+    "n": 11,
+    "ms_title": "Identical units can serve differently ranked uses",
+    "shows": "A suggested ranking is followed by reasons and a checking question.",
+    "title": "Identical units can serve differently ranked uses"
+   },
+   {
+    "n": 12,
+    "ms_title": "Value lives in ranked needs, not in a utility meter",
+    "shows": "The recap connects subjective value, marginal utility, exchange, and the next lesson.",
+    "title": null
+   }
+  ]
+ },
+ "3": {
+  "n": 3,
+  "title": "Time Is the One Resource Everyone Spends",
+  "module": "Foundations",
+  "minutes": "20–30 minutes",
+  "question": "What does a choice cost when every hour has another possible use?",
+  "basis": "Chapter 3, PDF pp. 47–63",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "What does every choice cost in time?",
+    "shows": "The cover introduces time, opportunity cost, and time preference.",
+    "title": "Time Is the One Resource Everyone Spends"
+   },
+   {
+    "n": 2,
+    "ms_title": "Ten hours can be spent only once",
+    "shows": "The Saturday scenario introduces the three learning objectives.",
+    "title": "Ten hours can be spent only once"
+   },
+   {
+    "n": 3,
+    "ms_title": "Time is finite, uncertain, and irreversible",
+    "shows": "Three properties of time are defined with everyday implications.",
+    "title": "Time is finite, uncertain, and irreversible"
+   },
+   {
+    "n": 4,
+    "ms_title": "Opportunity cost is the alternative you give up",
+    "shows": "A definition and a three-option decision identify the next-best alternative.",
+    "title": "Opportunity cost is the alternative you give up"
+   },
+   {
+    "n": 5,
+    "ms_title": "The same course can have different opportunity costs",
+    "shows": "Two fictional learners attend the same course but forgo different alternatives.",
+    "title": "The same course can have different opportunity costs"
+   },
+   {
+    "n": 6,
+    "ms_title": "Time preference compares earlier with later satisfaction",
+    "shows": "Present and later benefits are weighed, followed by a choice and its consequences.",
+    "title": "Time preference compares earlier with later satisfaction"
+   },
+   {
+    "n": 7,
+    "ms_title": "Present-oriented and future-oriented choices both involve costs",
+    "shows": "Two choices are compared by their present benefit, later consequence, and uncertainty.",
+    "title": "Present-oriented and future-oriented choices both involve costs"
+   },
+   {
+    "n": 8,
+    "ms_title": "A course decision includes travel, care, and recovery time",
+    "shows": "A training plan is expanded from class hours to the full time commitment.",
+    "title": "A course decision includes travel, care, and recovery time"
+   },
+   {
+    "n": 9,
+    "ms_title": "Economizing is a negotiation with your future self",
+    "shows": "A present choice is linked to future resources, future constraints, and later revision.",
+    "title": "Economizing is a negotiation with your future self"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: identify Sofia’s opportunity cost",
+    "shows": "The practice slide asks for one choice, its next-best alternative, and a changing circumstance.",
+    "title": "Your turn: identify Sofia’s opportunity cost"
+   },
+   {
+    "n": 11,
+    "ms_title": "The cost depends on which alternative ranks next",
+    "shows": "A sample answer distinguishes the chosen option from the next-best alternative.",
+    "title": "The cost depends on which alternative ranks next"
+   },
+   {
+    "n": 12,
+    "ms_title": "Every choice allocates time and forgoes an alternative",
+    "shows": "The recap links time allocation to later lessons on labor and saving.",
+    "title": null
+   }
+  ]
+ },
+ "4": {
+  "n": 4,
+  "title": "Work, Leisure, and Production: What Labor Does",
+  "module": "Building a Productive Life",
+  "minutes": "20–30 minutes",
+  "question": "Why do people work, and how does labor become goods that satisfy wants?",
+  "basis": "Chapter 4, PDF pp. 64–76",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "Why do people work, and what does work produce?",
+    "shows": "The cover connects the worker’s time decision with the production process.",
+    "title": "Work, Leisure, and Production: What Labor Does"
+   },
+   {
+    "n": 2,
+    "ms_title": "A shift is both an income opportunity and a time cost",
+    "shows": "The extra-shift scenario introduces labor, production, and expected output.",
+    "title": "A shift is both an income opportunity and a time cost"
+   },
+   {
+    "n": 3,
+    "ms_title": "Labor is effort for expected results; leisure is valued directly",
+    "shows": "Labor and leisure are defined through purpose rather than appearance.",
+    "title": "Labor is effort for expected results; leisure is valued directly"
+   },
+   {
+    "n": 4,
+    "ms_title": "Production transforms inputs toward the satisfaction of wants",
+    "shows": "Inputs, method, and labor lead through producer goods to consumer goods and satisfied wants.",
+    "title": "Production transforms inputs toward the satisfaction of wants"
+   },
+   {
+    "n": 5,
+    "ms_title": "A home bakery links many steps to one final want",
+    "shows": "A production chain traces ingredients, labor, tools, packaging, and a finished meal.",
+    "title": "A home bakery links many steps to one final want"
+   },
+   {
+    "n": 6,
+    "ms_title": "Employers value labor through expected additional output",
+    "shows": "An additional labor input is linked to expected output, expected revenue, and a hiring decision.",
+    "title": "Employers value labor through expected additional output"
+   },
+   {
+    "n": 7,
+    "ms_title": "The worker and employer face different sides of the exchange",
+    "shows": "Worker and employer decisions are contrasted without reducing either to a single number.",
+    "title": "The worker and employer face different sides of the exchange"
+   },
+   {
+    "n": 8,
+    "ms_title": "The real commitment is larger than the hours on the shift",
+    "shows": "A shift decision is expanded into direct pay, added time, and household effects.",
+    "title": "The real commitment is larger than the hours on the shift"
+   },
+   {
+    "n": 9,
+    "ms_title": "Human labor is flexible, but time remains scarce",
+    "shows": "Labor is shown as redirectable across tasks, with skill and time constraints.",
+    "title": "Human labor is flexible, but time remains scarce"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: evaluate an additional bakery shift",
+    "shows": "The practice combines a small calculation with two decision perspectives.",
+    "title": "Your turn: evaluate an additional bakery shift"
+   },
+   {
+    "n": 11,
+    "ms_title": "Expected revenue informs the owner; it does not choose for the worker",
+    "shows": "The feedback shows the calculation, the owner’s comparison, and the worker’s separate comparison.",
+    "title": "Expected revenue informs the owner; it does not choose for the worker"
+   },
+   {
+    "n": 12,
+    "ms_title": "Work sacrifices alternative time uses to produce valued results",
+    "shows": "The recap links labor, production, employment, and the next lesson on property.",
+    "title": null
+   }
+  ]
+ },
+ "5": {
+  "n": 5,
+  "title": "Why Property and Ownership Matter",
+  "module": "Building a Productive Life",
+  "minutes": "20–30 minutes",
+  "question": "How does control over scarce goods help people plan, produce, and reduce conflict?",
+  "basis": "Chapter 5, PDF pp. 77–84",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "Why does control over scarce goods matter?",
+    "shows": "The cover introduces property, planning, and the book’s broader ownership argument.",
+    "title": "Why Property and Ownership Matter"
+   },
+   {
+    "n": 2,
+    "ms_title": "A laptop is an object, a future service, and a planning question",
+    "shows": "The laptop scenario introduces control, categories of goods, and future planning.",
+    "title": "A laptop is an object, a future service, and a planning question"
+   },
+   {
+    "n": 3,
+    "ms_title": "Property organizes control over scarce goods",
+    "shows": "Property is connected to decision-making, responsibility, and conflict reduction.",
+    "title": "Property organizes control over scarce goods"
+   },
+   {
+    "n": 4,
+    "ms_title": "Economic categories follow the good’s use",
+    "shows": "Four categories are listed with use-based examples.",
+    "title": "Economic categories follow the good’s use"
+   },
+   {
+    "n": 5,
+    "ms_title": "A sewing machine turns present effort into future services",
+    "shows": "A sewing machine is traced through household and business uses over time.",
+    "title": "A sewing machine turns present effort into future services"
+   },
+   {
+    "n": 6,
+    "ms_title": "The book links secure control with stewardship and investment",
+    "shows": "Secure control is linked through expected benefits and responsibility to maintenance and investment.",
+    "title": "The book links secure control with stewardship and investment"
+   },
+   {
+    "n": 7,
+    "ms_title": "Secure and insecure control change the planning horizon",
+    "shows": "Two conditions are compared by expected future benefit and likely planning response.",
+    "title": "Secure and insecure control change the planning horizon"
+   },
+   {
+    "n": 8,
+    "ms_title": "A household purchase can be both a study tool and a production tool",
+    "shows": "A laptop purchase is analyzed by use, maintenance, and expected future service.",
+    "title": "A household purchase can be both a study tool and a production tool"
+   },
+   {
+    "n": 9,
+    "ms_title": "Self-ownership is the book’s ethical starting point",
+    "shows": "Self-ownership is defined, with a clear label separating the author’s broader argument.",
+    "title": "Self-ownership is the book’s ethical starting point"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: classify goods by their actual use",
+    "shows": "The practice asks learners to classify five household items by use and durability.",
+    "title": "Your turn: classify goods by their actual use"
+   },
+   {
+    "n": 11,
+    "ms_title": "The object stays the same; its economic role can change",
+    "shows": "The feedback lists classifications and gives one functional checking question.",
+    "title": "The object stays the same; its economic role can change"
+   },
+   {
+    "n": 12,
+    "ms_title": "Property connects present control with future plans",
+    "shows": "The recap links property categories and secure control to capital formation.",
+    "title": null
+   }
+  ]
+ },
+ "6": {
+  "n": 6,
+  "title": "Saving Today to Produce More Tomorrow: Capital",
+  "module": "Building a Productive Life",
+  "minutes": "20–30 minutes",
+  "question": "How can giving up a present use of resources increase future production?",
+  "basis": "Chapter 6, PDF pp. 85–103",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "How does saving make future production possible?",
+    "shows": "The cover connects present saving with future productive capacity.",
+    "title": "Saving Today to Produce More Tomorrow: Capital"
+   },
+   {
+    "n": 2,
+    "ms_title": "A freezer decision begins before the freezer exists",
+    "shows": "The freezer scenario introduces saving, capital goods, and uncertainty.",
+    "title": "A freezer decision begins before the freezer exists"
+   },
+   {
+    "n": 3,
+    "ms_title": "Capital goods are produced means of further production",
+    "shows": "Capital is defined by its role in production, with three examples and a money distinction.",
+    "title": "Capital goods are produced means of further production"
+   },
+   {
+    "n": 4,
+    "ms_title": "Saving means not using all resources for present consumption",
+    "shows": "Saving is shown as a gap between current production or income and current consumption.",
+    "title": "Saving means not using all resources for present consumption"
+   },
+   {
+    "n": 5,
+    "ms_title": "The freezer is only one part of a production plan",
+    "shows": "A freezer purchase is traced from saved resources to possible future output.",
+    "title": "The freezer is only one part of a production plan"
+   },
+   {
+    "n": 6,
+    "ms_title": "Capital lengthens the production structure to save later effort",
+    "shows": "A direct method is compared with an indirect path through tool production.",
+    "title": "Capital lengthens the production structure to save later effort"
+   },
+   {
+    "n": 7,
+    "ms_title": "More identical tools do not always add equal output",
+    "shows": "One tool and several identical tools are compared under fixed labor, space, and demand.",
+    "title": "More identical tools do not always add equal output"
+   },
+   {
+    "n": 8,
+    "ms_title": "A work tool requires a budget for the whole commitment",
+    "shows": "A delivery-bicycle plan lists acquisition, complementary costs, and uncertainties.",
+    "title": "A work tool requires a budget for the whole commitment"
+   },
+   {
+    "n": 9,
+    "ms_title": "Time preference links today’s sacrifice with capital formation",
+    "shows": "Time preference is linked to saving, capital, productivity, and future options.",
+    "title": "Time preference links today’s sacrifice with capital formation"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: separate saving from capital formation",
+    "shows": "The practice asks learners to compare consumption, liquid saving, and a tool purchase.",
+    "title": "Your turn: separate saving from capital formation"
+   },
+   {
+    "n": 11,
+    "ms_title": "Saving creates room for a plan; capital requires the plan to work",
+    "shows": "The feedback compares three resource uses and lists conditions for productive capital.",
+    "title": "Saving creates room for a plan; capital requires the plan to work"
+   },
+   {
+    "n": 12,
+    "ms_title": "Capital begins with deferred consumption and a production plan",
+    "shows": "The recap connects saving, capital, production structure, and the next lesson.",
+    "title": null
+   }
+  ]
+ },
+ "7": {
+  "n": 7,
+  "title": "Doing More with Knowledge and Energy",
+  "module": "Building a Productive Life",
+  "minutes": "20–30 minutes",
+  "question": "Why do better methods and usable power matter as much as having tools?",
+  "basis": "Chapters 7–8, PDF pp. 104–146",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "Why are knowledge and usable power part of production?",
+    "shows": "The cover links productive knowledge, tools, energy, and power.",
+    "title": "Doing More with Knowledge and Energy"
+   },
+   {
+    "n": 2,
+    "ms_title": "The same equipment can produce different results",
+    "shows": "The two-bakery scenario introduces the four core distinctions.",
+    "title": "The same equipment can produce different results"
+   },
+   {
+    "n": 3,
+    "ms_title": "Technology is the method; capital is the produced equipment",
+    "shows": "A method and a machine are separated and then connected in a production plan.",
+    "title": "Technology is the method; capital is the produced equipment"
+   },
+   {
+    "n": 4,
+    "ms_title": "Energy is capacity; power is delivery over time",
+    "shows": "Energy and power are compared, followed by four usability conditions.",
+    "title": "Energy is capacity; power is delivery over time"
+   },
+   {
+    "n": 5,
+    "ms_title": "One bakery needs four inputs to work together",
+    "shows": "A bakery’s method, equipment, energy source, and power delivery are mapped to output.",
+    "title": "One bakery needs four inputs to work together"
+   },
+   {
+    "n": 6,
+    "ms_title": "Knowledge, capital, and power jointly raise productivity",
+    "shows": "A causal chain connects method, equipment, usable power, labor, and productivity.",
+    "title": "Knowledge, capital, and power jointly raise productivity"
+   },
+   {
+    "n": 7,
+    "ms_title": "Does technology permanently eliminate the need for work?",
+    "shows": "A common claim is contrasted with the book’s labor-scarcity argument.",
+    "title": "Does technology permanently eliminate the need for work?"
+   },
+   {
+    "n": 8,
+    "ms_title": "A better study method can help before another purchase",
+    "shows": "A household learning plan separates method, device, energy, and scheduled time.",
+    "title": "A better study method can help before another purchase"
+   },
+   {
+    "n": 9,
+    "ms_title": "Information can be non-rival; Ammous extends this into an IP argument",
+    "shows": "Non-rival information is defined, followed by a clearly attributed statement of the author’s IP position.",
+    "title": "Information can be non-rival; Ammous extends this into an IP argument"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: classify method, machines, energy, and power",
+    "shows": "The workshop practice asks for four classifications and two corrections.",
+    "title": "Your turn: classify method, machines, energy, and power"
+   },
+   {
+    "n": 11,
+    "ms_title": "A full production plan needs the right knowledge and delivery conditions",
+    "shows": "The feedback gives the four classifications and a usability checklist.",
+    "title": "A full production plan needs the right knowledge and delivery conditions"
+   },
+   {
+    "n": 12,
+    "ms_title": "Productivity comes from combining methods, tools, and usable power",
+    "shows": "The recap connects knowledge, energy, productivity, and the move to trade.",
+    "title": null
+   }
+  ]
+ },
+ "8": {
+  "n": 8,
+  "title": "Why Trade Can Benefit Both Sides",
+  "module": "Cooperating Through Markets",
+  "minutes": "20–30 minutes",
+  "question": "How can trade help even when one person is better at every task?",
+  "basis": "Chapter 9, PDF pp. 147–163",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "How can exchange benefit both sides?",
+    "shows": "The cover introduces mutual benefit, specialization, and comparative advantage.",
+    "title": "Why Trade Can Benefit Both Sides"
+   },
+   {
+    "n": 2,
+    "ms_title": "Being faster at everything does not remove scarcity",
+    "shows": "The Alex and Bea scenario introduces the three learning objectives.",
+    "title": "Being faster at everything does not remove scarcity"
+   },
+   {
+    "n": 3,
+    "ms_title": "Exchange begins with different rankings and expected benefit",
+    "shows": "Two individuals exchange because their rankings differ, then specialization is introduced.",
+    "title": "Exchange begins with different rankings and expected benefit"
+   },
+   {
+    "n": 4,
+    "ms_title": "Absolute advantage compares output; comparative advantage compares sacrifice",
+    "shows": "Absolute and comparative advantage are defined through different questions.",
+    "title": "Absolute advantage compares output; comparative advantage compares sacrifice"
+   },
+   {
+    "n": 5,
+    "ms_title": "Opportunity cost reveals a different pattern from raw speed",
+    "shows": "An illustrative productivity table is converted into opportunity costs.",
+    "title": "Opportunity cost reveals a different pattern from raw speed"
+   },
+   {
+    "n": 6,
+    "ms_title": "Reallocation can increase total output",
+    "shows": "A before-and-after calculation shows both outputs rising after reallocation.",
+    "title": "Reallocation can increase total output"
+   },
+   {
+    "n": 7,
+    "ms_title": "Self-sufficiency and specialization create different possibilities",
+    "shows": "Self-sufficiency and specialization are compared by output potential and dependence.",
+    "title": "Self-sufficiency and specialization create different possibilities"
+   },
+   {
+    "n": 8,
+    "ms_title": "A household can compare time costs without turning life into a business",
+    "shows": "Two neighbors explore a voluntary exchange of conversation practice and meal preparation.",
+    "title": "A household can compare time costs without turning life into a business"
+   },
+   {
+    "n": 9,
+    "ms_title": "Larger markets support deeper specialization and capital use",
+    "shows": "Market size is linked to specialization, dedicated capital, and increased interdependence.",
+    "title": "Larger markets support deeper specialization and capital use"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: find comparative advantage from two hourly rates",
+    "shows": "The practice gives hourly outputs and asks for four opportunity-cost calculations.",
+    "title": "Your turn: find comparative advantage from two hourly rates"
+   },
+   {
+    "n": 11,
+    "ms_title": "The lower sacrifice identifies the comparative advantage",
+    "shows": "The feedback shows all four calculations and the resulting specialization.",
+    "title": "The lower sacrifice identifies the comparative advantage"
+   },
+   {
+    "n": 12,
+    "ms_title": "Trade uses differences in value and opportunity cost",
+    "shows": "The recap links mutual benefit, comparative advantage, and the need for money.",
+    "title": null
+   }
+  ]
+ },
+ "9": {
+  "n": 9,
+  "title": "Why Money Makes Exchange Easier",
+  "module": "Cooperating Through Markets",
+  "minutes": "20–30 minutes",
+  "question": "Why use money instead of trading every good directly for another?",
+  "basis": "Chapter 10, PDF pp. 164–186",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "Why does money make exchange easier?",
+    "shows": "The cover introduces barter, indirect exchange, and money’s functions.",
+    "title": "Why Money Makes Exchange Easier"
+   },
+   {
+    "n": 2,
+    "ms_title": "A useful good can still be hard to trade directly",
+    "shows": "The moving-house scenario introduces barter difficulty and money’s three roles.",
+    "title": "A useful good can still be hard to trade directly"
+   },
+   {
+    "n": 3,
+    "ms_title": "Barter requires a coincidence of wants",
+    "shows": "Two failed direct swaps illustrate the double matching requirement.",
+    "title": "Barter requires a coincidence of wants"
+   },
+   {
+    "n": 4,
+    "ms_title": "Money enables a sale and a later purchase to be separate acts",
+    "shows": "A direct swap is replaced by sale for money and later purchase with money.",
+    "title": "Money enables a sale and a later purchase to be separate acts"
+   },
+   {
+    "n": 5,
+    "ms_title": "Three unmatched wants can be connected through money",
+    "shows": "A three-person barter problem is transformed into separate monetary transactions.",
+    "title": "Three unmatched wants can be connected through money"
+   },
+   {
+    "n": 6,
+    "ms_title": "Salability describes how easily a good can be exchanged",
+    "shows": "Salability is shown across three dimensions: transaction, space, and time.",
+    "title": "Salability describes how easily a good can be exchanged"
+   },
+   {
+    "n": 7,
+    "ms_title": "Money’s three functions answer different questions",
+    "shows": "Three money functions are paired with three everyday questions.",
+    "title": "Money’s three functions answer different questions"
+   },
+   {
+    "n": 8,
+    "ms_title": "A common unit helps a household compare unlike expenses",
+    "shows": "A household compares several expenses and holds money for an uncertain later payment.",
+    "title": "A common unit helps a household compare unlike expenses"
+   },
+   {
+    "n": 9,
+    "ms_title": "The book evaluates money by salability, not by unit count alone",
+    "shows": "The book’s unit-count argument is summarized with attribution and a purchasing-power distinction.",
+    "title": "The book evaluates money by salability, not by unit count alone"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: solve a three-person exchange problem",
+    "shows": "The practice combines coincidence of wants, indirect exchange, and money functions.",
+    "title": "Your turn: solve a three-person exchange problem"
+   },
+   {
+    "n": 11,
+    "ms_title": "Money separates the people and timing of sale and purchase",
+    "shows": "The feedback maps the three monetary transactions and the functions they use.",
+    "title": "Money separates the people and timing of sale and purchase"
+   },
+   {
+    "n": 12,
+    "ms_title": "Money connects otherwise difficult exchanges",
+    "shows": "The recap links money functions with price coordination in the next lesson.",
+    "title": null
+   }
+  ]
+ },
+ "10": {
+  "n": 10,
+  "title": "What Prices Do: Markets and Coordination",
+  "module": "Cooperating Through Markets",
+  "minutes": "20–30 minutes",
+  "question": "How do prices coordinate choices without one person directing everyone?",
+  "basis": "Chapter 11, PDF pp. 187–208",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "How do prices coordinate independent decisions?",
+    "shows": "The cover introduces prices as coordinators of buyer and seller decisions.",
+    "title": "What Prices Do: Markets and Coordination"
+   },
+   {
+    "n": 2,
+    "ms_title": "Unsold meals and long queues carry different information",
+    "shows": "The lunch scenario introduces demand, supply, and market adjustment.",
+    "title": "Unsold meals and long queues carry different information"
+   },
+   {
+    "n": 3,
+    "ms_title": "Demand begins with buyers’ ranked uses and alternatives",
+    "shows": "A buyer’s alternatives are connected to a downward-sloping demand relationship.",
+    "title": "Demand begins with buyers’ ranked uses and alternatives"
+   },
+   {
+    "n": 4,
+    "ms_title": "Supply reflects sellers’ alternatives and production costs",
+    "shows": "Seller alternatives are connected to an upward-sloping supply relationship.",
+    "title": "Supply reflects sellers’ alternatives and production costs"
+   },
+   {
+    "n": 5,
+    "ms_title": "The schedule identifies where quantities balance",
+    "shows": "A supply-and-demand graph uses the fictional lunch schedule and marks price 6, quantity 50.",
+    "title": "The schedule identifies where quantities balance"
+   },
+   {
+    "n": 6,
+    "ms_title": "Shortages and surpluses create adjustment pressure",
+    "shows": "Shortage and surplus branches show different price and quantity adjustments.",
+    "title": "Shortages and surpluses create adjustment pressure"
+   },
+   {
+    "n": 7,
+    "ms_title": "A price ceiling changes exchange opportunities, not underlying scarcity",
+    "shows": "A market-clearing price is contrasted with an enforced lower price in the book’s framework.",
+    "title": "A price ceiling changes exchange opportunities, not underlying scarcity"
+   },
+   {
+    "n": 8,
+    "ms_title": "A price is information for a plan, not a verdict on a family",
+    "shows": "A household responds to a higher grocery price through several possible adjustments.",
+    "title": "A price is information for a plan, not a verdict on a family"
+   },
+   {
+    "n": 9,
+    "ms_title": "Consumer choices guide producer goods through derived demand",
+    "shows": "Consumer demand is linked backward to final output, producer goods, and labor.",
+    "title": "Consumer choices guide producer goods through derived demand"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: read a supply-and-demand schedule",
+    "shows": "The practice asks for gap calculations and adjustment pressures at four prices.",
+    "title": "Your turn: read a supply-and-demand schedule"
+   },
+   {
+    "n": 11,
+    "ms_title": "Calculate the gap at each price before describing adjustment",
+    "shows": "The feedback lists all gaps and the corresponding adjustment pressures.",
+    "title": "Calculate the gap at each price before describing adjustment"
+   },
+   {
+    "n": 12,
+    "ms_title": "Prices help independent plans adjust to one another",
+    "shows": "The recap connects price coordination with entrepreneurship and economic calculation.",
+    "title": null
+   }
+  ]
+ },
+ "11": {
+  "n": 11,
+  "title": "Profit, Loss, and Entrepreneurship",
+  "module": "Cooperating Through Markets",
+  "minutes": "20–30 minutes",
+  "question": "How do people decide whether a business is using resources well?",
+  "basis": "Chapter 12, PDF pp. 209–224",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "How do profit and loss guide resource allocation?",
+    "shows": "The cover introduces the three roles and profit/loss feedback.",
+    "title": "Profit, Loss, and Entrepreneurship"
+   },
+   {
+    "n": 2,
+    "ms_title": "One small venture can contain three economic roles",
+    "shows": "The home-catering scenario introduces roles, calculation, and feedback.",
+    "title": "One small venture can contain three economic roles"
+   },
+   {
+    "n": 3,
+    "ms_title": "Capitalist, entrepreneur, and manager answer different questions",
+    "shows": "Three roles are shown as a sequence from saved resources to daily operations.",
+    "title": "Capitalist, entrepreneur, and manager answer different questions"
+   },
+   {
+    "n": 4,
+    "ms_title": "Economic calculation compares money revenues with money costs",
+    "shows": "Money prices, property, and profit/loss are identified as inputs to economic calculation.",
+    "title": "Economic calculation compares money revenues with money costs"
+   },
+   {
+    "n": 5,
+    "ms_title": "A residual becomes useful only when it triggers questions",
+    "shows": "Two months of illustrative accounts show profit followed by loss and possible questions.",
+    "title": "A residual becomes useful only when it triggers questions"
+   },
+   {
+    "n": 6,
+    "ms_title": "Entrepreneurship acts before the future is known",
+    "shows": "A timeline moves from expectation to resource commitment, consumer response, and revision.",
+    "title": "Entrepreneurship acts before the future is known"
+   },
+   {
+    "n": 7,
+    "ms_title": "Profit and loss are feedback, not moral grades",
+    "shows": "Economic feedback is separated from moral evaluation and personal worth.",
+    "title": "Profit and loss are feedback, not moral grades"
+   },
+   {
+    "n": 8,
+    "ms_title": "A bulk purchase is an entrepreneurial judgment, not just a discount",
+    "shows": "A bulk-ingredient decision is broken into expected revenue, total costs, and uncertainty.",
+    "title": "A bulk purchase is an entrepreneurial judgment, not just a discount"
+   },
+   {
+    "n": 9,
+    "ms_title": "The book’s calculation critique applies beyond one business",
+    "shows": "Private ownership, market prices, and profit/loss are linked to decentralized capital allocation.",
+    "title": "The book’s calculation critique applies beyond one business"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: calculate and interpret two monthly residuals",
+    "shows": "The practice combines accounting residuals, role identification, and interpretation.",
+    "title": "Your turn: calculate and interpret two monthly residuals"
+   },
+   {
+    "n": 11,
+    "ms_title": "The residual is clear; its cause still needs investigation",
+    "shows": "The feedback gives calculations, role functions, and diagnostic questions.",
+    "title": "The residual is clear; its cause still needs investigation"
+   },
+   {
+    "n": 12,
+    "ms_title": "Entrepreneurship connects saving, uncertainty, and consumer feedback",
+    "shows": "The recap links the three roles with the saver-investor distinction in the next lesson.",
+    "title": null
+   }
+  ]
+ },
+ "12": {
+  "n": 12,
+  "title": "Saving, the Future, and Civilization",
+  "module": "Money, Saving, and Cycles",
+  "minutes": "20–30 minutes",
+  "question": "How do people provide for an uncertain future without confusing saving and investment?",
+  "basis": "Chapter 13, PDF pp. 225–241",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "How should we distinguish saving from investment?",
+    "shows": "The cover introduces future provision, liquidity, investment, and civilization.",
+    "title": "Saving, the Future, and Civilization"
+   },
+   {
+    "n": 2,
+    "ms_title": "Two future-oriented plans can involve very different risks",
+    "shows": "The household scenario introduces liquidity, investment, and long-horizon planning.",
+    "title": "Two future-oriented plans can involve very different risks"
+   },
+   {
+    "n": 3,
+    "ms_title": "Money helps people provide for an uncertain future",
+    "shows": "Present resources are held for unspecified future needs rather than allocated entirely now.",
+    "title": "Money helps people provide for an uncertain future"
+   },
+   {
+    "n": 4,
+    "ms_title": "Saving preserves options; investment commits them to a plan",
+    "shows": "Saving and investment are compared by purpose, liquidity, and risk.",
+    "title": "Saving preserves options; investment commits them to a plan"
+   },
+   {
+    "n": 5,
+    "ms_title": "One household can hold both liquid savings and a production commitment",
+    "shows": "Three uses of 300 fictional money units are compared by function rather than judged by size.",
+    "title": "One household can hold both liquid savings and a production commitment"
+   },
+   {
+    "n": 6,
+    "ms_title": "The book connects lower time preference with capital accumulation",
+    "shows": "A long-horizon chain runs from future orientation to saving, capital, productivity, and civilization.",
+    "title": "The book connects lower time preference with capital accumulation"
+   },
+   {
+    "n": 7,
+    "ms_title": "Time preference changes with circumstances, not just personality",
+    "shows": "Two situations show how uncertainty and obligations can change present-versus-future weighting.",
+    "title": "Time preference changes with circumstances, not just personality"
+   },
+   {
+    "n": 8,
+    "ms_title": "Cross-border plans require clarity about timing and liquidity",
+    "shows": "A household compares a liquid obligation, training, and equipment across different time horizons.",
+    "title": "Cross-border plans require clarity about timing and liquidity"
+   },
+   {
+    "n": 9,
+    "ms_title": "Bitcoin appears as the author’s monetary application, not as course advice",
+    "shows": "The author’s Bitcoin application is explicitly separated from investment guidance.",
+    "title": "Bitcoin appears as the author’s monetary application, not as course advice"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: classify three uses of 300 money units",
+    "shows": "The practice asks learners to distinguish consumption, liquid saving, and investment.",
+    "title": "Your turn: classify three uses of 300 money units"
+   },
+   {
+    "n": 11,
+    "ms_title": "Both saving and investment defer consumption, but they preserve different options",
+    "shows": "The feedback classifies the three uses and explains liquidity and risk.",
+    "title": "Both saving and investment defer consumption, but they preserve different options"
+   },
+   {
+    "n": 12,
+    "ms_title": "Future provision requires both flexibility and deliberate commitment",
+    "shows": "The recap connects future provision with credit and banking.",
+    "title": null
+   }
+  ]
+ },
+ "13": {
+  "n": 13,
+  "title": "Credit, Banking, and Interest",
+  "module": "Money, Saving, and Cycles",
+  "minutes": "20–30 minutes",
+  "question": "When does a loan transfer real saving, and when does credit expand without it?",
+  "basis": "Chapter 14, PDF pp. 242–256",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "What connects saving, bank credit, and interest?",
+    "shows": "The cover introduces real saving, credit forms, maturity, and interest.",
+    "title": "Credit, Banking, and Interest"
+   },
+   {
+    "n": 2,
+    "ms_title": "A loan has both an amount and a time structure",
+    "shows": "The one-year saver and borrower scenario introduces credit functions and maturity.",
+    "title": "A loan has both an amount and a time structure"
+   },
+   {
+    "n": 3,
+    "ms_title": "Banking connects safekeeping, payment balances, and credit allocation",
+    "shows": "A bank is shown between depositors and borrowers, with separate safekeeping and credit functions.",
+    "title": "Banking connects safekeeping, payment balances, and credit allocation"
+   },
+   {
+    "n": 4,
+    "ms_title": "Commodity credit begins with a saver’s real deferral",
+    "shows": "A saver’s deferred consumption is linked through a lender to a borrower’s present use.",
+    "title": "Commodity credit begins with a saver’s real deferral"
+   },
+   {
+    "n": 5,
+    "ms_title": "Matching means both the same amount and a compatible duration",
+    "shows": "A one-year saver and one-year borrower are compared with a one-month availability promise.",
+    "title": "Matching means both the same amount and a compatible duration"
+   },
+   {
+    "n": 6,
+    "ms_title": "Originary interest expresses the premium of earlier over later goods",
+    "shows": "Present and future goods are compared to explain the book’s originary-interest idea.",
+    "title": "Originary interest expresses the premium of earlier over later goods"
+   },
+   {
+    "n": 7,
+    "ms_title": "Circulation credit lacks an equivalent act of saving",
+    "shows": "Commodity and circulation credit are contrasted by the presence or absence of real deferral.",
+    "title": "Circulation credit lacks an equivalent act of saving"
+   },
+   {
+    "n": 8,
+    "ms_title": "A borrower must examine timing as well as the payment amount",
+    "shows": "An equipment borrower compares payment timing with expected production and income.",
+    "title": "A borrower must examine timing as well as the payment amount"
+   },
+   {
+    "n": 9,
+    "ms_title": "The golden rule makes time promises visible",
+    "shows": "An audit sequence compares saver availability, loan duration, and repayment timing.",
+    "title": "The golden rule makes time promises visible"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: distinguish real deferral from credit expansion",
+    "shows": "The practice compares a matched saver-borrower loan with credit lacking a saver.",
+    "title": "Your turn: distinguish real deferral from credit expansion"
+   },
+   {
+    "n": 11,
+    "ms_title": "A and B transfer saving; C changes claims without equivalent deferral",
+    "shows": "The feedback classifies both cases and connects the distinction with real resources.",
+    "title": "A and B transfer saving; C changes claims without equivalent deferral"
+   },
+   {
+    "n": 12,
+    "ms_title": "Credit analysis must include real saving and time promises",
+    "shows": "The recap connects credit forms and maturity with the business-cycle mechanism.",
+    "title": null
+   }
+  ]
+ },
+ "14": {
+  "n": 14,
+  "title": "Monetary Expansion and Business Cycles",
+  "module": "Money, Saving, and Cycles",
+  "minutes": "20–30 minutes",
+  "question": "How can more credit encourage plans that real resources cannot complete?",
+  "basis": "Chapter 15, PDF pp. 257–278",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "How can credit expand faster than real resources?",
+    "shows": "The cover introduces unbacked credit, real resources, and the Austrian cycle.",
+    "title": "Monetary Expansion and Business Cycles"
+   },
+   {
+    "n": 2,
+    "ms_title": "Twelve funded projects do not create inputs for twelve houses",
+    "shows": "The fictional housing scenario introduces the financial-versus-real distinction.",
+    "title": "Twelve funded projects do not create inputs for twelve houses"
+   },
+   {
+    "n": 3,
+    "ms_title": "Fiduciary media are money substitutes without full money backing",
+    "shows": "A claim used as money is distinguished from full backing by underlying money holdings.",
+    "title": "Fiduciary media are money substitutes without full money backing"
+   },
+   {
+    "n": 4,
+    "ms_title": "Saving-supported credit and unbacked credit start differently",
+    "shows": "Two credit expansions are contrasted by real deferral and resource availability.",
+    "title": "Saving-supported credit and unbacked credit start differently"
+   },
+   {
+    "n": 5,
+    "ms_title": "The brick shortage exists before the unfinished houses reveal it",
+    "shows": "The ten-house input supply is compared with twelve funded projects and their later shortage.",
+    "title": "The brick shortage exists before the unfinished houses reveal it"
+   },
+   {
+    "n": 6,
+    "ms_title": "The Austrian cycle moves from distorted signals to exposed plans",
+    "shows": "Six linked stages trace the book’s complete business-cycle mechanism.",
+    "title": "The Austrian cycle moves from distorted signals to exposed plans"
+   },
+   {
+    "n": 7,
+    "ms_title": "Boom signals can look healthy while plans are inconsistent",
+    "shows": "Early appearances are contrasted with the underlying resource test and later exposure.",
+    "title": "Boom signals can look healthy while plans are inconsistent"
+   },
+   {
+    "n": 8,
+    "ms_title": "A lower loan payment does not guarantee a viable project",
+    "shows": "A financed equipment project is checked against labor, materials, demand, and repayment timing.",
+    "title": "A lower loan payment does not guarantee a viable project"
+   },
+   {
+    "n": 9,
+    "ms_title": "In the book, recession exposes earlier malinvestment",
+    "shows": "Recession is interpreted in the book as the correction and exposure of prior unsustainable plans.",
+    "title": "In the book, recession exposes earlier malinvestment"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: put the Austrian sequence in order",
+    "shows": "The practice gives six scrambled steps and asks for causal ordering.",
+    "title": "Your turn: put the Austrian sequence in order"
+   },
+   {
+    "n": 11,
+    "ms_title": "The critical distinction appears at the beginning: claims rise before resources",
+    "shows": "The feedback gives the ordered chain and identifies the hidden and visible stages.",
+    "title": "The critical distinction appears at the beginning: claims rise before resources"
+   },
+   {
+    "n": 12,
+    "ms_title": "The Austrian cycle is a theory of inconsistent production plans",
+    "shows": "The recap closes the monetary module and leads to the final social framework.",
+    "title": null
+   }
+  ]
+ },
+ "15": {
+  "n": 15,
+  "title": "Voluntary Exchange, Violence, Defense, and Civilization",
+  "module": "Peace, Security, and Civilization",
+  "minutes": "20–30 minutes",
+  "question": "Why does the book treat peaceful cooperation as the foundation of civilization?",
+  "basis": "Chapters 16–18, PDF pp. 279–341",
+  "slides": [
+   {
+    "n": 1,
+    "ms_title": "Why does the book end with cooperation and civilization?",
+    "shows": "The final cover introduces voluntary exchange, non-aggression, defense, and civilization.",
+    "title": "Voluntary Exchange, Violence, Defense, and Civilization"
+   },
+   {
+    "n": 2,
+    "ms_title": "Security and dispute resolution involve economic choices",
+    "shows": "The shop scenario introduces consent, defense, scarcity, and the course’s final objectives.",
+    "title": "Security and dispute resolution involve economic choices"
+   },
+   {
+    "n": 3,
+    "ms_title": "Voluntary and coercive interactions differ in consent",
+    "shows": "Consent-based exchange is contrasted with an interaction imposed through threat.",
+    "title": "Voluntary and coercive interactions differ in consent"
+   },
+   {
+    "n": 4,
+    "ms_title": "The Non-Aggression Principle distinguishes initiation from defense",
+    "shows": "The principle is defined through two distinct categories: initiation and defensive response.",
+    "title": "The Non-Aggression Principle distinguishes initiation from defense"
+   },
+   {
+    "n": 5,
+    "ms_title": "Defense is useful, scarce, and therefore economized",
+    "shows": "Defense is defined by utility and scarcity, followed by examples of preventative and responsive goods.",
+    "title": "Defense is useful, scarce, and therefore economized"
+   },
+   {
+    "n": 6,
+    "ms_title": "The book’s civilization chain joins time preference with peaceful cooperation",
+    "shows": "A course-wide causal chain connects reason, saving, property, exchange, capital, and civilization.",
+    "title": "The book’s civilization chain joins time preference with peaceful cooperation"
+   },
+   {
+    "n": 7,
+    "ms_title": "Some orders are designed; others emerge from interaction",
+    "shows": "A designed object is contrasted with language and markets as emergent orders.",
+    "title": "Some orders are designed; others emerge from interaction"
+   },
+   {
+    "n": 8,
+    "ms_title": "A safety plan begins with risks, alternatives, and consent",
+    "shows": "A shop safety plan ranks risks and compares prevention, response, and agreement terms.",
+    "title": "A safety plan begins with risks, alternatives, and consent"
+   },
+   {
+    "n": 9,
+    "ms_title": "The book contrasts market defense with state monopoly",
+    "shows": "Market provision and monopoly provision are compared as the book’s argument, with explicit attribution.",
+    "title": "The book contrasts market defense with state monopoly"
+   },
+   {
+    "n": 10,
+    "ms_title": "Your turn: classify interaction and economize defense",
+    "shows": "The practice combines four interaction classifications with a fixed security-budget problem.",
+    "title": "Your turn: classify interaction and economize defense"
+   },
+   {
+    "n": 11,
+    "ms_title": "Consent classifies the interaction; scarcity shapes the protection plan",
+    "shows": "The feedback classifies each action and gives a marginal security-allocation check.",
+    "title": "Consent classifies the interaction; scarcity shapes the protection plan"
+   },
+   {
+    "n": 12,
+    "ms_title": "The course ends where it began: with people choosing under scarcity",
+    "shows": "An integrated course recap ends with a ten-part transfer checklist.",
+    "title": null
+   }
+  ]
+ }
+}

@@ -1,5 +1,7 @@
 # Hand-off: immigranteconomist.com, December 2026 build
 
+> The site was reorganized in December 2026 (five sections, frozen subsection bars, shorter pages). Read `docs/REORG.md` first. Where this file names an old page, anchor or tool name, REORG.md says where it went.
+
 For KIMI and for Abdizalaam. This file says what changed, where it lives, what must not be broken, how it was tested, and what still needs a decision from the author.
 
 The site is still plain static HTML, CSS and JS. Nothing needs a build step to deploy. Upload the `Immigrant Economist Website` folder as is.
@@ -8,7 +10,7 @@ The site is still plain static HTML, CSS and JS. Nothing needs a build step to d
 
 | Area | What | Where |
 |---|---|---|
-| Awdahir Analysis headlines | Titles were invisible until hover. Fixed. | `assets/style.css` |
+| Mental Models headlines | Titles were invisible until hover. Fixed. | `assets/style.css` |
 | Book and store page | Four sections (Modern Money, other e-books, free tools, coaching) plus the audiobook placeholder and two bundles. Cover and short description for each. Payhip checkout, with optional PayPal, Amazon and Shopify links on every product. | `modern-money.html`, `assets/store.css`, `assets/store.js`, `assets/store-config.js`, `assets/store/` (16 covers) |
 | Prices | All in US dollars, and labelled USD on the page. Modern Money $39. Money Reset, Debt-Free Blueprint, Investing Basics $12.99 each. Bundle 1 (those four books) $60. Bundle 2 (Modern Money ebook and audiobook) $50, marked "Upcoming". Audiobook alone $39, marked "upcoming", uses the Modern Money cover. Coaching 1 hour $90, 2 hours $120. | `modern-money.html` |
 | Demo and synthetic data | Retired. The market suite no longer has a demo mode, a demo scenario picker or a "New random path" button, and the loaders refuse any file marked demo or synthetic. Every number is a dated observation from `data/`. | `assets/market-suite/core.js`, `assets/market-suite/tools/*.js` |
@@ -22,7 +24,7 @@ The site is still plain static HTML, CSS and JS. Nothing needs a build step to d
 | Markup | A stray unclosed `<div>` in two tool pages is now closed. | `investment-simulator.html`, `risk-lab.html` |
 | Developer note | The visible "Editorial note: rebuilt edition" paragraph is removed from every essay. | `articles/*.html` |
 
-Files in the original that were not touched: the data folder (`data/`), the Awdahir Bands page and its script (`awdahir-bands.html`, `assets/tools/awdahir-bands.js`), `assets/site.js`, `assets/social-footer.js`, the redirect stubs in `blog/` and `insights/`, `research-pipeline/` (except one pointer line added to `DATA.md`), `downloads/`.
+Files in the original that were not touched: the data folder (`data/`), the Two MA Bands page and its script (`two-ma-bands.html`, `assets/tools/awdahir-bands.js`), `assets/site.js`, `assets/social-footer.js`, the redirect stubs in `blog/` and `insights/`, `research-pipeline/` (except one pointer line added to `DATA.md`), `downloads/`.
 
 ## 2. Do not break these
 
@@ -70,7 +72,7 @@ Run `python3 scripts/stamp-assets.py`. The site's CDN lets browsers keep scripts
 ## 6. Open items for the author
 
 1. **Currency.** Decided: US dollars. Every price is labelled USD on the page. Set the Payhip store currency to USD. The Investing Basics examples are in Canadian dollars. Consider a line in that product's description that says so.
-2. **Bundles.** Confirmed by the author. Bundle 1 ($60) is Modern Money, The Awdahir Money Reset, the Debt-Free Blueprint and the Investing Basics book (separately $77.97, save $17.97). Bundle 2 ($50) is the Modern Money ebook plus the audiobook (separately $78, save $28). Bundle 2 shows "Notify me" until you add its Payhip key, which you should do only when the audio exists.
+2. **Bundles.** Confirmed by the author. Bundle 1 ($60) is Modern Money, The Money Reset, the Debt-Free Blueprint and the Investing Basics book (separately $77.97, save $17.97). Bundle 2 ($50) is the Modern Money ebook plus the audiobook (separately $78, save $28). Bundle 2 shows "Notify me" until you add its Payhip key, which you should do only when the audio exists.
 3. **Refund policy.** None is written. Payhip needs one.
 4. **Audiobook and audio bundle.** Both marked "upcoming". The standalone audiobook card points to the weekly letter. The bundle's Notify me button opens an email to you. Change either if you want a waitlist form. Payhip has no native pre-order, so selling bundle 2 before the audio exists is your decision, with a refund promise attached.
 5. **Coaching copy.** Lightly edited from your description, with a one-line "education, not personalized financial advice" note added. Check the wording.
@@ -105,7 +107,7 @@ Minimal diffs, each one documented. Nothing outside this list was edited in this
 | `qa/qa-store.js`, `qa/qa-live.js` (new) | Tests for the above. |
 | `docs/STORE-SETUP.md`, `docs/LIVE-DATA.md` (new), `docs/HANDOFF.md`, `research-pipeline/DATA.md` | Documentation. |
 
-Update (Dec 14): `awdahir-bands.html` and `assets/tools/awdahir-bands.js` now read Bitcoin spot through `IELive.fetchBtc()` too (Coinbase, then Blockchain.com, then CoinGecko). The panel formats its quote time with explicit date and time fields, because mixing `dateStyle` or `timeStyle` with `timeZoneName` throws in current Chrome and blanked the old panel. `qa/qa-live.js` section 14 covers it.
+Update (Dec 14): `two-ma-bands.html` and `assets/tools/awdahir-bands.js` now read Bitcoin spot through `IELive.fetchBtc()` too (Coinbase, then Blockchain.com, then CoinGecko). The panel formats its quote time with explicit date and time fields, because mixing `dateStyle` or `timeStyle` with `timeZoneName` throws in current Chrome and blanked the old panel. `qa/qa-live.js` section 14 covers it.
 
 ## 8. Publishing to GitHub and the domain
 
@@ -134,3 +136,11 @@ For KIMI and future edits. The owner asked for payment and delivery to happen to
 - `thank-you.html` + `assets/thank-you.js`: Stripe's success page. Asks `/api/order`, shows download buttons (books) or the calendar link (coaching), polls while payment is pending. `noindex`.
 - Fine print on `modern-money.html` carries a `data-stripe-text` attribute; `store.js` swaps in the Stripe wording only when the Worker address is set.
 - Tests: `node worker/test/worker.test.mjs` (18, fake Stripe/R2/email), `qa/qa-payments.js` (24, fake Worker in the browser). Prices in `CATALOG` must match `modern-money.html`; the worker test pins them.
+
+## Economics 101 section (Dec 14)
+- A fourth Blog section: a starting essay on time preference (`articles/time-preference-generational-wealth-immigrant-families.html`), a section page (`economics-101.html`), 15 lessons (`economics-101/lesson-NN-<slug>.html`, each with a 12-slide viewer, notes, practice and a PDF download) and a glossary (`economics-101/glossary.html`). It is a short course that summarizes Ammous's *Principles of Economics*, written for immigrant readers.
+- Everything is generated from text in `scripts/economics-101/` by `scripts/build-economics-101.py`. How to edit it and the build order are in `scripts/economics-101/README.md`. Do not edit the generated pages by hand.
+- New files: `assets/course.css`, `assets/course.js` (slide viewer, works without JavaScript), `assets/economics-101/slides/` (360 images, about 12 MB), `downloads/economics-101/` (15 PDFs, about 1.6 MB), and share images in `assets/share/`.
+- Changed files: `blog.html` (fourth path card, "04 · Economics 101" block, latest list), `index.html` (latest list), `assets/style.css` (path strip is now four cards), the footer "Read" column on the site's pages, `scripts/build-seo.py` and `scripts/make-share-cards.py` (they now know about course pages), `content-manifest.json` (`coursePages`), `sitemap.xml`, `feed.xml` and the Substack copy.
+- The PowerPoint decks (about 84 MB) are not in the repo. The slides on the site are images of them, and the PDFs are exports. Slide covers still say "Everyday Economics" and "Beginner course".
+- The "where economists disagree" boxes (`## other` in a lesson file) and the "why this matters for your money" boxes (`## money`) go beyond the manuscript and are not Ammous's. The page labels them ("My application, not the book's" and "The other side of the argument"). Delete a section in the lesson file to remove its box.

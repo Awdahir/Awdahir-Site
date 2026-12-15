@@ -1,6 +1,6 @@
 name: Refresh AMI data
 
-# Awdahir Market Intelligence reads static files from data/ami/. This job rebuilds them
+# Market Intelligence reads static files from data/ami/. This job rebuilds them
 # once a day from complete UTC daily candles (Coinbase Exchange, gaps filled from Bitstamp).
 # No server is involved: the page recomputes the ribbon in the browser from these files.
 

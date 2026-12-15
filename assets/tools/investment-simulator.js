@@ -12,13 +12,15 @@
     } catch (error) { latest = null; T.showError(T.$('#investment-results'), error); T.$('#investment-chart').innerHTML = ''; T.$('#investment-table').innerHTML = ''; }
   }
   T.bindLiveForm(form, render);
-  T.$('#child-scenario')?.addEventListener('click', () => {
+  // The birth-to-18 example. The letter to immigrant parents opens this page with ?scenario=child.
+  if (/[?&]scenario=child(?:&|$)/.test(location.search)) {
     const values = { initial: 0, monthly: 500, returnPct: 7, years: 18, inflationPct: 2.5, growthPct: 0 };
     Object.entries(values).forEach(([name, value]) => { form.elements[name].value = value; });
     render(T.numericForm(form));
     const status = T.$('#child-scenario-status');
-    if (status) status.textContent = 'Loaded: $500 at each month-end for 18 years, with a hypothetical 7% annual return and 2.5% inflation.';
-    T.$('#investment-output').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  });
+    if (status) { status.textContent = 'Loaded from the letter to immigrant parents: $500 at each month-end for 18 years, with a hypothetical 7% annual return and 2.5% inflation.'; status.hidden = false; }
+  }
+  // Old links to the letter on this page now go to the essay that replaced it.
+  if (location.hash === '#a-message-to-parents') location.replace('articles/letter-to-immigrant-parents.html');
   T.$('#investment-export').addEventListener('click', () => { if (latest) T.downloadFile('household-investment-scenario.csv', T.toCSV(['Year', 'Total deposits (USD)', 'Nominal balance (USD)', 'Real balance (USD)', 'Nominal growth (USD)'], latest.annual.map(r => [r.year, r.deposited, r.balance, r.realBalance, r.gain]))); });
 })();

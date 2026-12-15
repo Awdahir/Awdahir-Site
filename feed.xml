@@ -7,6 +7,13 @@
     <language>en-ca</language>
     <atom:link href="https://immigranteconomist.com/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A letter to immigrant parents: start saving when your child is born</title>
+      <link>https://immigranteconomist.com/articles/letter-to-immigrant-parents.html</link>
+      <guid isPermaLink="true">https://immigranteconomist.com/articles/letter-to-immigrant-parents.html</guid>
+      <category>Newcomers</category>
+      <description>Open an account when your child is born, save steadily until they turn eighteen and let them see what patient saving can do.</description>
+    </item>
+    <item>
       <title>What Gottman’s marriage research shows about money in an immigrant home</title>
       <link>https://immigranteconomist.com/articles/gottman-marriage-and-money.html</link>
       <guid isPermaLink="true">https://immigranteconomist.com/articles/gottman-marriage-and-money.html</guid>
@@ -17,8 +24,15 @@
       <title>Bitcoin’s bottom is in, or weeks away</title>
       <link>https://immigranteconomist.com/articles/bitcoin-bottom-is-in-or-weeks-away.html</link>
       <guid isPermaLink="true">https://immigranteconomist.com/articles/bitcoin-bottom-is-in-or-weeks-away.html</guid>
-      <category>Awdahir Analysis</category>
+      <category>Markets</category>
       <description>Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close. Here is the evidence, the odds and what would prove me wrong.</description>
+    </item>
+    <item>
+      <title>Time Preference and Generational Wealth: An Immigrant Family’s Guide</title>
+      <link>https://immigranteconomist.com/articles/time-preference-generational-wealth-immigrant-families.html</link>
+      <guid isPermaLink="true">https://immigranteconomist.com/articles/time-preference-generational-wealth-immigrant-families.html</guid>
+      <category>Economics 101</category>
+      <description>A plain-English guide to delayed gratification, early saving, low-fee index funds, consumerism, and generational wealth for immigrant families.</description>
     </item>
     <item>
       <title>What Voyager 1, one light-day from Earth, shows about saving money</title>
@@ -31,7 +45,7 @@
       <title>How interest on government debt can feed on itself</title>
       <link>https://immigranteconomist.com/articles/snake-eating-its-tail.html</link>
       <guid isPermaLink="true">https://immigranteconomist.com/articles/snake-eating-its-tail.html</guid>
-      <category>Awdahir Analysis</category>
+      <category>Macro</category>
       <description>This essay explains how interest can push government debt higher, why the picture of a snake eating its tail can mislead, and what the official U.S. numbers show.</description>
     </item>
     <item>
