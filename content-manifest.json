@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 37,
+  "articleCount": 38,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -666,6 +666,194 @@
       ],
       "cover": null,
       "sourceUrl": null
+    },
+    {
+      "slug": "time-preference-generational-wealth-immigrant-families",
+      "title": "Time Preference and Generational Wealth: An Immigrant Family’s Guide",
+      "description": "A plain-English guide to delayed gratification, early saving, low-fee index funds, consumerism, and generational wealth for immigrant families.",
+      "category": "Economics 101",
+      "date": "2026-12-14",
+      "dateDisplay": "Dec 14, 2026",
+      "readTime": "12 min read",
+      "canonical": "articles/time-preference-generational-wealth-immigrant-families.html",
+      "aliases": [],
+      "collections": [
+        "economics-101"
+      ],
+      "cover": null,
+      "sourceUrl": null
+    }
+  ],
+  "coursePages": [
+    {
+      "slug": "economics-101",
+      "type": "hub",
+      "title": "Economics 101: a 15-lesson crash course",
+      "description": "Fifteen short lessons on how people choose, work, save, trade and cooperate, with slides, notes and practice. Start with one essay on time preference.",
+      "category": "Economics 101",
+      "canonical": "economics-101.html",
+      "label": "Economics 101",
+      "subtitle": "Fifteen short lessons for people building a life in a new country."
+    },
+    {
+      "slug": "economics-101-lesson-01",
+      "type": "lesson",
+      "title": "Why Do People Act? Purpose, Choice, and Scarcity",
+      "description": "Start economics with one person making one choice. Learn ends, means and scarcity, and why a rational choice can still go wrong. Lesson 1 of 15, with slides.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-01-why-do-people-act.html",
+      "label": "Economics 101 · Lesson 1 of 15",
+      "subtitle": "What can we learn by starting with a person making a choice?"
+    },
+    {
+      "slug": "economics-101-lesson-02",
+      "type": "lesson",
+      "title": "Why Do People Value the Same Thing Differently?",
+      "description": "Value lives in a person’s ranking, not inside the object. Learn utility, ordinal ranking and marginal utility, and why trade can help both sides. Lesson 2 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-02-why-people-value-things-differently.html",
+      "label": "Economics 101 · Lesson 2 of 15",
+      "subtitle": "If value is subjective, how can exchange benefit both sides?"
+    },
+    {
+      "slug": "economics-101-lesson-03",
+      "type": "lesson",
+      "title": "Time Is the One Resource Everyone Spends",
+      "description": "Time is finite, uncertain and gone once spent. Learn opportunity cost and time preference, without moral labels. Lesson 3 of 15, with slides and practice.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-03-time-is-the-one-resource-everyone-spends.html",
+      "label": "Economics 101 · Lesson 3 of 15",
+      "subtitle": "What does a choice cost when every hour has another possible use?"
+    },
+    {
+      "slug": "economics-101-lesson-04",
+      "type": "lesson",
+      "title": "Work, Leisure, and Production: What Labor Does",
+      "description": "Why people work, what leisure is, and how effort becomes the goods that meet wants. Includes marginal revenue product with a small worked example. Lesson 4 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-04-work-leisure-and-production.html",
+      "label": "Economics 101 · Lesson 4 of 15",
+      "subtitle": "Why do people work, and how does labor become goods that satisfy wants?"
+    },
+    {
+      "slug": "economics-101-lesson-05",
+      "type": "lesson",
+      "title": "Why Property and Ownership Matter",
+      "description": "Property is control over scarce goods. Learn how ownership shapes planning, why a laptop can be two kinds of good, and where the book’s wider argument is contested. Lesson 5 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-05-why-property-and-ownership-matter.html",
+      "label": "Economics 101 · Lesson 5 of 15",
+      "subtitle": "How does control over scarce goods help people plan, produce, and reduce conflict?"
+    },
+    {
+      "slug": "economics-101-lesson-06",
+      "type": "lesson",
+      "title": "Saving Today to Produce More Tomorrow: Capital",
+      "description": "Capital is a produced means of further production, and saving makes it possible. Learn the difference between liquid saving and capital, and why a tool is never a guaranteed return. Lesson 6 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-06-saving-today-capital.html",
+      "label": "Economics 101 · Lesson 6 of 15",
+      "subtitle": "How can giving up a present use of resources increase future production?"
+    },
+    {
+      "slug": "economics-101-lesson-07",
+      "type": "lesson",
+      "title": "Doing More with Knowledge and Energy",
+      "description": "Technology is knowledge, not just machines, and energy is not the same as power. See why tools alone do not raise output, and where the book’s intellectual property argument is contested. Lesson 7 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-07-knowledge-and-energy.html",
+      "label": "Economics 101 · Lesson 7 of 15",
+      "subtitle": "Why do better methods and usable power matter as much as having tools?"
+    },
+    {
+      "slug": "economics-101-lesson-08",
+      "type": "lesson",
+      "title": "Why Trade Can Benefit Both Sides",
+      "description": "Why trade helps both sides even when one person is better at everything. Learn absolute and comparative advantage with a short worked example you can check yourself. Lesson 8 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-08-why-trade-benefits-both-sides.html",
+      "label": "Economics 101 · Lesson 8 of 15",
+      "subtitle": "How can trade help even when one person is better at every task?"
+    },
+    {
+      "slug": "economics-101-lesson-09",
+      "type": "lesson",
+      "title": "Why Money Makes Exchange Easier",
+      "description": "Why we use money instead of swapping goods directly. Learn the coincidence-of-wants problem, indirect exchange, salability and money’s three jobs. Lesson 9 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-09-why-money-makes-exchange-easier.html",
+      "label": "Economics 101 · Lesson 9 of 15",
+      "subtitle": "Why use money instead of trading every good directly for another?"
+    },
+    {
+      "slug": "economics-101-lesson-10",
+      "type": "lesson",
+      "title": "What Prices Do: Markets and Coordination",
+      "description": "How prices carry information and coordinate buyers and sellers who never meet. Read a supply and demand schedule, find shortages and surpluses, and see where the price control argument is contested. Lesson 10 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-10-what-prices-do.html",
+      "label": "Economics 101 · Lesson 10 of 15",
+      "subtitle": "How do prices coordinate choices without one person directing everyone?"
+    },
+    {
+      "slug": "economics-101-lesson-11",
+      "type": "lesson",
+      "title": "Profit, Loss, and Entrepreneurship",
+      "description": "Who funds a business, who bets on the future and who runs the day, and what profit and loss actually tell you. Includes a worked example and the book’s calculation argument, with the other side. Lesson 11 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-11-profit-loss-and-entrepreneurship.html",
+      "label": "Economics 101 · Lesson 11 of 15",
+      "subtitle": "How do people decide whether a business is using resources well?"
+    },
+    {
+      "slug": "economics-101-lesson-12",
+      "type": "lesson",
+      "title": "Saving, the Future, and Civilization",
+      "description": "Saving keeps your options open, investment commits them to a plan. Learn the difference, why time preference moves with circumstances and the book’s link from saving to civilization. Lesson 12 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-12-saving-the-future-and-civilization.html",
+      "label": "Economics 101 · Lesson 12 of 15",
+      "subtitle": "How do people provide for an uncertain future without confusing saving and investment?"
+    },
+    {
+      "slug": "economics-101-lesson-13",
+      "type": "lesson",
+      "title": "Credit, Banking, and Interest",
+      "description": "Interest as the price of time, and the book’s distinction between credit backed by real saving and credit created without it. Learn maturity matching with a simple example, plus the other side of the argument. Lesson 13 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-13-credit-banking-and-interest.html",
+      "label": "Economics 101 · Lesson 13 of 15",
+      "subtitle": "When does a loan transfer real saving, and when does credit expand without it?"
+    },
+    {
+      "slug": "economics-101-lesson-14",
+      "type": "lesson",
+      "title": "Monetary Expansion and Business Cycles",
+      "description": "The book’s Austrian business cycle theory, told in the right causal order, with a simple housing example. Learn to separate financial claims from the real resources needed to finish a plan. Lesson 14 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-14-monetary-expansion-and-business-cycles.html",
+      "label": "Economics 101 · Lesson 14 of 15",
+      "subtitle": "How can more credit encourage plans that real resources cannot complete?"
+    },
+    {
+      "slug": "economics-101-lesson-15",
+      "type": "lesson",
+      "title": "Voluntary Exchange, Violence, Defense, and Civilization",
+      "description": "The book’s closing argument. Voluntary exchange versus coercion, why defense is a scarce good, and how saving, property and cooperation build civilization. Includes the other side of the debate. Lesson 15 of 15.",
+      "category": "Economics 101",
+      "canonical": "economics-101/lesson-15-voluntary-exchange-defense-and-civilization.html",
+      "label": "Economics 101 · Lesson 15 of 15",
+      "subtitle": "Why does the book treat peaceful cooperation as the foundation of civilization?"
+    },
+    {
+      "slug": "economics-101-glossary",
+      "type": "glossary",
+      "title": "Economics 101 glossary",
+      "description": "Plain-English definitions of every term in the Economics 101 course, with links to the lessons that teach them.",
+      "category": "Economics 101",
+      "canonical": "economics-101/glossary.html",
+      "label": "Economics 101 · Reference",
+      "subtitle": "Every term in the course, in plain words."
     }
   ]
 }

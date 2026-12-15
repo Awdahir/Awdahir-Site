@@ -5,7 +5,7 @@ What it writes
   - a managed <head> block on every real page (canonical, Open Graph, Twitter card,
     RSS link, JSON-LD), between <!-- seo:start --> and <!-- seo:end -->
   - a managed legal-links row in every footer, between <!--legal:start--> and <!--legal:end-->
-  - a managed author note at the end of every essay, between <!--author:start--> and <!--author:end-->.
+  - a managed author note at the end of every essay and every Economics 101 lesson, between <!--author:start--> and <!--author:end-->.
     When an essay's entry in content-manifest.json has "substackUrl" (the https address of the same
     essay posted on Substack), the note also shows a "Discuss on Substack" link to it, since
     readers comment there and not on this site. Essays without one show no such link.
@@ -53,6 +53,7 @@ BOOK_BUY_URL = "https://payhip.com/b/UqEDt"
 
 SKIP_DIRS = {".git", "node_modules", ".playwright-cli", "qa", "worker", "docs", "scripts", "research-pipeline"}
 LEGAL = [("Privacy", "privacy.html"), ("Terms", "terms.html"), ("Disclosures", "disclosures.html"), ("RSS", "feed.xml")]
+HUB_PAGE = "economics-101.html"  # the Economics 101 section page, in the breadcrumb trail of its lessons
 DEFAULT_ALT = "Immigrant Economist: money lessons for people building a life in a new country"
 
 SEO_START, SEO_END = "<!-- seo:start -->", "<!-- seo:end -->"
@@ -107,6 +108,11 @@ def html_files():
 
 
 # ---------------------------------------------------------------- per page
+def page_kind(entry):
+    """What an entry in content-manifest.json is: an essay (in "articles"), or a lesson, hub or glossary page (in "coursePages")."""
+    return None if not entry else entry.get("type", "essay")
+
+
 def page_meta(rel, text, manifest_by_path):
     head = text.split("</head>")[0]
     t = re.search(r"<title>(.*?)</title>", head, re.S)
@@ -121,7 +127,7 @@ def page_meta(rel, text, manifest_by_path):
         image, alt = "assets/share/modern-money.png", "Modern Money, a book by %s" % AUTHOR
     else:
         image, alt = "assets/share/default.png", DEFAULT_ALT
-    return {"title": title, "short": short, "desc": desc, "entry": entry, "image": SITE + "/" + image, "alt": alt}
+    return {"title": title, "short": short, "desc": desc, "entry": entry, "kind": page_kind(entry), "image": SITE + "/" + image, "alt": alt}
 
 
 def graph_for(rel, url, m):
@@ -149,6 +155,35 @@ def graph_for(rel, url, m):
         }, person]
     if m["entry"]:
         e = m["entry"]
+        kind = m["kind"]
+        trail = [("Home", SITE + "/"), ("Blog", SITE + "/blog.html")]
+        if kind in ("lesson", "glossary"):
+            trail.append((e["category"], SITE + "/" + HUB_PAGE))
+        trail.append((e["title"] if kind in ("lesson", "glossary") else m["short"], url))
+        if kind == "hub":
+            trail = trail[:2] + [(e["category"], url)]
+        crumbs = {
+            "@type": "BreadcrumbList", "@id": url + "#breadcrumbs", "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": name, "item": item} for i, (name, item) in enumerate(trail, 1)
+            ],
+        }
+        if kind == "hub":
+            page = {
+                "@type": "CollectionPage", "@id": url + "#webpage", "url": url, "name": e["title"], "description": m["desc"],
+                "inLanguage": "en-CA", "isPartOf": {"@id": website["@id"]}, "author": {"@id": person["@id"], "name": AUTHOR},
+                "image": [m["image"]],
+                "mainEntity": {"@type": "ItemList", "name": "Economics 101 lessons", "numberOfItems": len(e.get("lessons", [])), "itemListElement": [
+                    {"@type": "ListItem", "position": i, "name": l["title"], "url": SITE + "/" + l["canonical"]} for i, l in enumerate(e.get("lessons", []), 1)
+                ]},
+            }
+            return [page, crumbs, person]
+        if kind == "glossary":
+            page = {
+                "@type": "WebPage", "@id": url + "#webpage", "url": url, "name": e["title"], "description": m["desc"],
+                "inLanguage": "en-CA", "isPartOf": {"@id": website["@id"]}, "author": {"@id": person["@id"], "name": AUTHOR},
+                "image": [m["image"]],
+            }
+            return [page, crumbs, person]
         article = {
             "@type": "Article", "@id": url + "#article", "headline": m["short"], "description": m["desc"],
             "url": url, "mainEntityOfPage": url, "image": [m["image"]], "articleSection": e.get("category", ""),
@@ -157,13 +192,6 @@ def graph_for(rel, url, m):
         }
         if PUBLISH_DATES and e.get("date"):
             article["datePublished"] = e["date"]
-        crumbs = {
-            "@type": "BreadcrumbList", "@id": url + "#breadcrumbs", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
-                {"@type": "ListItem", "position": 2, "name": "Blog", "item": SITE + "/blog.html"},
-                {"@type": "ListItem", "position": 3, "name": m["short"], "item": url},
-            ],
-        }
         return [article, crumbs, person]
     if rel == "modern-money.html":
         return [{
@@ -180,7 +208,7 @@ def graph_for(rel, url, m):
 
 def seo_block(rel, m):
     url = url_for(rel)
-    is_article = bool(m["entry"])
+    is_article = m["kind"] in ("essay", "lesson")
     lines = [
         SEO_START,
         '<link rel="canonical" href="%s">' % attr(url),
@@ -235,14 +263,15 @@ def discuss_link(entry):
     return '<a class="author-box-discuss" href="%s">Discuss on Substack</a>' % html.escape(url, quote=True)
 
 
-def author_box(rel, entry=None):
+def author_box(rel, entry=None, noun="essay"):
     p = prefix_for(rel)
+    note = AUTHOR_NOTE.replace("this essay", "this " + noun)
     return (
         '%s<aside class="author-box" aria-label="About the author">'
         '<img src="%sassets/awdahir-avatar-2026.jpg" alt="" width="486" height="486" loading="lazy" decoding="async">'
         '<div><p class="author-box-name">Written by <a href="%sabout.html">%s</a></p><p>%s</p>'
         '<p class="author-box-links">%s<a href="%sdisclosures.html#earn">How I earn</a><a href="%sdisclosures.html#corrections">Report an error</a></p>'
-        "</div></aside>%s" % (AUTHOR_START, p, p, AUTHOR, html.escape(AUTHOR_NOTE), discuss_link(entry), p, p, AUTHOR_END)
+        "</div></aside>%s" % (AUTHOR_START, p, p, AUTHOR, html.escape(note), discuss_link(entry), p, p, AUTHOR_END)
     )
 
 
@@ -259,12 +288,15 @@ def rewrite_page(rel, text, manifest_by_path):
     new = LEGAL_BLOCK.sub("", new)
     new = new.replace('<div class="footer-bottom">', '<div class="footer-bottom">' + legal_row(rel), 1)
     new = AUTHOR_BLOCK.sub("", new)
-    if m["entry"] and '<article class="article-body">' in new:
+    if m["kind"] == "essay" and '<article class="article-body">' in new:
         box = author_box(rel, m["entry"])
         callout = new.find('<section class="callout">', new.find('<article class="article-body">'))
         end = new.find("</article>", new.find('<article class="article-body">'))
         at = callout if 0 <= callout < end else end
         new = new[:at] + box + new[at:]
+    elif m["kind"] == "lesson" and '<article class="lesson-body">' in new:
+        end = new.find("</article>", new.find('<article class="lesson-body">'))
+        new = new[:end] + author_box(rel, m["entry"], "lesson") + new[end:]
     new = ENGAGE_BLOCK.sub("", new)
     new = new.replace("</body>", engage_block(prefix_for(rel)) + "</body>", 1)
     return new
@@ -377,6 +409,10 @@ def main(argv=None):
 
     manifest = json.loads((ROOT / "content-manifest.json").read_text(encoding="utf-8"))
     by_path = {a["canonical"]: a for a in manifest["articles"]}
+    course = manifest.get("coursePages", [])      # Economics 101: section page, lessons and glossary
+    lessons = [c for c in course if c["type"] == "lesson"]
+    for c in course:
+        by_path[c["canonical"]] = dict(c, lessons=lessons) if c["type"] == "hub" else c
 
     outputs, indexable = {}, []
     for rel, path in html_files():
