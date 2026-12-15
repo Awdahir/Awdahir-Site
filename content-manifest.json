@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 38,
+  "articleCount": 39,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -16,8 +16,9 @@
         "blog/psychology-of-spending/"
       ],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/psychology-spending-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/psychology-of-spending/"
     },
@@ -36,6 +37,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/emergency-fund-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/emergency-fund-that-survives/"
     },
@@ -54,6 +56,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/index-funds-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/index-funds-explained/"
     },
@@ -72,6 +75,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/debt-snowball-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/debt-snowball-vs-avalanche/"
     },
@@ -90,6 +94,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/first-budget-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/first-budget-framework/"
     },
@@ -108,6 +113,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/pay-yourself-first-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/pay-yourself-first/"
     },
@@ -124,8 +130,9 @@
         "blog/psychology-of-money-lessons/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/psychology-money-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/psychology-of-money-lessons/"
     },
@@ -142,8 +149,9 @@
         "blog/meet-the-frugalwoods-lessons/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/meet-frugalwoods-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/meet-the-frugalwoods-lessons/"
     },
@@ -160,8 +168,9 @@
         "blog/wealthy-barber-lessons/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/wealthy-barber-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/wealthy-barber-lessons/"
     },
@@ -178,8 +187,9 @@
         "blog/newcomers-money-routine/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/newcomers-routine-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/newcomers-money-routine/"
     },
@@ -196,8 +206,9 @@
         "blog/investing-101-graham-felix/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/investing-101-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/investing-101-graham-felix/"
     },
@@ -216,6 +227,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/what-is-money-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/what-is-money-history/"
     },
@@ -232,8 +244,9 @@
         "blog/antifragile-25-lessons/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/antifragile-25-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/antifragile-25-lessons/"
     },
@@ -250,8 +263,9 @@
         "blog/antifragile-barbell-strategy/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/barbell-strategy-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/antifragile-barbell-strategy/"
     },
@@ -268,8 +282,9 @@
         "blog/antifragile-stronger-from-storm/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/stronger-storm-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/antifragile-stronger-from-storm/"
     },
@@ -288,6 +303,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/avoiding-predators-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/avoiding-predators/"
     },
@@ -306,6 +322,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/employee-investor-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/employee-to-investor/"
     },
@@ -322,8 +339,9 @@
         "blog/immigrant-money-mindset/"
       ],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/immigrant-mindset-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/immigrant-money-mindset/"
     },
@@ -342,6 +360,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/financial-infra-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/financial-infrastructure-crash-course/"
     },
@@ -360,6 +379,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/survival-budget-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/survival-budget/"
     },
@@ -376,9 +396,9 @@
         "insights/hard-assets-bid/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/hard-assets-bid-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/hard-assets-bid/"
     },
@@ -395,9 +415,9 @@
         "insights/two-numbers-i-watch/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/two-numbers-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/two-numbers-i-watch/"
     },
@@ -416,6 +436,7 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/side-hustle-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/side-hustle-to-main-hustle/"
     },
@@ -432,9 +453,9 @@
         "insights/concentration-risk/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/concentration-risk-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/concentration-risk/"
     },
@@ -453,8 +474,26 @@
       "collections": [
         "basics"
       ],
+      "section": "basics",
       "cover": "assets/articles/generational-wealth-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/generational-wealth-new-country/"
+    },
+    {
+      "slug": "letter-to-immigrant-parents",
+      "title": "A letter to immigrant parents: start saving when your child is born",
+      "description": "Open an account when your child is born, save steadily until they turn eighteen and let them see what patient saving can do.",
+      "category": "Newcomers",
+      "date": "2026-12-15",
+      "dateDisplay": "Dec 15, 2026",
+      "readTime": "2 min read",
+      "canonical": "articles/letter-to-immigrant-parents.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
     },
     {
       "slug": "reading-trend-shifts",
@@ -469,9 +508,9 @@
         "insights/reading-trend-shifts/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/reading-trends-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/reading-trend-shifts/"
     },
@@ -488,9 +527,9 @@
         "insights/205-trillion-mirage/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/205-trillion-cover.png",
       "sourceUrl": "https://immigranteconomist.com/insights/205-trillion-mirage/"
     },
@@ -507,9 +546,9 @@
         "blog/illusion-of-the-average-balance-sheet/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/205-trillion-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/illusion-of-the-average-balance-sheet/"
     },
@@ -521,8 +560,9 @@
       "canonical": "articles/the-printing-press-humanitys-greatest-invention.html",
       "aliases": [],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null,
       "date": "2026-09-21",
@@ -537,8 +577,9 @@
       "canonical": "articles/why-reading-is-the-ultimate-human-experience.html",
       "aliases": [],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null,
       "date": "2026-10-02",
@@ -558,8 +599,9 @@
         "blog/take-back-your-attention-read-instead-of-scroll/"
       ],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/take-back-attention-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/take-back-your-attention-read-instead-of-scroll/"
     },
@@ -576,8 +618,9 @@
         "blog/simple-path-to-wealth-explained/"
       ],
       "collections": [
-        "library"
+        "summaries"
       ],
+      "section": "summaries",
       "cover": "assets/articles/simple-path-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/simple-path-to-wealth-explained/"
     },
@@ -595,9 +638,9 @@
         "insights/six-mental-models-for-immigrant-wealth/"
       ],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": "assets/articles/six-mental-models-cover.png",
       "sourceUrl": "https://immigranteconomist.com/blog/six-mental-models-for-immigrant-wealth/"
     },
@@ -605,16 +648,16 @@
       "slug": "snake-eating-its-tail",
       "title": "How interest on government debt can feed on itself",
       "description": "This essay explains how interest can push government debt higher, why the picture of a snake eating its tail can mislead, and what the official U.S. numbers show.",
-      "category": "Awdahir Analysis",
+      "category": "Macro",
       "date": "2026-11-17",
       "dateDisplay": "Nov 17, 2026",
       "readTime": "5 min read",
       "canonical": "articles/snake-eating-its-tail.html",
       "aliases": [],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     },
@@ -629,8 +672,9 @@
       "canonical": "articles/one-light-day.html",
       "aliases": [],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     },
@@ -645,8 +689,9 @@
       "canonical": "articles/gottman-marriage-and-money.html",
       "aliases": [],
       "collections": [
-        "basics"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     },
@@ -654,16 +699,16 @@
       "slug": "bitcoin-bottom-is-in-or-weeks-away",
       "title": "Bitcoin’s bottom is in, or weeks away",
       "description": "Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close. Here is the evidence, the odds and what would prove me wrong.",
-      "category": "Awdahir Analysis",
+      "category": "Markets",
       "date": "2026-12-14",
       "dateDisplay": "Dec 14, 2026",
       "readTime": "13 min read",
       "canonical": "articles/bitcoin-bottom-is-in-or-weeks-away.html",
       "aliases": [],
       "collections": [
-        "analysis",
-        "insights"
+        "models"
       ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     },
@@ -678,8 +723,9 @@
       "canonical": "articles/time-preference-generational-wealth-immigrant-families.html",
       "aliases": [],
       "collections": [
-        "economics-101"
+        "econ101"
       ],
+      "section": "econ101",
       "cover": null,
       "sourceUrl": null
     }

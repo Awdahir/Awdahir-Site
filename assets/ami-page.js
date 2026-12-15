@@ -1,4 +1,4 @@
-/* Awdahir Market Intelligence page: reading cards, ribbon chart, state-change log and the historical record.
+/* Market Intelligence page: reading cards, ribbon chart, state-change log and the historical record.
    Data: data/ami/btc.json and eth.json (dated daily candles). Engine: assets/market-suite/ami-engine.js.
    A missing or invalid file is shown as exactly that. No substitute prices are ever drawn. */
 (function () {
@@ -52,7 +52,7 @@
 
   /* ---------- layout helpers ---------- */
   const section = (id, kicker, title, deck, ...body) =>
-    h('section', { class: 'ami-sec', id }, h('header', { class: 'tool-head' }, h('div', { class: 'kicker' }, kicker), h('h2', null, title), deck ? h('p', null, deck) : null), ...body);
+    h('section', { class: 'ami-sec', id }, h('header', { class: 'tool-head' }, kicker ? h('div', { class: 'kicker' }, kicker) : null, h('h2', null, title), deck ? h('p', null, deck) : null), ...body);
 
   /* ---------- reading cards ---------- */
   function card(a, onChart) {
@@ -64,14 +64,11 @@
       kids.push(
         h('div', { class: 'ami-reading' },
           h('span', { class: 'ami-mark ' + st.key, 'aria-hidden': 'true' }, st.icon),
-          h('div', null, h('h3', { class: 'ami-state' }, st.label), h('p', { class: 'ami-since' }, 'Since ' + F.date(c.since) + ' · ' + plural(c.bars, 'day')))),
+          h('div', null, h('h3', { class: 'ami-state' }, st.label), h('p', { class: 'ami-since' }, 'Since ' + F.date(c.since) + ' · ' + plural(c.bars, 'day'))),
+          h('div', { class: 'ami-close' }, h('span', { class: 'ami-close-l' }, 'Close · ' + F.date(a.d[a.d.length - 1])), h('strong', { class: 'mono' }, money(a.c[a.c.length - 1])))),
         h('p', { class: 'muted' }, st.text));
       if (c.state === 0 && c.trend) kids.push(h('p', { class: 'muted' }, 'Last clear reading: ', tag(c.trend), ' since ' + F.date(c.trendSince) + '.'));
-      kids.push(
-        h('div', { class: 'ami-nums' },
-          ui.stat({ label: 'Close', value: money(a.c[a.c.length - 1]), mono: true, sub: F.date(a.d[a.d.length - 1]) })));
     }
-    kids.push(h('button', { class: 'btn small', type: 'button', onclick: () => onChart(a.id) }, 'See ' + a.name + ' on the chart'));
     return h('section', { class: 'card ami-card', 'aria-label': a.name + ' reading' }, ...kids);
   }
 
@@ -213,12 +210,11 @@
       h('span', null, h('i', { class: 'line', 'aria-hidden': 'true' }), 'Daily close'),
       h('span', null, h('i', { class: 'up', 'aria-hidden': 'true' }), 'Up'),
       h('span', null, h('i', { class: 'flat', 'aria-hidden': 'true' }), 'Inconclusive'),
-      h('span', null, h('i', { class: 'down', 'aria-hidden': 'true' }), 'Down'),
-      h('span', { class: 'faint' }, 'The two coloured lines are the fast and slow edges of the ribbon, and the band between them takes the ribbon’s colour.'));
-    const el = section('ribbon', 'The ribbon', 'Price and the two edges of the ribbon',
-      'The band is gold when the averages are in clear upward order, blue when they are in clear downward order, and gray when they are not.',
+      h('span', null, h('i', { class: 'down', 'aria-hidden': 'true' }), 'Down'));
+    const el = section('ribbon', '', 'Price and the ribbon',
+      'The two coloured lines are the fast and slow edges of the ribbon. The band between them takes the colour of the state.',
       h('div', { class: 'card' }, h('div', { class: 'ami-tools' }, assetSeg, rangeSeg, scaleSeg), key, readout, host,
-        h('p', { class: 'ami-hint' }, 'Scroll or pinch to zoom and drag to pan, or focus the chart and use the arrow keys to step through days.'), tableBox));
+        h('p', { class: 'ami-hint' }, 'Scroll to zoom, drag to pan, or use the arrow keys to step through days.'), tableBox));
     return { el, select, init: draw, onAsset: (f) => onAsset.push(f), current: () => cur };
   }
 
@@ -228,7 +224,7 @@
     const box = h('div');
     const paint = () => {
       const rows = a.changes.slice().reverse();
-      const shown = all ? rows : rows.slice(0, 12);
+      const shown = all ? rows : rows.slice(0, 6);
       box.replaceChildren(
         ui.table({ maxHeight: all ? 520 : 0, rows: shown, empty: 'No state changes yet.', cols: [
           { key: 'date', label: 'Date (UTC)', fmt: F.date },
@@ -236,7 +232,7 @@
           { key: 'close', label: 'Close', r: true, fmt: money },
           { key: 'prevBars', label: 'Days in prior state', r: true, fmt: (x) => String(x) }] }),
         h('div', { class: 'row', style: { marginTop: '12px' } },
-          rows.length > 12 ? h('button', { class: 'btn small', type: 'button', onclick: () => { all = !all; paint(); } }, all ? 'Show the latest 12' : 'Show all ' + rows.length) : null,
+          rows.length > 6 ? h('button', { class: 'btn small', type: 'button', onclick: () => { all = !all; paint(); } }, all ? 'Show the latest 6' : 'Show all ' + rows.length) : null,
           h('button', { class: 'btn small', type: 'button', onclick: () => {
             const out = [];
             for (let i = a.r.warm; i < a.d.length; i++) out.push({ date: a.d[i], close: a.c[i], state: AMI.label(a.r.state[i]) });
@@ -244,7 +240,7 @@
           } }, 'Export daily readings (CSV)')));
     };
     paint();
-    return ui.card(a.name + ': every change of state', 'Newest first, with one row each time the ribbon moves between Up, Inconclusive and Down.', box);
+    return ui.card(a.name + ': every change of state', 'Newest first.', box);
   }
 
   /* ---------- historical record ---------- */
@@ -258,14 +254,9 @@
       if (a.d.length - from < 400) { out.appendChild(ui.empty('Not enough history', 'This view needs at least 400 daily bars after warm-up.')); return; }
       const bars = { dates: a.d.slice(from), c: a.c.slice(from) };
       const run = (mode) => E.backtest(bars, AMI.tradeStates(a.r, mode).slice(from), { costBps: 10, cashRate: 0 });
-      const up = run('state'), last = run('trend');
-      if (!up || !last) { out.appendChild(ui.empty('Not enough history', 'The record could not be computed.')); return; }
+      const up = run('state');
+      if (!up) { out.appendChild(ui.empty('Not enough history', 'The record could not be computed.')); return; }
       const end = (b) => b[b.length - 1];
-      const rows = [
-        { name: 'Hold only while the ribbon reads Up', cagr: up.cagr, dd: up.maxDd, mult: end(up.equity), inv: up.pctInMarket, n: up.entries },
-        { name: 'Hold the last clear reading', cagr: last.cagr, dd: last.maxDd, mult: end(last.equity), inv: last.pctInMarket, n: last.entries },
-        { name: 'Buy and hold', cagr: up.bhCagr, dd: up.bhMaxDd, mult: end(up.buyHold), inv: 1, n: 1 },
-      ];
       const betterRet = up.cagr >= up.bhCagr, betterDd = up.maxDd >= up.bhMaxDd;
       const verdict = betterRet && betterDd ? 'On this history, holding only while Up beat buy and hold on both return and the worst fall.'
         : betterDd ? 'Holding only while Up gave up some return for a shallower worst fall, which is what a trend filter usually does.'
@@ -273,30 +264,17 @@
         : 'Holding only while Up lagged buy and hold on both counts over this window.';
       const gc = h('div', { class: 'chart' });
       out.append(
-        ui.callout({ tone: 'info', title: 'The record on this data', html: 'From ' + F.date(bars.dates[0]) + ' to ' + F.date(end(bars.dates)) + ' (' + up.years.toFixed(1) + ' years), holding ' + a.name + ' only while the ribbon read Up returned <b>' + F.pct(up.cagr, 1) + ' a year</b> against <b>' + F.pct(up.bhCagr, 1) + '</b> for buy and hold, with a worst fall of <b>' + F.pct(up.maxDd, 0) + '</b> against <b>' + F.pct(up.bhMaxDd, 0) + '</b>. ' + verdict }),
-        ui.table({ rows, cols: [
-          { key: 'name', label: 'Rule' },
-          { key: 'cagr', label: 'Per year', r: true, fmt: (x) => F.pct(x, 1) },
-          { key: 'dd', label: 'Worst fall', r: true, fmt: (x) => F.pct(x, 0) },
-          { key: 'mult', label: 'Growth of $1', r: true, fmt: (x) => '$' + F.num(x, x < 10 ? 2 : 0) },
-          { key: 'inv', label: 'Time invested', r: true, fmt: (x) => F.pct(x, 0) },
-          { key: 'n', label: 'Entries', r: true, fmt: (x) => String(x) }] }),
-        h('div', { style: { marginTop: '16px' } }, gc),
-        ui.legend([{ color: '--brass', label: 'Up only' }, { color: '--s3', label: 'Last clear reading' }, { color: '--ink2', label: 'Buy and hold' }]),
-        h('ul', { class: 'ami-sim-note' },
-          h('li', null, h('b', null, 'Hindsight: '), 'the settings were fixed in advance and never tuned on these results. They were chosen to reproduce a published chart reading on Bitcoin, so Bitcoin is not a fresh test of the rule.'),
-          h('li', null, h('b', null, 'Two markets: '), 'only Bitcoin and Ether have been examined, so nothing here shows that the ribbon works on stocks, bonds or anything else.'),
-          h('li', null, h('b', null, 'Fees only: '), 'each switch costs 0.1% (10 basis points), and a signal at one daily close is traded at the next close. Taxes, spreads beyond that fee, exchange risk and custody risk are ignored.'),
-          h('li', null, h('b', null, 'Not a forecast: '), 'a record shows what a rule would have done, and the next cycle does not have to look like the last one.')));
-      IE.charts.line(gc, { x: up.dates, xFormat: (d) => F.ym(d), yScale: 'log', height: 300, directLabels: true, aria: 'Growth of one dollar under each rule',
+        ui.callout({ tone: 'info', title: 'The record on this data', html: 'From ' + F.date(bars.dates[0]) + ' to ' + F.date(end(bars.dates)) + ' (' + up.years.toFixed(1) + ' years), holding ' + a.name + ' only while the ribbon read Up returned <b>' + F.pct(up.cagr, 1) + ' a year</b> against <b>' + F.pct(up.bhCagr, 1) + '</b> for buy and hold, with a worst fall of <b>' + F.pct(up.maxDd, 0) + '</b> against <b>' + F.pct(up.bhMaxDd, 0) + '</b>, and it was invested ' + F.pct(up.pctInMarket, 0) + ' of the time. ' + verdict + ' Each switch costs 0.1%.' }),
+        h('div', { style: { marginTop: '12px' } }, gc),
+        ui.legend([{ color: '--brass', label: 'Up only (cash otherwise)' }, { color: '--ink2', label: 'Buy and hold' }]));
+      IE.charts.line(gc, { x: up.dates, xFormat: (d) => F.ym(d), yScale: 'log', height: 180, directLabels: true, aria: 'Growth of one dollar under each rule',
         yFormat: (x) => '$' + (x < 10 ? x.toFixed(1) : F.compact(x)),
         series: [{ name: 'Up only', short: 'Up only', values: up.equity, color: 'brass', width: 2.2, fmt: (x) => '$' + x.toFixed(2) },
-          { name: 'Last clear reading', short: 'Last clear', values: last.equity, color: 's3', width: 1.8, fmt: (x) => '$' + x.toFixed(2) },
           { name: 'Buy and hold', short: 'Hold', values: up.buyHold, color: 'ink2', width: 1.8, fmt: (x) => '$' + x.toFixed(2) }] });
     };
     const seg = ui.seg({ label: 'Window', options: [{ value: true, label: 'Since 2018' }, { value: false, label: 'Full history' }], value: true, onChange: (x) => { since = x; paint(); } });
     paint();
-    return ui.card(a.name + ': what the ribbon would have done', 'A hypothetical record, worked out in your browser from the same dated candles. Read the limits underneath before you read the numbers.', h('div', { style: { margin: '0 0 12px' } }, seg), out);
+    return ui.card(a.name + ': what following it would have done', null, h('div', { style: { margin: '0 0 12px' } }, seg), out);
   }
 
   /* ---------- disclosure ---------- */
@@ -352,11 +330,12 @@
     ch.onAsset(panels);
     const toChart = (id) => { ch.select(id); document.getElementById('ribbon').scrollIntoView({ behavior: calm(), block: 'start' }); };
     root.append(
-      section('reading', 'The reading', 'The latest reading for Bitcoin and Ether', 'One reading for each asset, from the latest complete UTC day. Each one describes the trend as it is now and says nothing about what comes next.',
+      section('reading', '', 'Today’s reading', '',
         h('div', { class: 'grid g2' }, ...assets.map((a) => card(a, toChart)))),
       ch.el,
-      section('changes', 'The log', 'Each time the reading changed', 'Every change of state is listed with its date and close, so you can see how often the ribbon switches.', logBox),
-      section('record', 'The record', 'What following it would have done', 'The same rule next to buy and hold, with the costs and the limits written out underneath.', recBox));
+      h('div', { class: 'ami-pair' },
+        section('changes', '', 'The log', '', logBox),
+        section('record', '', 'The record', '', recBox)));
     ch.init();
     panels(ch.current());
   }

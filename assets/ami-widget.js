@@ -1,4 +1,4 @@
-/* Awdahir Market Intelligence status tiles for the Insights hub and the home page.
+/* Market Intelligence status tiles for the Insights hub and the home page.
    Reads data/ami/status.json. If the file is missing, invalid or old, it says so plainly and draws no reading. */
 (function () {
   'use strict';

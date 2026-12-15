@@ -34,11 +34,13 @@ from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import siteframe as frame  # noqa: E402  (the shared header, section bar, back link and footer)
 
 SITE = "https://immigranteconomist.com"
 NAME = "Immigrant Economist"
 SUBSTACK_HOME = "https://immigranteconomist.substack.com"  # keep in step with signup.substack in assets/engage-config.js
-AUTHOR = "Abdizalaam Awdahir"
+AUTHOR = "Mr. Awdahir"
 X_HANDLE = "@Awdahir31"
 X_URL = "https://x.com/Awdahir31"
 SUBSTACK_URL = "https://immigranteconomist.substack.com"
@@ -108,6 +110,14 @@ def html_files():
 
 
 # ---------------------------------------------------------------- per page
+def section_label(entry):
+    """The Blog subsection an essay sits in (Investment 101 Basics, Mental Models ...), or its topic when it has none."""
+    entry = entry or {}
+    if entry.get("section") in frame.BLOG_SECTIONS:
+        return frame.BLOG_SECTIONS[entry["section"]][0]
+    return entry.get("category", "")
+
+
 def page_kind(entry):
     """What an entry in content-manifest.json is: an essay (in "articles"), or a lesson, hub or glossary page (in "coursePages")."""
     return None if not entry else entry.get("type", "essay")
@@ -159,6 +169,9 @@ def graph_for(rel, url, m):
         trail = [("Home", SITE + "/"), ("Blog", SITE + "/blog.html")]
         if kind in ("lesson", "glossary"):
             trail.append((e["category"], SITE + "/" + HUB_PAGE))
+        elif kind == "essay" and e.get("section") in frame.BLOG_SECTIONS:
+            label, href = frame.BLOG_SECTIONS[e["section"]]
+            trail.append((label, SITE + "/" + href))
         trail.append((e["title"] if kind in ("lesson", "glossary") else m["short"], url))
         if kind == "hub":
             trail = trail[:2] + [(e["category"], url)]
@@ -186,7 +199,7 @@ def graph_for(rel, url, m):
             return [page, crumbs, person]
         article = {
             "@type": "Article", "@id": url + "#article", "headline": m["short"], "description": m["desc"],
-            "url": url, "mainEntityOfPage": url, "image": [m["image"]], "articleSection": e.get("category", ""),
+            "url": url, "mainEntityOfPage": url, "image": [m["image"]], "articleSection": section_label(e),
             "inLanguage": "en-CA", "author": {"@id": person["@id"], "name": AUTHOR, "url": SITE + "/about.html"},
             "publisher": {"@id": person["@id"], "name": AUTHOR}, "isPartOf": {"@id": website["@id"]},
         }
@@ -227,8 +240,8 @@ def seo_block(rel, m):
     ]
     if is_article:
         lines.append('<meta property="article:author" content="%s">' % attr(SITE + "/about.html"))
-        if m["entry"].get("category"):
-            lines.append('<meta property="article:section" content="%s">' % attr(m["entry"]["category"]))
+        if section_label(m["entry"]):
+            lines.append('<meta property="article:section" content="%s">' % attr(section_label(m["entry"])))
     lines += [
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:site" content="%s">' % X_HANDLE,
@@ -367,20 +380,19 @@ def absolutise(fragment):
 
 
 def make_404(home_text):
-    header = re.search(r'<header class="site-header">.*?</header>', home_text, re.S).group(0)
-    footer = re.search(r'<footer class="site-footer">.*?</footer>', home_text, re.S).group(0)
-    header = re.sub(r'\s+aria-current="page"', "", absolutise(header))
-    footer = absolutise(footer)
+    header = absolutise(frame.header_html("404.html"))
+    footer = absolutise(frame.footer_html("404.html"))
     css = re.search(r'<link rel="stylesheet" href="assets/style\.css[^"]*">', home_text).group(0)
+    css += '<link rel="stylesheet" href="assets/frame.css">'
     icons = "".join(re.findall(r'<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>', home_text))
     scripts = "".join(
         '<script src="/assets/%s"></script>' % n for n in ("social-footer.js", "site.js") + ENGAGE_SCRIPTS
-    )
+    ) + '<script src="/assets/frame.js" defer></script>'
     links = [
         ("index.html", "Home", "The latest essays and the book."),
-        ("blog.html", "The Blog", "Every essay, by topic."),
-        ("modern-money.html", "Modern Money", "The book, and what is inside it."),
-        ("ami.html", "Insights", "Charts, tools and the numbers behind the essays."),
+        ("blog.html", "The Blog", "Essays and a lecture series, in four categories."),
+        ("modern-money.html", "Modern Money", "The book, and where to buy it."),
+        ("ami.html", "Insights", "Eight free tools that show the numbers."),
         ("about.html", "About", "Who writes this, and why."),
     ]
     items = "".join('<li><a href="/%s"><strong>%s</strong></a> <span>%s</span></li>' % l for l in links)

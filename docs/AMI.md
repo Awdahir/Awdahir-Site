@@ -1,8 +1,8 @@
-# Awdahir Market Intelligence (AMI)
+# Market Intelligence
 
 A daily trend ribbon for Bitcoin and Ether. It reads **Up**, **Down** or **Inconclusive** and says nothing else. Free for now, and built so a paywall can be added later without a rewrite.
 
-Live page: `awdahir-market-intelligence.html`. Featured on the Insights hub (`ami.html`) and the home page.
+Live page: `market-intelligence.html`. Featured on the Insights hub (`ami.html`) and the home page.
 
 ## How the ribbon works
 
@@ -19,7 +19,7 @@ The engine is `assets/market-suite/ami-engine.js`. It runs unchanged in the brow
 
 | File | Job |
 |---|---|
-| `awdahir-market-intelligence.html` | The page: method, readings, chart, change log, record, positions notice, data notes |
+| `market-intelligence.html` | The page: method, readings, chart, change log, record, positions notice, data notes |
 | `assets/ami-page.js` | Loads the candles, recomputes the ribbon, draws the chart and tables |
 | `assets/ami.css` | Styles for the page and the hub and home tiles |
 | `assets/ami-widget.js` | Fills the status tiles on the hub and home page from `data/ami/status.json` |

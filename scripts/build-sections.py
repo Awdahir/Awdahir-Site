@@ -1,0 +1,635 @@
+#!/usr/bin/env python3
+"""Write the section pages of the site: Home, About, the three Book pages, the Blog and its shelves, and the Insights landing.
+
+Pages this script owns (every other page keeps its own file):
+    index.html            Home
+    about.html            About (my story, contact)
+    modern-money.html     Book: the flagship, with the buy button
+    inside-the-book.html  Book: what is inside Modern Money
+    books.html            Book: the Trading books and the Money Basics guides
+    blog.html             Blog: the four shelves
+    investment-101.html   Blog shelf: Investment 101 Basics
+    library.html          Blog shelf: Other Book Summaries
+    mental-models.html    Blog shelf: Mental Models
+    ami.html              Insights: the eight tools
+
+Economics 101 (the third Blog shelf) is written by scripts/build-economics-101.py.
+
+Where the words live
+    - The map of the site and the one-line blurbs: scripts/siteframe.py (SECTIONS, TOOLS).
+    - Which essay is on which shelf, and in what order: SHELVES below. Each essay's own "section" in
+      content-manifest.json must match; this script stops if an essay is missing from a shelf or listed twice.
+    - Titles, descriptions, topics and reading times of essays: content-manifest.json.
+
+Usage (standard library only; safe to run twice)
+    python3 scripts/build-sections.py            # write the pages
+    python3 scripts/build-sections.py --check    # compare the <main> of each page with the file; exit 1 if any differ
+
+Then run, in this order: build-site-frame.py, build-seo.py, build-substack.py, stamp-assets.py (see docs/REORG.md).
+"""
+import argparse
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import siteframe as F  # noqa: E402
+
+ROOT = F.ROOT
+NAME = "Immigrant Economist"
+AUTHOR = F.AUTHOR
+EMAIL = "awdahir@immigranteconomist.com"
+SUBSTACK = "https://immigranteconomist.substack.com/"
+PATREON = "https://patreon.com/awdahir"
+PAYHIP = "https://payhip.com/ImmigrantEconomist"
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+# ---------------------------------------------------------------- the Blog shelves
+# Order matters: it is the order a newcomer should read in. Each slug appears once on one shelf.
+SHELVES = {
+    "basics": {
+        "page": "investment-101.html", "title": "Investment 101 Basics", "short": "Investment 101 Basics",
+        "lead": "Start here if money is new in this country. Thirteen short essays run in order: what money is, a first budget, an emergency fund, debt, scams, registered accounts and your first index fund.",
+        "groups": [(None, None, None, [
+            "what-is-money-history", "first-budget-framework", "survival-budget", "pay-yourself-first",
+            "emergency-fund-that-survives", "debt-snowball-vs-avalanche", "avoiding-predators",
+            "financial-infrastructure-crash-course", "index-funds-explained", "employee-to-investor",
+            "side-hustle-to-main-hustle", "generational-wealth-new-country", "letter-to-immigrant-parents"])],
+    },
+    "summaries": {
+        "page": "library.html", "title": "Other Book Summaries", "short": "Other Book Summaries",
+        "lead": "What I took from nine books on money and investing, and what a newcomer can use from each. Read the summary first. Buy the book if it earns a place on your shelf.",
+        "groups": [(None, None, None, [
+            "psychology-of-money-lessons", "wealthy-barber-lessons", "meet-the-frugalwoods-lessons",
+            "newcomers-money-routine", "simple-path-to-wealth-explained", "investing-101-graham-felix",
+            "antifragile-stronger-from-storm", "antifragile-barbell-strategy", "antifragile-25-lessons"])],
+    },
+    "models": {
+        "page": "mental-models.html", "title": "Mental Models", "short": "Mental Models",
+        "lead": "Ways to think about money, markets and attention. Eight essays on how I read the economy, and eight on how habits, family and focus shape what you do with money.",
+        "groups": [
+            ("reading", "Reading markets and the economy",
+             "The few numbers I watch, and what they say about trend, concentration and risk.", [
+                 "two-numbers-i-watch", "reading-trend-shifts", "concentration-risk", "hard-assets-bid",
+                 "205-trillion-mirage", "illusion-of-the-average-balance-sheet", "snake-eating-its-tail",
+                 "bitcoin-bottom-is-in-or-weeks-away"]),
+            ("thinking", "Thinking about money, family and attention",
+             "How habits, family and focus decide what happens to your money.", [
+                 "six-mental-models-for-immigrant-wealth", "psychology-of-spending", "immigrant-money-mindset",
+                 "gottman-marriage-and-money", "take-back-your-attention-read-instead-of-scroll",
+                 "why-reading-is-the-ultimate-human-experience", "the-printing-press-humanitys-greatest-invention",
+                 "one-light-day"]),
+        ],
+    },
+}
+
+# ---------------------------------------------------------------- the eight tools: what you see, when to use it
+TOOL_SUMMARY = {
+    "halal": ("A form for one company's numbers. It shows the Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) and the result under each of five halal rulebooks.",
+              "You are checking one stock before you buy it."),
+    "mi": ("A reading for Bitcoin and Ether: Up, Down or Inconclusive, a price chart and a dated log of every change.",
+           "You want to know whether the trend is on your side before you add to a position or sell it."),
+    "bands": ("Bitcoin or QQQ with two bands drawn around its slow, 20-week average.",
+              "You hold for years and want to know whether price is stretched or cheap against its own history."),
+    "mood": ("A gauge from 0 to 100 built from six market inputs, with the chart behind it.",
+             "Fear or greed is pulling at you and you want a calm second opinion."),
+    "ma200": ("SPY, QQQ or Bitcoin against its 200-day average, and a test of how that rule would have done.",
+              "You want a simple trend rule, and want to see what it cost and what it saved in past crashes."),
+    "sim": ("A year-by-year table and chart of your savings growing, before and after inflation.",
+            "You are deciding how much to put away each month."),
+    "risk": ("A calculator that turns the loss you can afford into a position size, and five gates to pass.",
+             "You are about to put money into something that can lose value."),
+    "zakat": ("A form for cash, gold, silver, shares, business stock and debts, and the zakat due in Canadian dollars.",
+              "Your zakat date has come round."),
+}
+
+# a pointer on one card: the Halal List is a page of the Halal Stock Screener, not a ninth tool
+TOOL_EXTRA = {
+    "halal": '<p class="sx-tool-line"><b>Look up</b><span>The Nasdaq-100 names are already screened. Find them in the <a href="halal-list.html">Halal List</a>.</span></p>',
+}
+
+
+# ---------------------------------------------------------------- data
+def load_manifest():
+    return json.loads((ROOT / "content-manifest.json").read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- one-sentence takeaways for the essay cards
+# Each card shows the title, one sentence, the read time and "Read essay". The sentences are cut down from the essay's own description in
+# content-manifest.json, which stays as it is for search results and Substack. Every essay needs one, and it must be one sentence.
+TAKEAWAY = {
+    # Investment 101 Basics
+    "what-is-money-history": "How money is created today, why inflation shrinks cash, and what a newcomer can own instead.",
+    "first-budget-framework": "A budget that works uses three numbers and a ten-minute weekly check, with room left for what you did not plan.",
+    "survival-budget": "How to run a household in an expensive city on a newcomer’s wage: control the three biggest expenses, fix what you send home and keep one weekly habit.",
+    "pay-yourself-first": "Most people save what is left after spending, and an automatic transfer reverses that order.",
+    "emergency-fund-that-survives": "How to size an emergency fund, where to keep it and how to protect it from yourself.",
+    "debt-snowball-vs-avalanche": "One method saves more money on paper and the other works better in practice, so choose by whether you push through or drift when you cannot see results.",
+    "avoiding-predators": "How payday loans, multi-level marketing, credit repair, forex mentors and fake immigration services work on newcomers, and five rules that stop nearly all of them.",
+    "financial-infrastructure-crash-course": "How your SIN or SSN, credit score, bank accounts, taxes and benefits work in Canada and the US, in plain language.",
+    "index-funds-explained": "How an index fund works, why the dull choice usually wins, and how to buy a halal one and leave it alone.",
+    "employee-to-investor": "The account is only a container, so here is what goes inside it and the steps, in order, that turn a paycheck into owned assets.",
+    "side-hustle-to-main-hustle": "How to start small, use the skills you already have, handle a regulated profession and grow a side income into something you own.",
+    "generational-wealth-new-country": "How immigrant families build wealth that outlives them without an inherited head start.",
+    "letter-to-immigrant-parents": "Open an account when your child is born, save steadily until they turn eighteen and let them see what patient saving can do.",
+    # Economics 101
+    "time-preference-generational-wealth-immigrant-families": "A plain-English guide to delayed gratification, early saving, low-fee index funds, consumerism and generational wealth for immigrant families.",
+    # Mental Models
+    "psychology-of-spending": "Willpower is the wrong tool for spending less, because spending follows what is around you, so make it harder to spend.",
+    "immigrant-money-mindset": "The scarcity instincts, guilt about wanting wealth and family obligations that immigrants carry from back home, and how to update each one for life in the West.",
+    "hard-assets-bid": "What the demand for gold and Bitcoin says about trust in paper money, and where each fits in a halal portfolio.",
+    "two-numbers-i-watch": "Rates get the headlines, but liquidity and breadth tell me when to add risk and when to step back.",
+    "concentration-risk": "A few giants now make up a large share of the index fund, which changes what “safe” means, and here is what I check as a halal investor.",
+    "reading-trend-shifts": "Big shifts in the market trend rarely announce themselves, so these are the three things I watch to see a change before the headlines.",
+    "205-trillion-mirage": "The national totals say households are in great shape, and this note shows where the wealth and debt sit and what that means for how I invest.",
+    "illusion-of-the-average-balance-sheet": "An average hides who owns the $205.6 trillion in American household assets, so I show how it splits, how Canada compares and how to put our children on the ownership side.",
+    "the-printing-press-humanitys-greatest-invention": "I vote for the printing press as the greatest invention, and I explain why with the three tests I use to judge any invention.",
+    "why-reading-is-the-ultimate-human-experience": "Research links reading to a bigger vocabulary and a lower risk of dying, and here is how to get back to books if scrolling took your time.",
+    "take-back-your-attention-read-instead-of-scroll": "A finished page beats an endless feed, and this is a practical plan to make room for books and the people beside you.",
+    "six-mental-models-for-immigrant-wealth": "Hard work got us here but will not close the wealth gap on its own, so I borrowed six decision tools from investors to improve your odds.",
+    "snake-eating-its-tail": "How interest can push government debt higher, why the picture of a snake eating its tail can mislead, and what the official U.S. numbers show.",
+    "one-light-day": "Voyager 1 keeps running on shrinking power a light-day from Earth, and that says something about saving a little at a time.",
+    "gottman-marriage-and-money": "A four-minute video by Dr. John Gottman changed how I see marriage and money, and here is what his research means for an immigrant household.",
+    "bitcoin-bottom-is-in-or-weeks-away": "Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close, and I give the evidence, the odds and what would prove me wrong.",
+    # Other Book Summaries
+    "psychology-of-money-lessons": "Why a janitor died with over $8 million while a Harvard-educated executive went bankrupt, and why that matters more if you grew up in an unstable economy.",
+    "meet-the-frugalwoods-lessons": "Liz Thames and her husband saved over 70 percent of their income at their peak, and this review says which parts a newcomer can use.",
+    "wealthy-barber-lessons": "A barber in Sarnia becomes wealthy on a barber’s income by following a system that starts with saving 10 percent before you spend anything.",
+    "newcomers-money-routine": "A routine built from three books: The Psychology of Money for risk, Meet the Frugalwoods for your savings rate and The Wealthy Barber for automatic saving.",
+    "investing-101-graham-felix": "A starting plan built from Benjamin Graham’s 1949 classic and Ben Felix’s tests of its lessons against the data.",
+    "antifragile-25-lessons": "The 25 ideas from Taleb’s Antifragile that I use myself, in plain words with a real-life example for each, across money, work, health and relationships.",
+    "antifragile-barbell-strategy": "Taleb says danger hides in the middle, at medium risk and medium reward, and I show how a newcomer can use his barbell instead.",
+    "antifragile-stronger-from-storm": "Some things get stronger from shocks, and I explain why Taleb’s idea fits the immigrant story and what I like and dislike about the book.",
+    "simple-path-to-wealth-explained": "JL Collins wrote the clearest investing book I know, and this essay takes you through every big idea in it, in plain words and with charts.",
+}
+
+
+def essays_by_slug(m):
+    return {a["slug"]: a for a in m["articles"]}
+
+
+def check_shelves(m):
+    by = essays_by_slug(m)
+    for slug in by:
+        t = TAKEAWAY.get(slug)
+        if not t:
+            sys.exit("build-sections: %s has no one-sentence takeaway in TAKEAWAY" % slug)
+        if len(re.findall(r"[.!?](?=\s+[A-Z“])", t.replace("Dr. ", "Dr ").replace("U.S.", "US"))) or not t.endswith("."):
+            sys.exit("build-sections: the takeaway for %s must be one sentence ending in a full stop" % slug)
+    for slug in TAKEAWAY:
+        if slug not in by:
+            sys.exit("build-sections: TAKEAWAY has %s, which is not an essay in content-manifest.json" % slug)
+    seen = {}
+    for key, sh in SHELVES.items():
+        for _, _, _, slugs in sh["groups"]:
+            for s in slugs:
+                if s not in by:
+                    sys.exit("build-sections: %s is on the %s shelf but not in content-manifest.json" % (s, key))
+                if s in seen:
+                    sys.exit("build-sections: %s is listed twice (%s and %s). An essay lives in one place." % (s, seen[s], key))
+                if by[s].get("section") != key:
+                    sys.exit("build-sections: %s says section %r in content-manifest.json but sits on the %s shelf" % (s, by[s].get("section"), key))
+                seen[s] = key
+    for a in m["articles"]:
+        if a.get("section") in SHELVES and a["slug"] not in seen:
+            sys.exit("build-sections: %s has section %r but is missing from that shelf" % (a["slug"], a["section"]))
+
+
+# ---------------------------------------------------------------- page shell
+FAVICONS = ('<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32.png">'
+            '<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16.png"><link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">'
+            '<link rel="manifest" href="assets/favicon/site.webmanifest">')
+
+
+def shell(rel, title, desc, main, css=(), js=(), body_class=""):
+    """A whole page: head, frozen header and bar, <main>, back link, footer, scripts.
+    build-seo.py adds the canonical and social tags, the legal row and the consent scripts afterwards."""
+    sheets = "".join('<link rel="stylesheet" href="assets/%s">\n' % c for c in ("style.css",) + tuple(css) + ("sections.css", "frame.css"))
+    scripts = "".join('<script src="assets/%s"></script>\n' % j for j in ("social-footer.js", "site.js") + tuple(js))
+    return (
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<meta name="description" content="%s">\n<title>%s · %s</title>\n%s\n%s'
+        "<script>document.documentElement.classList.add('js')</script>\n</head>\n"
+        '<body%s>\n<a class="skip" href="#main">Skip to content</a>\n%s\n<main id="main" class="sx">\n%s</main>\n'
+        '<!--frame:end-->%s<!--/frame:end-->\n%s\n%s'
+        '<script src="assets/frame.js" defer></script>\n</body>\n</html>\n'
+        % (esc(desc), esc(title), NAME, FAVICONS, sheets, (' class="%s"' % body_class) if body_class else "",
+           F.header_html(rel), main, F.end_html(rel), F.footer_html(rel), scripts)
+    )
+
+
+def head(eyebrow, h1, lead, meta=""):
+    return (
+        '<header class="sx-head"><div class="sx-wrap">\n'
+        '  <p class="sx-eyebrow">%s</p>\n  <h1>%s</h1>\n  <p class="sx-lead">%s</p>%s\n</div></header>\n' % (eyebrow, h1, lead, meta)
+    )
+
+
+def picture(base, alt, sizes, width, height, small=True, eager=False):
+    """A cover: WebP with a JPEG fallback, two sizes."""
+    sm = base + "-sm" if small else base
+    return (
+        '<picture><source type="image/webp" srcset="assets/store/%(sm)s.webp 420w, assets/store/%(b)s.webp 900w" sizes="%(sz)s">'
+        '<img src="assets/store/%(sm)s.jpg" srcset="assets/store/%(sm)s.jpg 420w, assets/store/%(b)s.jpg 900w" sizes="%(sz)s" '
+        'width="%(w)d" height="%(h)d" alt="%(alt)s"%(ld)s decoding="async"></picture>'
+        % {"sm": sm, "b": base, "sz": sizes, "w": width, "h": height, "alt": esc(alt), "ld": "" if eager else ' loading="lazy"'}
+    )
+
+
+def buy_button(pid, name, label, live, price, href=PAYHIP, cls="button st-buy-btn", extra="", what=None):
+    return ('<a class="%s" data-buy="%s" data-name="%s" data-live-label="%s" href="%s" target="_blank" rel="noopener noreferrer" '
+            'aria-label="Buy %s for CA$%s"%s>%s</a>' % (cls, pid, esc(name), esc(live), href, esc(what or name), price, extra, esc(label)))
+
+
+# ---------------------------------------------------------------- Home
+RIBBON = (
+    '<section class="topic-ribbon" aria-label="Immigrant Economist money topics" data-topic-ribbon>\n'
+    '<div class="topic-ribbon-viewport"><div class="topic-track">\n'
+    '<div class="topic-group"><span>Building wealth</span><span>Budgeting</span><span>Saving</span><span>Getting out of debt</span>'
+    '<span>Investing basics</span><span>Money mindset</span><span>Family obligations</span><span>Emergency funds</span></div>\n'
+    '<div class="topic-group" aria-hidden="true"><span>Building wealth</span><span>Budgeting</span><span>Saving</span><span>Getting out of debt</span>'
+    '<span>Investing basics</span><span>Money mindset</span><span>Family obligations</span><span>Emergency funds</span></div>\n'
+    '</div></div>\n'
+    '<button class="topic-toggle" type="button" data-topic-toggle aria-pressed="false">Pause topics</button>\n'
+    '</section>\n'
+)
+
+
+def page_home():
+    main = (
+        '<section class="sx-strip" aria-label="How this site works"><div class="sx-wrap">'
+        '<span class="sx-strip-label">How this site works</span>'
+        '<p class="sx-strip-text">The <a class="model-blog" href="blog.html">Blog</a> explains the ideas, '
+        '<a class="model-insights" href="ami.html">Insights</a> shows the numbers, and the '
+        '<a class="model-book" href="modern-money.html">Books</a> cover the complete system.</p>'
+        '</div></section>\n'
+        '<section class="sx-hero" id="book"><div class="sx-wrap sx-hero-grid">\n'
+        '  <div class="sx-hero-copy">\n'
+        '    <p class="sx-eyebrow">Immigrant Economist</p>\n'
+        '    <h1>Money lessons for <em>immigrant families</em>.</h1>\n'
+        '    <p class="sx-deck">I explain saving, debt and investing to people who are building a life in a new country.</p>\n'
+        '    <div class="sx-actions">%(buy)s<a class="sx-link" href="books.html">See all books <span aria-hidden="true">→</span></a></div>\n'
+        '  </div>\n'
+        '  <figure class="sx-hero-book">%(cover)s\n'
+        '    <figcaption><span><strong>Written by an immigrant, for immigrants.</strong> All of financial literacy in one book: how money is created, '
+        'why cash loses value, and how to move from earning wages to owning assets.</span>'
+        '<a class="sx-link" href="inside-the-book.html">See what’s inside <span aria-hidden="true">→</span></a></figcaption>\n'
+        '  </figure>\n'
+        '</div></section>\n'
+        '%(ribbon)s'
+        '<section class="sx-duo"><div class="sx-wrap sx-duo-grid">\n'
+        '  <div class="sx-note" id="note">\n'
+        '    <p class="sx-eyebrow">A note from Mr. Awdahir</p>\n'
+        '    <blockquote>“I started The Immigrant Economist because the best money advice I ever got fit on an index card. Everything here aims to be that useful.”</blockquote>\n'
+        '    <a class="sx-link" href="about.html">My story <span aria-hidden="true">→</span></a>\n'
+        '    <figure><img src="assets/awdahir-avatar-2026.jpg" alt="Mr. Awdahir, author of Modern Money" width="486" height="486" loading="lazy" decoding="async">'
+        '<figcaption>Mr. Awdahir - Author of Modern Money</figcaption></figure>\n'
+        '  </div>\n'
+        '  <div class="sx-letter" id="letter">\n'
+        '    <p class="sx-eyebrow">The Mr. Awdahir Letter</p>\n'
+        '    <h2>One money idea, every Sunday.</h2>\n'
+        '    <p>I write a short essay on Substack with one practical idea about spending, saving or investing, readable in under five minutes. It is free.</p>\n'
+        '    <div class="sx-actions"><a class="button" href="%(substack)s" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>'
+        '<a class="sx-link" href="%(patreon)s" target="_blank" rel="noopener noreferrer">Support on Patreon <span aria-hidden="true">↗</span></a></div>\n'
+        '  </div>\n'
+        '</div></section>\n'
+    ) % {
+        "buy": buy_button("modern-money", "Modern Money", "Buy the Flagship Book", "Buy the Flagship Book", "39", what="the flagship book, Modern Money,"),
+        "cover": picture("modern-money", "Cover of Modern Money: Intelligent Financial Literacy to Escape the Debt Trap, by %s" % AUTHOR,
+                         "(min-width: 1000px) 270px, 62vw", 900, 1354, eager=True),
+        "ribbon": RIBBON, "substack": SUBSTACK, "patreon": PATREON,
+    }
+    return shell("index.html", "Money lessons for immigrant families",
+                 "I explain saving, debt and investing to people who are building a life in a new country. Start with Modern Money, a plain guide to money for immigrant families.",
+                 main, js=("store-config.js", "store.js"), body_class="sx-home")
+
+
+# ---------------------------------------------------------------- About
+def page_about():
+    main = (
+        '<section class="sx-wrap sx-about-grid" id="story">\n'
+        '  <figure class="sx-portrait"><img src="assets/awdahir-portrait-2026.jpg" alt="Mr. Awdahir, economist and author of Modern Money" width="1024" height="1280">'
+        '<figcaption>Mr. Awdahir - Economist &amp; Author of Modern Money</figcaption></figure>\n'
+        '  <div class="sx-story">\n'
+        '    <p class="sx-eyebrow">About the author</p>\n'
+        '    <h1>I make money <em>make sense.</em></h1>\n'
+        '    <p class="sx-lead">Mr. Awdahir is an economist, investor and writer. Modern Money is the book he wished someone had given him when he arrived in Canada in 2010.</p>\n'
+        '    <p>He grew up in a refugee camp in Kenya and spent twenty years there. In 2010 a scholarship brought him to Canada. He was the first in his family to leave the camp, and the first to go to university.</p>\n'
+        '    <p>He earned a Bachelor of Science in economics at the University of Victoria while working at the university and at Walmart. A Master of Arts in economics at the University of Winnipeg followed. He spent five years in the Canadian public service. Since 2017 he has invested in, and studied, the stock and cryptocurrency markets.</p>\n'
+        '    <p>He reads more than twelve books a year, mostly on investing, behavioral economics, Islamic finance, history and philosophy. For years he listened to immigrants in his community describe their money decisions. Many went wrong for lack of information. That is why he wrote Modern Money.</p>\n'
+        '    <p>He lives in Canada with his wife and their children.</p>\n'
+        '  </div>\n'
+        '</section>\n'
+        '<section class="sx-duo"><div class="sx-wrap sx-duo-grid">\n'
+        '  <div>\n'
+        '    <p class="sx-eyebrow">Three money rules I keep coming back to</p>\n'
+        '    <ol class="sx-rules">\n'
+        '      <li>If a money strategy needs a flowchart, it won’t survive a busy month. The best systems are boring enough to run for decades.</li>\n'
+        '      <li>Willpower wears out, so automate the good decisions and add friction to the bad ones.</li>\n'
+        '      <li>I measure money by the life it makes possible: real choices, less worry and room for the things I love.</li>\n'
+        '    </ol>\n'
+        '  </div>\n'
+        '  <div>\n'
+        '    <p class="sx-eyebrow">What this site is for</p>\n'
+        '    <h2>Why I started this site</h2>\n'
+        '    <p>I started Immigrant Economist because immigrant families deserve better than simple rules that ignore their lives, or confident market talk. '
+        'My work is to explain economic ideas in plain words, test them against the data and keep your family in view.</p>\n'
+        '  </div>\n'
+        '</div></section>\n'
+        '<section class="sx-contact" id="contact"><div class="sx-wrap">\n'
+        '  <p class="sx-eyebrow">Contact</p>\n'
+        '  <h2>Write to me.</h2>\n'
+        '  <p class="sx-lead">My favorite part of this work is answering reader questions. If you have one, send it over.</p>\n'
+        '  <div class="sx-contact-grid">\n'
+        '    <div class="sx-contact-item"><b>Ask a question</b>'
+        '<span>Write it here and I will reply by email.</span>'
+        '<a class="sx-link" href="mailto:%(email)s?subject=Reader%%20question" data-ask>Ask me a question</a>'
+        '<span>Or write to <a href="mailto:%(email)s">%(email)s</a></span></div>\n'
+        '    <div class="sx-contact-item"><b>One-to-one coaching</b>'
+        '<span>One hour is $90 CAD and two hours are $120 CAD. Pick investment basics, TradingView, technical analysis, trading, operational security or crypto.</span>'
+        '<a class="sx-link" href="book-coaching.html">Book a session</a></div>\n'
+        '  </div>\n'
+        '  <div class="ask" id="ask" hidden></div>\n'
+        '</div></section>\n'
+    ) % {"email": EMAIL}
+    return shell("about.html", "About " + AUTHOR,
+                 "Mr. Awdahir is an economist, investor and writer. He grew up in a refugee camp in Kenya, and in 2010 a scholarship brought him to Canada.",
+                 main, css=("booking.css",), js=("store-config.js", "question.js"))
+
+
+# ---------------------------------------------------------------- Book
+SCOPE = ["Credit and debt", "Income", "A home", "Investing", "Sending money home", "Passing wealth on", "Islamic finance principles"]
+
+
+def page_modern_money():
+    chips = "".join("<li>%s</li>" % esc(s) for s in SCOPE)
+    main = (
+        '<section class="sx-wrap sx-product-grid" id="modern-money">\n'
+        '  <figure class="sx-cover">%(cover)s</figure>\n'
+        '  <div class="sx-product-info">\n'
+        '    <p class="sx-eyebrow">The flagship book</p>\n'
+        '    <h1>Modern Money</h1>\n'
+        '    <p class="sx-subtitle">Intelligent Financial Literacy to Escape the Debt Trap</p>\n'
+        '    <p class="sx-lead"><strong>Written by an immigrant, for immigrants.</strong> I wrote this for immigrants in North America and beyond, and for their children. '
+        'It explains how money is created, why your savings lose value, and why people who own assets pull ahead of people who only earn wages. '
+        'Then it shows you how to move to the owning side.</p>\n'
+        '    <ul class="sx-chips" aria-label="What the book covers">%(chips)s</ul>\n'
+        '    <div class="sx-buy">\n'
+        '      <p class="sx-price"><strong>$39 CAD</strong> PDF ebook · digital download</p>\n'
+        '      <div class="sx-actions">%(buy)s<a class="sx-link" href="inside-the-book.html">Read more about the book <span aria-hidden="true">→</span></a></div>\n'
+        '      <p class="sx-buy-note">Secure checkout by Payhip, in Canadian dollars. Your download link arrives by email right after payment. '
+        'Not what you expected? Email me within 14 days for a full refund (<a href="terms.html#refunds">refund terms</a>).</p>\n'
+        '      <dl class="sx-facts">'
+        '<div><dt>Format</dt><dd>PDF, readable on a phone or in print</dd></div>'
+        '<div><dt>Length</dt><dd>More than 300 pages</dd></div>'
+        '<div id="buyer-bonuses"><dt>Buyer bonuses</dt><dd><a href="mailto:%(email)s?subject=Modern%%20Money%%20buyer%%20bonuses">Email your receipt to request them</a></dd></div>'
+        '</dl>\n'
+        '    </div>\n'
+        '  </div>\n'
+        '</section>\n'
+        '<section class="sx-formats" id="audiobook"><div class="sx-wrap">\n'
+        '  <h2>Prefer to listen?</h2>\n'
+        '  <div class="sx-format-grid">\n'
+        '    <article class="sx-format">%(audio_img)s<div><h3>The audiobook</h3><p>One MP3 file, more than eight hours. Listen on your phone or any other device.</p></div>'
+        '<div class="sx-format-buy"><strong>$39 CAD</strong>%(audio_btn)s</div></article>\n'
+        '    <article class="sx-format" id="bundle-audio">%(bundle_img)s<div><h3>Ebook and audiobook</h3><p>Both in one purchase. Bought separately: $78.</p></div>'
+        '<div class="sx-format-buy"><strong>$50 CAD</strong>%(bundle_btn)s</div></article>\n'
+        '  </div>\n'
+        '</div></section>\n'
+    ) % {
+        "cover": picture("modern-money", "Cover of Modern Money: Intelligent Financial Literacy to Escape the Debt Trap", "(min-width: 1000px) 340px, 70vw", 900, 1354, eager=True),
+        "chips": chips, "email": EMAIL,
+        "buy": buy_button("modern-money", "Modern Money", "Buy on Payhip", "Buy now", "39", extra=' id="buy"'),
+        "audio_img": '<img src="assets/store/modern-money-sm.jpg" width="420" height="632" alt="Cover of the Modern Money audiobook" loading="lazy" decoding="async">',
+        "bundle_img": '<img src="assets/store/modern-money-sm.jpg" width="420" height="632" alt="" loading="lazy" decoding="async">',
+        "audio_btn": buy_button("audiobook", "Modern Money audiobook", "Buy the audiobook", "Buy now", "39", href="https://payhip.com/b/8cMJy"),
+        "bundle_btn": buy_button("bundle-audio", "Modern Money ebook and audiobook bundle", "Buy the bundle", "Buy the bundle", "50", href="https://payhip.com/b/F9K1s"),
+    }
+    return shell("modern-money.html", "Modern Money, by " + AUTHOR,
+                 "Modern Money is a plain guide to money for immigrants: how money is created, why savings lose value, and how to move from earning wages to owning assets. PDF ebook, $39 CAD.",
+                 main, css=("store.css",), js=("store-config.js", "store.js"))
+
+
+def page_inside():
+    built = [
+        ("Exercises in every chapter", "Write your answers down, then come back in six months and see what changed."),
+        ("Real data, with the sources named", "Every chart uses figures from government agencies, central banks or published research. The sources sit at the end of each chapter so you can check them."),
+        ("Boxes that sort the ideas", "Separate boxes carry the key idea, what the research says, the Islamic lens, and warnings about traps."),
+        ("Six appendices", "A glossary of financial and Islamic terms, a resource directory, Canada and the United States side by side, worksheets, Letters to My Children, and data sources and methods."),
+    ]
+    cards = "".join("<li><b>%s</b>%s</li>" % (esc(t), esc(d)) for t, d in built)
+    main = head(
+        "Modern Money", "Inside the book",
+        "Four parts, eighteen chapters and six appendices. Read it straight through, or start with the financial foundation chapter and the Playbook if you need help today.",
+        '\n<div class="sx-actions" style="margin-top:1.1rem"><a class="button" href="modern-money.html#buy">Buy Modern Money, $39 CAD</a></div>',
+    ) + (
+        '<div class="sx-wrap sx-inside-grid">\n'
+        '  <div><h2>Built to be used</h2><ul class="sx-built">%s</ul></div>\n'
+        '  <div class="sx-inside-side">\n'
+        '    <div><h2>Who it is for</h2>'
+        '<p>Every immigrant who crossed an ocean, a desert or a border to build a better life. And their children, who may be university educated but were never taught how money works at home.</p>'
+        '<p>Muslim readers will find Islamic financial principles explained throughout. Readers of other faiths can use those sections as a second opinion on how to stay out of trouble.</p></div>\n'
+        '    <div><h2>What it is not</h2>'
+        '<p>It will not replace a financial advisor, an accountant, a lawyer or a scholar. And it will not pretend the system is fair.</p>'
+        '<p>It is education, not personal financial advice.</p></div>\n'
+        '  </div>\n'
+        '</div>\n'
+    ) % cards
+    return shell("inside-the-book.html", "Inside Modern Money",
+                 "Modern Money has four parts, eighteen chapters and six appendices. See how it is built, who it is for, and what it is not.", main, css=("store.css",))
+
+
+TRADING = [
+    ("trading-system-architecture", "Trading System Architecture", "Book 1 of 4", "How to build a rule-based trading strategy and edge from scratch.",
+     "You learn to measure an edge in R, then write the filter, trigger, stop, exit and position size as rules, and you test them before you risk real money. The book ends with a one-page system, a pre-trade checklist and my own system and what failed when I tested it.",
+     "50 pages · one-page system blueprint · PDF", "19.99", 1165,
+     "Cover of Trading System Architecture: How to Build a Rule-Based Trading Strategy and Edge from Scratch, Book 1 of 4 in the Trading Systems Series"),
+    ("fomo", "FOMO", "Book 2 of 4", "The thinking behind the irrational instinct of chasing prices.",
+     "A rising price you do not own feels like pain. This book explains why, shows how the 2019 to 2025 boom was built to feed it, and gives you a weekly routine that says no before emotion gets a vote. A missed-trade ledger turns regret into data.",
+     "49 pages · one-page playbook · PDF", "14.99", 1350,
+     "Cover of FOMO: The Thinking behind the Irrational Instinct of Chasing Prices, Book 2 of 4 in the Trading Systems Series"),
+    ("path-to-success", "The Path to Success in Trading", "Book 3 of 4", "From beginner to consistent: the five stages, and what to do at each one.",
+     "Know your stage and you know your next job. You start with the real numbers on how most retail traders do, then climb five stages. Every chapter ends with actions to take before you turn the page, and a 24-month plan tells you when to go up, go back or stop.",
+     "49 pages · journal, checklist and scorecard · PDF", "14.99", 1164,
+     "Cover of The Path to Success in Trading: From beginner to consistent, the five stages and what to do at each one, Book 3 of 4 in the Trading Systems Series"),
+    ("psychology-of-trading", "The Psychology of Trading", "Book 4 of 4", "Reshaping your beliefs through probabilistic thinking.",
+     "You do not trade the market. You trade your beliefs. This book teaches expectancy, losing streaks and the loss machine in your head with computed tables, then drills you to accept the risk before you enter and to keep a journal that teaches you.",
+     "45 pages · drills and rule boxes · PDF", "14.99", 1165,
+     "Cover of The Psychology of Trading: Reshaping Your Beliefs Through Probabilistic Thinking, Book 4 of 4 in the Trading Systems Series"),
+]
+GUIDES = [
+    ("money-reset", "The Money Reset", "A 30-day system to take control of your money.",
+     "You take one small action a day, 15 to 30 minutes each, and in four weeks you see where your money goes, build a budget, automate your saving and protect yourself from traps.",
+     "86 pages · worksheets · PDF", "12.99", 1165, "Cover of The Money Reset: A 30-Day System to Take Control of Your Money"),
+    ("debt-free-blueprint", "Debt-Free Blueprint", "A step-by-step plan to eliminate what you owe.",
+     "It walks you out of debt one chapter and one worksheet at a time, with a payoff tracker spreadsheet. It is written for Canada first, with notes for the United States.",
+     "78 pages · Excel payoff tracker · PDF", "12.99", 1165, "Cover of Debt-Free Blueprint: A Step-by-Step Plan to Eliminate What You Owe"),
+    ("investing-basics", "Investing Basics Workbook", "From zero to your first index fund.",
+     "You write in this workbook as you go, and in about 12 months you have a plan on paper, an account open and automatic monthly purchases of a low-cost index fund. It uses plain English, covers Canada first with US notes, and keeps halal investing in mind.",
+     "64 pages · worksheets · PDF", "12.99", 1165, "Cover of Investing Basics Workbook: From Zero to Your First Index Fund"),
+]
+
+
+def book_card(pid, title, no, tag, desc, meta, price, h, alt):
+    top = '<div class="sx-book-top">%s<div>%s<h3>%s</h3><p class="sx-book-tag">%s</p></div></div>' % (
+        picture(pid, alt, "92px", 900, h), ('<span class="sx-book-no">%s</span>' % esc(no)) if no else "", esc(title), esc(tag))
+    return ('<li class="sx-book" id="%s">%s<div class="sx-book-body"><p>%s</p><p class="sx-book-meta">%s</p>'
+            '<div class="sx-book-buy"><strong>$%s CAD</strong>%s</div></div></li>'
+            % (pid, top, esc(desc), esc(meta), price, buy_button(pid, title, "Buy on Payhip", "Buy now", price)))
+
+
+def page_books():
+    trading = "".join(book_card(p, t, n, tg, d, m, pr, h, a) for p, t, n, tg, d, m, pr, h, a in TRADING)
+    guides = "".join(book_card(p, t, "", tg, d, m, pr, h, a) for p, t, tg, d, m, pr, h, a in GUIDES)
+    main = (
+        '<div class="sx-wrap">\n'
+        '<section class="sx-shelf" id="trading">\n'
+        '  <div class="sx-shelf-head"><p class="sx-eyebrow">Trading Systems Series</p><h2>Four short books on trading with rules, not hype</h2>'
+        '<p>For beginner, intermediate and advanced traders. Each book is a short PDF with the sources named and tools you can use the same week.</p></div>\n'
+        '  <ul class="sx-books is-4">%(trading)s</ul>\n'
+        '  <p class="sx-note-line">Education, not advice. These books teach method and mindset. They do not tell you what to buy or sell, and trading can lose money, including money you cannot afford to lose.</p>\n'
+        '</section>\n'
+        '<section class="sx-shelf" id="money-basics">\n'
+        '  <div class="sx-shelf-head"><p class="sx-eyebrow">Money Basics Guides</p><h2>Three short guides for budgeting, debt and investing</h2>'
+        '<p>Each guide is a PDF you can read on your phone or print, with worksheets you fill in. Each one costs $12.99 CAD.</p></div>\n'
+        '  <ul class="sx-books is-3">%(guides)s</ul>\n'
+        '  <article class="sx-bundle" id="bundle"><div><h3>The money library</h3>'
+        '<p>Modern Money and the three money guides in one purchase. Bought separately: $77.97.</p></div>'
+        '<div class="sx-bundle-buy"><strong>$60 CAD · save $17.97</strong>%(bundle)s</div></article>\n'
+        '  <div class="sx-free" id="free-workbooks"><h3>Two free workbooks</h3>'
+        '<div class="sx-free-links">'
+        '<a href="downloads/Simple%%20Monthly%%20Budget.xlsx" download>Simple Monthly Budget <span aria-hidden="true">↓</span></a>'
+        '<a href="downloads/Detailed%%20First-Year%%20Family%%20Financial%%20Planner.xlsx" download>Detailed First-Year Family Financial Planner <span aria-hidden="true">↓</span></a></div>'
+        '<p>Both are Excel files with ordinary formulas and no macros. Download a copy before you enter household information. This website does not transmit anything you enter.</p></div>\n'
+        '</section>\n'
+        '</div>\n'
+    ) % {"trading": trading, "guides": guides,
+         "bundle": buy_button("bundle", "The money library", "Buy the bundle", "Buy the bundle", "60", href=PAYHIP)}
+    return shell("books.html", "Trading books and money guides",
+                 "Four short books on trading with rules, three practical money guides for budgeting, debt and investing, a bundle, and two free workbooks.",
+                 main, css=("store.css",), js=("store-config.js", "store.js"))
+
+
+# ---------------------------------------------------------------- Blog
+def essay_row(e):
+    """One essay card: the title, one sentence, the read time and a link. Nothing else."""
+    return ('<li><a class="sx-row" href="%s"><span class="sx-row-title">%s</span><span class="sx-row-desc">%s</span>'
+            '<span class="sx-row-foot"><span class="sx-row-time">%s</span><span class="sx-row-go">Read essay <span aria-hidden="true">→</span></span></span></a></li>'
+            % (esc(e["canonical"]), esc(e["title"]), esc(TAKEAWAY[e["slug"]]), esc(e.get("readTime", ""))))
+
+
+def page_shelf(key, m):
+    sh = SHELVES[key]
+    by = essays_by_slug(m)
+    total = sum(len(g[3]) for g in sh["groups"])
+    parts = []
+    for gid, gtitle, gblurb, slugs in sh["groups"]:
+        rows = "".join(essay_row(by[s]) for s in slugs)
+        if gtitle:
+            parts.append('<section class="sx-group" id="%s"><h2>%s</h2><p>%s</p><ul class="sx-list">%s</ul></section>' % (gid, esc(gtitle), esc(gblurb), rows))
+        else:
+            parts.append('<section class="sx-group"><ul class="sx-list">%s</ul></section>' % rows)
+    main = head("The Blog", esc(sh["title"]), esc(sh["lead"]), '\n  <p class="sx-head-meta">%d essays</p>' % total) + \
+        '<div class="sx-wrap sx-body">\n%s\n</div>\n' % "\n".join(parts)
+    desc = sh["lead"]
+    return shell(sh["page"], sh["title"], desc, main)
+
+
+def page_blog(m):
+    by = essays_by_slug(m)
+    lessons = [c for c in m["coursePages"] if c.get("type") == "lesson"]
+    first = lambda key: by[SHELVES[key]["groups"][0][3][0]]
+    cards = [
+        ("basics", "Investment 101 Basics", "investment-101.html", "%d essays" % sum(len(g[3]) for g in SHELVES["basics"]["groups"]),
+         "Start here if money is new in this country. Thirteen short essays run from what money is to a first budget, an emergency fund, debt, scams, registered accounts and your first index fund.",
+         (first("basics")["title"], first("basics")["canonical"])),
+        ("econ101", "Economics 101", "economics-101.html", "%d lessons with slides" % len(lessons),
+         "A lecture series. Fifteen short lessons with slides, a glossary and an essay on time preference.",
+         (lessons[0]["title"], lessons[0]["canonical"])),
+        ("models", "Mental Models", "mental-models.html", "%d essays" % sum(len(g[3]) for g in SHELVES["models"]["groups"]),
+         "Ways to think about money, markets and attention. How I read the economy, and how habits, family and focus shape what you do with money.",
+         (first("models")["title"], first("models")["canonical"])),
+        ("summaries", "Other Book Summaries", "library.html", "%d essays" % sum(len(g[3]) for g in SHELVES["summaries"]["groups"]),
+         "What I took from nine books on money and investing, and what a newcomer can use from each one.",
+         (first("summaries")["title"], first("summaries")["canonical"])),
+    ]
+    items = "".join(
+        '<li class="sx-card"><span class="sx-card-meta">%s</span><h2><a href="%s">%s</a></h2><p>%s</p>'
+        '<p class="sx-card-start">Start with <a href="%s">%s</a></p></li>' % (esc(n), href, esc(t), esc(d), esc(sl[1]), esc(sl[0]))
+        for _, t, href, n, d, sl in cards)
+    main = head("The Blog", "Read the ideas.",
+                "Plain-English essays on money, markets and decision-making. Choose a category above, or pick one below. Every essay sits in exactly one category.") + \
+        '<div class="sx-wrap sx-body"><ul class="sx-cards">%s</ul></div>\n' % items
+    return shell("blog.html", "The Blog",
+                 "Essays and a lecture series on money for immigrant families, in four categories: Investment 101 Basics, Economics 101, Mental Models and Other Book Summaries.", main)
+
+
+# ---------------------------------------------------------------- Insights landing
+def page_insights():
+    cards = []
+    for i, t in enumerate(F.TOOLS, 1):
+        see, use = TOOL_SUMMARY[t["key"]]
+        cards.append(
+            '<li class="sx-card sx-tool" id="tool-%s"><span class="sx-tool-n" aria-hidden="true">%d</span><h2><a href="%s">%s</a></h2>'
+            '<p class="sx-tool-line"><b>You see</b>%s</p><p class="sx-tool-line"><b>Use it when</b>%s</p>%s'
+            '<span class="sx-link sx-tool-open">Open the tool <span aria-hidden="true">→</span></span></li>'
+            % (t["key"], i, esc(t["href"]), esc(t["name"]), esc(see), esc(use), TOOL_EXTRA.get(t["key"], "")))
+    main = head("Insights", "Tools that show the numbers.",
+                "Quantitative tools and market dashboards built to turn raw numbers into clear context. Pick any tool in the bar above, or a card below.") + \
+        '<div class="sx-wrap sx-body"><ul class="sx-cards">%s</ul></div>\n' % "".join(cards)
+    return shell("ami.html", "Insights: eight free money and market tools",
+                 "Eight free tools for money and markets: a halal stock screener, market trend readings, price bands, a mood meter, a 200-day average test, an investment simulator, a risk lab and a zakat calculator.", main)
+
+
+# ---------------------------------------------------------------- run
+def pages():
+    m = load_manifest()
+    check_shelves(m)
+    out = {
+        "index.html": page_home(),
+        "about.html": page_about(),
+        "modern-money.html": page_modern_money(),
+        "inside-the-book.html": page_inside(),
+        "books.html": page_books(),
+        "blog.html": page_blog(m),
+        "ami.html": page_insights(),
+    }
+    for key in SHELVES:
+        out[SHELVES[key]["page"]] = page_shelf(key, m)
+    return out
+
+
+MAIN = re.compile(r"<main\b.*?</main>", re.S)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--check", action="store_true", help="compare the <main> of each page with the file on disk, change nothing")
+    args = ap.parse_args(argv)
+    built = pages()
+    stale = []
+    for rel, text in built.items():
+        path = ROOT / rel
+        if args.check:
+            have = path.read_text(encoding="utf-8") if path.exists() else ""
+            a, b = MAIN.search(have), MAIN.search(text)
+            if not a or not b or a.group(0) != b.group(0):
+                stale.append(rel)
+        else:
+            path.write_text(text, encoding="utf-8")
+            print("wrote", rel)
+    if args.check:
+        print("%d of %d section pages out of date%s" % (len(stale), len(built), (": " + ", ".join(stale)) if stale else ""))
+        return 1 if stale else 0
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

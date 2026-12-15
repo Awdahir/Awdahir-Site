@@ -41,6 +41,9 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import siteframe  # noqa: E402  (the shared header, section bar, back link and footer)
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "scripts" / "economics-101"
 OUT = "economics-101"
@@ -226,44 +229,21 @@ def lesson_file(n, slug):
     return "%s/lesson-%02d-%s.html" % (OUT, n, slug)
 
 
-def header(p, current=False):
-    here = ' aria-current="page"' if current else ""
-    return (
-        '<header class="site-header">\n  <div class="nav-shell">\n'
-        '    <a class="brand" href="%(p)sindex.html" aria-label="Immigrant Economist home"><span class="brand-mark" aria-hidden="true">IE</span><span>Immigrant Economist<small>Abdizalaam Awdahir</small></span></a>\n'
-        '    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation"><span data-menu-label>Menu</span></button>\n'
-        '    <nav class="primary-nav" id="primary-navigation" data-primary-nav data-open="false" aria-label="Primary navigation">\n'
-        '      <a href="%(p)sindex.html">Home</a>\n      <a href="%(p)sabout.html">About</a>\n      <a href="%(p)smodern-money.html">Book</a>\n'
-        '      <a href="%(p)sblog.html"%(here)s>Blog</a>\n      <a href="%(p)sami.html">Insights</a>\n    </nav>\n  </div>\n</header>\n' % {"p": p, "here": here}
-    )
-
-
-def footer(p):
-    return (
-        '<footer class="site-footer">\n  <div class="footer-inner">\n'
-        '    <div class="footer-intro"><div class="footer-brand">Immigrant Economist</div><p>Money lessons for people building a life in a new country.</p><div class="social-row" data-social-links aria-label="Verified social and contact links"></div></div>\n'
-        '    <nav class="footer-column" aria-label="Footer explore links"><h2>Explore</h2><a href="%(p)sindex.html">Home</a><a href="%(p)sabout.html">About the author</a><a href="%(p)smodern-money.html">Modern Money</a></nav>\n'
-        '    <nav class="footer-column" aria-label="Footer reading links"><h2>Read</h2><a href="%(p)sblog.html">The Blog</a><a href="%(p)sblog.html#basics">Money Basics</a><a href="%(p)slibrary.html">Book Library</a><a href="%(p)sblog.html#analysis">Awdahir Analysis</a><a href="%(p)seconomics-101.html">Economics 101</a></nav>\n'
-        '    <nav class="footer-column" aria-label="Footer research links"><h2>Research &amp; contact</h2><a href="%(p)sami.html">Insights</a><a href="%(p)sawdahir-market-intelligence.html">Awdahir Market Intelligence</a><a href="%(p)sawdahir-bands.html">Awdahir Bands</a><a href="%(p)sledger.html">The Ledger</a><a href="mailto:awdahir@immigranteconomist.com">Public email</a><a href="https://immigranteconomist.substack.com" target="_blank" rel="noopener noreferrer">Substack</a><a href="https://patreon.com/awdahir" target="_blank" rel="noopener noreferrer">Patreon</a><a href="https://payhip.com/ImmigrantEconomist" target="_blank" rel="noopener noreferrer">Payhip</a></nav>\n'
-        '  </div>\n  <div class="footer-bottom"><span>© <span data-copyright-years data-start="2025">2025–2026</span> Abdizalaam Awdahir. Educational content only.</span><span>I show my sources and assumptions next to the numbers.</span></div>\n</footer>\n' % {"p": p}
-    )
-
-
-def page(title, desc, p, body, current=False, js=()):
+def page(title, desc, p, body, rel, js=(), css=(), main_class=""):
     """The page shell. The share tags, legal row and script block are left to build-seo.py."""
     icons = (
         '<link rel="icon" href="%(p)sfavicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="%(p)sassets/favicon/favicon-32.png">'
         '<link rel="icon" type="image/png" sizes="16x16" href="%(p)sassets/favicon/favicon-16.png"><link rel="apple-touch-icon" href="%(p)sassets/favicon/apple-touch-icon.png">'
         '<link rel="manifest" href="%(p)sassets/favicon/site.webmanifest">' % {"p": p}
     )
-    sheets = "\n".join('<link rel="stylesheet" href="%sassets/%s">' % (p, c) for c in ("style.css", "course.css"))
+    sheets = "\n".join('<link rel="stylesheet" href="%sassets/%s">' % (p, c) for c in ("style.css", "course.css") + tuple(css) + ("frame.css",))
     scripts = "".join('<script src="%sassets/%s"></script>\n' % (p, j) for j in js)
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         '<meta name="description" content="%s">\n<title>%s · Immigrant Economist</title>\n%s\n%s\n<script>document.documentElement.classList.add(\'js\')</script>\n</head>\n'
-        '<body>\n<a class="skip" href="#main">Skip to content</a>\n%s<main id="main">\n%s</main>\n%s'
-        '<script src="%sassets/social-footer.js"></script><script src="%sassets/site.js"></script>\n%s</body>\n</html>\n'
-        % (A(desc), T(title), icons, sheets, header(p, current), body, footer(p), p, p, scripts)
+        '<body>\n<a class="skip" href="#main">Skip to content</a>\n%s\n<main id="main"%s>\n%s</main>\n<!--frame:end-->%s<!--/frame:end-->\n%s\n'
+        '<script src="%sassets/social-footer.js"></script><script src="%sassets/site.js"></script>\n<script src="%sassets/frame.js" defer></script>\n%s</body>\n</html>\n'
+        % (A(desc), T(title), icons, sheets, siteframe.header_html(rel), (' class="%s"' % main_class) if main_class else "", body, siteframe.end_html(rel), siteframe.footer_html(rel), p, p, p, scripts)
     )
 
 
@@ -457,47 +437,47 @@ def render_lesson(L, lessons, essay):
            paragraphs(sec["transfer"]), paragraphs(sec["money"]), other, paragraphs(sec["next"]), pager_prev, pager_next,
            EMAIL, subject, inline(BOOK), T(basis_chapter(L["basis"])))
     )
-    return page(L["title"] + " · " + SECTION, L["description"], p, body, js=("course.js",))
+    return page(L["title"] + " · " + SECTION, L["description"], p, body, lesson_file(L["n"], L["slug"]), js=("course.js",))
 
 
 # ---------------------------------------------------------------- section page
 def render_hub(lessons, essay):
+    """The lecture index. One screen of facts, five parts as cards, the ten questions, the source credit. No lesson text repeats here."""
     STATE["lessons"] = OUT + "/"
     sec = sections_of(read_front(SRC / "hub.md")[1])
-    modules = []
+    parts = []
     for k, (name, nums, blurb) in enumerate(PARTS, 1):
         items = "".join(
-            '<li><a class="course-row" href="%s"><span class="course-num">%02d</span><span class="course-title"><strong>%s</strong><span>%s</span></span>'
-            '<span class="course-meta">12 slides · %s min <b aria-hidden="true">→</b></span></a></li>'
-            % (lesson_file(L["n"], L["slug"]), L["n"], T(L["title"]), T(L["question"]), T(L["minutes"].replace(" minutes", "")))
+            '<li><a href="%s"><span class="sx-num">%02d</span><span>%s</span></a></li>' % (lesson_file(L["n"], L["slug"]), L["n"], T(L["title"]))
             for L in (lessons[j - 1] for j in nums)
         )
-        modules.append(
-            '<section class="module" aria-labelledby="module-%d"><div class="module-head"><p class="module-kicker">Part %d</p><h3 id="module-%d">%s</h3><p>%s</p></div>'
-            '<ol class="course-list">%s</ol></section>' % (k, k, k, T(name), T(blurb), items)
+        parts.append(
+            '<li class="sx-part"><p class="sx-eyebrow">Part %d</p><h2>%s</h2><p class="sx-part-blurb">%s</p><ol class="sx-lessons">%s</ol></li>'
+            % (k, T(name), T(blurb), items)
         )
     steps = "".join("<li>%s</li>" % inline(re.sub(r"^\d+\.\s", "", l)) for l in sec["how"].splitlines() if re.match(r"^\d+\.\s", l))
     checklist = "".join("<li>%s</li>" % inline(re.sub(r"^\d+\.\s", "", l)) for l in sec["checklist"].splitlines() if re.match(r"^\d+\.\s", l))
-    stats = "".join("<li><strong>%s</strong><span>%s</span></li>" % (a, b) for a, b in [("1", "starting essay"), ("15", "lessons"), ("12", "slides in each"), ("20–30", "minutes a lesson")])
     body = (
-        '<section class="course-hero hub-hero"><div class="course-hero-inner hub-grid"><div>'
-        '<nav class="crumbs" aria-label="Breadcrumb"><a href="blog.html">Blog</a><span aria-hidden="true">/</span><span>Economics 101</span></nav>'
-        '<p class="course-kicker">The Blog · Economics 101</p><h1>Economics 101,<br><em>for people building a life in a new country</em></h1>'
-        '<p class="course-deck">%s</p><div class="actions"><a class="button gold" href="articles/%s">Start with the essay</a><a class="button ghost" href="%s">Go straight to Lesson 1</a></div></div>'
-        '<aside class="hub-aside" aria-label="The course at a glance"><ul class="hub-stats">%s</ul><p>Free to read. Slides, notes, practice and a glossary for every lesson.</p></aside></div></section>\n'
-        '<section class="hub-section hub-why" id="why"><div class="hub-label"><p class="kicker">Why this course</p><h2>Start where every decision starts: with a person</h2></div><div class="hub-copy">%s</div></section>\n'
-        '<section class="hub-section hub-start" id="start"><div class="hub-label"><p class="kicker">Start here</p><h2>One essay on time preference</h2></div>'
-        '<a class="start-card" href="articles/%s"><p class="start-meta">Essay · %s min read</p><h3>%s</h3><p>%s</p><strong>Read the essay <span aria-hidden="true">→</span></strong></a></section>\n'
-        '<section class="hub-section hub-map" id="lessons"><div class="hub-label"><p class="kicker">The course map</p><h2>Fifteen lessons in five parts</h2><p>Take them in order. Each one builds on the one before it.</p></div><div class="hub-modules">%s</div></section>\n'
-        '<section class="hub-section hub-method" id="method"><div class="hub-label"><p class="kicker">How each lesson works</p><h2>Read, watch, write, apply</h2></div><ol class="method-steps">%s</ol></section>\n'
-        '<section class="hub-section hub-check" id="questions"><div class="hub-label"><p class="kicker">The whole course in ten questions</p><h2>Ask these about any decision</h2>%s</div><ol class="check-list">%s</ol></section>\n'
-        '<section class="hub-section hub-source" id="source"><div class="hub-label"><p class="kicker">About the source</p><h2>Where the ideas come from</h2></div><div class="hub-copy">%s<p><a class="home-text-link dark" href="%s">Open the glossary <span aria-hidden="true">→</span></a></p></div></section>\n'
-        '<section class="blog-book-bridge"><p class="home-section-kicker">My book, Modern Money</p><h2>The lessons explain why,<br><em>and Modern Money shows what to do about it.</em></h2><p>It runs from cash flow and debt to savings and investing.</p><a class="button" href="modern-money.html">Read about Modern Money</a></section>\n'
-        % (inline(sec["intro"]), essay["file"], lesson_file(1, lessons[0]["slug"]), stats,
-           paragraphs(sec["why"]), essay["file"], essay["minutes"], T(essay["h1"]), T(essay["description"]),
-           "".join(modules), steps, paragraphs(sec["checklist_intro"]), checklist, paragraphs(sec["source"]), GLOSSARY)
+        '<header class="sx-head"><div class="sx-wrap">'
+        '<p class="sx-eyebrow">The Blog · Lecture series</p><h1>Economics 101, <em>for people building a life in a new country</em></h1>'
+        '<p class="sx-lead">%s</p>'
+        '<div class="sx-actions" style="margin-top:1.1rem"><a class="button" href="%s">Start with Lesson 1</a>'
+        '<a class="sx-link" href="articles/%s">Read the essay on time preference first <span aria-hidden="true">→</span></a>'
+        '<a class="sx-link" href="%s">Glossary <span aria-hidden="true">→</span></a></div>'
+        '<p class="sx-head-meta">15 lessons · 12 slides in each · 20 to 30 minutes a lesson · free</p>'
+        '</div></header>\n'
+        '<div class="sx-wrap sx-body">\n'
+        '<section id="lessons" aria-label="The fifteen lessons in five parts"><ul class="sx-parts">%s</ul></section>\n'
+        '<div class="sx-lower">'
+        '<section id="how" class="sx-how"><p class="sx-eyebrow">How each lesson works</p><h2>Read, watch, write, apply</h2><ol class="sx-steps">%s</ol></section>\n'
+        '<section id="questions" class="sx-ten"><p class="sx-eyebrow">The whole course in ten questions</p><h2>Ask these about any decision</h2>%s'
+        '<ol class="sx-ten-list">%s</ol></section></div>\n'
+        '<section id="source" class="sx-source"><p class="sx-eyebrow">Where the ideas come from</p>%s</section>\n'
+        '</div>\n'
+        % (inline(sec["intro"]), lesson_file(1, lessons[0]["slug"]), essay["file"], GLOSSARY, "".join(parts),
+           steps, paragraphs(sec["checklist_intro"]), checklist, paragraphs(sec["source"]))
     )
-    return page(HUB_TITLE, HUB_DESC, "", body, current=True)
+    return page(HUB_TITLE, HUB_DESC, "", body, HUB, css=("sections.css",), main_class="sx")
 
 
 # ---------------------------------------------------------------- glossary
@@ -523,7 +503,7 @@ def render_glossary(lessons):
         '<section class="source-note"><h2>Source</h2><p>The definitions follow %s as I read it. They are my plain-English summaries, not quotations. This is an independent educational companion, not endorsed by the author.</p></section></article>\n'
         % (HUB, len(g), nav, "".join(groups), inline(BOOK))
     )
-    return page("Economics 101 glossary", GLOSSARY_DESC, "../", body)
+    return page("Economics 101 glossary", GLOSSARY_DESC, "../", body, GLOSSARY)
 
 
 # ---------------------------------------------------------------- essay
@@ -556,11 +536,11 @@ def render_essay(e):
         '</article>\n'
         % (SECTION, PUBLISH_DISPLAY, e["minutes"], T(e["h1"]), T(e["deck"]), inline(e["lead"]), e["html"], src_items, HUB)
     )
-    return page(e["title"], e["description"], "../", body)
+    return page(e["title"], e["description"], "../", body, "articles/" + e["file"])
 
 
 # ---------------------------------------------------------------- manifest
-ENTRY_KEYS = ["slug", "title", "description", "category", "date", "dateDisplay", "readTime", "canonical", "aliases", "collections", "cover", "sourceUrl"]
+ENTRY_KEYS = ["slug", "title", "description", "category", "date", "dateDisplay", "readTime", "canonical", "aliases", "collections", "section", "cover", "sourceUrl"]
 
 
 def update_manifest(lessons, essay):
@@ -569,7 +549,7 @@ def update_manifest(lessons, essay):
     fields = {
         "slug": essay["slug"], "title": essay["title"], "description": essay["description"], "category": SECTION,
         "date": PUBLISH_DATE, "dateDisplay": PUBLISH_DISPLAY, "readTime": "%s min read" % essay["minutes"],
-        "canonical": "articles/%s" % essay["file"], "aliases": [], "collections": ["economics-101"], "cover": None, "sourceUrl": None,
+        "canonical": "articles/%s" % essay["file"], "aliases": [], "collections": ["econ101"], "section": "econ101", "cover": None, "sourceUrl": None,
     }
     arts = m["articles"]
     at = next((i for i, a in enumerate(arts) if a["slug"] == essay["slug"]), None)
@@ -577,7 +557,7 @@ def update_manifest(lessons, essay):
         arts.append({k: fields[k] for k in ENTRY_KEYS})
     else:
         for k, v in fields.items():          # keep keys we do not own, such as substackUrl
-            if k in ("aliases", "collections", "cover", "sourceUrl") and k in arts[at]:
+            if k in ("aliases", "collections", "section", "cover", "sourceUrl") and k in arts[at]:
                 continue
             arts[at][k] = v
     m["articleCount"] = len(arts)

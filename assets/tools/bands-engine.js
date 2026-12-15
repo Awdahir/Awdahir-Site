@@ -1,4 +1,4 @@
-/* Pure Awdahir Bands calculations. No DOM, storage, or network access. */
+/* Pure The Two MA Bands calculations. No DOM, storage, or network access. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

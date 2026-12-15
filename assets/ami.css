@@ -1,4 +1,4 @@
-/* Awdahir Market Intelligence: the page itself, and the status tiles shown on the Insights hub and the home page.
+/* Market Intelligence: the page itself, and the status tiles shown on the Insights hub and the home page.
    The page builds on market-suite/base.css and integration.css. Gold, blue and gray are the ribbon's three states
    (gold and blue validated for colour-blind separation and 3:1 contrast on the paper surface). Colour never carries
    a state alone: every mark sits beside its label. */

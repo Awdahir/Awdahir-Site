@@ -55,7 +55,7 @@
   const client = /^ca-pub-\d{16}$/.test(String(ADS.adsenseClient || '').trim()) ? String(ADS.adsenseClient).trim() : '';
   if (!client) return;
 
-  const NEVER = /(?:^|\/)(modern-money|book-coaching|thank-you|privacy|terms|disclosures|library)\.html$|\/store\//;
+  const NEVER = /(?:^|\/)(modern-money|inside-the-book|books|book-coaching|thank-you|privacy|terms|disclosures|library)\.html$|\/store\//;
   if (NEVER.test(path)) return;
   const kind = /\/articles\//.test(path) ? 'essays' : /\/blog\.html$/.test(path) ? 'blog' : '';
   if (!kind || (Array.isArray(ADS.places) ? ADS.places : ['essays']).indexOf(kind) < 0) return;

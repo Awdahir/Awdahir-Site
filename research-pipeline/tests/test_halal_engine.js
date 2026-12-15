@@ -245,6 +245,58 @@ test('Purification uses the chosen rulebook’s own impure income', () => {
   assert.equal(H.purification(c, 'msci', { dividends: 100 }).byShare, 10);
 });
 
+test('Current Permissibility Status: Compliant, Purification required, Doubtful or Non-compliant, from one rule', () => {
+  const status = c => H.permissibility(H.screenAll(c).results);
+  assert.deepEqual(Object.values(H.PERMISSIBILITY_LABEL), ['Compliant', 'Purification required', 'Doubtful', 'Non-compliant', 'Not enough numbers yet']);
+  /* a rulebook passes it and no impure income shows */
+  assert.equal(status(base).label, 'Compliant');
+  assert.equal(status(base).count, 5);
+  /* a rulebook passes it, but some income is impure */
+  const withInterest = Object.assign({}, base, { interest: 20 });
+  assert.equal(status(withInterest).label, 'Purification required');
+  assert.ok(Math.abs(status(withInterest).impurePct - 20 / 1020 * 100) < 1e-9);
+  /* doubtful is not a pass: one outright pass is enough, and the doubtful rulebooks do not count against it */
+  const one = status(withDebt(31));
+  assert.equal(one.label, 'Compliant');
+  assert.deepEqual(one.passing, ['ftse']);
+  assert.deepEqual(one.doubtful, ['sp', 'djim', 'msci']);
+  /* nothing passes and a rulebook is doubtful */
+  assert.equal(status(withDebt(32)).label, 'Doubtful');
+  /* every rulebook fails it */
+  assert.equal(status(withDebt(40)).label, 'Non-compliant');
+  /* a gap is not a verdict */
+  assert.equal(status({}).label, 'Not enough numbers yet');
+  assert.equal(status(Object.assign({}, base, { interest: NaN })).label, 'Not enough numbers yet');
+  assert.equal(H.permissibility([]).label, 'Not enough numbers yet');
+  /* the impure share is the highest among the rulebooks that pass it, not among all five */
+  const media = status(Object.assign({}, base, { media: 100 }));
+  assert.deepEqual(media.passing, ['aaoifi', 'djim']);
+  assert.equal(media.impurePct, 0);
+  assert.equal(media.label, 'Compliant');
+  /* stored results work the same way as live ones */
+  assert.equal(H.permissibility([{ id: 'aaoifi', status: 'pass', impurePct: 0.4 }, { id: 'sp', status: 'fail', impurePct: 9 }]).label, 'Purification required');
+  assert.equal(H.permissibility([{ id: 'aaoifi', status: 'doubtful' }, { id: 'sp', status: 'fail' }]).label, 'Doubtful');
+  /* the three made-up examples each pass somewhere and each carry some impure income */
+  H.EXAMPLES.forEach(e => assert.equal(status(e.company).label, 'Purification required', e.id));
+});
+
+test('The Halal Stock Screener carries the names and wording it was asked to', () => {
+  const screen = fs.readFileSync(path.join(root, 'halal-screen.html'), 'utf8');
+  const text = screen.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&');
+  assert.ok(/<title>Halal Stock Screener/.test(screen), 'the tab says Halal Stock Screener');
+  assert.ok(text.includes('A Quantitative Shariah Permissibility & Balance-Sheet Audit'), 'the tool is described as a Quantitative Shariah Permissibility & Balance-Sheet Audit');
+  assert.ok(text.includes('This tool will help you in Shariah Compliance & Permissibility Audit research'), 'the description says what the tool helps with');
+  assert.ok(text.includes('Current Permissibility Status'), 'the output is called the Current Permissibility Status');
+  ['Compliant', 'Purification required', 'Doubtful', 'Non-compliant'].forEach(w => assert.ok(text.includes(w), 'the page explains ' + w));
+  const js = fs.readFileSync(path.join(root, 'assets', 'tools', 'halal-screen.js'), 'utf8');
+  assert.ok(js.includes('Current Permissibility Status') && js.includes('halal-verdict'), 'the result opens with the status banner');
+  const ami = fs.readFileSync(path.join(root, 'ami.html'), 'utf8').replace(/<[^>]+>/g, ' ');
+  assert.ok(ami.includes('Halal Stock Screener'), 'the Insights page lists the tool by name');
+  /* one name for the tool wherever a person meets it */
+  const stale = fs.readdirSync(root).filter(f => f.endsWith('.html')).filter(f => /Halal Screen(?!er)\b/.test(fs.readFileSync(path.join(root, f), 'utf8')));
+  assert.deepEqual(stale, [], 'the old name Halal Screen is left in ' + stale.join(', '));
+});
+
 test('No rulebook ever labels a company halal on its own', () => {
   assert.deepEqual(Object.values(H.STATUS_LABEL), ['Passes', 'Doubtful', 'Fails', 'Incomplete']);
   const files = ['halal-screen.html', 'halal-methodology.html', 'assets/tools/halal-engine.js', 'assets/tools/halal-screen.js'];

@@ -21,10 +21,10 @@
 .hl-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}.hl-filter{display:inline-flex;align-items:center;min-height:40px;padding:.45rem .85rem;font:inherit;font-size:.8rem;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:2px;cursor:pointer}.hl-filter:hover{background:var(--surface-raised);border-color:var(--p-slate)}.hl-filter:focus-visible{outline:2px solid var(--p-navy);outline-offset:2px}.hl-filter[aria-pressed=true]{background:var(--p-navy);border-color:var(--p-navy);color:var(--p-white)}
 .hl-search{max-width:420px;margin:0}.hl-count{margin:.7rem 0 0;font-size:.8rem;color:var(--muted)}
 details.hl-co{border:1px solid var(--line);border-left:5px solid var(--p-slate);background:var(--surface-raised);margin:.65rem 0}
-details.hl-co.all5{border-left-color:var(--p-navy)}details.hl-co.tick{border-left-color:#5d7f9e}details.hl-co.doubt{border-left-color:var(--p-gold)}details.hl-co.fail{border-left-color:var(--accent)}
+details.hl-co.compliant{border-left-color:#1a6b45}details.hl-co.purify{border-left-color:var(--p-navy)}details.hl-co.doubt{border-left-color:var(--p-gold)}details.hl-co.non{border-left-color:var(--accent)}
 .hl-co>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.25rem .75rem;align-items:baseline;padding:.9rem 1rem}.hl-co>summary::-webkit-details-marker{display:none}.hl-co>summary:focus-visible{outline:2px solid var(--p-navy);outline-offset:2px}
 .hl-tk{font-weight:700;font-size:1.05rem;color:var(--p-navy)}.hl-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hl-mc{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.hl-vb{grid-column:1/-1;font-weight:700;font-size:.9rem}.hl-vb.ok{color:var(--p-navy)}.hl-vb.dd{color:#7a5a10}.hl-vb.ff{color:var(--accent)}.hl-vb.nn{color:var(--muted)}
+.hl-vb{grid-column:1/-1;font-weight:700;font-size:.9rem}.hl-vb.c{color:#1a6b45}.hl-vb.pu{color:var(--p-navy)}.hl-vb.dd{color:#7a5a10}.hl-vb.ff{color:var(--accent)}.hl-vb.nn{color:var(--muted)}
 .hl-chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.35rem}
 .hl-chip{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.03em;padding:.12rem .45rem;border:1px solid currentColor;color:var(--muted)}.hl-chip.p{color:var(--p-navy);background:color-mix(in oklch,var(--p-navy) 7%,transparent)}.hl-chip.d{color:#7a5a10;background:color-mix(in oklch,var(--p-gold) 22%,transparent)}.hl-chip.f{color:var(--accent);background:color-mix(in oklch,var(--accent) 8%,transparent)}
 .hl-why{grid-column:1/-1;font-size:.88rem;line-height:1.5;color:var(--text)}
@@ -34,3 +34,55 @@ details.hl-co.all5{border-left-color:var(--p-navy)}details.hl-co.tick{border-lef
 .hl-tt td.pt{background:color-mix(in oklch,var(--p-navy) 6%,transparent)}.hl-tt td.dt{background:color-mix(in oklch,var(--p-gold) 24%,transparent)}.hl-tt td.ft{background:color-mix(in oklch,var(--accent) 8%,transparent)}
 @media(max-width:560px){.hl-co>summary{padding:.8rem .85rem}.hl-nm{white-space:normal}.hl-bd{padding:0 .85rem 1rem}}
 .halal-why a,.hl-box a,.hl-bd a,.hl-co a,.hl-sm a,.halal-lead a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+/* ---- Halal List and rulebook notes: compact layout (site reorganization) ---- */
+.hl-stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1.5rem;margin:1.1rem 0 .8rem;font-size:.9rem;color:var(--p-slate)}
+.hl-stats b{font-family:var(--serif);font-weight:400;font-size:1.5rem;color:var(--p-navy);margin-right:.3rem}
+.hl-stats .hl-asof{font-size:.8rem}
+.hl-first{margin:0 0 .9rem}
+.hl-first .halal-why{margin:.8rem 0 0;padding:0 0 0 1.1rem}.hl-first .halal-why li{margin:0 0 .75rem;list-style:disc}
+.hl-bar{margin:.2rem 0 .8rem;padding:.7rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.js .hl-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:.5rem 1.4rem;align-items:end}
+.hl-bar .hl-filters{margin:0}.hl-bar .hl-search{max-width:none;margin:0}.hl-bar .hl-count{grid-column:1/-1;margin:.1rem 0 0}
+@media(max-width:820px){.js .hl-bar{grid-template-columns:minmax(0,1fr)}}
+details.hl-co{margin:.35rem 0;scroll-margin-top:calc(var(--frame-total,115px) + 1rem)}
+.hl-co>summary{grid-template-columns:4.3rem minmax(0,1fr) 4.6rem 11.6rem 18.6rem 9.2rem;gap:.2rem .8rem;align-items:center;padding:.5rem .9rem}
+.hl-co>summary .hl-vb,.hl-co>summary .hl-chips,.hl-co>summary .hl-tags{grid-column:auto}
+.hl-co>summary .hl-vb{white-space:nowrap;font-size:.85rem}
+.hl-co>summary .hl-chips{flex-wrap:nowrap;gap:.25rem}
+.hl-co>summary .hl-chip{padding:.08rem .35rem;font-size:.68rem;white-space:nowrap}
+.hl-co>summary .hl-tags{justify-content:flex-end;flex-wrap:nowrap}
+.hl-co>summary .hl-more{margin-left:.4rem}
+@media(max-width:1180px){
+  .hl-co>summary{grid-template-columns:auto minmax(0,1fr) auto;gap:.25rem .75rem;padding:.6rem .85rem;align-items:baseline}
+  .hl-co>summary .hl-vb,.hl-co>summary .hl-chips,.hl-co>summary .hl-tags{grid-column:1/-1}
+  .hl-co>summary .hl-chips{flex-wrap:wrap}
+  .hl-co>summary .hl-tags{justify-content:flex-start}.hl-co>summary .hl-more{margin-left:auto}
+}
+.hl-bd .hl-why{margin:.9rem 0 .5rem;font-size:.93rem;line-height:1.55}
+.hl-pills{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .4rem}
+.hl-pager{display:flex;align-items:center;justify-content:center;gap:1.2rem;margin:1rem 0 1.1rem;font-size:.88rem;color:var(--p-slate)}
+.hl-pager[hidden]{display:none}
+.hl-pg{min-height:40px;padding:.45rem .95rem;border:1px solid var(--line);background:var(--surface-raised);color:var(--p-navy);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.hl-pg:hover:not(:disabled){border-color:var(--p-navy)}.hl-pg:disabled{opacity:.4;cursor:default}
+.hl-srcbody{padding:.2rem 0 .3rem;font-size:.9rem;line-height:1.65}.hl-srcbody p{margin:.6rem 0}.hl-srcbody a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.hm-limits{margin:1.2rem 0}
+.hm-limits h2{font-family:var(--serif);font-weight:400;font-size:1.6rem;line-height:1.2;margin:0 0 .4rem;color:var(--p-navy)}
+.hm-lead{margin:0 0 .8rem;font-size:.95rem;color:var(--p-slate);max-width:78ch}
+.hm-limits .source-note{margin:.8rem 0 0;font-size:.86rem;line-height:1.6}
+.hm-rules{margin:1.2rem 0}.hm-rules .tp-more{margin:.5rem 0;scroll-margin-top:calc(var(--frame-total,115px) + 1rem)}
+.hm-rule .method-copy p{margin:.6rem 0;font-size:.93rem;line-height:1.65}.hm-rule .method-copy ul{margin:.5rem 0 .5rem 1.1rem}.hm-rule .method-copy li{margin:.35rem 0}
+.hm-rule .method-copy a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.hm-fix{margin:1.2rem 0 2rem;font-size:.92rem;color:var(--p-slate)}.hm-fix a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+/* Filter buttons show how many companies each status holds */
+.hl-filter .hl-n{margin-left:.3rem;font-weight:400;font-variant-numeric:tabular-nums;opacity:.8}
+
+/* Current Permissibility Status: the one result a reader should see first on the Halal Stock Screener */
+.halal-verdict{--vt:var(--p-slate);margin:0 0 1.25rem;padding:1.1rem 1.25rem 1.2rem;border:1px solid var(--line);border-left:6px solid var(--vt);background:color-mix(in oklch,var(--vt) 6%,var(--p-white))}
+.halal-verdict .hv-kicker{margin:0 0 .35rem;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.halal-verdict .hv-status{display:flex;align-items:center;gap:.6rem;margin:0;font-family:var(--serif);font-size:clamp(1.9rem,3.6vw,2.6rem);font-weight:400;line-height:1.1;color:var(--vt)}
+.halal-verdict .hv-mark{display:inline-grid;place-items:center;flex:none;width:1.7rem;height:1.7rem;border:2px solid currentColor;border-radius:50%;font:700 .95rem/1 var(--sans)}
+.halal-verdict .hv-line{margin:.6rem 0 0;max-width:68ch;font-size:1rem;line-height:1.55;color:var(--text)}
+.halal-verdict .hv-line a{color:var(--p-navy);font-weight:600}
+.halal-verdict.v-compliant{--vt:#1a6b45}.halal-verdict.v-purify{--vt:var(--p-navy)}.halal-verdict.v-doubtful{--vt:#7a5a10}.halal-verdict.v-noncompliant{--vt:var(--accent)}.halal-verdict.v-pending{--vt:var(--p-slate)}

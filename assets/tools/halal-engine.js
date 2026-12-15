@@ -1,7 +1,8 @@
 /* Halal screening engine: checks one company's numbers against five published rulebooks.
  * Pure functions, no DOM, no network. The rulebook figures below are copied from the published documents
  * named in `sources` and dated in `version`; halal-methodology.html prints the same figures and a test keeps them equal.
- * Output is arithmetic on numbers the reader typed in. It is not a religious ruling and never says "halal" on its own. */
+ * Output is arithmetic on numbers the reader typed in. It is not a religious ruling and never says "halal" on its own.
+ * permissibility() turns the five rulebook results into one Current Permissibility Status: Compliant, Purification required, Doubtful or Non-compliant. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -126,6 +127,8 @@
   const byId = Object.fromEntries(RULEBOOKS.map(r => [r.id, r]));
   const FLAT_RATE = 5;                       // FTSE Yasaar rule 4.4: recommended purification rate, percent of dividends
   const STATUS_LABEL = { pass: 'Passes', doubtful: 'Doubtful', fail: 'Fails', incomplete: 'Incomplete' };
+  /* The one word a reader sees as the result. `pending` is not a verdict: it means the numbers typed so far cannot give one. */
+  const PERMISSIBILITY_LABEL = { compliant: 'Compliant', purify: 'Purification required', doubtful: 'Doubtful', noncompliant: 'Non-compliant', pending: 'Not enough numbers yet' };
 
   const isNum = x => typeof x === 'number' && Number.isFinite(x);
   const val = x => (isNum(x) && x >= 0 ? x : null);          // blank, NaN and negatives all read as "not given"
@@ -343,6 +346,35 @@
     return out;
   }
 
+  /* Current Permissibility Status, drawn from the five rulebook results (any rulebook that passes outright earns a pass).
+   *   Compliant              at least one rulebook passes, and no impermissible income shows under any rulebook that passes
+   *   Purification required  at least one rulebook passes, but some income is impermissible, so that share of any dividend is given away
+   *   Doubtful               no rulebook passes outright, and at least one calls it doubtful (a buffer zone, or a main business not yet settled)
+   *   Non-compliant          every rulebook fails it
+   *   Not enough numbers     nothing passes yet and at least one rulebook is still missing a number, so no word is given
+   * entries: one per rulebook, { id, status: 'pass' | 'doubtful' | 'fail' | 'incomplete', impurePct } or a screen() result.
+   * The impermissible share reported is the highest among the rulebooks that pass, the cautious figure. */
+  function permissibility(entries) {
+    const list = (entries || []).filter(Boolean).map(e => ({
+      id: e.id,
+      status: e.status === 'missing' ? 'incomplete' : e.status,
+      impurePct: isNum(e.impurePct) ? e.impurePct : (e.impure && isNum(e.impure.pct) ? e.impure.pct : null)
+    }));
+    const short = id => (byId[id] ? byId[id].short : id);
+    const ids = status => list.filter(e => e.status === status).map(e => e.id);
+    const passing = ids('pass'), doubtful = ids('doubtful'), incomplete = ids('incomplete');
+    const base = { passing, passingNames: passing.map(short), doubtful, doubtfulNames: doubtful.map(short), incomplete, count: passing.length, of: list.length, impurePct: null };
+    let key;
+    if (passing.length) {
+      const pcts = list.filter(e => e.status === 'pass' && e.impurePct !== null).map(e => e.impurePct);
+      base.impurePct = pcts.length ? Math.max.apply(null, pcts) : 0;
+      key = base.impurePct > 1e-9 ? 'purify' : 'compliant';
+    } else if (!list.length || incomplete.length) key = 'pending';
+    else if (doubtful.length) key = 'doubtful';
+    else key = 'noncompliant';
+    return Object.assign(base, { key, label: PERMISSIBILITY_LABEL[key] });
+  }
+
   /* Purification. Three published methods, each answering the question a little differently. */
   function purifyShare(dividends, impurePct) {
     return isNum(dividends) && dividends >= 0 && isNum(impurePct) && impurePct >= 0 ? dividends * impurePct / 100 : null;
@@ -366,5 +398,5 @@
     };
   }
 
-  return { CHECKED, CATEGORIES, RULEBOOKS, EXAMPLES, STATUS_LABEL, FLAT_RATE, classify, zoneText, clean, warnings, screen, screenAll, explain, isBlank, purifyShare, purifyPerShare, purifyFlat, purification };
+  return { CHECKED, CATEGORIES, RULEBOOKS, EXAMPLES, STATUS_LABEL, PERMISSIBILITY_LABEL, FLAT_RATE, classify, permissibility, zoneText, clean, warnings, screen, screenAll, explain, isBlank, purifyShare, purifyPerShare, purifyFlat, purification };
 });

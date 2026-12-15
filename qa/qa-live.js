@@ -192,7 +192,7 @@ const cellText = (page, k) => page.evaluate((k) => { const c = document.querySel
       record(/^Stale data · 3 sessions behind · as of/.test(out.stale.text) && out.stale.tone === 'bad', 'tool badge: three sessions behind reads Stale data', JSON.stringify(out.stale));
       await ctx.close();
     }
-    // 14. Awdahir Bands: the Bitcoin spot panel. It once read "Spot unavailable" in current Chrome because of an invalid date-format option,
+    // 14. The Two MA Bands: the Bitcoin spot panel. It once read "Spot unavailable" in current Chrome because of an invalid date-format option,
     //     and the mocks here run in a real Chrome engine, so that kind of break shows up. The panel also reads Coinbase first.
     {
       const openBands = async (mocks) => {
@@ -203,7 +203,7 @@ const cellText = (page, k) => page.evaluate((k) => { const c = document.querySel
         const page = await ctx.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
-        await page.goto(`${BASE}/awdahir-bands.html`, { waitUntil: 'load' });
+        await page.goto(`${BASE}/two-ma-bands.html`, { waitUntil: 'load' });
         await page.waitForFunction(() => { const h = document.querySelector('#bitcoin-spot strong'); return h && !/Loading|Waiting/.test(h.textContent); }, null, { timeout: 15000 });
         return { ctx, page, errors };
       };

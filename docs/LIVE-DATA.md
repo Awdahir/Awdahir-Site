@@ -68,7 +68,7 @@ The build sandbox blocks external hosts, so provider calls were tested with mock
 3. Run the GitHub Action by hand once (Actions, Refresh market data, Run workflow) and open `data/status.json`.
 4. Confirm the credit link shows beside the value whenever CoinGecko or Alternative.me is the source.
 
-The Awdahir Bands page has its own spot panel, but it reads the same provider chain as the strip (`window.IELive.fetchBtc()`: Coinbase, then Blockchain.com, then CoinGecko), polls every 15 seconds while the tab is visible, and shows the provider's quote time to the second. A good reading stays on screen and is flagged stale after 15 minutes. If every provider fails, the panel says so and shows no price.
+The Two MA Bands page has its own spot panel, but it reads the same provider chain as the strip (`window.IELive.fetchBtc()`: Coinbase, then Blockchain.com, then CoinGecko), polls every 15 seconds while the tab is visible, and shows the provider's quote time to the second. A good reading stays on screen and is flagged stale after 15 minutes. If every provider fails, the panel says so and shows no price.
 
 ## 6. How the daily job stays current (December 9, 2026)
 
