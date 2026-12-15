@@ -20,6 +20,11 @@ html { scroll-padding-top: calc(var(--frame-total) + 16px); scroll-behavior: smo
 .nav-shell { min-height: var(--frame-h); gap: 1rem; }
 .brand { flex: none; }
 .brand small { letter-spacing: .12em; }
+@media (max-width: 360px) {
+  .nav-shell { padding-inline: .9rem; gap: .6rem; }
+  .brand { gap: .55rem; font-size: .85rem; }
+  .brand-mark { width: 40px; height: 40px; }
+}
 
 .primary-nav { display: flex; align-items: center; gap: .1rem; }
 .nav-item { position: relative; display: flex; align-items: center; }

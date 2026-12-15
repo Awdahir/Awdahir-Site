@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import siteframe as frame  # noqa: E402  (the shared header, section bar, back link and footer)
 
 SITE = "https://immigranteconomist.com"
-NAME = "Immigrant Economist"
+NAME = "An Immigrant Economist"
 SUBSTACK_HOME = "https://immigranteconomist.substack.com"  # keep in step with signup.substack in assets/engage-config.js
 AUTHOR = "Mr. Awdahir"
 X_HANDLE = "@Awdahir31"
@@ -56,7 +56,7 @@ BOOK_BUY_URL = "https://payhip.com/b/UqEDt"
 SKIP_DIRS = {".git", "node_modules", ".playwright-cli", "qa", "worker", "docs", "scripts", "research-pipeline"}
 LEGAL = [("Privacy", "privacy.html"), ("Terms", "terms.html"), ("Disclosures", "disclosures.html"), ("RSS", "feed.xml")]
 HUB_PAGE = "economics-101.html"  # the Economics 101 section page, in the breadcrumb trail of its lessons
-DEFAULT_ALT = "Immigrant Economist: money lessons for people building a life in a new country"
+DEFAULT_ALT = "An Immigrant Economist: money lessons for people building a life in a new country"
 
 SEO_START, SEO_END = "<!-- seo:start -->", "<!-- seo:end -->"
 LEGAL_START, LEGAL_END = "<!--legal:start-->", "<!--legal:end-->"

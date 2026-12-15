@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stamp every local script and stylesheet reference in the site's HTML with ?v=<hash of the file>.
+"""Stamp every local script, stylesheet and icon reference in the site's HTML with ?v=<hash of the file>.
 
 Why: the site's CDN lets browsers keep .js and .css files for 4 hours (HTML and JSON: 10 minutes). Without a
 changing URL, a visitor who loaded the site this morning can get this afternoon's page paired with this
@@ -21,7 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", "node_modules", ".playwright-cli"}
 # src="..." or href="..." pointing at a local .js / .mjs / .css file, with an optional existing ?query
-REF = re.compile(r'''((?:src|href)\s*=\s*)(["'])(?!https?:|//|data:)([^"'?#]+?\.(?:js|mjs|css))(\?[^"'#]*)?(#[^"']*)?\2''', re.I)
+# (and the icon files: browsers keep a tab icon for weeks, so a changed icon needs a changed URL too)
+REF = re.compile(r'''((?:src|href)\s*=\s*)(["'])(?!https?:|//|data:)([^"'?#]+?\.(?:js|mjs|css)|[^"'?#]*favicon[^"'?#]*\.(?:ico|png|svg|webmanifest))(\?[^"'#]*)?(#[^"']*)?\2''', re.I)
 
 
 def stamp_for(path: Path) -> str:

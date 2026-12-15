@@ -82,12 +82,10 @@ def card(path, label, title, subtitle=None, cover=None):
     d.rectangle([0, H - 96, W, H], fill=NAVY_DEEP)
     d.rectangle([0, H - 10, W, H], fill=RED)
 
-    # Brand lockup, the same mark as the site header.
-    d.ellipse([PAD, 56, PAD + 52, 108], outline=GOLD, width=2)
-    mark = font(SERIF, 28)
-    mw = d.textlength("IE", font=mark)
-    d.text((PAD + 26 - mw / 2, 82), "IE", font=mark, fill=GOLD, anchor="lm")
-    d.text((PAD + 72, 82), "Immigrant Economist", font=font(SANS["SemiBold"], 27), fill=PAPER, anchor="lm")
+    # Brand lockup, the same mark as the site header (drawn by scripts/make-favicon.py).
+    mark = Image.open(os.path.join(ROOT, "assets", "favicon", "mark-128.png")).convert("RGBA").resize((60, 60), Image.LANCZOS)
+    img.paste(mark, (PAD, 52), mark)
+    d.text((PAD + 78, 82), "An Immigrant Economist", font=font(SANS["SemiBold"], 27), fill=PAPER, anchor="lm")
 
     right_edge = W - PAD
     if cover:
