@@ -518,7 +518,7 @@ def page_books():
         '<div class="sx-free-links">'
         '<a href="downloads/Simple%%20Monthly%%20Budget.xlsx" download>Simple Monthly Budget <span aria-hidden="true">↓</span></a>'
         '<a href="downloads/Detailed%%20First-Year%%20Family%%20Financial%%20Planner.xlsx" download>Detailed First-Year Family Financial Planner <span aria-hidden="true">↓</span></a></div>'
-        '<p>Both are Excel files with ordinary formulas and no macros. Download a copy before you enter household information. This website does not transmit anything you enter.</p></div>\n'
+        '<p>Both are Excel files with ordinary formulas and no macros. Download a copy before you enter household information. This website does not transmit anything you enter. The planner also has <a href="family-financial-planner.html">its own page</a>, with what is inside.</p></div>\n'
         '</section>\n'
         '</div>\n'
     ) % {"trading": trading, "guides": guides,
