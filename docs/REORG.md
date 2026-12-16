@@ -10,7 +10,7 @@ Five sections, one frozen bar of subsections under the main menu, and the same f
 |---|---|---|
 | Home | The Book, A Note, The Letter | `index.html` (one page, under two screens) |
 | About | My Story, Contact | `about.html` (one page) |
-| Books | Flagship Book: Modern Money, Inside the Book, Trading Systems Series, Money Basics Guides | `modern-money.html`, `inside-the-book.html`, `books.html` (anchors `#trading` and `#money-basics`) |
+| Books | Flagship Book: Modern Money, Trading Systems Series, Money Basics Guides | `modern-money.html`, `books.html` (anchors `#trading` and `#money-basics`); `inside-the-book.html` is linked from Modern Money, not listed in the menu |
 | Blog | Investment 101 Basics, Economics 101, Mental Models, Other Book Summaries | `investment-101.html`, `economics-101.html` (+ 15 lessons and the glossary), `mental-models.html`, `library.html` |
 | Insights | Halal Stock Screener, Market Intelligence, Two MA Bands, Mood Meter, 200D MA, Investment Simulator, Risk Lab, Zakat Calculator | `ami.html` (overview), one page per tool |
 
@@ -42,9 +42,11 @@ Tests (run all three after any change): `node research-pipeline/tests/test_halal
 
 ## Names
 
-The full name is gone from the site. Header and footer say "Mr. Awdahir". "Awdahir Line" is now "The Two MA Bands" (`two-ma-bands.html`). "Awdahir Market Intelligence" is now "Market Intelligence" (`market-intelligence.html`). The old URLs `awdahir-bands.html` and `awdahir-market-intelligence.html` stay as redirect stubs so old links keep working.
+Dec 15, evening: the author dropped "Mr." (it had briefly replaced the bare surname). He wants to read as a peer of his readers, not as a teacher at the front of a classroom. Every "Mr. Awdahir" is now "Awdahir": pages, essays, share cards, the Substack import file, the signup consent text and the Worker emails. Do not put "Mr." back.
 
-The Home labels read "A note from Mr. Awdahir" and "The Mr. Awdahir Letter", and the sign-off line in the six-mental-models essay reads "I am Mr. Awdahir" (the author asked for "Mr. Awdahir" there too). The order and download emails in `worker/src/worker.js` now sign off "Mr. Awdahir"; the deployed worker changes only when it is next deployed. The X handle `@Awdahir31` and the public email address stay as they are. Still carrying the full name, and left as is on the author's say-so: the cover art of Modern Money and The Money Reset (images), and the Payhip listing and PDF of The Money Reset (the store title there is still "The Awdahir Money Reset"; the site calls it "The Money Reset").
+The full name is gone from the site. Header and footer say "Awdahir". "Awdahir Line" is now "The Two MA Bands" (`two-ma-bands.html`). "Awdahir Market Intelligence" is now "Market Intelligence" (`market-intelligence.html`). The old URLs `awdahir-bands.html` and `awdahir-market-intelligence.html` stay as redirect stubs so old links keep working.
+
+The Home labels read "A note from Awdahir" and "The Awdahir Letter", and the sign-off line in the six-mental-models essay reads "I am Awdahir". The order and download emails in `worker/src/worker.js` sign off "Awdahir"; the deployed worker changes only when it is next deployed. The X handle `@Awdahir31` and the public email address stay as they are. Still carrying the full name, and left as is on the author's say-so: the cover art of Modern Money and The Money Reset (images), and the Payhip listing and PDF of The Money Reset (the store title there is still "The Awdahir Money Reset"; the site calls it "The Money Reset").
 
 ## What moved, and what was removed
 
@@ -64,15 +66,14 @@ Adopted: the nav label "Books"; the section and bar labels; the "↑ Back to ...
 Kept from the original wording because the checklist invented or changed content: the three money rules, "What this site is for", the Contact wording, and the hero deck ("saving, debt and investing").
 
 Different on purpose:
-- "Mr. Awdahir" instead of bare "Awdahir".
 - Economics 101 is the lecture series. The budget, pay-yourself-first and emergency-fund essays stay in Investment 101 Basics.
 - Tool names are Market Intelligence and The Two MA Bands. "The Ledger" is not one of the eight tools.
-- The Books bar has four items, because "Inside the Book" was asked for separately.
+- The Books bar has three items. "Inside the Book" was a fourth until Dec 15, when it was removed from the Books menu and the Books bar because the Modern Money page already links to it ("Read more about the book"). The page `inside-the-book.html` stays; Home also links to it ("See what's inside").
 - Categories are separate pages, not in-place filtering. The headings stay "Description" and "Usage" (his words), not "What it is" and "How to use it".
 
 ## Footer
 
-Every page ends with the same footer. Its bottom line reads "© 2025–2026 Mr. Awdahir. Educational content only. Not financial advice.", with Privacy, Terms, Disclosures and RSS beside it. The author asked to keep both the line and the Disclosures page.
+Every page ends with the same footer. Its bottom line reads "© 2025–2026 Awdahir. Educational content only. Not financial advice.", with Privacy, Terms, Disclosures and RSS beside it. The author asked to keep both the line and the Disclosures page.
 
 ## How the pages are built
 

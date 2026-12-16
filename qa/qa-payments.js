@@ -87,20 +87,20 @@ async function fillBooking(page) {
   rec(/email awdahir@immigranteconomist\.com/.test(await page.innerText('#bk-error')), 'network failure shows the email fallback message');
   await ctx.close();
 
-  // ---- reader question
+  // ---- contact form through the Worker
   ({ ctx, page } = await ctxWith(b, errs)); body = null;
   await page.route(API + '/api/question', (r) => { if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' } }); body = JSON.parse(r.request().postData()); r.fulfill(json(200, { ok: true })); });
-  await page.goto(BASE + '/about.html'); await page.click('a[data-ask]');
-  await page.fill('#ask-q', 'How do I start?'); await page.fill('#ask-e', 'a@b.co'); await page.click('#ask button[type=submit]');
-  await page.waitForSelector('#ask:has-text("Thank you")');
-  rec(body && body.question === 'How do I start?' && body.email === 'a@b.co' && body.website === '', 'question posts to the Worker with an empty honeypot', JSON.stringify(body));
+  await page.goto(BASE + '/about.html');
+  await page.fill('#cf-name', 'Aisha'); await page.fill('#cf-email', 'a@b.co'); await page.fill('#cf-message', 'How do I start?'); await page.click('#contact-form button[type=submit]');
+  await page.waitForSelector('#cf-done:not([hidden])');
+  rec(body && body.message === 'How do I start?' && body.name === 'Aisha' && body.email === 'a@b.co' && body.website === '', 'contact form posts to the Worker with an empty trap', JSON.stringify(body));
   await ctx.close();
   ({ ctx, page } = await ctxWith(b, errs));
-  await page.route(API + '/api/question', (r) => r.fulfill(json(502, { error: 'x' })));
-  await page.goto(BASE + '/about.html'); await page.click('a[data-ask]');
-  await page.fill('#ask-q', 'Hi'); await page.fill('#ask-e', 'a@b.co'); await page.click('#ask button[type=submit]');
-  await page.waitForSelector('#ask a[href^="mailto:"]');
-  rec(/could not be reached/.test(await page.innerText('#ask')), 'question failure falls back to the email draft');
+  await page.route(API + '/api/question', (r) => r.fulfill(json(502, { error: 'The message could not be delivered just now.' })));
+  await page.goto(BASE + '/about.html');
+  await page.fill('#cf-name', 'Aisha'); await page.fill('#cf-email', 'a@b.co'); await page.fill('#cf-message', 'Hi'); await page.click('#contact-form button[type=submit]');
+  await page.waitForSelector('#cf-error:not([hidden])');
+  rec(/could not be delivered/.test(await page.innerText('#cf-error')) && (await page.isVisible('#cf-copy')) && (await page.inputValue('#cf-message')) === 'Hi', 'contact form failure keeps the message and offers a copy button');
   await ctx.close();
 
   // ---- thank-you page

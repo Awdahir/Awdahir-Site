@@ -69,7 +69,7 @@
     mk('label', { htmlFor: 'signup-email' }, 'Email address'),
     mk('div', { className: 'signup-row' }, input, btn),
     mk('p', { className: 'signup-consent' },
-      'By subscribing, you agree to receive emails from Mr. Awdahir, An Immigrant Economist, ' + address + '. ' +
+      'By subscribing, you agree to receive emails from Awdahir, An Immigrant Economist, ' + address + '. ' +
       'Contact: awdahir@immigranteconomist.com. You can unsubscribe at any time. ',
       mk('a', { href: privacy }, 'How I handle your email')),
     msg, trapBox);

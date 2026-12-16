@@ -123,7 +123,7 @@ def card(path, label, title, subtitle=None, cover=None):
 
     d.rectangle([PAD, H - 96 + 26, PAD + 64, H - 96 + 29], fill=GOLD)
     d.text((PAD, H - 38), "immigranteconomist.com", font=font(SANS["Medium"], 23), fill=PAPER, anchor="ls")
-    d.text((W - PAD, H - 38), "Mr. Awdahir", font=font(SANS["Regular"], 23), fill=MUTED, anchor="rs")
+    d.text((W - PAD, H - 38), "Awdahir", font=font(SANS["Regular"], 23), fill=MUTED, anchor="rs")
 
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.save(path, "PNG", optimize=True)
@@ -142,7 +142,7 @@ def main():
         "The book",
         "Modern Money",
         "How money is created, why savings lose value, and how to move from earning wages to owning assets.",
-        cover=os.path.join(ROOT, "assets", "modern-money-cover.jpg"),
+        cover=os.path.join(ROOT, "assets", "store", "modern-money.jpg"),
     )
     for a in manifest["articles"]:
         card(os.path.join(OUT, a["slug"] + ".png"), a.get("category") or "Essay", a["title"])

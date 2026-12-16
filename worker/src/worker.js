@@ -5,7 +5,7 @@
     POST /api/stripe-webhook  Stripe tells us a payment succeeded: email the buyer, email the owner, save the booking
     GET  /api/order           the thank-you page asks "did this session pay?" and gets expiring download links
     GET  /download            serve a PDF from private storage, only for a valid signed link that has not expired
-    POST /api/question        a reader question from the About page, emailed to the owner
+    POST /api/question        a reader message from the About page contact form, emailed to the owner
     GET  /api/health          shows which secrets and bindings are set (never their values)
 
   Secrets (dashboard, never in the repo): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, LINK_SECRET
@@ -233,9 +233,9 @@ async function fulfil(env, base, session) {
       await trySend(env, { kind: 'buyer', to: buyer, replyTo: cfg.owner, subject: tag + 'Your coaching session is paid. Next step: pick a time',
         html: wrap('<p>Thank you' + (booking.name ? ', ' + esc(booking.name.split(' ')[0]) : '') + '. I received your payment of ' + esc(amount) + ' for ' + esc(product.label) + ' of coaching, and I have your answers.</p>' +
           (cal ? '<p>Pick a time that suits you:</p>' + btn(cal, 'Pick a time') : '<p>I will email you a few times to choose from within one business day.</p>') +
-          '<p>Reply to this email if you want to add anything before we meet.</p><p>Mr. Awdahir</p>'),
+          '<p>Reply to this email if you want to add anything before we meet.</p><p>Awdahir</p>'),
         text: 'Thank you. I received your payment of ' + amount + ' for ' + product.label + ' of coaching, and I have your answers.\n\n' +
-          (cal ? 'Pick a time: ' + cal : 'I will email you a few times to choose from within one business day.') + '\n\nReply to this email if you want to add anything before we meet.\n\nMr. Awdahir' }, errors);
+          (cal ? 'Pick a time: ' + cal : 'I will email you a few times to choose from within one business day.') + '\n\nReply to this email if you want to add anything before we meet.\n\nAwdahir' }, errors);
     }
   } else {
     const items = await itemsFor(env, base, product);
@@ -243,9 +243,9 @@ async function fulfil(env, base, session) {
       await trySend(env, { kind: 'buyer', to: buyer, replyTo: cfg.owner, subject: tag + 'Your download: ' + product.name,
         html: wrap('<p>Thank you for your order of <strong>' + esc(product.name) + '</strong> (' + esc(amount) + ').</p><p>Your download links work for 7 days:</p>' +
           '<ul>' + items.map((i) => '<li><a href="' + esc(i.url) + '">' + esc(i.name) + '</a></li>').join('') + '</ul>' +
-          '<p>If a link expires, open <a href="' + esc(orderPage) + '">your order page</a> for a fresh one. Reply to this email if anything goes wrong.</p><p>Mr. Awdahir</p>'),
+          '<p>If a link expires, open <a href="' + esc(orderPage) + '">your order page</a> for a fresh one. Reply to this email if anything goes wrong.</p><p>Awdahir</p>'),
         text: 'Thank you for your order of ' + product.name + ' (' + amount + ').\n\nYour download links work for 7 days:\n' + items.map((i) => i.name + ': ' + i.url).join('\n') +
-          '\n\nIf a link expires, open your order page for a fresh one: ' + orderPage + '\n\nMr. Awdahir' }, errors);
+          '\n\nIf a link expires, open your order page for a fresh one: ' + orderPage + '\n\nAwdahir' }, errors);
     }
     await trySend(env, { kind: 'owner', to: cfg.owner, replyTo: buyer || undefined, subject: tag + 'Sale: ' + product.name + ', ' + amount,
       html: wrap('<p><strong>' + esc(amount) + ' received.</strong></p>' + rows([['Product', product.name], ['Buyer', buyer || 'unknown'], ['Stripe', stripeUrl]])),
@@ -293,16 +293,16 @@ async function download(request, env) {
 
 async function question(request, env) {
   const cfg = settings(env);
-  const b = await readJson(request, 8000);
+  const b = await readJson(request, 16000);
   if (clip(b.website, 50)) return { ok: true };            // hidden field: only bots fill it in
-  const q = clip(b.question, 2000), name = clip(b.name, 120), email = clip(b.email, 200);
-  if (!q) throw new HttpError(400, 'Write your question first.');
+  const q = clip(b.message || b.question, 3000), name = clip(b.name, 120).replace(/[\r\n]+/g, ' '), email = clip(b.email, 200);   // the About page form sends "message"; "question" is the older name
+  if (!q) throw new HttpError(400, 'Write your message first.');
   if (!EMAIL_RE.test(email)) throw new HttpError(400, 'Enter a valid email address so I can reply.');
   const errors = [];
-  const ok = await trySend(env, { kind: 'question', to: cfg.owner, replyTo: email, subject: 'Reader question from ' + (name || email),
-    html: wrap('<p><strong>Reader question</strong></p><p>' + esc(q).replace(/\n/g, '<br>') + '</p>' + rows([['From', (name || 'not given') + ' <' + email + '>']])),
-    text: 'Reader question\n\n' + q + '\n\nFrom: ' + (name || 'not given') + ' <' + email + '>' }, errors);
-  if (!ok) throw new HttpError(502, 'The question could not be delivered just now.');
+  const ok = await trySend(env, { kind: 'question', to: cfg.owner, replyTo: email, subject: 'Reader message from ' + (name || email),
+    html: wrap('<p><strong>Reader message</strong></p><p>' + esc(q).replace(/\n/g, '<br>') + '</p>' + rows([['From', (name || 'not given') + ' <' + email + '>']])),
+    text: 'Reader message\n\n' + q + '\n\nFrom: ' + (name || 'not given') + ' <' + email + '>' }, errors);
+  if (!ok) throw new HttpError(502, 'The message could not be delivered just now.');
   return { ok: true };
 }
 
