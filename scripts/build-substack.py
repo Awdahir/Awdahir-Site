@@ -11,7 +11,8 @@ Why this exists
   The site's email sign-up already adds people to the Substack list, so Substack stays the one list.
 
 What it writes (all of it under substack/, kept out of search engines)
-  - substack/import-feed.xml   RSS 2.0 with the full text of every essay in content:encoded
+  - substack/import-feed.xml   RSS 2.0 with the full text of every essay in content:encoded, except essays
+                               already on Substack (substackUrl) or kept for a weekly email (substackEmail: true)
   - substack/<slug>.html       one copy page per essay (noindex), with copy buttons and the steps
   - substack/index.html        the list of copy pages (noindex)
 
@@ -251,9 +252,17 @@ def substack_body(article, page_text):
 
 
 # ---------------------------------------------------------------- outputs
+def on_substack_already(a):
+    """Essays posted on Substack (substackUrl) or kept for a weekly email (substackEmail: true) stay out of the
+    import file, so the one-time import does not add a second copy of them."""
+    return bool(a.get("substackUrl") or a.get("substackEmail"))
+
+
 def make_import_feed(entries):
     items = []
     for a, body in entries:
+        if on_substack_already(a):
+            continue
         link = SITE + "/" + a["canonical"]
         parts = [
             "    <item>",
@@ -345,7 +354,7 @@ def make_index(articles):
     rows = "\n".join(
         '<li><a href="%s.html">%s</a> <span class="note">%s%s</span></li>'
         % (html.escape(a["slug"], quote=True), esc(a["title"]), esc(a.get("category", "")),
-           " · on Substack" if a.get("substackUrl") else "")
+           " · on Substack" if a.get("substackUrl") else " · kept for a weekly email" if a.get("substackEmail") else "")
         for a in articles)
     inner = (
         "<h1>Essays, ready for Substack</h1>\n"

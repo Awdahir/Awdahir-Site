@@ -31,6 +31,11 @@ Each post can be re-dated in Substack's post settings.
 Each Substack copy ends with a line saying the essay first appeared on the site, with a link back.
 The copy pages carry `noindex`, so search engines leave them out.
 
+## Keeping the import from adding a second copy
+
+The import file leaves out every essay that is already on Substack (`substackUrl` in its manifest entry) and every
+essay kept for a weekly email (`"substackEmail": true`). Mark the essays you plan to email before you run the import.
+
 ## Build order
 
 ```
