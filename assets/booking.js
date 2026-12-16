@@ -1,8 +1,9 @@
 /* Coaching booking wizard (book-coaching.html). Reads window.STORE_CONFIG and window.BOOKING_CONFIG (assets/store-config.js).
-   Nothing is stored in the browser. The answers go only to the endpoint you configure, or into an email the client sends. */
+   Nothing is stored in the browser. The answers go only to the inbox you configure (the Google mailer in CONTACT_CONFIG, or an older BOOKING_CONFIG endpoint), or into an email the client sends. */
 (() => {
   'use strict';
   const B = window.BOOKING_CONFIG || {};
+  const C = window.CONTACT_CONFIG || {};
   const S = (window.STORE_CONFIG || {}).products || {};
   const form = document.getElementById('bk-form');
   if (!form) return;
@@ -11,13 +12,15 @@
   const back = document.getElementById('bk-back'), next = document.getElementById('bk-next'), submit = document.getElementById('bk-submit');
   const err = document.getElementById('bk-error'), done = document.getElementById('bk-done'), summary = document.getElementById('bk-summary');
   const SESSIONS = { '1h': { label: '1 hour', price: '$90 CAD', id: 'coaching-1h' }, '2h': { label: '2 hours', price: '$120 CAD', id: 'coaching-2h' } };
-  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const EMAIL = /^[^\s@,;<>()\[\]\\":]+@[^\s@,;<>()\[\]\\":]+\.[^\s@,;<>()\[\]\\":]{2,}$/;   // the same rule the Google mailer applies, so a client is never turned away after pressing send
   let cur = 0;
   // Stripe through the Cloudflare Worker: the questionnaire is saved, then the client goes straight to secure checkout.
   const api = (() => { try { const u = new URL(String((window.PAYMENTS_CONFIG || {}).api || '').trim()); return u.protocol === 'https:' ? u.origin : ''; } catch (e) { return ''; } })();
   const https = (v, host) => { try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' && (!host || host.test(u.hostname)) ? u.href : null; } catch (e) { return null; } };
+  // The answers go to the same Google mailer as the About page form (CONTACT_CONFIG), unless an older booking endpoint is set in BOOKING_CONFIG.
+  const mailer = !https(B.endpoint) && (!C.transport || C.transport === 'apps-script') ? https(C.endpoint, /^script\.google\.com$/i) : null;
   // With no booking inbox configured, the last button leads to the payment screen. With one, it sends the answers first.
-  const submitLabel = api || !https(B.endpoint) ? 'Continue to payment' : 'Send my answers';
+  const submitLabel = api || !(https(B.endpoint) || mailer) ? 'Continue to payment' : 'Send my answers';
   submit.textContent = submitLabel;
   const val = (n) => (form.elements[n] && form.elements[n].value || '').trim();
   const checked = (n) => [...form.querySelectorAll(`[name="${n}"]:checked`)].map((i) => i.value);
@@ -111,7 +114,7 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     for (let i = 0; i < steps.length; i++) { const p = problem(i); if (p) { show(i); err.textContent = p; err.hidden = false; return; } }
-    const d = data(), endpoint = https(B.endpoint);
+    const d = data(), endpoint = https(B.endpoint) || mailer;
     if (api) {
       submit.disabled = true; submit.textContent = 'Opening secure checkout…'; err.hidden = true;
       try {
@@ -131,7 +134,16 @@
     if (!endpoint) { finish(d, 'email'); return; }
     submit.disabled = true; submit.textContent = 'Sending…'; err.hidden = true;
     try {
-      if (B.transport === 'sheet') {
+      if (mailer && !https(B.endpoint)) {
+        // Google Apps Script: a plain-text body skips the preflight check that Google cannot answer. It replies in JSON, ok true or false.
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+        try {
+          const r = await fetch(mailer, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ kind: 'coaching', name: d.name, email: d.email, message: body(d), page: location.pathname, submitted: d.submitted }) });
+          const j = await r.json().catch(() => null);
+          if (!r.ok || !j || j.ok !== true) throw new Error('delivery failed');
+        } finally { clearTimeout(timer); }
+      } else if (B.transport === 'sheet') {
         await fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
       } else {
         const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
