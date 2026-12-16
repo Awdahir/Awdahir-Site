@@ -31,7 +31,7 @@ If you change the script later, choose **Deploy**, then **Manage deployments**, 
 
 ### Current setup
 
-Live since December 15, 2026. The project is named "Contact form mailer" and sits in the site owner's personal Google account (not in this repository). It is deployed as a web app, Execute as the owner, Who has access: Anyone. Version 1 handled the About page form. Version 2 (also December 15) adds the "Coaching request from" subject for the questionnaire. Its address is already in `CONTACT_CONFIG.endpoint`.
+Live since December 15, 2026. The project is named "Contact form mailer" and sits in the site owner's personal Google account (not in this repository). It is deployed as a web app, Execute as the owner, Who has access: Anyone. Version 3 (December 15, 10:23 PM) added the "Coaching request from" subject for the questionnaire; earlier versions handled the About page form only. Its address never changed and is already in `CONTACT_CONFIG.endpoint`.
 
 ### The coaching questionnaire
 
