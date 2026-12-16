@@ -126,19 +126,19 @@ async function sendMail(env, m) {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: 'An Immigrant Economist <' + cfg.from + '>', to: [m.to], subject: m.subject, html: m.html, text: m.text, reply_to: m.replyTo || undefined })
+      body: JSON.stringify({ from: 'Immigrant Economist <' + cfg.from + '>', to: [m.to], subject: m.subject, html: m.html, text: m.text, reply_to: m.replyTo || undefined })
     });
     if (!res.ok) throw new Error('Resend ' + res.status);
     return;
   }
   if (!env.EMAIL) throw new Error('Email is not set up (no EMAIL binding).');
-  await env.EMAIL.send({ from: { email: cfg.from, name: 'An Immigrant Economist' }, to: m.to, subject: m.subject, html: m.html, text: m.text, replyTo: m.replyTo || undefined });
+  await env.EMAIL.send({ from: { email: cfg.from, name: 'Immigrant Economist' }, to: m.to, subject: m.subject, html: m.html, text: m.text, replyTo: m.replyTo || undefined });
 }
 // Email never decides whether an order succeeds. A failure is logged and recorded.
 async function trySend(env, m, errors) {
   try { await sendMail(env, m); return true; } catch (e) { console.log('email failed to ' + m.to + ': ' + (e && (e.code || e.message))); errors.push((m.kind || 'mail') + ': ' + (e && (e.code || e.message) || 'failed')); return false; }
 }
-const wrap = (inner) => '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.55;color:#1b1b1b;max-width:560px">' + inner + '<p style="color:#666;font-size:13px;margin-top:28px">An Immigrant Economist, immigranteconomist.com</p></div>';
+const wrap = (inner) => '<div style="font-family:Georgia,serif;font-size:16px;line-height:1.55;color:#1b1b1b;max-width:560px">' + inner + '<p style="color:#666;font-size:13px;margin-top:28px">Immigrant Economist, immigranteconomist.com</p></div>';
 const btn = (href, label) => '<p><a href="' + esc(href) + '" style="display:inline-block;background:#1b1b1b;color:#fff;text-decoration:none;padding:11px 18px;border-radius:4px">' + esc(label) + '</a></p>';
 const rows = (pairs) => '<table style="border-collapse:collapse">' + pairs.map(([k, v]) => '<tr><td style="padding:3px 14px 3px 0;color:#666;vertical-align:top">' + esc(k) + '</td><td style="padding:3px 0">' + esc(v).replace(/\n/g, '<br>') + '</td></tr>').join('') + '</table>';
 
