@@ -92,6 +92,6 @@ window.BOOKING_CONFIG = {
     email       the address readers are told to write to if the form ever fails. Default: BOOKING_CONFIG.email.
 */
 window.CONTACT_CONFIG = {
-  endpoint: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbz-CSnmCSDIE53Xc5wyHZwL_f67VhLVYbgsOaRmPd_eiipAy9yEPTufBsmkYVWulRyr/exec',
   transport: ''
 };

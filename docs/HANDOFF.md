@@ -150,6 +150,7 @@ For KIMI and future edits. The owner asked for payment and delivery to happen to
 - The About page "Write to me." card is now a real form: name, email and message. It posts to a small service that emails awdahir@immigranteconomist.com with Reply-To set to the visitor. The visitor's email app never opens, and a failed send keeps their text in the box with a copy button.
 - Files: `assets/contact.js` (replaces `question.js`), the card markup in `scripts/build-sections.py` (`page_about()`), `.cf*` rules in `assets/sections.css`, `CONTACT_CONFIG` in `assets/store-config.js`, `docs/contact-mailer.gs` (the Google Apps Script mailer), `docs/CONTACT-SETUP.md` (switch-on steps), the Worker's `/api/question` (now also accepts `message`).
 - Switch: `CONTACT_CONFIG.endpoint`. Empty = form hidden and the plain email link shows. Setup and limits: `docs/CONTACT-SETUP.md`.
+- Status: live since Dec 15, 2026. The mailer is the Google Apps Script project "Contact form mailer" in the site owner's personal Google account (version 1, web app, Execute as owner, Anyone). Its address is the value of `CONTACT_CONFIG.endpoint`. Edits to the script go live only after Deploy, Manage deployments, New version.
 - Tests: `node qa/test-contact-mailer.js`, `qa/qa-about.js` (browser), `cd worker && node test/worker.test.mjs`. `qa/qa-payments.js` already stopped partway on a clean copy of `main` before this change (the audiobook and bundle expectations are out of date), so its contact checks run only after those are fixed.
 
 ## Names and the Books menu (Dec 15, evening)

@@ -4,6 +4,8 @@ let pass = 0, fail = 0; const rec = (ok, n, i) => { ok ? pass++ : fail++; consol
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   let ctx = await b.newContext(); let p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  // The shipped config may already point at the live mailer. These first checks are about the page with NO destination set, so blank it for this page only.
+  await p.route('**/store-config.js*', async (r) => { const res = await r.fetch(); const body = (await res.text()).replace(/(CONTACT_CONFIG\s*=\s*\{[^}]*endpoint:\s*)'[^']*'/, "$1''"); await r.fulfill({ response: res, body }); });
   await p.goto(BASE + '/about.html'); const t = await p.innerText('body');
   rec(!/get insurance for the things that could wreck you/.test(t), 'about: insurance clause removed');
   rec(/make money\s+make sense/i.test(t) && /Awdahir is an economist, investor and writer/.test(t), 'about: hero and the author bio are present');
@@ -15,6 +17,9 @@ let pass = 0, fail = 0; const rec = (ok, n, i) => { ok ? pass++ : fail++; consol
   // Contact form. With no destination set the page keeps the plain email link and shows no form that could not send.
   rec(!(await p.isVisible('#contact-form')) && await p.isVisible('#contact-plain'), 'contact: no destination set, the form stays hidden and the plain email link shows');
   rec(!/Write it here/.test(await p.innerText('#cf-lede')) && /by email/.test(await p.innerText('#cf-lede')), 'contact: with no form, the lede does not promise one');
+  const shipped = await (await fetch(BASE + '/assets/store-config.js')).text();
+  const shippedEndpoint = (shipped.match(/CONTACT_CONFIG\s*=\s*\{[^}]*endpoint:\s*'([^']*)'/) || [])[1];
+  rec(shippedEndpoint === '' || /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(shippedEndpoint), 'contact: the shipped config is empty or points at a Google Apps Script web app');
   await ctx.close();
   // Destination set (a pretend Apps Script).
   const MAIL = 'https://script.google.com/macros/s/TEST/exec';
