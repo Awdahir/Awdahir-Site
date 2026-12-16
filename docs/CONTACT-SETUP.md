@@ -27,6 +27,10 @@ The script is `docs/contact-mailer.gs`. It runs inside your Google account and s
 
 If you change the script later, choose **Deploy**, then **Manage deployments**, edit the deployment and pick **New version**. Saving alone does not update the live web app.
 
+### Current setup
+
+Live since December 15, 2026. The project is named "Contact form mailer" and sits in the site owner's personal Google account (not in this repository). It is deployed as a web app, version 1, Execute as the owner, Who has access: Anyone. Its address is already in `CONTACT_CONFIG.endpoint`.
+
 ### Things to know
 
 - **Spam folder.** The message is sent from your own Gmail to your own domain address, which can make a mail filter suspicious. In Gmail, search `subject:"Reader message from"`, open one, and choose **Filter messages like this**, then **Never send it to Spam**. Do this once.
