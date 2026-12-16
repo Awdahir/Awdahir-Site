@@ -2,6 +2,8 @@
 
 The About page (`about.html`, section "Write to me.") has a form with three boxes: name, email and message. When a visitor presses **Send message**, the text is emailed to awdahir@immigranteconomist.com and the visitor sees a thank-you on the page. Their own email app never opens. Press Reply in your inbox and the answer goes to the visitor, because the message carries their address as Reply-To.
 
+The coaching questionnaire (`book-coaching.html`) uses the same mailer. Its answers arrive as one email with the subject "Coaching request from <name>" and the same Reply-To rule. See "The coaching questionnaire" below.
+
 A static site cannot send email by itself, so the form hands each message to a small service. Until that service's address is set, the form stays hidden and the page shows the old plain "Ask me a question" email link. That way nobody ever meets a form that cannot send.
 
 ## The switch
@@ -29,11 +31,15 @@ If you change the script later, choose **Deploy**, then **Manage deployments**, 
 
 ### Current setup
 
-Live since December 15, 2026. The project is named "Contact form mailer" and sits in the site owner's personal Google account (not in this repository). It is deployed as a web app, version 1, Execute as the owner, Who has access: Anyone. Its address is already in `CONTACT_CONFIG.endpoint`.
+Live since December 15, 2026. The project is named "Contact form mailer" and sits in the site owner's personal Google account (not in this repository). It is deployed as a web app, Execute as the owner, Who has access: Anyone. Version 3 (December 15, 10:23 PM) added the "Coaching request from" subject for the questionnaire; earlier versions handled the About page form only. Its address never changed and is already in `CONTACT_CONFIG.endpoint`.
+
+### The coaching questionnaire
+
+`assets/booking.js` sends the answers to this mailer when all of these hold: `PAYMENTS_CONFIG.api` is empty (Stripe checkout, when switched on, takes over and sends the answers its own way), `BOOKING_CONFIG.endpoint` is empty (an older booking endpoint, when set, still wins), and `CONTACT_CONFIG.endpoint` is a `script.google.com` address with no other `transport`. The last button then reads "Send my answers". The request is a plain-text POST with `kind: "coaching"`, the client's name and email, and the full answers as the message. The client sees the thank-you, the pay buttons and the schedule link. If Google cannot be reached or refuses, the client sees the old email draft and copy button, with a line saying the inbox could not be reached. The same checks and limits as the About page apply (valid email, 3,000 characters, 20 per 10 minutes, repeated text ignored within an hour).
 
 ### Things to know
 
-- **Spam folder.** The message is sent from your own Gmail to your own domain address, which can make a mail filter suspicious. In Gmail, search `subject:"Reader message from"`, open one, and choose **Filter messages like this**, then **Never send it to Spam**. Do this once.
+- **Spam folder.** The message is sent from your own Gmail to your own domain address, which can make a mail filter suspicious. In Gmail, search `subject:("Reader message from" OR "Coaching request from")`, open one, and choose **Filter messages like this**, then **Never send it to Spam**. Do this once for each subject, or paste both into one filter.
 - **Limits.** A free Google account can send about 100 recipients a day through a script. The script accepts at most 20 messages per 10 minutes and ignores an identical message repeated within an hour. A visitor who hits the limit sees a plain "try again in a few minutes" message and their text stays in the box.
 - **If sending fails**, the visitor's message stays in the box, and the page shows a "Copy my message" button and your address. Nothing is lost and no email app is forced open.
 - **Where the address lives.** The web app URL is public by nature (it sits in the page's script). It can only do one thing: email you a message that passes the checks.

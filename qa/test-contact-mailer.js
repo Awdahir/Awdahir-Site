@@ -47,6 +47,20 @@ t('a good message is emailed to the owner with the visitor as Reply-To', () => {
   assert.match(e.htmlBody, /Aisha/); assert.equal(e.name, 'An Immigrant Economist website');
 });
 
+t('a coaching request goes through the same checks with its own subject line', () => {
+  const m = load(); const r = m.post(Object.assign({}, ok, { kind: 'coaching', message: 'New coaching booking request\n\nSession: 1 hour ($90 CAD)', page: '/book-coaching.html' }));
+  assert.deepEqual(r, { ok: true }); assert.equal(m.sent.length, 1); const e = m.sent[0];
+  assert.equal(e.subject, 'Coaching request from Aisha'); assert.equal(e.replyTo, 'aisha@example.com'); assert.equal(e.to, 'awdahir@immigranteconomist.com');
+  assert.match(e.body, /Session: 1 hour/); assert.match(e.htmlBody, /Coaching request/); assert.ok(!/Reader message/.test(e.htmlBody));
+  assert.equal(m.post(Object.assign({}, ok, { kind: 'coaching', email: 'nope', message: 'x' })).ok, false, 'a coaching request still needs a valid email');
+  assert.equal(m.post(Object.assign({}, ok, { kind: 'coaching', website: 'spam', message: 'y' })).ok, true); assert.equal(m.sent.length, 1, 'the trap field still catches bots');
+});
+
+t('any other kind, or none, keeps the reader-message subject', () => {
+  const m = load(); m.post(Object.assign({}, ok, { kind: 'contact' })); m.post(Object.assign({}, ok, { kind: 'something else', message: 'second' })); m.post(Object.assign({}, ok, { message: 'third' }));
+  assert.deepEqual(m.sent.map((x) => x.subject), ['Reader message from Aisha', 'Reader message from Aisha', 'Reader message from Aisha']);
+});
+
 t('the hidden trap field: a bot is told "ok" and nothing is sent', () => {
   const m = load(); assert.deepEqual(m.post(Object.assign({}, ok, { website: 'http://spam.example' })), { ok: true }); assert.equal(m.sent.length, 0);
 });

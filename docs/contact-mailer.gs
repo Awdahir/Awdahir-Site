@@ -1,8 +1,9 @@
 /**
  * An Immigrant Economist: contact form mailer (Google Apps Script).
  *
- * The About page form posts name, email and message here. This script emails them to the owner,
- * with Reply-To set to the visitor, so pressing Reply in Gmail answers the reader.
+ * The About page form and the coaching questionnaire post name, email and message here. This script emails them to
+ * the owner, with Reply-To set to the visitor, so pressing Reply in Gmail answers the reader.
+ * The coaching questionnaire sends kind "coaching", which only changes the subject line to "Coaching request from ...".
  * Setup and testing: docs/CONTACT-SETUP.md. Local test: node qa/test-contact-mailer.js
  *
  * Deploy as a web app: Execute as "Me", Who has access "Anyone".
@@ -45,14 +46,15 @@ function doPost(e) {
     var key = 'd' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, email.toLowerCase() + '\n' + message));
     if (cache.get(key)) return reply_({ ok: true });
 
+    var coaching = oneLine_(b.kind, 20) === 'coaching';
     var page = oneLine_(b.page, 200), sent = oneLine_(b.submitted, 40);
     var text = 'From: ' + name + ' <' + email + '>\n' + (page ? 'Page: ' + page + '\n' : '') + (sent ? 'Sent: ' + sent + '\n' : '') + '\n' + message + '\n\n' + 'Press Reply to answer ' + name + '.';
-    var html = '<p><strong>Reader message</strong></p>'
+    var html = '<p><strong>' + (coaching ? 'Coaching request' : 'Reader message') + '</strong></p>'
       + '<p>From: ' + esc_(name) + ' &lt;' + esc_(email) + '&gt;<br>' + (page ? 'Page: ' + esc_(page) + '<br>' : '') + (sent ? 'Sent: ' + esc_(sent) : '') + '</p>'
       + '<p style="white-space:pre-wrap">' + esc_(message) + '</p>'
       + '<p style="color:#667">Press Reply to answer ' + esc_(name) + '.</p>';
 
-    MailApp.sendEmail({ to: OWNER, subject: 'Reader message from ' + name, body: text, htmlBody: html, replyTo: email, name: SENDER_NAME });
+    MailApp.sendEmail({ to: OWNER, subject: (coaching ? 'Coaching request from ' : 'Reader message from ') + name, body: text, htmlBody: html, replyTo: email, name: SENDER_NAME });
 
     cache.put(slot, String(count + 1), 700);
     cache.put(key, '1', 3600);
