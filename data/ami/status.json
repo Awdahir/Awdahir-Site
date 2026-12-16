@@ -1,29 +1,29 @@
 {
  "schema": 1,
- "generatedAt": "2026-12-15T15:29:15Z",
- "asOf": "2026-12-14",
+ "generatedAt": "2026-12-16T11:39:44Z",
+ "asOf": "2026-12-15",
  "assets": {
   "BTC": {
    "name": "Bitcoin",
    "pair": "BTC-USD",
-   "asOf": "2026-12-14",
+   "asOf": "2026-12-15",
    "state": "down",
    "since": "2026-11-14",
-   "bars": 31,
+   "bars": 32,
    "trend": "down",
    "trendSince": "2026-11-14",
-   "close": 45702.56
+   "close": 44237.8
   },
   "ETH": {
    "name": "Ether",
    "pair": "ETH-USD",
-   "asOf": "2026-12-14",
+   "asOf": "2026-12-15",
    "state": "down",
    "since": "2026-11-10",
-   "bars": 35,
+   "bars": 36,
    "trend": "down",
    "trendSince": "2026-11-10",
-   "close": 1383.44
+   "close": 1379.04
   }
  }
 }
