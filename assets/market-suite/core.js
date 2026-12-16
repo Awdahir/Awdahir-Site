@@ -166,7 +166,7 @@ async function show(){
   const raw=(location.hash||'').slice(1),id=raw==='awdahir'?'ma200':raw;
   const t=tools.find(x=>x.id===id)||tools[0];if(!t)return;
   const same=!!current&&current.id===t.id;current=t;
-  document.title=t.title+' · An Immigrant Economist';
+  document.title=t.title+' · Immigrant Economist';
   u.$$('#rail a').forEach(a=>a.getAttribute('data-id')===t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(typeof dispose==='function'){try{dispose();}catch(e){}}dispose=null;
   const stage=u.$('#stage');stage.innerHTML='';

@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import siteframe as F  # noqa: E402
 
 ROOT = F.ROOT
-NAME = "An Immigrant Economist"
+NAME = "Immigrant Economist"
 AUTHOR = F.AUTHOR
 EMAIL = "awdahir@immigranteconomist.com"
 SUBSTACK = "https://immigranteconomist.substack.com/"
@@ -250,7 +250,7 @@ def buy_button(pid, name, label, live, price, href=PAYHIP, cls="button st-buy-bt
 
 # ---------------------------------------------------------------- Home
 RIBBON = (
-    '<section class="topic-ribbon" aria-label="An Immigrant Economist money topics" data-topic-ribbon>\n'
+    '<section class="topic-ribbon" aria-label="Immigrant Economist money topics" data-topic-ribbon>\n'
     '<div class="topic-ribbon-viewport"><div class="topic-track">\n'
     '<div class="topic-group"><span>Building wealth</span><span>Budgeting</span><span>Saving</span><span>Getting out of debt</span>'
     '<span>Investing basics</span><span>Money mindset</span><span>Family obligations</span><span>Emergency funds</span></div>\n'
@@ -262,17 +262,27 @@ RIBBON = (
 )
 
 
+# The three-card guide under the hero (it replaced the slate strip under the menu). The one-line descriptions are the menu panels' own.
+GUIDE = (
+    '<section class="sx-guide" aria-labelledby="guide-head"><div class="sx-wrap">\n'
+    '  <h2 class="sx-guide-head" id="guide-head">How this site works</h2>\n'
+    '  <div class="sx-guide-grid">\n'
+    '    <article class="sx-guide-card is-blog"><h3><a href="blog.html">Blog <span aria-hidden="true">→</span></a></h3>'
+    '<p class="sx-guide-lead">Explains the ideas.</p><p>Essays and a lecture series, in four categories.</p></article>\n'
+    '    <article class="sx-guide-card is-insights"><h3><a href="ami.html">Insights <span aria-hidden="true">→</span></a></h3>'
+    '<p class="sx-guide-lead">Shows the numbers.</p><p>Eight free tools. Each one says what you are looking at.</p></article>\n'
+    '    <article class="sx-guide-card is-books"><h3><a href="modern-money.html">Books <span aria-hidden="true">→</span></a></h3>'
+    '<p class="sx-guide-lead">Cover the complete system.</p><p>Modern Money, and the shorter books beside it.</p></article>\n'
+    '  </div>\n'
+    '</div></section>\n'
+)
+
+
 def page_home():
     main = (
-        '<section class="sx-strip" aria-label="How this site works"><div class="sx-wrap">'
-        '<span class="sx-strip-label">How this site works</span>'
-        '<p class="sx-strip-text">The <a class="model-blog" href="blog.html">Blog</a> explains the ideas, '
-        '<a class="model-insights" href="ami.html">Insights</a> shows the numbers, and the '
-        '<a class="model-book" href="modern-money.html">Books</a> cover the complete system.</p>'
-        '</div></section>\n'
         '<section class="sx-hero" id="book"><div class="sx-wrap sx-hero-grid">\n'
         '  <div class="sx-hero-copy">\n'
-        '    <p class="sx-eyebrow">An Immigrant Economist</p>\n'
+        '    <p class="sx-eyebrow">Immigrant Economist</p>\n'
         '    <h1>Money lessons for <em>immigrant families</em>.</h1>\n'
         '    <p class="sx-deck">I explain saving, debt and investing to people who are building a life in a new country.</p>\n'
         '    <div class="sx-actions">%(buy)s<a class="sx-link" href="books.html">See all books <span aria-hidden="true">→</span></a></div>\n'
@@ -283,11 +293,12 @@ def page_home():
         '<a class="sx-link" href="inside-the-book.html">See what’s inside <span aria-hidden="true">→</span></a></figcaption>\n'
         '  </figure>\n'
         '</div></section>\n'
+        '%(guide)s'
         '%(ribbon)s'
         '<section class="sx-duo"><div class="sx-wrap sx-duo-grid">\n'
         '  <div class="sx-note" id="note">\n'
         '    <p class="sx-eyebrow">A note from Awdahir</p>\n'
-        '    <blockquote>“I started An Immigrant Economist because the best money advice I ever got fit on an index card. Everything here aims to be that useful.”</blockquote>\n'
+        '    <blockquote>“I started Immigrant Economist because the best money advice I ever got fit on an index card. Everything here aims to be that useful.”</blockquote>\n'
         '    <a class="sx-link" href="about.html">My story <span aria-hidden="true">→</span></a>\n'
         '    <figure><img src="assets/awdahir-avatar-2026.jpg" alt="Awdahir, author of Modern Money" width="486" height="486" loading="lazy" decoding="async">'
         '<figcaption>Awdahir - Author of Modern Money</figcaption></figure>\n'
@@ -304,7 +315,7 @@ def page_home():
         "buy": buy_button("modern-money", "Modern Money", "Buy the Flagship Book", "Buy the Flagship Book", "39", what="the flagship book, Modern Money,"),
         "cover": picture("modern-money", "Cover of Modern Money: Intelligent Financial Literacy to Escape the Debt Trap, by %s" % AUTHOR,
                          "(min-width: 1000px) 270px, 62vw", 900, 1354, eager=True),
-        "ribbon": RIBBON, "substack": SUBSTACK, "patreon": PATREON,
+        "ribbon": RIBBON, "guide": GUIDE, "substack": SUBSTACK, "patreon": PATREON,
     }
     return shell("index.html", "Money lessons for immigrant families",
                  "I explain saving, debt and investing to people who are building a life in a new country. Start with Modern Money, a plain guide to money for immigrant families.",
@@ -339,7 +350,7 @@ def page_about():
         '  <div>\n'
         '    <p class="sx-eyebrow">What this site is for</p>\n'
         '    <h2>Why I started this site</h2>\n'
-        '    <p>I started An Immigrant Economist because immigrant families deserve better than simple rules that ignore their lives, or confident market talk. '
+        '    <p>I started Immigrant Economist because immigrant families deserve better than simple rules that ignore their lives, or confident market talk. '
         'My work is to explain economic ideas in plain words, test them against the data and keep your family in view.</p>\n'
         '  </div>\n'
         '</div></section>\n'

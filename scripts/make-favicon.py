@@ -5,10 +5,12 @@ Writes: assets/favicon/favicon.svg, favicon-16.png, favicon-32.png, favicon-48.p
 icon-192.png, icon-512.png, icon-maskable-512.png, and favicon.ico in the site root.
 
 Run by hand when the logo changes (it is not part of the normal build):
-    python3 scripts/make-favicon.py            # write the icons
-    python3 scripts/make-favicon.py --preview  # also write a before/after sheet to /tmp/favicon-preview.png
+    python3 scripts/make-favicon.py
 
-Needs rsvg-convert and Pillow. After running it, run scripts/stamp-assets.py (the full build does) so pages pick up the new files.
+Needs rsvg-convert and Pillow. After running it, run scripts/make-share-cards.py (the share cards carry the mark) and
+scripts/stamp-assets.py so pages pick up the new files.
+The design is built for tab sizes first: a flat gold ring, a deep blue disc, a white I and a gold E with no outline. At 128 px and up
+the globe shows faintly behind the letters. 16 px is set by hand on the pixel grid; 32 px drops the globe and thickens the letters.
 The land and grid lines are Natural Earth 110m land (public domain), projected orthographically (centred on 22E, 8N) with d3-geo
 into the 64 x 64 box and thinned to about 0.1 unit; the letters are the serif I and E outlines used since the first logo.
 """
@@ -31,67 +33,61 @@ LAND = "M27.2 59 27.5 59 27.2 58.9 27.3 58.7 32.1 58.9 34.1 58.6 34.7 58.7 38.2 
 GRID = "M12.7 51.5 7.6 44.4 5.1 36 5.4 27.2 8.5 18.9 13 13 18.8 8.5M21.2 56.7 14.9 50.4 11.1 41.3 10.6 30.8 13.3 20.5 16.9 14.3 21.5 9.4M26.9 57.3 23.9 51.3 22.1 42.4 21.8 32 23.1 21.5 24.8 15.1 27 10M33.9 57.4 35 51.5 35.7 42.7 35.8 32.2 35.3 21.7 34.7 15.3 33.8 10.1M40.4 57 45.4 50.9 48.3 41.9 48.7 31.4 46.6 21 43.8 14.8 40.2 9.7M44.7 56.2 48.8 53.3 52.2 49.7 54.8 45.3 56.5 40.4 57.2 29.9 54 19.7 49.8 13.6 44.3 9M51.3 12.5 45.2 8M18.7 56 20.5 56.5 23.8 57 27.4 57.3 32.1 57.4 36.8 57.3 40.4 57 43.6 56.5 45.3 56M8.4 45.8 9.1 46.4 10.6 47 13.3 47.6 16.1 48 24.1 48.7 32.2 48.9 40.3 48.7 48.2 48 53.1 47.1 54.7 46.5 55.7 45.8M4.6 32 5.1 32.7 6.8 33.5 9 34.1 12.8 34.7 21.7 35.5 32.2 35.8 42.7 35.5 51.5 34.7 54.6 34.2 57.4 33.4 58.8 32.8 59.2 32.5 59.4 32M8.3 18.2 8.4 18.7 9.4 19.5 11.6 20.1 14.6 20.7 22.2 21.4 32.2 21.7 41.3 21.5 49.6 20.6 52.7 20.1 54.4 19.5 55.6 18.8 55.7 18.5 55.6 18.2M18.7 8 18.3 8.5 18.7 8.9 19.6 9.3 21.2 9.7 25.8 10.2 32.1 10.4 38.4 10.2 42.9 9.6 44.5 9.3 45.4 8.9 45.7 8.5 45.3 8"
 
 # ---- colours ----
-GOLD = ("#fff3b8", "#ffd23f", "#f4a300", "#b86f00")        # ring, light to dark
-GOLD_REV = ("#ffe27a", "#c98500", "#7a4a00")                # groove inside the ring
-SEA = ("#5fd0ff", "#1f80f2", "#0a3fb4")                      # globe, bright to deep
-LAND_COL = ("#ffc766", "#ff8444")                            # land, top to bottom
-OUTLINE = "#061a45"                                          # edge round the letters
+RING = ("#ffdc64", "#f7b705", "#d28800")                       # gold ring, light to dark
+SEA = ("#2b73e6", "#0a2c78")                                   # globe: lit side, shadow side
+LAND_COL = "#9fcbff"                                           # land, drawn faint on the globe
+OUTLINE = "#04174a"                                            # hairline edge round the letters (128 px and up)
 I_FILL = "#ffffff"
-E_FILL = ("#ffe566", "#ffb800")
-BG = ("#1d46a8", "#0a1c52")                                  # square icons: behind the coin
+E_FILL = ("#ffe680", "#ffbd12")                                # gold gradient; small sizes use E_FLAT
+E_FLAT = "#ffc926"
+BG = ("#17398f", "#081a4d")                                    # square icons: behind the coin
+EDGE = 13.0                                                    # extra width of that hairline, in font units
 
 
-def letters(size_scale, bold=0.0):
-    """Both letters, drawn as a dark edge under a bold fill. size_scale = px per font unit in the 64 box."""
+def letters(size_scale, bold=0.0, outline=0.0):
+    """Both letters as a bold fill, with an optional dark edge (outline = extra width in font units; 0 = none).
+    size_scale = px per font unit in the 64 box."""
     s = size_scale
     tx, ty = 32 - PAIR_CX * s, 32.3 + PAIR_CY * s
     t = "translate(%.3f %.3f) scale(%.5f -%.5f)" % (tx, ty, s, s)
-    edge = 67.3 + bold
     body = 42.6 + bold
     e_t = "translate(%d 0)" % E_DX
+    edge = ""
+    if outline:
+        w = body + outline
+        edge = (
+            '<path d="%s" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round"/>'
+            '<path transform="%s" d="%s" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round"/>'
+        ) % (GLYPH_I, OUTLINE, OUTLINE, w, e_t, GLYPH_E, OUTLINE, OUTLINE, w)
     return (
-        '<g transform="%s">'
-        '<path d="%s" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round"/>'
-        '<path transform="%s" d="%s" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round"/>'
+        '<g transform="%s">%s'
         '<path d="%s" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round"/>'
         '<path transform="%s" d="%s" fill="url(#efill)" stroke="url(#efill)" stroke-width="%.1f" stroke-linejoin="round"/>'
         '</g>'
-    ) % (t, GLYPH_I, OUTLINE, OUTLINE, edge, e_t, GLYPH_E, OUTLINE, OUTLINE, edge,
-          GLYPH_I, I_FILL, I_FILL, body, e_t, GLYPH_E, body)
+    ) % (t, edge, GLYPH_I, I_FILL, I_FILL, body, e_t, GLYPH_E, body)
 
 
-def coin(detail=True, bold=0.0, letter_scale=0.0472):
-    """The coin alone, in a 64 x 64 box, edge to edge."""
+def coin(detail=True, bold=0.0, letter_scale=0.0490, outline=0.0, flat=False):
+    """The coin alone, in a 64 x 64 box, edge to edge: flat gold ring, deep blue disc, faint globe, bold IE."""
     defs = (
         '<defs>'
-        '<linearGradient id="gold" x1="9" y1="3" x2="55" y2="61" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="%s"/><stop offset=".3" stop-color="%s"/><stop offset=".64" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
-        '<linearGradient id="goldRev" x1="55" y1="61" x2="9" y2="3" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="%s"/><stop offset=".5" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
-        '<radialGradient id="sea" cx=".36" cy=".30" r=".85">'
-        '<stop offset="0" stop-color="%s"/><stop offset=".5" stop-color="%s"/><stop offset="1" stop-color="%s"/></radialGradient>'
-        '<radialGradient id="limb" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#bfeaff" stop-opacity="0"/><stop offset="1" stop-color="#bfeaff" stop-opacity=".5"/></radialGradient>'
-        '<radialGradient id="gloss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-        '<linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+        '<linearGradient id="gold" x1="14" y1="2" x2="50" y2="62" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="%s"/><stop offset=".48" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+        '<radialGradient id="sea" cx=".36" cy=".28" r=".95"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></radialGradient>'
         '<linearGradient id="efill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
-        '<clipPath id="disc"><circle cx="32" cy="32" r="27.4"/></clipPath>'
+        '<clipPath id="disc"><circle cx="32" cy="32" r="27"/></clipPath>'
         '</defs>'
-    ) % (GOLD + GOLD_REV + SEA + LAND_COL + E_FILL)
+    ) % (RING + SEA + ((E_FLAT, E_FLAT) if flat else E_FILL))
     parts = [defs,
              '<circle cx="32" cy="32" r="31.8" fill="url(#gold)"/>',
-             '<circle cx="32" cy="32" r="28.7" fill="url(#goldRev)"/>',
-             '<circle cx="32" cy="32" r="28" fill="#fff0a6"/>',
-             '<circle cx="32" cy="32" r="27.4" fill="url(#sea)"/>']
+             '<circle cx="32" cy="32" r="27.6" fill="#7a4d00" fill-opacity=".6"/>',
+             '<circle cx="32" cy="32" r="27" fill="url(#sea)"/>']
     if detail:
-        parts.append('<circle cx="32" cy="32" r="30.2" fill="none" stroke="#8a5300" stroke-opacity=".42" stroke-width="1.6" stroke-dasharray=".5 .5"/>')
         parts.append('<g clip-path="url(#disc)">'
-                     '<path d="%s" fill="none" stroke="#d9f1ff" stroke-opacity=".30" stroke-width=".32"/>'
-                     '<path d="%s" fill="url(#land)" stroke="#fff3d6" stroke-opacity=".55" stroke-width=".25" stroke-linejoin="round"/>'
-                     '</g>' % (GRID, LAND))
-    parts.append('<circle cx="32" cy="32" r="27.4" fill="url(#limb)"/>')
-    parts.append('<ellipse cx="23.5" cy="17.5" rx="15" ry="8.5" transform="rotate(-28 23.5 17.5)" fill="url(#gloss)"/>')
-    parts.append('<circle cx="32" cy="32" r="27.4" fill="none" stroke="#04214f" stroke-opacity=".5" stroke-width=".7"/>')
-    parts.append(letters(letter_scale, bold))
+                     '<path d="%s" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width=".34"/>'
+                     '<path d="%s" fill="%s" fill-opacity=".34"/>'
+                     '</g>' % (GRID, LAND, LAND_COL))
+    parts.append(letters(letter_scale, bold, outline))
     return "".join(parts)
 
 
@@ -100,8 +96,8 @@ def tiny():
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="geometricPrecision">'
         '<defs>'
-        '<linearGradient id="r" x1="2" y1="1" x2="14" y2="15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="#ffc21a"/><stop offset="1" stop-color="#d98a00"/></linearGradient>'
-        '<linearGradient id="d" x1="0" y1="1" x2="0" y2="15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3fa6ff"/><stop offset="1" stop-color="#0a45b5"/></linearGradient>'
+        '<linearGradient id="r" x1="2" y1="1" x2="14" y2="15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffdc64"/><stop offset=".45" stop-color="#ffc21a"/><stop offset="1" stop-color="#d98a00"/></linearGradient>'
+        '<linearGradient id="d" x1="0" y1="1" x2="0" y2="15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2f78e8"/><stop offset="1" stop-color="#0a2c78"/></linearGradient>'
         '</defs>'
         '<circle cx="8" cy="8" r="8" fill="url(#r)"/>'
         '<circle cx="8" cy="8" r="6.8" fill="url(#d)"/>'
@@ -138,15 +134,15 @@ def render(svg_text, px, path):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    full = svg(coin(detail=True))
+    full = svg(coin(detail=True, outline=EDGE))
     (OUT / "favicon.svg").write_text(full)
     # small sizes: no land or grid (they turn to noise), bolder letters
-    small = svg(coin(detail=False, bold=6, letter_scale=0.0478))
+    small = svg(coin(detail=False, bold=9, letter_scale=0.0478, flat=True))
     render(tiny(), 16, OUT / "favicon-16.png")
     render(small, 32, OUT / "favicon-32.png")
-    render(svg(coin(detail=True, bold=2)), 48, OUT / "favicon-48.png")
-    render(svg(coin(detail=True)), 128, OUT / "mark-128.png")   # used by scripts/make-share-cards.py
-    inner = coin(detail=True)
+    render(svg(coin(detail=True, bold=3)), 48, OUT / "favicon-48.png")
+    render(svg(coin(detail=True, outline=EDGE)), 128, OUT / "mark-128.png")   # used by scripts/make-share-cards.py
+    inner = coin(detail=True, outline=EDGE)
     render(svg(square(inner, 0.80)), 180, OUT / "apple-touch-icon.png")
     render(svg(square(inner, 0.80)), 192, OUT / "icon-192.png")
     render(svg(square(inner, 0.80)), 512, OUT / "icon-512.png")

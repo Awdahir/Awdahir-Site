@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BRAND = "An Immigrant Economist"
+BRAND = "Immigrant Economist"
 AUTHOR = "Awdahir"   # the author's name as shown everywhere on the site
 TAGLINE = "Money lessons for people building a life in a new country."
 

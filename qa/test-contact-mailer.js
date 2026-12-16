@@ -44,7 +44,7 @@ t('a good message is emailed to the owner with the visitor as Reply-To', () => {
   assert.equal(m.sent.length, 1); const e = m.sent[0];
   assert.equal(e.to, 'awdahir@immigranteconomist.com'); assert.equal(e.replyTo, 'aisha@example.com');
   assert.equal(e.subject, 'Reader message from Aisha'); assert.match(e.body, /How do I open a TFSA as a newcomer\?/); assert.match(e.body, /Page: \/about\.html/);
-  assert.match(e.htmlBody, /Aisha/); assert.equal(e.name, 'An Immigrant Economist website');
+  assert.match(e.htmlBody, /Aisha/); assert.equal(e.name, 'Immigrant Economist website');
 });
 
 t('a coaching request goes through the same checks with its own subject line', () => {

@@ -85,7 +85,7 @@ def card(path, label, title, subtitle=None, cover=None):
     # Brand lockup, the same mark as the site header (drawn by scripts/make-favicon.py).
     mark = Image.open(os.path.join(ROOT, "assets", "favicon", "mark-128.png")).convert("RGBA").resize((60, 60), Image.LANCZOS)
     img.paste(mark, (PAD, 52), mark)
-    d.text((PAD + 78, 82), "An Immigrant Economist", font=font(SANS["SemiBold"], 27), fill=PAPER, anchor="lm")
+    d.text((PAD + 78, 82), "Immigrant Economist", font=font(SANS["SemiBold"], 27), fill=PAPER, anchor="lm")
 
     right_edge = W - PAD
     if cover:

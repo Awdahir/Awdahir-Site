@@ -52,7 +52,7 @@
       const btn = el('button', { type: 'submit', className: 'button' }, 'Subscribe and download');
       const form = el('form', { className: 'gate-form', noValidate: true },
         el('label', { htmlFor: 'gate-email' }, 'Email address'), el('div', { className: 'signup-row' }, input, btn), msg);
-      consent.prepend('By subscribing, you agree to receive emails from Awdahir, An Immigrant Economist, ' + address + '. ');
+      consent.prepend('By subscribing, you agree to receive emails from Awdahir, Immigrant Economist, ' + address + '. ');
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = input.value.trim();

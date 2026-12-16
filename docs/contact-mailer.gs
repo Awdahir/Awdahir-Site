@@ -1,5 +1,5 @@
 /**
- * An Immigrant Economist: contact form mailer (Google Apps Script).
+ * Immigrant Economist: contact form mailer (Google Apps Script).
  *
  * The About page form and the coaching questionnaire post name, email and message here. This script emails them to
  * the owner, with Reply-To set to the visitor, so pressing Reply in Gmail answers the reader.
@@ -10,7 +10,7 @@
  */
 
 var OWNER = 'awdahir@immigranteconomist.com';   // where the messages arrive
-var SENDER_NAME = 'An Immigrant Economist website';
+var SENDER_NAME = 'Immigrant Economist website';
 var MAX_PER_WINDOW = 20;                        // messages accepted per 10 minutes, all visitors together
 var WINDOW_MS = 10 * 60 * 1000;
 var EMAIL_RE = /^[^\s@,;<>()\[\]\\":]+@[^\s@,;<>()\[\]\\":]+\.[^\s@,;<>()\[\]\\":]{2,}$/;
@@ -21,7 +21,7 @@ function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 function reply_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
 
 // Opening the web app address in a browser shows this, so you can tell it is deployed.
-function doGet() { return reply_({ ok: true, service: 'An Immigrant Economist contact form' }); }
+function doGet() { return reply_({ ok: true, service: 'Immigrant Economist contact form' }); }
 
 function doPost(e) {
   try {

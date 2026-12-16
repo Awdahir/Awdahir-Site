@@ -23,6 +23,24 @@
 .sx-strip-text a.model-book { color: #f2a88f; }
 .sx-strip-text a:hover { background: oklch(99% .003 255 / .1); }
 
+/* How this site works: three cards under the hero. Each card is one link (the title's link covers the card). */
+.sx-guide { padding: 0 0 2.8rem; }
+.sx-guide-head { margin: 0 0 1rem; font: 700 .74rem/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: oklch(48% .11 72); }
+.sx-guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.sx-guide-card { position: relative; display: grid; align-content: start; gap: .4rem; padding: 1.2rem 1.4rem 1.35rem; background: var(--p-white); border: 1px solid var(--p-line); border-top: 4px solid var(--accent, var(--p-gold)); border-radius: 3px; transition: box-shadow .16s ease, transform .16s ease; }
+.sx-guide-card.is-blog { --accent: oklch(80% .14 88); }
+.sx-guide-card.is-insights { --accent: oklch(72% .09 185); }
+.sx-guide-card.is-books { --accent: oklch(72% .12 40); }
+.sx-guide-card h3 { font-size: 1.6rem; line-height: 1.15; }
+.sx-guide-card h3 a { color: var(--p-navy); }
+.sx-guide-card h3 a::after { content: ""; position: absolute; inset: 0; }
+.sx-guide-card h3 a:focus-visible { outline: none; }
+.sx-guide-card:focus-within { outline: 3px solid var(--p-gold); outline-offset: 2px; }
+.sx-guide-card:hover { box-shadow: 0 14px 26px -18px rgba(10, 25, 50, .55); transform: translateY(-1px); }
+.sx-guide-lead { font: 400 1.2rem/1.3 var(--serif); color: var(--p-ink); }
+.sx-guide-card p:not(.sx-guide-lead) { font-size: .96rem; line-height: 1.5; color: var(--p-slate); }
+@media (prefers-reduced-motion: reduce) { .sx-guide-card { transition: none; } .sx-guide-card:hover { transform: none; } }
+
 .sx-hero { padding: 2.2rem 0 2.6rem; }
 .sx-hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 3.5rem; align-items: center; }
 .sx-hero h1 { margin: .9rem 0 1.1rem; font-size: clamp(2.8rem, 5.6vw, 4.8rem); line-height: 1.02; }
@@ -249,6 +267,8 @@
   .sx-wrap { width: min(1240px, 100% - 2.4rem); }
   .sx-hero-grid, .sx-product-grid, .sx-about-grid, .sx-inside-grid { grid-template-columns: 1fr; gap: 2rem; }
   .sx-hero { padding-top: 1.6rem; }
+  .sx-guide { padding-bottom: 2.2rem; }
+  .sx-guide-grid { grid-template-columns: 1fr; gap: .9rem; }
   .sx-hero-book img { width: min(210px, 52vw); }
   .sx-duo-grid { grid-template-columns: 1fr; gap: 2.4rem; }
   .sx-duo-grid > * { padding: 0; }
