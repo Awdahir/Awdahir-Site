@@ -40,7 +40,7 @@ import siteframe as frame  # noqa: E402  (the shared header, section bar, back l
 SITE = "https://immigranteconomist.com"
 NAME = "An Immigrant Economist"
 SUBSTACK_HOME = "https://immigranteconomist.substack.com"  # keep in step with signup.substack in assets/engage-config.js
-AUTHOR = "Mr. Awdahir"
+AUTHOR = "Awdahir"
 X_HANDLE = "@Awdahir31"
 X_URL = "https://x.com/Awdahir31"
 SUBSTACK_URL = "https://immigranteconomist.substack.com"

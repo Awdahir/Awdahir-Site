@@ -104,13 +104,29 @@
 .sx-rules li::before { content: counter(rule); position: absolute; left: 0; top: .72rem; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--p-navy); color: var(--p-gold); font: 700 .86rem/1 var(--sans); }
 .sx-contact { padding: 2.4rem 0 2.6rem; border-top: 1px solid var(--p-line); }
 .sx-contact h2 { margin: .6rem 0 .8rem; font-size: clamp(1.9rem, 3vw, 2.6rem); }
-.sx-contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 1.4rem; }
+.sx-contact-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.4rem; margin-top: 1.4rem; align-items: start; }
 .sx-contact-item { display: grid; align-content: start; gap: .4rem; padding: 1.1rem 1.3rem; background: var(--p-white); border: 1px solid var(--p-line); border-radius: 10px; }
 .sx-contact-item b { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: oklch(48% .11 72); }
 .sx-contact-item span { line-height: 1.55; color: var(--p-slate); }
 .sx-contact-item a { font-weight: 700; color: var(--p-navy); word-break: break-word; }
 .sx-contact-item a.sx-link { justify-self: start; margin: .3rem 0 .2rem; }
-.sx-contact .ask { margin: 1.4rem 0 0; }
+/* Contact form (assets/contact.js). Hidden until a destination is set in store-config.js. */
+.cf { display: grid; margin-top: .5rem; }
+.cf[hidden], .cf-done[hidden], .cf-actions .button[hidden], .sx-contact-item a.sx-link[hidden], .cf-error[hidden], .sx-contact-item .bk-error[hidden] { display: none; }
+.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.cf .bk-field { margin: 0 0 .95rem; }
+.cf .bk-field textarea { min-height: 9.5rem; resize: vertical; line-height: 1.5; }
+.cf .bk-field input[aria-invalid="true"], .cf .bk-field textarea[aria-invalid="true"] { border-color: #9b1c1c; }
+.cf-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.cf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: .2rem; }
+.cf-actions .button.secondary, .cf-done .button.secondary { background: #fff; border-color: var(--p-slate); color: var(--p-navy); }
+.cf-actions .button.secondary:hover, .cf-done .button.secondary:hover { background: var(--surface-raised, #f4f1ea); border-color: var(--p-navy); }
+.sx-contact-item .cf-note { margin: .7rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--p-slate); }
+.cf-done { display: grid; gap: .5rem; justify-items: start; padding: .4rem 0 .2rem; outline: none; }
+.cf-done h3 { margin: 0; font-size: 1.45rem; line-height: 1.2; color: var(--p-navy); }
+.cf-done p { margin: 0; line-height: 1.55; color: var(--p-slate); }
+.sx-contact-item .bk-error { margin: .2rem 0 .8rem; line-height: 1.5; }
+@media (max-width: 640px) { .cf-row { grid-template-columns: 1fr; } }
 
 /* ---------- Book ---------- */
 .sx-product-grid { display: grid; grid-template-columns: minmax(240px, .68fr) 1.32fr; gap: 3.5rem; align-items: center; padding: 2.4rem 0 2.2rem; }

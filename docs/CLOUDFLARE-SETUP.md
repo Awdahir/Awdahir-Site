@@ -99,7 +99,7 @@ Send me your Worker address. I put it in one line of `assets/store-config.js` (`
 
 - every book and bundle button opens Stripe Checkout
 - the coaching questionnaire ends in Stripe Checkout
-- the About page question form emails you through the Worker
+- the About page contact form emails you through the Worker (unless `CONTACT_CONFIG.endpoint` is set, which takes priority; see `docs/CONTACT-SETUP.md`)
 
 **Test it with Stripe's test card:** number `4242 4242 4242 4242`, any future date, any 3 digit code, any postal code.
 

@@ -82,3 +82,16 @@ window.BOOKING_CONFIG = {
   transport: 'formspree',
   scheduleUrl: ''
 };
+
+/*
+  CONTACT FORM (About page, "Write to me"). See docs/CONTACT-SETUP.md.
+    endpoint    where each message goes: the web-app address of the Google Apps Script in docs/CONTACT-SETUP.md
+                (https://script.google.com/macros/s/.../exec), the address of the Worker's /api/question, or a Formspree form address.
+                Empty: the form stays hidden and the page shows a plain "write to me" email link, so nobody meets a form that cannot send.
+    transport   'apps-script' (the default for script.google.com addresses), 'worker' (the Cloudflare Worker) or 'json' (Formspree and similar).
+    email       the address readers are told to write to if the form ever fails. Default: BOOKING_CONFIG.email.
+*/
+window.CONTACT_CONFIG = {
+  endpoint: '',
+  transport: ''
+};

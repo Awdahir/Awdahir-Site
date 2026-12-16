@@ -181,6 +181,15 @@ await t('download: valid link streams the PDF; tampered, expired and missing fil
   env._store.delete('modern-money.pdf'); assert.equal((await worker.fetch(new Request(link), env)).status, 404);
 });
 
+await t('question: the contact form sends "message"; it is emailed with reply-to, a long non-English message fits, newlines in the name cannot break the subject', async () => {
+  const env = makeEnv();
+  const long = 'Salaan, waxaan rabaa inaan weydiiyo su\u2019aal. '.repeat(55);   // about 2,600 characters
+  const r = await call(env, 'POST', '/api/question', { name: 'Aisha\r\nBcc: x@evil.test', email: 'aisha@example.com', message: long, website: '' }); assert.equal(r.status, 200);
+  assert.equal(env._sent[0].replyTo, 'aisha@example.com'); assert.ok(!/[\r\n]/.test(env._sent[0].subject), 'subject is one line'); assert.match(env._sent[0].subject, /^Reader message from Aisha/);
+  assert.ok(env._sent[0].text.includes(long.trim()), 'whole message delivered');
+  assert.equal((await call(env, 'POST', '/api/question', { name: 'A', email: 'a@b.co', message: '   ' })).status, 400);
+});
+
 await t('question: emailed to the owner with reply-to; honeypot and bad input handled', async () => {
   const env = makeEnv();
   const r = await call(env, 'POST', '/api/question', { question: 'How do I start?', name: 'Aisha', email: 'aisha@example.com' }); assert.equal(r.status, 200);
@@ -190,7 +199,7 @@ await t('question: emailed to the owner with reply-to; honeypot and bad input ha
   assert.equal((await call(env, 'POST', '/api/question', { question: 'hi', email: 'bad' })).status, 400);
 });
 
-await t('question: when email cannot be sent the site is told, so it can show the mailto fallback', async () => {
+await t('question: when email cannot be sent the site is told, so the form can keep the message and offer a copy button', async () => {
   const env = makeEnv({ EMAIL: undefined });
   assert.equal((await call(env, 'POST', '/api/question', { question: 'hi', email: 'a@b.co' })).status, 502);
 });

@@ -2,7 +2,7 @@
 
 > The site was reorganized in December 2026 (five sections, frozen subsection bars, shorter pages). Read `docs/REORG.md` first. Where this file names an old page, anchor or tool name, REORG.md says where it went.
 
-For KIMI and for Mr. Awdahir. This file says what changed, where it lives, what must not be broken, how it was tested, and what still needs a decision from the author.
+For KIMI and for Awdahir. This file says what changed, where it lives, what must not be broken, how it was tested, and what still needs a decision from the author.
 
 The site is still plain static HTML, CSS and JS. Nothing needs a build step to deploy. Upload the `Immigrant Economist Website` folder as is.
 
@@ -132,7 +132,7 @@ For KIMI and future edits. The owner asked for payment and delivery to happen to
 
 - `worker/` is a Cloudflare Worker (no dependencies). `worker/src/worker.js` holds the product catalogue and prices in cents (CAD); the browser never sends a price. Endpoints: `POST /api/checkout`, `POST /api/stripe-webhook` (signature checked), `GET /api/order`, `GET /download` (HMAC signed, 7 day links, PDFs streamed from private R2), `POST /api/question`, `GET /api/health`.
 - Deployment: Cloudflare Workers Builds from this repo, root directory `worker`, name `ie-payments`. Secrets (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `LINK_SECRET`) are set only in the Cloudflare dashboard. Steps for the owner: `docs/CLOUDFLARE-SETUP.md`.
-- Switch: `window.PAYMENTS_CONFIG.api` in `assets/store-config.js`. Empty = the site behaves exactly as before (Payhip, PayPal, email fallbacks). Filled = the five book/bundle buttons (`store.js`), the coaching questionnaire (`booking.js`, ends in Stripe Checkout) and the About question form (`question.js`) use the Worker. The audio bundle stays notify-me.
+- Switch: `window.PAYMENTS_CONFIG.api` in `assets/store-config.js`. Empty = the site behaves exactly as before (Payhip, PayPal, email fallbacks). Filled = the five book/bundle buttons (`store.js`), the coaching questionnaire (`booking.js`, ends in Stripe Checkout) and the About contact form (`contact.js`, fallback when `CONTACT_CONFIG.endpoint` is empty) use the Worker. The audio bundle stays notify-me. The contact form has its own switch, `CONTACT_CONFIG.endpoint`, so it can go live without Stripe: see `docs/CONTACT-SETUP.md`.
 - `thank-you.html` + `assets/thank-you.js`: Stripe's success page. Asks `/api/order`, shows download buttons (books) or the calendar link (coaching), polls while payment is pending. `noindex`.
 - Fine print on `modern-money.html` carries a `data-stripe-text` attribute; `store.js` swaps in the Stripe wording only when the Worker address is set.
 - Tests: `node worker/test/worker.test.mjs` (18, fake Stripe/R2/email), `qa/qa-payments.js` (24, fake Worker in the browser). Prices in `CATALOG` must match `modern-money.html`; the worker test pins them.
@@ -144,3 +144,15 @@ For KIMI and future edits. The owner asked for payment and delivery to happen to
 - Changed files: `blog.html` (fourth path card, "04 · Economics 101" block, latest list), `index.html` (latest list), `assets/style.css` (path strip is now four cards), the footer "Read" column on the site's pages, `scripts/build-seo.py` and `scripts/make-share-cards.py` (they now know about course pages), `content-manifest.json` (`coursePages`), `sitemap.xml`, `feed.xml` and the Substack copy.
 - The PowerPoint decks (about 84 MB) are not in the repo. The slides on the site are images of them, and the PDFs are exports. Slide covers still say "Everyday Economics" and "Beginner course".
 - The "where economists disagree" boxes (`## other` in a lesson file) and the "why this matters for your money" boxes (`## money`) go beyond the manuscript and are not Ammous's. The page labels them ("My application, not the book's" and "The other side of the argument"). Delete a section in the lesson file to remove its box.
+
+## Contact form (Dec 15)
+
+- The About page "Write to me." card is now a real form: name, email and message. It posts to a small service that emails awdahir@immigranteconomist.com with Reply-To set to the visitor. The visitor's email app never opens, and a failed send keeps their text in the box with a copy button.
+- Files: `assets/contact.js` (replaces `question.js`), the card markup in `scripts/build-sections.py` (`page_about()`), `.cf*` rules in `assets/sections.css`, `CONTACT_CONFIG` in `assets/store-config.js`, `docs/contact-mailer.gs` (the Google Apps Script mailer), `docs/CONTACT-SETUP.md` (switch-on steps), the Worker's `/api/question` (now also accepts `message`).
+- Switch: `CONTACT_CONFIG.endpoint`. Empty = form hidden and the plain email link shows. Setup and limits: `docs/CONTACT-SETUP.md`.
+- Tests: `node qa/test-contact-mailer.js`, `qa/qa-about.js` (browser), `cd worker && node test/worker.test.mjs`. `qa/qa-payments.js` already stopped partway on a clean copy of `main` before this change (the audiobook and bundle expectations are out of date), so its contact checks run only after those are fixed.
+
+## Names and the Books menu (Dec 15, evening)
+
+- "Mr. Awdahir" is now "Awdahir" everywhere (about 650 places in 95 files, plus the byline on the 58 share-card images). Reason, in the author's words: no classroom-style distance from readers, peer-level credibility. The source of the name on generated pages is `AUTHOR` in `scripts/siteframe.py` and in `scripts/build-seo.py`. The essays carry the name in their own HTML.
+- The Books menu and the Books bar have three items. "Inside the book" is gone from both. The page `inside-the-book.html` still exists, reached from "Read more about the book" on the Modern Money page and "See what's inside" on Home.

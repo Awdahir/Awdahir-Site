@@ -286,14 +286,14 @@ def page_home():
         '%(ribbon)s'
         '<section class="sx-duo"><div class="sx-wrap sx-duo-grid">\n'
         '  <div class="sx-note" id="note">\n'
-        '    <p class="sx-eyebrow">A note from Mr. Awdahir</p>\n'
+        '    <p class="sx-eyebrow">A note from Awdahir</p>\n'
         '    <blockquote>“I started An Immigrant Economist because the best money advice I ever got fit on an index card. Everything here aims to be that useful.”</blockquote>\n'
         '    <a class="sx-link" href="about.html">My story <span aria-hidden="true">→</span></a>\n'
-        '    <figure><img src="assets/awdahir-avatar-2026.jpg" alt="Mr. Awdahir, author of Modern Money" width="486" height="486" loading="lazy" decoding="async">'
-        '<figcaption>Mr. Awdahir - Author of Modern Money</figcaption></figure>\n'
+        '    <figure><img src="assets/awdahir-avatar-2026.jpg" alt="Awdahir, author of Modern Money" width="486" height="486" loading="lazy" decoding="async">'
+        '<figcaption>Awdahir - Author of Modern Money</figcaption></figure>\n'
         '  </div>\n'
         '  <div class="sx-letter" id="letter">\n'
-        '    <p class="sx-eyebrow">The Mr. Awdahir Letter</p>\n'
+        '    <p class="sx-eyebrow">The Awdahir Letter</p>\n'
         '    <h2>One money idea, every Sunday.</h2>\n'
         '    <p>I write a short essay on Substack with one practical idea about spending, saving or investing, readable in under five minutes. It is free.</p>\n'
         '    <div class="sx-actions"><a class="button" href="%(substack)s" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>'
@@ -315,12 +315,12 @@ def page_home():
 def page_about():
     main = (
         '<section class="sx-wrap sx-about-grid" id="story">\n'
-        '  <figure class="sx-portrait"><img src="assets/awdahir-portrait-2026.jpg" alt="Mr. Awdahir, economist and author of Modern Money" width="1024" height="1280">'
-        '<figcaption>Mr. Awdahir - Economist &amp; Author of Modern Money</figcaption></figure>\n'
+        '  <figure class="sx-portrait"><img src="assets/awdahir-portrait-2026.jpg" alt="Awdahir, economist and author of Modern Money" width="1024" height="1280">'
+        '<figcaption>Awdahir - Economist &amp; Author of Modern Money</figcaption></figure>\n'
         '  <div class="sx-story">\n'
         '    <p class="sx-eyebrow">About the author</p>\n'
         '    <h1>I make money <em>make sense.</em></h1>\n'
-        '    <p class="sx-lead">Mr. Awdahir is an economist, investor and writer. Modern Money is the book he wished someone had given him when he arrived in Canada in 2010.</p>\n'
+        '    <p class="sx-lead">Awdahir is an economist, investor and writer. Modern Money is the book he wished someone had given him when he arrived in Canada in 2010.</p>\n'
         '    <p>He grew up in a refugee camp in Kenya and spent twenty years there. In 2010 a scholarship brought him to Canada. He was the first in his family to leave the camp, and the first to go to university.</p>\n'
         '    <p>He earned a Bachelor of Science in economics at the University of Victoria while working at the university and at Walmart. A Master of Arts in economics at the University of Winnipeg followed. He spent five years in the Canadian public service. Since 2017 he has invested in, and studied, the stock and cryptocurrency markets.</p>\n'
         '    <p>He reads more than twelve books a year, mostly on investing, behavioral economics, Islamic finance, history and philosophy. For years he listened to immigrants in his community describe their money decisions. Many went wrong for lack of information. That is why he wrote Modern Money.</p>\n'
@@ -348,20 +348,31 @@ def page_about():
         '  <h2>Write to me.</h2>\n'
         '  <p class="sx-lead">My favorite part of this work is answering reader questions. If you have one, send it over.</p>\n'
         '  <div class="sx-contact-grid">\n'
-        '    <div class="sx-contact-item"><b>Ask a question</b>'
-        '<span>Write it here and I will reply by email.</span>'
-        '<a class="sx-link" href="mailto:%(email)s?subject=Reader%%20question" data-ask>Ask me a question</a>'
-        '<span>Or write to <a href="mailto:%(email)s">%(email)s</a></span></div>\n'
+        '    <div class="sx-contact-item sx-contact-form" id="ask"><b>Ask a question</b>'
+        '<span id="cf-lede">Send me your question by email and I will reply.</span>\n'
+        '      <form class="cf" id="contact-form" novalidate hidden>\n'
+        '        <div class="cf-row">\n'
+        '          <label class="bk-field" for="cf-name">Your name<input id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required placeholder="A first name is fine"></label>\n'
+        '          <label class="bk-field" for="cf-email">Your email<input id="cf-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required placeholder="So I can reply"></label>\n'
+        '        </div>\n'
+        '        <label class="bk-field" for="cf-message">Your message<textarea id="cf-message" name="message" rows="6" maxlength="3000" required placeholder="Ask your question or share your feedback"></textarea></label>\n'
+        '        <div class="cf-trap" aria-hidden="true"><label>Leave this field empty<input type="text" name="cf_trap" tabindex="-1" autocomplete="off"></label></div>\n'
+        '        <p class="bk-error" id="cf-error" role="alert" hidden></p>\n'
+        '        <div class="cf-actions"><button class="button" type="submit">Send message</button><button class="button secondary" type="button" id="cf-copy" hidden>Copy my message</button></div>\n'
+        '        <p class="cf-note">I use your email only to reply to you. <a href="privacy.html">Privacy</a></p>\n'
+        '      </form>\n'
+        '      <div class="cf-done" id="cf-done" tabindex="-1" role="status" hidden></div>\n'
+        '      <a class="sx-link" id="contact-plain" href="mailto:%(email)s?subject=Reader%%20question">Ask me a question</a>'
+        '<span class="cf-alt">Or write to <a href="mailto:%(email)s">%(email)s</a></span></div>\n'
         '    <div class="sx-contact-item"><b>One-to-one coaching</b>'
         '<span>One hour is $90 CAD and two hours are $120 CAD. Pick investment basics, TradingView, technical analysis, trading, operational security or crypto.</span>'
         '<a class="sx-link" href="book-coaching.html">Book a session</a></div>\n'
         '  </div>\n'
-        '  <div class="ask" id="ask" hidden></div>\n'
         '</div></section>\n'
     ) % {"email": EMAIL}
     return shell("about.html", "About " + AUTHOR,
-                 "Mr. Awdahir is an economist, investor and writer. He grew up in a refugee camp in Kenya, and in 2010 a scholarship brought him to Canada.",
-                 main, css=("booking.css",), js=("store-config.js", "question.js"))
+                 "Awdahir is an economist, investor and writer. He grew up in a refugee camp in Kenya, and in 2010 a scholarship brought him to Canada.",
+                 main, css=("booking.css",), js=("store-config.js", "contact.js"))
 
 
 # ---------------------------------------------------------------- Book

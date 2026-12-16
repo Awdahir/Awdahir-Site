@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = "An Immigrant Economist"
-AUTHOR = "Mr. Awdahir"   # the author's name as shown everywhere on the site
+AUTHOR = "Awdahir"   # the author's name as shown everywhere on the site
 TAGLINE = "Money lessons for people building a life in a new country."
 
 
@@ -55,9 +55,9 @@ SECTIONS = [
     dict(key="home", label="Home", href="index.html", lead="Start here.", items=[
         dict(key="book", bar="The Book", name="The flagship book", href="index.html#book",
              blurb="Modern Money, and where to buy it."),
-        dict(key="note", bar="A Note", name="A note from Mr. Awdahir", href="index.html#note",
+        dict(key="note", bar="A Note", name="A note from Awdahir", href="index.html#note",
              blurb="Why this site exists."),
-        dict(key="letter", bar="The Letter", name="The Mr. Awdahir Letter", href="index.html#letter",
+        dict(key="letter", bar="The Letter", name="The Awdahir Letter", href="index.html#letter",
              blurb="One money idea, every Sunday."),
     ]),
     dict(key="about", label="About", href="about.html", lead="Who writes this, and how to reach me.", items=[
@@ -69,8 +69,6 @@ SECTIONS = [
     dict(key="book", label="Books", href="modern-money.html", lead="Modern Money, and the shorter books beside it.", items=[
         dict(key="modern-money", bar="Flagship Book: Modern Money", name="Modern Money", href="modern-money.html",
              blurb="The flagship book. Buy it here."),
-        dict(key="inside", bar="Inside the Book", name="Inside the book", href="inside-the-book.html",
-             blurb="Four parts, eighteen chapters, and who it is for."),
         dict(key="trading", bar="Trading Systems Series", name="Trading Systems Series", href="books.html#trading",
              blurb="Four short books on trading with rules, not hype."),
         dict(key="money-basics", bar="Money Basics Guides", name="Money Basics Guides", href="books.html#money-basics",
@@ -142,7 +140,8 @@ def page_info(rel):
     if rel == "modern-money.html":
         return "book", "modern-money", None
     if rel == "inside-the-book.html":
-        return "book", "inside", ("Books Top", "modern-money.html")
+        # Not in the Books menu (the Modern Money page links to it), so no menu item is marked current; the page-end link goes back to Modern Money.
+        return "book", None, ("Modern Money", "modern-money.html")
     if rel == "books.html":
         return "book", "trading", ("Books Top", "modern-money.html")
     if rel == "blog.html":
