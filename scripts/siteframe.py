@@ -142,6 +142,9 @@ def page_info(rel):
     if rel == "inside-the-book.html":
         # Not in the Books menu (the Modern Money page links to it), so no menu item is marked current; the page-end link goes back to Modern Money.
         return "book", None, ("Modern Money", "modern-money.html")
+    if rel == "family-financial-planner.html":
+        # Free planner landing page (ads and links point here). Not in the Books menu; the page-end link goes back to the free workbooks.
+        return "book", None, ("Free workbooks", "books.html#free-workbooks")
     if rel == "books.html":
         return "book", "trading", ("Books Top", "modern-money.html")
     if rel == "blog.html":
