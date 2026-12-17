@@ -13,7 +13,7 @@
     if (!menuButton || !primaryNav) return;
     primaryNav.dataset.open = String(open);
     menuButton.setAttribute('aria-expanded', String(open));
-    menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    menuButton.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
     const label = $('[data-menu-label]', menuButton);
     if (label) label.textContent = open ? 'Close' : 'Menu';
     if (!open && dropdown) setDropdown(false);

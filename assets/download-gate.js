@@ -35,6 +35,7 @@
 
   function open(link) {
     const name = (link.textContent || 'the spreadsheet').trim().replace(/\s+/g, ' ');
+    const noun = String(link.getAttribute('data-gate-noun') || 'spreadsheet').replace(/[^a-z -]/gi, '').trim() || 'spreadsheet';
     const dlg = el('dialog', { className: 'gate' });
     dlg.setAttribute('aria-labelledby', 'gate-title');
     const close = el('button', { type: 'button', className: 'gate-close' }, 'Close');
@@ -43,7 +44,7 @@
     const body = el('div', { className: 'gate-body' },
       el('p', { className: 'eyebrow' }, 'Free download'),
       el('h2', { id: 'gate-title' }, 'Subscribe, then download'),
-      el('p', {}, 'Join the free email list and the spreadsheet is yours. ' + String(C.list || '')));
+      el('p', {}, 'Join the free email list and the ' + noun + ' is yours. ' + String(C.list || '')));
     const consent = el('p', { className: 'signup-consent' }, 'You can unsubscribe at any time. ', el('a', { href: privacy }, 'How your email is handled'));
 
     if (postMode) {

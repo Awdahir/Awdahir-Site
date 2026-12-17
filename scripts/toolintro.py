@@ -11,14 +11,14 @@ no disclaimers, no em dashes, no "moreover".
 import html
 import re
 
-# key -> page. mood, ma200 and honesty are three views of one page.
+# key -> page. ma200 and honesty are two views of one page (ma200.html, switched by its #hash).
 PAGES = {
     "halal": "halal-screen.html",
     "mi": "market-intelligence.html",
     "bands": "two-ma-bands.html",
     "mood": "mood-meter.html",
-    "ma200": "mood-meter.html",
-    "honesty": "mood-meter.html",
+    "ma200": "ma200.html",
+    "honesty": "ma200.html",
     "sim": "investment-simulator.html",
     "risk": "risk-lab.html",
     "zakat": "zakat-calculator.html",
@@ -84,7 +84,7 @@ INTRO = {
         "usage": [
             "Choose SPY (the S&P 500), QQQ (the Nasdaq-100) or BTC (Bitcoin) and a chart range, then read the state at the top: Above the line or Below the line.",
             "Check the chart: green shading is Above, red shading is Below, and the thin lines mark the 2% band. “What would flip it” shows the price where the state changes.",
-            "Read the record, a simple rule (hold while Above, hold cash while Below) against buy and hold, then stress-test it in the [Honesty Lab](mood-meter.html#honesty).",
+            "Read the record, a simple rule (hold while Above, hold cash while Below) against buy and hold, then stress-test it in the [Honesty Lab](ma200.html#honesty).",
         ],
     },
     "honesty": {
@@ -96,7 +96,7 @@ INTRO = {
         "usage": [
             "Pick the asset and the time window, then set the cost of each switch and what your cash earns while you are out. The cautious defaults are 10 basis points per switch (0.1%) and 0% on cash, and a higher cash return flatters the rule.",
             "Read “The result in plain words”, then the scorecard.",
-            "Check how many nearby settings still beat buy and hold. If only a few do, the headline result was luck. Back to the live reading: [the 200D MA](mood-meter.html#ma200).",
+            "Check how many nearby settings still beat buy and hold. If only a few do, the headline result was luck. Back to the live reading: [the 200D MA](ma200.html).",
         ],
     },
     "sim": {

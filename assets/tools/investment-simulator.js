@@ -20,6 +20,24 @@
     const status = T.$('#child-scenario-status');
     if (status) { status.textContent = 'Loaded from the letter to immigrant parents: $500 at each month-end for 18 years, with a hypothetical 7% annual return and 2.5% inflation.'; status.hidden = false; }
   }
+  // Example buttons: three starting points for newcomers. Each one fills the form, then the page recalculates.
+  const PRESETS = {
+    save200: { values: { initial: 0, monthly: 200, returnPct: 7, years: 20, inflationPct: 2.5, growthPct: 0 }, note: 'Loaded: $200 added every month for 20 years, with a hypothetical 7% return and 2.5% inflation. Change any box, and try a weaker return too.' },
+    landed5000: { values: { initial: 5000, monthly: 0, returnPct: 7, years: 20, inflationPct: 2.5, growthPct: 0 }, note: 'Loaded: $5,000 once, nothing added, 20 years at a hypothetical 7%. It is a what-if. Most newcomers build an emergency fund first, and the Start Here page shows the order.' },
+    debt: { values: { initial: 0, monthly: 100, returnPct: 4, years: 10, inflationPct: 2.5, growthPct: 0 }, note: 'Loaded: $100 a month for 10 years at a cautious 4%. Compare that growth with the interest rate on your debt. A credit card often charges several times 4%.' },
+  };
+  const presetNote = T.$('#preset-status');
+  const presetButtons = [...document.querySelectorAll('.sx-preset')];
+  presetButtons.forEach(btn => btn.addEventListener('click', () => {
+    const p = PRESETS[btn.getAttribute('data-preset')];
+    if (!p) return;
+    Object.entries(p.values).forEach(([name, value]) => { form.elements[name].value = value; });
+    render(T.numericForm(form));
+    presetButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    if (presetNote) { presetNote.textContent = p.note; presetNote.hidden = false; }
+  }));
+  // Editing a box means the numbers are no longer the example.
+  form.addEventListener('input', event => { if (event.isTrusted) presetButtons.forEach(b => b.setAttribute('aria-pressed', 'false')); });
   // Old links to the letter on this page now go to the essay that replaced it.
   if (location.hash === '#a-message-to-parents') location.replace('articles/letter-to-immigrant-parents.html');
   T.$('#investment-export').addEventListener('click', () => { if (latest) T.downloadFile('household-investment-scenario.csv', T.toCSV(['Year', 'Total deposits (USD)', 'Nominal balance (USD)', 'Real balance (USD)', 'Nominal growth (USD)'], latest.annual.map(r => [r.year, r.deposited, r.balance, r.realBalance, r.gain]))); });

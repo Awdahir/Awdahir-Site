@@ -186,7 +186,7 @@
 
   function chartSection(assets) {
     let cur = assets[0], range = 1095, log = true, ctl = null;
-    const host = h('div', { class: 'ami-chart', role: 'img' }), readout = h('div', { class: 'ami-readout' });
+    const host = h('div', { class: 'ami-chart', role: 'group' }), readout = h('div', { class: 'ami-readout' });
     const tableBox = h('div');
     const onAsset = [];
     const draw = () => {
