@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T00:37:48Z",
+  "generatedAt": "2026-12-17T02:25:38Z",
   "today": "2026-12-17",
   "mode": "refresh",
   "ok": true,
@@ -8,14 +8,9 @@
   "marketJson": "written",
   "errors": [],
   "warnings": [
-    "SPY: yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)",
-    "QQQ: yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)",
     "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
     "BTC: 592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close",
-    "VIX: yahoo: added closes for 2026-12-16; it agrees with the stored closes on 21 shared dates (largest gap 0.943%)",
-    "HYG: yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)",
-    "IEF: yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)",
-    "RSP: yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)"
+    "VIX: yahoo: added closes for 2026-12-16; it agrees with the stored closes on 22 shared dates (largest gap 0.943%)"
   ],
   "symbols": {
     "SPY": {
@@ -23,44 +18,28 @@
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 1,
-      "updated": 0,
+      "added": 0,
+      "updated": 1,
       "bars": 4265,
       "lastDate": "2026-12-16",
       "changed": true,
       "failureKind": null,
       "errors": [],
-      "warnings": [
-        "yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)"
-      ],
-      "topUp": {
-        "provider": "yahoo",
-        "dates": [
-          "2026-12-16"
-        ]
-      }
+      "warnings": []
     },
     "QQQ": {
       "status": "ok",
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 1,
-      "updated": 0,
+      "added": 0,
+      "updated": 1,
       "bars": 6979,
       "lastDate": "2026-12-16",
       "changed": true,
       "failureKind": null,
       "errors": [],
-      "warnings": [
-        "yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)"
-      ],
-      "topUp": {
-        "provider": "yahoo",
-        "dates": [
-          "2026-12-16"
-        ]
-      }
+      "warnings": []
     },
     "BTC": {
       "status": "ok",
@@ -96,15 +75,15 @@
       "provider": "cboe",
       "fetched": 9339,
       "rejected": 0,
-      "added": 1,
+      "added": 0,
       "updated": 0,
       "bars": 9339,
       "lastDate": "2026-12-16",
-      "changed": true,
+      "changed": false,
       "failureKind": null,
       "errors": [],
       "warnings": [
-        "yahoo: added closes for 2026-12-16; it agrees with the stored closes on 21 shared dates (largest gap 0.943%)"
+        "yahoo: added closes for 2026-12-16; it agrees with the stored closes on 22 shared dates (largest gap 0.943%)"
       ],
       "topUp": {
         "provider": "yahoo",
@@ -118,11 +97,11 @@
       "provider": "cboe",
       "fetched": 4338,
       "rejected": 0,
-      "added": 1,
+      "added": 0,
       "updated": 0,
       "bars": 4338,
       "lastDate": "2026-12-16",
-      "changed": true,
+      "changed": false,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -132,77 +111,53 @@
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 1,
+      "added": 0,
       "updated": 0,
       "bars": 4265,
       "lastDate": "2026-12-16",
-      "changed": true,
+      "changed": false,
       "failureKind": null,
       "errors": [],
-      "warnings": [
-        "yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)"
-      ],
-      "topUp": {
-        "provider": "yahoo",
-        "dates": [
-          "2026-12-16"
-        ]
-      }
+      "warnings": []
     },
     "IEF": {
       "status": "ok",
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 1,
-      "updated": 0,
+      "added": 0,
+      "updated": 1,
       "bars": 4265,
       "lastDate": "2026-12-16",
       "changed": true,
       "failureKind": null,
       "errors": [],
-      "warnings": [
-        "yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)"
-      ],
-      "topUp": {
-        "provider": "yahoo",
-        "dates": [
-          "2026-12-16"
-        ]
-      }
+      "warnings": []
     },
     "RSP": {
       "status": "ok",
       "provider": "nasdaq",
       "fetched": 21,
       "rejected": 0,
-      "added": 1,
-      "updated": 0,
+      "added": 0,
+      "updated": 1,
       "bars": 4265,
       "lastDate": "2026-12-16",
       "changed": true,
       "failureKind": null,
       "errors": [],
-      "warnings": [
-        "yahoo: added closes for 2026-12-16; it agrees with the stored closes on 20 shared dates (largest gap 0.000%)"
-      ],
-      "topUp": {
-        "provider": "yahoo",
-        "dates": [
-          "2026-12-16"
-        ]
-      }
+      "warnings": []
     },
     "SENT": {
       "status": "ok",
       "provider": "altme_fng",
       "fetched": 3238,
       "rejected": 0,
-      "added": 1,
+      "added": 0,
       "updated": 0,
       "bars": 3238,
       "lastDate": "2026-12-17",
-      "changed": true,
+      "changed": false,
       "failureKind": null,
       "errors": [],
       "warnings": []
