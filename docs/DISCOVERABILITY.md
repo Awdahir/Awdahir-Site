@@ -6,7 +6,7 @@ Built on 17 December 2026 from a desk review of the live site. The verdict of th
 
 | Piece | Where it lives | Change it here |
 |---|---|---|
-| Home: three problem cards, the author hook, the checklist band, the social-proof band, the book band | `index.html`, built by `page_home()` in `scripts/build-sections.py` | Text: `HOOK`, `PROBLEMS`, `LEAD_MAGNET` in `scripts/discovery.py` |
+| Home: three problem cards, the author hook, the checklist band, the social-proof band, the book band | `index.html`, built by `page_home()` in `scripts/build-sections.py` | Text: `HOOK`, `PROBLEMS`, `LEAD_MAGNET` in `scripts/discovery.py`. The same story sits on the Modern Money page (`hook_aside()` in `build-sections.py`), with "This book" in its last sentence |
 | Start Here: five steps in order, four branches, tool chips, reading progress | `start-here.html` (`page_start()`) | `START_STEPS`, `START_BRANCHES`, `START_TOOLS` in `scripts/discovery.py` |
 | Pinned "Start here" card and a visible search box on the Blog page | `blog.html` (`pinned_start()`) | Same lists |
 | Site search | `search.html` (noindex), `assets/search.js`, `assets/search-index.json` | `scripts/build-search.py` (the `KEYWORDS` map adds words people type, such as SIN or remittance) |
