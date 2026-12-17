@@ -50,6 +50,7 @@
     if (!LC) throw new Error('The charting library did not load, so no substitute chart is shown.');
     container.innerHTML = '<div class="terminal-chart-canvas" tabindex="0" role="img"></div><div class="terminal-inspector" aria-live="polite"></div>';
     const canvas = container.firstElementChild, inspector = container.lastElementChild;
+    canvas.setAttribute('aria-label', (config.ariaLabel || 'Research chart') + '. Focus the chart and use the arrow keys to inspect one day at a time.');
     const baseHeight = config.height || 480;
     const responsiveHeight = width => width < 600 ? Math.min(baseHeight, 390) : baseHeight;
     const chart = LC.createChart(canvas, {

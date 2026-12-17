@@ -239,13 +239,27 @@ def tidy(fragment):
     return "\n".join(out)
 
 
+REL_ITEM = re.compile(r'<li><a href="([^"]+)"[^>]*><strong>(.*?)</strong><span>(.*?)</span></a></li>', re.S)
+
+
+def flatten_related(fragment):
+    """The on-site "Keep going" cards stack a title over a second line with CSS. A Substack post has no
+    such CSS, so the title and its second line would run together. Write each card as one plain line:
+    a read time goes in brackets after the link, a tool's sentence follows it."""
+    def one(m):
+        href, title, note = m.group(1), m.group(2), m.group(3)
+        tail = " (%s)" % note if re.fullmatch(r"\d+ min read", note) else ". %s" % note
+        return '<li><a href="%s">%s</a>%s</li>' % (href, title, tail)
+    return REL_ITEM.sub(one, fragment)
+
+
 def substack_body(article, page_text):
     url = SITE + "/" + article["canonical"]
     m = BODY.search(page_text)
     if not m:
         raise SystemExit("no essay body found in %s (expected <article class=\"article-body\"> ... <!--author:start-->)"
                          % article["canonical"])
-    body = tidy(Renderer(url).kids(parse(m.group(1))))
+    body = tidy(Renderer(url).kids(parse(flatten_related(m.group(1)))))
     closing = CLOSING % ('<a href="%s">%s</a>' % (html.escape(url, quote=True), NAME))
     return body + "\n<hr>\n<p><em>%s</em></p>" % closing
 

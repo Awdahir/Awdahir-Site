@@ -36,6 +36,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import siteframe as F  # noqa: E402
+import discovery as D  # noqa: E402
+import checklist as CL  # noqa: E402
+import seotext as T  # noqa: E402
 
 ROOT = F.ROOT
 NAME = "Immigrant Economist"
@@ -207,20 +210,23 @@ FAVICONS = ('<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" 
             '<link rel="manifest" href="assets/favicon/site.webmanifest">')
 
 
-def shell(rel, title, desc, main, css=(), js=(), body_class=""):
+def shell(rel, title, desc, main, css=(), js=(), body_class="", robots=None):
     """A whole page: head, frozen header and bar, <main>, back link, footer, scripts.
+    The title and description printed come from scripts/seotext.py (META for pages it lists, the length rules for the rest).
     build-seo.py adds the canonical and social tags, the legal row and the consent scripts afterwards."""
+    full_title, desc = T.fit(rel, "%s · %s" % (title, NAME), desc)
     sheets = "".join('<link rel="stylesheet" href="assets/%s">\n' % c for c in ("style.css",) + tuple(css) + ("sections.css", "frame.css"))
     scripts = "".join('<script src="assets/%s"></script>\n' % j for j in ("social-footer.js", "site.js") + tuple(js))
+    robots_tag = ('<meta name="robots" content="%s">\n' % robots) if robots else ""
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        '<meta name="description" content="%s">\n<title>%s · %s</title>\n%s\n%s'
+        '<meta name="description" content="%s">\n%s<title>%s</title>\n%s\n%s'
         "<script>document.documentElement.classList.add('js')</script>\n</head>\n"
         '<body%s>\n<a class="skip" href="#main">Skip to content</a>\n%s\n<main id="main" class="sx">\n%s</main>\n'
         '<!--frame:end-->%s<!--/frame:end-->\n%s\n%s'
         '<script src="assets/frame.js" defer></script>\n</body>\n</html>\n'
-        % (esc(desc), esc(title), NAME, FAVICONS, sheets, (' class="%s"' % body_class) if body_class else "",
+        % (esc(desc), robots_tag, esc(full_title), FAVICONS, sheets, (' class="%s"' % body_class) if body_class else "",
            F.header_html(rel), main, F.end_html(rel), F.footer_html(rel), scripts)
     )
 
@@ -244,8 +250,11 @@ def picture(base, alt, sizes, width, height, small=True, eager=False):
 
 
 def buy_button(pid, name, label, live, price, href=PAYHIP, cls="button st-buy-btn", extra="", what=None):
-    return ('<a class="%s" data-buy="%s" data-name="%s" data-live-label="%s" href="%s" target="_blank" rel="noopener noreferrer" '
-            'aria-label="Buy %s for CA$%s"%s>%s</a>' % (cls, pid, esc(name), esc(live), href, esc(what or name), price, extra, esc(label)))
+    # The accessible name starts with the words on the button (assets/store.js swaps them for the live label and
+    # rewrites the name the same way), so a screen-reader user hears what a sighted reader sees, then what it buys.
+    ctx = "%s, CA$%s" % (name, price)
+    return ('<a class="%s" data-buy="%s" data-name="%s" data-live-label="%s" data-ctx="%s" href="%s" target="_blank" rel="noopener noreferrer" '
+            'aria-label="%s: %s"%s>%s</a>' % (cls, pid, esc(name), esc(live), esc(ctx), href, esc(label), esc(ctx), extra, esc(label)))
 
 
 # ---------------------------------------------------------------- Home
@@ -262,7 +271,7 @@ RIBBON = (
 )
 
 
-# The three-card guide under the hero (it replaced the slate strip under the menu). The one-line descriptions are the menu panels' own.
+# The three-card guide under the book band (it replaced the slate strip under the menu). The one-line descriptions are the menu panels' own.
 GUIDE = (
     '<section class="sx-guide" aria-labelledby="guide-head"><div class="sx-wrap">\n'
     '  <h2 class="sx-guide-head" id="guide-head">How this site works</h2>\n'
@@ -277,21 +286,93 @@ GUIDE = (
     '</div></section>\n'
 )
 
+PDF_HREF = D.CHECKLIST_PDF.replace(" ", "%20")
 
-def page_home():
+
+def gate_button(label="Get the free checklist (PDF)", cls="button"):
+    """The checklist download. The email step is assets/download-gate.js, which finds the data-email-gate attribute."""
+    return ('<a class="%s" data-email-gate data-gate-noun="checklist" href="%s" download>%s</a>' % (cls, PDF_HREF, esc(label)))
+
+
+def problem_card(p):
+    links = "".join('<li><a href="%s">%s</a></li>' % (esc(h), esc(t)) for t, h in p["links"])
+    return (
+        '<article class="sx-problem" data-k="%s"><span class="sx-problem-n" aria-hidden="true">%d</span>'
+        '<h3>%s</h3><p class="sx-problem-answer">%s</p><ul class="sx-problem-links">%s</ul>'
+        '<a class="button" href="%s">%s</a></article>\n'
+        % (p["key"], p["n"], esc(p["question"]), esc(p["answer"]), links, esc(p["cta"][1]), esc(p["cta"][0])))
+
+
+def proof_band():
+    """Social proof. Shows only what data/social-proof.json holds. With nothing in it, an honest invitation, never a made-up number."""
+    pr = D.proof()
+    facts = []
+    if pr["readers"]:
+        facts.append('<p><span class="sx-proof-count">%s readers</span> get the Sunday letter.</p>' % format(int(pr["readers"]), ","))
+    if pr["households"]:
+        facts.append('<p><span class="sx-proof-count">%s households</span> have downloaded the family planner.</p>' % format(int(pr["households"]), ","))
+    quotes = "".join('<figure class="sx-quote"><blockquote><p>%s</p></blockquote><figcaption>%s</figcaption></figure>' % (esc(q["quote"]), esc(q["name"])) for q in pr["quotes"])
+    ask = '<a class="sx-link" href="about.html#contact">Send me a note <span aria-hidden="true">→</span></a>'
+    if not facts and not quotes:
+        body = ('<div class="sx-proof-row"><p><strong>Read something here that helped?</strong> Tell me in one sentence. '
+                'With your permission, I will share it here.</p>%s</div>' % ask)
+    else:
+        body = '<div class="sx-proof-row">%s%s</div>' % ("".join(facts), ask)
+        if quotes:
+            body += '<div class="sx-quotes">%s</div>' % quotes
+    return '<section class="sx-proof" aria-label="What readers say"><div class="sx-wrap">%s</div></section>\n' % body
+
+
+def page_home(m):
+    problems = "".join(problem_card(p) for p in D.PROBLEMS)
+    lm = D.LEAD_MAGNET
+    bullets = "".join("<li>%s</li>" % esc(b) for b in lm["bullets"])
     main = (
-        '<section class="sx-hero" id="book"><div class="sx-wrap sx-hero-grid">\n'
+        '<section class="sx-hero sx-hero-home" aria-labelledby="home-h1"><div class="sx-wrap sx-hero-grid">\n'
         '  <div class="sx-hero-copy">\n'
         '    <p class="sx-eyebrow">Immigrant Economist</p>\n'
-        '    <h1>Money lessons for <em>immigrant families</em>.</h1>\n'
+        '    <h1 id="home-h1">Money lessons for <em>immigrant families</em>.</h1>\n'
         '    <p class="sx-deck">I explain saving, debt and investing to people who are building a life in a new country.</p>\n'
-        '    <div class="sx-actions">%(buy)s<a class="sx-link" href="books.html">See all books <span aria-hidden="true">→</span></a></div>\n'
+        '    <div class="sx-actions"><a class="button" href="%(start)s">Start here</a>'
+        '<a class="sx-link" href="#checklist">Get the free first-month checklist <span aria-hidden="true">→</span></a></div>\n'
         '  </div>\n'
-        '  <figure class="sx-hero-book">%(cover)s\n'
-        '    <figcaption><span><strong>Written by an immigrant, for immigrants.</strong> All of financial literacy in one book: how money is created, '
-        'why cash loses value, and how to move from earning wages to owning assets.</span>'
-        '<a class="sx-link" href="inside-the-book.html">See what’s inside <span aria-hidden="true">→</span></a></figcaption>\n'
-        '  </figure>\n'
+        '  <aside class="sx-hook" aria-labelledby="hook-label">\n'
+        '    <p class="sx-hook-label" id="hook-label">Why I built this site</p>\n'
+        '    <blockquote><p>%(hook)s</p></blockquote>\n'
+        '    <div class="sx-hook-by"><img src="assets/awdahir-avatar-2026.jpg" alt="" width="486" height="486" decoding="async">'
+        '<div><strong>Awdahir</strong><span>Economist, investor and author of Modern Money</span></div>'
+        '<a class="sx-link" href="about.html">My story <span aria-hidden="true">→</span></a></div>\n'
+        '  </aside>\n'
+        '</div></section>\n'
+        '<section class="sx-start" id="start" aria-labelledby="start-h"><div class="sx-wrap">\n'
+        '  <p class="sx-eyebrow">Start with your situation</p>\n'
+        '  <h2 id="start-h">Which of these sounds like you?</h2>\n'
+        '  <p class="sx-start-lead">Pick one. Each gives a short answer and the best next step.</p>\n'
+        '  <div class="sx-problems">\n%(problems)s  </div>\n'
+        '</div></section>\n'
+        '<section class="sx-magnet" id="checklist" aria-labelledby="magnet-h"><div class="sx-wrap sx-magnet-grid">\n'
+        '  <div class="sx-magnet-copy">\n'
+        '    <p class="sx-eyebrow">Free checklist · %(edition)s</p>\n'
+        '    <h2 id="magnet-h">%(name)s</h2>\n'
+        '    <p>%(pitch)s</p>\n'
+        '    <ul class="sx-magnet-list">%(bullets)s</ul>\n'
+        '    <div class="sx-actions">%(gate)s<a class="sx-link" href="%(page)s">Read it online first <span aria-hidden="true">→</span></a></div>\n'
+        '    <p class="sx-small">%(small)s</p>\n'
+        '  </div>\n'
+        '  <figure class="sx-magnet-preview"><img src="assets/checklist-preview.webp" alt="First page of the checklist: Week 1, get your identity and your cash in order" '
+        'width="600" height="776" loading="lazy" decoding="async"></figure>\n'
+        '</div></section>\n'
+        '%(proof)s'
+        '<section class="sx-bookband" id="book" aria-labelledby="book-h"><div class="sx-wrap sx-bookband-grid">\n'
+        '  <figure>%(cover)s</figure>\n'
+        '  <div class="sx-bookband-copy">\n'
+        '    <p class="sx-eyebrow">The book</p>\n'
+        '    <h2 id="book-h">Modern Money: the whole system in one book</h2>\n'
+        '    <p><strong>Written by an immigrant, for immigrants.</strong> All of financial literacy in one book: how money is created, '
+        'why cash loses value, and how to move from earning wages to owning assets.</p>\n'
+        '    <div class="sx-actions">%(buy)s<a class="sx-link" href="inside-the-book.html">See what’s inside <span aria-hidden="true">→</span></a>'
+        '<a class="sx-link" href="books.html">See all books <span aria-hidden="true">→</span></a></div>\n'
+        '  </div>\n'
         '</div></section>\n'
         '%(guide)s'
         '%(ribbon)s'
@@ -312,14 +393,139 @@ def page_home():
         '  </div>\n'
         '</div></section>\n'
     ) % {
+        "start": D.START_PAGE, "hook": esc(D.HOOK), "problems": problems,
+        "edition": esc(lm["edition"]), "name": esc(lm["name"]), "pitch": esc(lm["pitch"]), "bullets": bullets,
+        "gate": gate_button(), "page": D.CHECKLIST_PAGE, "small": esc(lm["small"]), "proof": proof_band(),
         "buy": buy_button("modern-money", "Modern Money", "Buy the Flagship Book", "Buy the Flagship Book", "39", what="the flagship book, Modern Money,"),
         "cover": picture("modern-money", "Cover of Modern Money: Intelligent Financial Literacy to Escape the Debt Trap, by %s" % AUTHOR,
-                         "(min-width: 1000px) 270px, 62vw", 900, 1354, eager=True),
+                         "(min-width: 1000px) 250px, 58vw", 900, 1354),
         "ribbon": RIBBON, "guide": GUIDE, "substack": SUBSTACK, "patreon": PATREON,
     }
     return shell("index.html", "Money lessons for immigrant families",
-                 "I explain saving, debt and investing to people who are building a life in a new country. Start with Modern Money, a plain guide to money for immigrant families.",
+                 "I explain saving, debt and investing to people who are building a life in a new country.",
                  main, js=("store-config.js", "store.js"), body_class="sx-home")
+
+
+# ---------------------------------------------------------------- Start Here
+def minutes(e):
+    mm = re.search(r"(\d+)", e.get("readTime", "") or "")
+    return int(mm.group(1)) if mm else 0
+
+
+def page_start(m):
+    by = essays_by_slug(m)
+    total = sum(minutes(by[s["slug"]]) for s in D.START_STEPS)
+    steps = []
+    for i, s in enumerate(D.START_STEPS, 1):
+        e = by[s["slug"]]
+        also = ['<a href="%s">%s</a>' % (esc(D.lookup_tool(k)[1]), esc(label)) for k, label in s.get("also", [])]
+        also += ['<a href="%s" data-slug="%s">%s</a>' % (esc(by[x]["canonical"]), x, esc(by[x]["title"])) for x in s.get("also_essays", [])]
+        also_html = ('<p class="sx-pstep-also">Also: %s</p>' % " · ".join(also)) if also else ""
+        steps.append(
+            '<li class="sx-pstep" data-slug="%(slug)s"><label class="sx-pstep-check"><input type="checkbox" data-step="%(slug)s">'
+            '<span class="sr-only">Mark step %(i)d as read: %(t)s</span></label>'
+            '<div><h3><span class="sx-pstep-n">Step %(i)d</span><a href="%(href)s" data-slug="%(slug)s">%(t)s</a></h3>'
+            '<p>%(why)s</p><p class="sx-pstep-meta">%(time)s · Essay: %(etitle)s</p>%(also)s</div></li>\n'
+            % {"slug": s["slug"], "i": i, "t": esc(s["title"]), "href": esc(e["canonical"]), "why": esc(s["why"]),
+               "time": esc(e.get("readTime", "")), "etitle": esc(e["title"]), "also": also_html})
+    branches = ""
+    for key, title, blurb, slugs in D.START_BRANCHES:
+        lis = "".join('<li><a href="%s" data-slug="%s">%s</a></li>' % (esc(by[x]["canonical"]), x, esc(by[x]["title"])) for x in slugs)
+        branches += '<article class="sx-branch" id="%s"><h3>%s</h3><p>%s</p><ul>%s</ul></article>\n' % (key, esc(title), esc(blurb), lis)
+    chips = "".join(
+        '<a class="sx-toolchip" href="%s"><strong>%s</strong><span>%s</span></a>' % (esc(D.lookup_tool(k)[1]), esc(D.lookup_tool(k)[0]), esc(line))
+        for k, line in D.START_TOOLS)
+    head_html = head(
+        "Start here", "Money basics for newcomers to Canada",
+        esc(D.START_INTRO) + " Five steps, in order. About %d minutes of reading in all, and you can stop after any step." % total)
+    main = head_html + (
+        '<section class="sx-path" id="arrived" aria-labelledby="path-h"><div class="sx-wrap">\n'
+        '  <p class="sx-eyebrow">The first-month path</p>\n'
+        '  <h2 id="path-h">Five steps, in this order</h2>\n'
+        '  <div class="sx-progress" data-path-progress><span class="sx-progress-text" aria-live="polite"><span data-done>0</span> of %(n)d steps read</span>'
+        '<div class="sx-progress-bar" aria-hidden="true"><span></span></div></div>\n'
+        '  <ol class="sx-psteps">\n%(steps)s  </ol>\n'
+        '  <p class="sx-fine">Your progress is saved in this browser only. Nothing is sent anywhere. <button type="button" class="sx-link" data-clear-read>Clear my progress</button></p>\n'
+        '</div></section>\n'
+        '<section class="sx-branches-wrap" id="next" aria-labelledby="next-h"><div class="sx-wrap">\n'
+        '  <p class="sx-eyebrow">After the five steps</p>\n'
+        '  <h2 id="next-h">Where to go next</h2>\n'
+        '  <div class="sx-branches">\n%(branches)s  </div>\n'
+        '</div></section>\n'
+        '<section class="sx-tools-row" id="tools" aria-labelledby="tools-h"><div class="sx-wrap">\n'
+        '  <p class="sx-eyebrow">Free tools</p>\n'
+        '  <h2 id="tools-h">Use these along the way</h2>\n'
+        '  <div class="sx-toolchips">%(chips)s</div>\n'
+        '</div></section>\n'
+        '<div class="sx-wrap"><section class="sx-cta-band" aria-labelledby="cta-h">\n'
+        '  <div><h2 id="cta-h">Take the first month with you</h2>'
+        '<p>The checklist puts the whole path on one page, week by week, with the official Canadian page for each step.</p></div>\n'
+        '  <div class="sx-actions">%(gate)s<a class="sx-link" href="%(page)s" style="color:#fff">Read it online <span aria-hidden="true">→</span></a></div>\n'
+        '</section>\n'
+        '<p class="sx-fine">Written by <a href="about.html">Awdahir</a>, who grew up in a refugee camp in Kenya and arrived in Canada in 2010. '
+        'This is general education, not financial, tax or legal advice.</p></div>\n'
+    ) % {"n": len(D.START_STEPS), "steps": "".join(steps), "branches": branches, "chips": chips,
+         "gate": gate_button(), "page": D.CHECKLIST_PAGE}
+    return shell("start-here.html", "Start Here: Money Basics for Newcomers to Canada",
+                 "A five-step path for your first months in Canada.", main)
+
+
+# ---------------------------------------------------------------- the checklist page
+def page_checklist(m):
+    by = essays_by_slug(m)
+    n = CL.count()
+    sources = "".join('<li><a href="%s" target="_blank" rel="noopener noreferrer">%s <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a></li>'
+                      % (esc(u), esc(t)) for t, u in CL.SOURCES)
+    day30 = "".join("<li>%s</li>" % esc(x) for x in CL.DAY30)
+    main = head("Free checklist · %s" % CL.SUBTITLE, esc(CL.TITLE),
+                "Thirty days, four weeks, in order. Each step says why it matters and links to the official page. Tick them off as you go: "
+                "your ticks stay in this browser only.") + (
+        '<div class="sx-wrap sx-body">\n'
+        '<div class="sx-check-top"><div class="sx-progress" data-check-progress><span class="sx-progress-text" aria-live="polite"><span data-done>0</span> of %(n)d done</span>'
+        '<div class="sx-progress-bar" aria-hidden="true"><span></span></div></div>'
+        '<div class="sx-check-actions">%(gate)s<button type="button" class="sx-link" data-print>Print this page</button>'
+        '<button type="button" class="sx-link" data-reset-checks>Start over</button></div></div>\n'
+        '%(weeks)s\n'
+        '<section class="sx-day30" aria-labelledby="day30-h"><h2 id="day30-h">By day 30 you should have</h2><ul>%(day30)s</ul></section>\n'
+        '<p class="sx-note-box"><b>Next.</b> The <a href="%(start)s">Start Here path</a> goes deeper on each step. '
+        'The <a href="family-financial-planner.html">free family planner</a> puts your numbers on one page.</p>\n'
+        '<section class="sx-sources" aria-labelledby="src-h"><h2 id="src-h">Official sources</h2><ul>%(sources)s</ul></section>\n'
+        '<p class="sx-fine">%(fine)s</p>\n'
+        '</div>\n'
+    ) % {"n": n, "gate": gate_button("Download the PDF", "button"), "weeks": CL.render_weeks(by), "day30": day30, "start": D.START_PAGE,
+         "sources": sources, "fine": esc(CL.FINE)}
+    return shell("newcomer-checklist.html", CL.TITLE, "A free 30-day money checklist for newcomers to Canada.", main,
+                 js=("store-config.js",), body_class="sx-checklist")
+
+
+# ---------------------------------------------------------------- search
+SEARCH_SUGGEST = ["SIN", "TFSA", "Credit score", "Emergency fund", "Zakat", "Halal", "Index fund", "Debt", "Budget", "Scams", "Remittances", "Gold"]
+
+
+def search_form(fid="q", big=False, value=""):
+    return (
+        '<form class="sx-search%s" role="search" action="%s" method="get">'
+        '<label for="%s">Search every essay, lesson and tool</label>'
+        '<div class="sx-search-row"><input id="%s" type="search" name="q" value="%s" placeholder="Try SIN, TFSA, credit score or zakat" autocomplete="off" enterkeyhint="search">'
+        '<button type="submit">Search</button></div></form>'
+        % (" sx-search-big" if big else "", D.SEARCH_PAGE, fid, fid, esc(value)))
+
+
+def page_search(m):
+    chips = "".join('<li><a href="%s?q=%s">%s</a></li>' % (D.SEARCH_PAGE, esc(s.replace(" ", "+")), esc(s)) for s in SEARCH_SUGGEST)
+    main = head("Search", "Find anything on the site",
+                "Every essay, lesson and free tool, in one search. Type a word you know, such as SIN, TFSA or zakat.") + (
+        '<div class="sx-wrap sx-body">\n'
+        '%(form)s\n'
+        '<p class="sx-search-status" role="status" aria-live="polite" data-search-status></p>\n'
+        '<div class="sx-results" data-search-results></div>\n'
+        '<section class="sx-suggest" data-search-suggest><h2>Popular searches</h2><ul class="sx-chips">%(chips)s</ul></section>\n'
+        '<noscript><p class="sx-note-box">Search needs JavaScript. You can still browse: the <a href="blog.html">Blog</a> has every essay, '
+        '<a href="ami.html">Insights</a> has every tool, and <a href="start-here.html">Start Here</a> has the first-month path.</p></noscript>\n'
+        '</div>\n'
+    ) % {"form": search_form("q", big=True), "chips": chips}
+    return shell("search.html", "Search the site", "Search every essay, lesson and free tool.", main,
+                 js=("search.js",), body_class="sx-searchpage", robots="noindex, follow")
 
 
 # ---------------------------------------------------------------- About
@@ -510,7 +716,8 @@ def book_card(pid, title, no, tag, desc, meta, price, h, alt):
 def page_books():
     trading = "".join(book_card(p, t, n, tg, d, m, pr, h, a) for p, t, n, tg, d, m, pr, h, a in TRADING)
     guides = "".join(book_card(p, t, "", tg, d, m, pr, h, a) for p, t, tg, d, m, pr, h, a in GUIDES)
-    main = (
+    main = head("Books", "More books",
+                "Four short trading books, three money guides and two free workbooks. The flagship, Modern Money, has its own page.") + (
         '<div class="sx-wrap">\n'
         '<section class="sx-shelf" id="trading">\n'
         '  <div class="sx-shelf-head"><p class="sx-eyebrow">Trading Systems Series</p><h2>Four short books on trading with rules, not hype</h2>'
@@ -542,9 +749,25 @@ def page_books():
 # ---------------------------------------------------------------- Blog
 def essay_row(e):
     """One essay card: the title, one sentence, the read time and a link. Nothing else."""
-    return ('<li><a class="sx-row" href="%s"><span class="sx-row-title">%s</span><span class="sx-row-desc">%s</span>'
+    return ('<li><a class="sx-row" data-slug="%s" href="%s"><span class="sx-row-title">%s</span><span class="sx-row-desc">%s</span>'
             '<span class="sx-row-foot"><span class="sx-row-time">%s</span><span class="sx-row-go">Read essay <span aria-hidden="true">→</span></span></span></a></li>'
-            % (esc(e["canonical"]), esc(e["title"]), esc(TAKEAWAY[e["slug"]]), esc(e.get("readTime", ""))))
+            % (esc(e["slug"]), esc(e["canonical"]), esc(e["title"]), esc(TAKEAWAY[e["slug"]]), esc(e.get("readTime", ""))))
+
+
+def pinned_start(m):
+    """The pinned Start Here card at the top of the Blog."""
+    by = essays_by_slug(m)
+    steps = "".join('<li><a href="%s" data-slug="%s">%s</a></li>' % (esc(by[s["slug"]]["canonical"]), s["slug"], esc(by[s["slug"]]["title"])) for s in D.START_STEPS)
+    pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 7 4 3v2H6v-2l4-3z"/></svg>'
+    return (
+        '<section class="sx-pin" aria-labelledby="pin-h"><div class="sx-wrap"><div class="sx-pin-card">\n'
+        '  <div><p class="sx-pin-tag">%s Pinned · Start here</p><h2 id="pin-h">New to Canada? Read these five, in order.</h2>'
+        '<p>%s</p>'
+        '<div class="sx-actions"><a class="button" href="%s">Open the full path</a>'
+        '<a class="sx-link" href="%s">Get the free first-month checklist <span aria-hidden="true">→</span></a></div></div>\n'
+        '  <ol class="sx-pin-steps">%s</ol>\n'
+        '</div></div></section>\n' % (pin, esc(D.START_INTRO), D.START_PAGE, D.CHECKLIST_PAGE, steps)
+    )
 
 
 def page_shelf(key, m):
@@ -588,6 +811,8 @@ def page_blog(m):
         for _, t, href, n, d, sl in cards)
     main = head("The Blog", "Read the ideas.",
                 "Plain-English essays on money, markets and decision-making. Choose a category above, or pick one below. Every essay sits in exactly one category.") + \
+        pinned_start(m) + \
+        '<div class="sx-wrap">%s</div>\n' % search_form("q-blog") + \
         '<div class="sx-wrap sx-body"><ul class="sx-cards">%s</ul></div>\n' % items
     return shell("blog.html", "The Blog",
                  "Essays and a lecture series on money for immigrant families, in four categories: Investment 101 Basics, Economics 101, Mental Models and Other Book Summaries.", main)
@@ -595,33 +820,49 @@ def page_blog(m):
 
 # ---------------------------------------------------------------- Insights landing
 def page_insights():
-    cards = []
-    for i, t in enumerate(F.TOOLS, 1):
-        see, use = TOOL_SUMMARY[t["key"]]
-        cards.append(
-            '<li class="sx-card sx-tool" id="tool-%s"><span class="sx-tool-n" aria-hidden="true">%d</span><h2><a href="%s">%s</a></h2>'
-            '<p class="sx-tool-line"><b>You see</b>%s</p><p class="sx-tool-line"><b>Use it when</b>%s</p>%s'
-            '<span class="sx-link sx-tool-open">Open the tool <span aria-hidden="true">→</span></span></li>'
-            % (t["key"], i, esc(t["href"]), esc(t["name"]), esc(see), esc(use), TOOL_EXTRA.get(t["key"], "")))
+    by_key = {t["key"]: t for t in F.TOOLS}
+    n = [0]
+
+    def card(key):
+        t = by_key[key]
+        n[0] += 1
+        see, use = TOOL_SUMMARY[key]
+        return ('<li class="sx-card sx-tool" id="tool-%s"><span class="sx-tool-n" aria-hidden="true">%d</span><h3><a href="%s">%s</a></h3>'
+                '<p class="sx-tool-line"><b>You see</b>%s</p><p class="sx-tool-line"><b>Use it when</b>%s</p>%s'
+                '<span class="sx-link sx-tool-open">Open the tool <span aria-hidden="true">→</span></span></li>'
+                % (key, n[0], esc(t["href"]), esc(t["name"]), esc(see), esc(use), TOOL_EXTRA.get(key, "")))
+
+    start_row = "".join(
+        '<li><a href="%s"><strong>%s</strong><span>%s</span></a></li>' % (esc(D.lookup_tool(k)[1]), esc(D.lookup_tool(k)[0]), esc(line))
+        for k, line in D.START_TOOLS[:3])
+    groups = ""
+    for gid, title, blurb, keys in D.TOOL_GROUPS:
+        groups += ('<section class="sx-toolgroup" id="%s" aria-labelledby="%s-h"><h2 id="%s-h">%s</h2><p>%s</p><ul class="sx-cards">%s</ul></section>\n'
+                   % (gid, gid, gid, esc(title), esc(blurb), "".join(card(k) for k in keys)))
     main = head("Insights", "Tools that show the numbers.",
-                "Quantitative tools and market dashboards built to turn raw numbers into clear context. Pick any tool in the bar above, or a card below.") + \
-        '<div class="sx-wrap sx-body"><ul class="sx-cards">%s</ul></div>\n' % "".join(cards)
+                "Free tools for your household and for the markets. Start with the three below, pick a group, or choose any tool in the bar above.") + \
+        '<div class="sx-wrap sx-body">\n' \
+        '<section class="sx-startrow" aria-labelledby="start-with-h"><h2 id="start-with-h">Start with</h2><ul>%s</ul></section>\n%s</div>\n' % (start_row, groups)
     return shell("ami.html", "Insights: eight free money and market tools",
-                 "Eight free tools for money and markets: a halal stock screener, market trend readings, price bands, a mood meter, a 200-day average test, an investment simulator, a risk lab and a zakat calculator.", main)
+                 "Eight free tools for money and markets.", main)
 
 
 # ---------------------------------------------------------------- run
 def pages():
     m = load_manifest()
     check_shelves(m)
+    D.check(m)
     out = {
-        "index.html": page_home(),
+        "index.html": page_home(m),
         "about.html": page_about(),
         "modern-money.html": page_modern_money(),
         "inside-the-book.html": page_inside(),
         "books.html": page_books(),
         "blog.html": page_blog(m),
         "ami.html": page_insights(),
+        D.START_PAGE: page_start(m),
+        D.CHECKLIST_PAGE: page_checklist(m),
+        D.SEARCH_PAGE: page_search(m),
     }
     for key in SHELVES:
         out[SHELVES[key]["page"]] = page_shelf(key, m)

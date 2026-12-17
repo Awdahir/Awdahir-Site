@@ -60,11 +60,17 @@
     const live = el.getAttribute('data-live-label');
     const key = cleanKey(p.payhipKey);
     const url = cleanUrl(p.url, false);
+    const setLive = () => {
+      if (!live) return;
+      el.textContent = live;
+      const ctx = el.getAttribute('data-ctx');
+      if (ctx) el.setAttribute('aria-label', live + ': ' + ctx);
+    };
 
     if (api && STRIPE_IDS.indexOf(id) !== -1) {
       el.setAttribute('data-state', 'stripe');
       el.removeAttribute('target');
-      if (live) el.textContent = live;
+      setLive();
       el.addEventListener('click', (ev) => { ev.preventDefault(); if (!el.getAttribute('aria-busy')) stripeCheckout(el, id); });
     } else if (key) {
       el.classList.add('payhip-buy-button');
@@ -74,14 +80,14 @@
       el.setAttribute('target', '_blank');
       el.setAttribute('rel', 'noopener noreferrer');
       el.setAttribute('data-state', 'checkout');
-      if (live) el.textContent = live;
+      setLive();
       payhipNeeded = true;
     } else if (url) {
       el.setAttribute('href', url);
       el.setAttribute('target', '_blank');
       el.setAttribute('rel', 'noopener noreferrer');
       el.setAttribute('data-state', 'link');
-      if (live) el.textContent = live;
+      setLive();
     } else {
       el.setAttribute('data-state', 'fallback');
     }

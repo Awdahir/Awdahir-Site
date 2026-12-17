@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Render the Description and Usage block on every Insights tool page.
+"""Render the Description and Usage block, and the landing text under the tool, on every Insights tool page.
 
-Source of truth: scripts/toolintro.py. Each tool page carries a pair of markers,
+Sources of truth: scripts/toolintro.py (Description and Usage, at the top) and scripts/toolpages.py (who it is for,
+how it works, an example, limits, questions and where to go next, below the tool). Each tool page carries two pairs of markers,
 
     <!--tool-intro:start--> ... <!--tool-intro:end-->
+    <!--tool-about:start--> ... <!--tool-about:end-->
 
 and this script replaces what sits between them. Run it before build-site-frame.py.
 
@@ -18,8 +20,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import toolintro  # noqa: E402
+import toolpages  # noqa: E402
 
 PATTERN = re.compile(r"<!--tool-intro:start-->.*?<!--tool-intro:end-->", re.S)
+ABOUT_PATTERN = re.compile(r"<!--tool-about:start-->.*?<!--tool-about:end-->", re.S)
 
 
 def main():
@@ -35,6 +39,12 @@ def main():
             return 2
         block = "<!--tool-intro:start-->" + toolintro.block_for_page(page) + "<!--tool-intro:end-->"
         new = PATTERN.sub(lambda m: block, text, count=1)
+        if page in toolpages.VIEW_KEYS:
+            if not ABOUT_PATTERN.search(new):
+                print("%s: tool-about markers missing" % page)
+                return 2
+            about = "<!--tool-about:start-->" + toolpages.block_for_page(page) + "<!--tool-about:end-->"
+            new = ABOUT_PATTERN.sub(lambda m: about, new, count=1)
         if new != text:
             stale.append(page)
             if not check:

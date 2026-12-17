@@ -152,7 +152,7 @@ IE.emit=ev=>(subs[ev]||[]).forEach(fn=>{try{fn();}catch(e){console.error(e);}});
 const tools=[];IE.tools=tools;
 IE.register=t=>{tools.push(t);};
 const GROUPS=[['markets','Tools on this page']];
-let dispose=null,current=null;
+let dispose=null,current=null;const baseTitle=document.title;
 
 function buildRail(){
   const rail=u.$('#rail');if(!rail)return;rail.innerHTML='';
@@ -166,12 +166,12 @@ async function show(){
   const raw=(location.hash||'').slice(1),id=raw==='awdahir'?'ma200':raw;
   const t=tools.find(x=>x.id===id)||tools[0];if(!t)return;
   const same=!!current&&current.id===t.id;current=t;
-  document.title=t.title+' · Immigrant Economist';
+  document.title=t===tools[0]?baseTitle:t.title+' · Immigrant Economist';
   u.$$('#rail a').forEach(a=>a.getAttribute('data-id')===t.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(typeof dispose==='function'){try{dispose();}catch(e){}}dispose=null;
   const stage=u.$('#stage');stage.innerHTML='';
   /* the Description and Usage block for this route comes from scripts/toolintro.py, already in the page */
-  u.$$('.tp-head[data-tool]').forEach(el=>{el.hidden=el.getAttribute('data-tool')!==t.id;});
+  u.$$('.tp-head[data-tool],.tp-about[data-tool]').forEach(el=>{el.hidden=el.getAttribute('data-tool')!==t.id;});
   const root=h('div',{id:'tool-root'});stage.appendChild(root);
   try{
     if(t.needsData!==false&&!IE.data.loaded)root.appendChild(ui.skeleton(320));

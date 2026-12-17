@@ -131,6 +131,7 @@ html:not(.js) .needs-js{display:none}
 .feedback-box{padding:1.5rem 1.75rem;background:var(--c-cream);border-left:4px solid var(--c-green)}
 .feedback-box h2{font-size:1.5rem}
 .feedback-box p:last-child{margin-bottom:0}
+.lesson-body a,.feedback-box a,.money-box a,.gloss-links a{text-decoration:underline;text-underline-offset:3px}
 .source-note{padding-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.65}
 .source-note h2{font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .source-note p{max-width:none}
