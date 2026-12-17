@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-17T06:36:44Z",
+  "generatedAt": "2026-12-17T13:45:36Z",
   "today": "2026-12-17",
   "mode": "refresh",
   "ok": true,
@@ -8,7 +8,7 @@
   "marketJson": "written",
   "errors": [],
   "warnings": [
-    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
+    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
     "BTC: 592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close"
   ],
   "symbols": {
@@ -43,17 +43,17 @@
     "BTC": {
       "status": "ok",
       "provider": "blockchain",
-      "fetched": 6557,
+      "fetched": 6558,
       "rejected": 592,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 5965,
-      "lastDate": "2026-12-16",
-      "changed": false,
+      "bars": 5966,
+      "lastDate": "2026-12-17",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": [
-        "yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
+        "yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
         "592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close"
       ],
       "topUp": {
@@ -65,7 +65,8 @@
           "2026-12-13",
           "2026-12-14",
           "2026-12-15",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-17"
         ]
       }
     },
@@ -187,10 +188,10 @@
     "expectedUtcDay": "2026-12-17",
     "series": {
       "BTC": {
-        "lastDate": "2026-12-16",
+        "lastDate": "2026-12-17",
         "expected": "2026-12-17",
-        "behind": 1,
-        "level": "lagging"
+        "behind": 0,
+        "level": "fresh"
       },
       "HYG": {
         "lastDate": "2026-12-16",
@@ -253,8 +254,8 @@
       "lastDate": "2026-12-16"
     },
     "BTC": {
-      "bars": 3660,
-      "lastDate": "2026-12-16"
+      "bars": 3661,
+      "lastDate": "2026-12-17"
     },
     "VIX": {
       "bars": 2552,
