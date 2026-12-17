@@ -295,12 +295,12 @@ def gate_button(label="Get the free checklist (PDF)", cls="button"):
 
 
 def problem_card(p):
-    links = "".join('<li><a href="%s">%s</a></li>' % (esc(h), esc(t)) for t, h in p["links"])
+    """A short answer and one next step. The essays behind it are one click away on Start Here, so the home page does not list them."""
     return (
         '<article class="sx-problem" data-k="%s"><span class="sx-problem-n" aria-hidden="true">%d</span>'
-        '<h3>%s</h3><p class="sx-problem-answer">%s</p><ul class="sx-problem-links">%s</ul>'
+        '<h3>%s</h3><p class="sx-problem-answer">%s</p>'
         '<a class="button" href="%s">%s</a></article>\n'
-        % (p["key"], p["n"], esc(p["question"]), esc(p["answer"]), links, esc(p["cta"][1]), esc(p["cta"][0])))
+        % (p["key"], p["n"], esc(p["question"]), esc(p["answer"]), esc(p["cta"][1]), esc(p["cta"][0])))
 
 
 def proof_band():
@@ -323,6 +323,21 @@ def proof_band():
     return '<section class="sx-proof" aria-label="What readers say"><div class="sx-wrap">%s</div></section>\n' % body
 
 
+def note_section():
+    """"A note from Awdahir". It lives at the end of the Modern Money page, not on the home page."""
+    return (
+        '<section class="sx-notesec" aria-label="A note from Awdahir"><div class="sx-wrap sx-note" id="note">\n'
+        '  <div class="sx-note-copy">\n'
+        '    <p class="sx-eyebrow">A note from Awdahir</p>\n'
+        '    <blockquote>\u201cI started Immigrant Economist because the best money advice I ever got fit on an index card. '
+        'Everything here aims to be that useful.\u201d</blockquote>\n'
+        '    <a class="sx-link" href="about.html">My story <span aria-hidden="true">\u2192</span></a>\n'
+        '  </div>\n'
+        '  <figure><img src="assets/awdahir-avatar-2026.jpg" alt="Awdahir, author of Modern Money" width="486" height="486" loading="lazy" decoding="async">'
+        '<figcaption>Awdahir - Author of Modern Money</figcaption></figure>\n'
+        '</div></section>\n')
+
+
 def hook_aside(label_id, label, text):
     """The dark author-story panel: the 15-second story, the name, and a link to the full story."""
     return (
@@ -336,9 +351,10 @@ def hook_aside(label_id, label, text):
 
 
 def page_home(m):
+    """Home is kept short on purpose: who this is, three starting points, the book, how the site is laid out, the Sunday letter.
+    The free checklist has its own page (one link in the hero), the note from Awdahir sits on the Modern Money page, and anything
+    that already has a section of its own is reached from the menu, not repeated here."""
     problems = "".join(problem_card(p) for p in D.PROBLEMS)
-    lm = D.LEAD_MAGNET
-    bullets = "".join("<li>%s</li>" % esc(b) for b in lm["bullets"])
     main = (
         '<section class="sx-hero sx-hero-home" aria-labelledby="home-h1"><div class="sx-wrap sx-hero-grid">\n'
         '  <div class="sx-hero-copy">\n'
@@ -346,27 +362,14 @@ def page_home(m):
         '    <h1 id="home-h1">Money lessons for <em>immigrant families</em>.</h1>\n'
         '    <p class="sx-deck">I explain saving, debt and investing to people who are building a life in a new country.</p>\n'
         '    <div class="sx-actions"><a class="button" href="%(start)s">Start here</a>'
-        '<a class="sx-link" href="#checklist">Get the free first-month checklist <span aria-hidden="true">→</span></a></div>\n'
+        '<a class="sx-link" href="%(page)s">Get the free first-month checklist <span aria-hidden="true">\u2192</span></a></div>\n'
         '  </div>\n'
         '  %(hook_aside)s'
         '</div></section>\n'
         '<section class="sx-start" id="start" aria-labelledby="start-h"><div class="sx-wrap">\n'
         '  <p class="sx-eyebrow">Start with your situation</p>\n'
         '  <h2 id="start-h">Which of these sounds like you?</h2>\n'
-        '  <p class="sx-start-lead">Pick one. Each gives a short answer and the best next step.</p>\n'
         '  <div class="sx-problems">\n%(problems)s  </div>\n'
-        '</div></section>\n'
-        '<section class="sx-magnet" id="checklist" aria-labelledby="magnet-h"><div class="sx-wrap sx-magnet-grid">\n'
-        '  <div class="sx-magnet-copy">\n'
-        '    <p class="sx-eyebrow">Free checklist · %(edition)s</p>\n'
-        '    <h2 id="magnet-h">%(name)s</h2>\n'
-        '    <p>%(pitch)s</p>\n'
-        '    <ul class="sx-magnet-list">%(bullets)s</ul>\n'
-        '    <div class="sx-actions">%(gate)s<a class="sx-link" href="%(page)s">Read it online first <span aria-hidden="true">→</span></a></div>\n'
-        '    <p class="sx-small">%(small)s</p>\n'
-        '  </div>\n'
-        '  <figure class="sx-magnet-preview"><img src="assets/checklist-preview.webp" alt="First page of the checklist: Week 1, get your identity and your cash in order" '
-        'width="600" height="776" loading="lazy" decoding="async"></figure>\n'
         '</div></section>\n'
         '%(proof)s'
         '<section class="sx-bookband" id="book" aria-labelledby="book-h"><div class="sx-wrap sx-bookband-grid">\n'
@@ -376,32 +379,24 @@ def page_home(m):
         '    <h2 id="book-h">Modern Money: the whole system in one book</h2>\n'
         '    <p><strong>Written by an immigrant, for immigrants.</strong> All of financial literacy in one book: how money is created, '
         'why cash loses value, and how to move from earning wages to owning assets.</p>\n'
-        '    <div class="sx-actions">%(buy)s<a class="sx-link" href="inside-the-book.html">See what’s inside <span aria-hidden="true">→</span></a>'
-        '<a class="sx-link" href="books.html">See all books <span aria-hidden="true">→</span></a></div>\n'
+        '    <div class="sx-actions">%(buy)s<a class="sx-link" href="inside-the-book.html">See what\u2019s inside <span aria-hidden="true">\u2192</span></a>'
+        '<a class="sx-link" href="books.html">See all books <span aria-hidden="true">\u2192</span></a></div>\n'
         '  </div>\n'
         '</div></section>\n'
         '%(guide)s'
         '%(ribbon)s'
-        '<section class="sx-duo"><div class="sx-wrap sx-duo-grid">\n'
-        '  <div class="sx-note" id="note">\n'
-        '    <p class="sx-eyebrow">A note from Awdahir</p>\n'
-        '    <blockquote>“I started Immigrant Economist because the best money advice I ever got fit on an index card. Everything here aims to be that useful.”</blockquote>\n'
-        '    <a class="sx-link" href="about.html">My story <span aria-hidden="true">→</span></a>\n'
-        '    <figure><img src="assets/awdahir-avatar-2026.jpg" alt="Awdahir, author of Modern Money" width="486" height="486" loading="lazy" decoding="async">'
-        '<figcaption>Awdahir - Author of Modern Money</figcaption></figure>\n'
-        '  </div>\n'
-        '  <div class="sx-letter" id="letter">\n'
+        '<section class="sx-letterband" id="letter" aria-labelledby="letter-h"><div class="sx-wrap sx-letterband-grid">\n'
+        '  <div>\n'
         '    <p class="sx-eyebrow">The Awdahir Letter</p>\n'
-        '    <h2>One money idea, every Sunday.</h2>\n'
+        '    <h2 id="letter-h">One money idea, every Sunday.</h2>\n'
         '    <p>I write a short essay on Substack with one practical idea about spending, saving or investing, readable in under five minutes. It is free.</p>\n'
-        '    <div class="sx-actions"><a class="button" href="%(substack)s" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>'
-        '<a class="sx-link" href="%(patreon)s" target="_blank" rel="noopener noreferrer">Support on Patreon <span aria-hidden="true">↗</span></a></div>\n'
         '  </div>\n'
+        '  <div class="sx-actions"><a class="button" href="%(substack)s" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>'
+        '<a class="sx-link" href="%(patreon)s" target="_blank" rel="noopener noreferrer">Support on Patreon <span aria-hidden="true">\u2197</span></a></div>\n'
         '</div></section>\n'
     ) % {
-        "start": D.START_PAGE, "hook_aside": hook_aside("hook-label", "Why I built this site", D.HOOK), "problems": problems,
-        "edition": esc(lm["edition"]), "name": esc(lm["name"]), "pitch": esc(lm["pitch"]), "bullets": bullets,
-        "gate": gate_button(), "page": D.CHECKLIST_PAGE, "small": esc(lm["small"]), "proof": proof_band(),
+        "start": D.START_PAGE, "page": D.CHECKLIST_PAGE, "hook_aside": hook_aside("hook-label", "Why I built this site", D.HOOK),
+        "problems": problems, "proof": proof_band(),
         "buy": buy_button("modern-money", "Modern Money", "Buy the Flagship Book", "Buy the Flagship Book", "39", what="the flagship book, Modern Money,"),
         "cover": picture("modern-money", "Cover of Modern Money: Intelligent Financial Literacy to Escape the Debt Trap, by %s" % AUTHOR,
                          "(min-width: 1000px) 250px, 58vw", 900, 1354),
@@ -638,7 +633,9 @@ def page_modern_money():
         '<div class="sx-format-buy"><strong>$50 CAD</strong>%(bundle_btn)s</div></article>\n'
         '  </div>\n'
         '</div></section>\n'
+        '%(note)s'
     ) % {
+        "note": note_section(),
         "cover": picture("modern-money", "Cover of Modern Money: Intelligent Financial Literacy to Escape the Debt Trap", "(min-width: 1000px) 340px, 70vw", 900, 1354, eager=True),
         "chips": chips, "email": EMAIL,
         "hook_aside": hook_aside("book-hook-label", "Why I wrote this book", D.HOOK.replace("This site is", "This book is")),

@@ -2,7 +2,7 @@
 """Build the printable Newcomer First-Month Financial Checklist and the picture of its first page.
 
   downloads/Newcomer First-Month Financial Checklist.pdf     the free download behind the email step
-  assets/checklist-preview.webp                              page 1 as a picture, shown on the home page
+  assets/checklist-preview.webp                              page 1 as a picture (the home page no longer shows it; kept for social cards and the checklist page)
 
 The words come from scripts/checklist.py, the same file the web page newcomer-checklist.html is built from, so the two never disagree.
 It prints the HTML below with headless Chrome and rasterises page 1 with pdftoppm, so both must be installed (Playwright, google-chrome, poppler).

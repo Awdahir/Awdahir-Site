@@ -6,7 +6,8 @@ Built on 17 December 2026 from a desk review of the live site. The verdict of th
 
 | Piece | Where it lives | Change it here |
 |---|---|---|
-| Home: three problem cards, the author hook, the checklist band, the social-proof band, the book band | `index.html`, built by `page_home()` in `scripts/build-sections.py` | Text: `HOOK`, `PROBLEMS`, `LEAD_MAGNET` in `scripts/discovery.py`. The same story sits on the Modern Money page (`hook_aside()` in `build-sections.py`), with "This book" in its last sentence |
+| Home (kept short on purpose, about six screens on a phone): the author hook, three problem cards, the social-proof band, the book band, "How this site works", the Sunday letter | `index.html`, built by `page_home()` in `scripts/build-sections.py` | Text: `HOOK` and `PROBLEMS` in `scripts/discovery.py`. A problem card is a question, a short answer and one button; the essays behind it are on Start Here. The free checklist is one link in the hero (it has its own page), and the note from Awdahir is the last block of the Modern Money page (`note_section()`). The top bar has two entries, Start and The Book, so that it never scrolls sideways on a phone. If something already has its own section, link to it; do not repeat it on Home |
+| The author story, again | the Modern Money page | `hook_aside()` in `build-sections.py`, with "This book" in its last sentence |
 | Start Here: five steps in order, four branches, tool chips, reading progress | `start-here.html` (`page_start()`) | `START_STEPS`, `START_BRANCHES`, `START_TOOLS` in `scripts/discovery.py` |
 | Pinned "Start here" card and a visible search box on the Blog page | `blog.html` (`pinned_start()`) | Same lists |
 | Site search | `search.html` (noindex), `assets/search.js`, `assets/search-index.json` | `scripts/build-search.py` (the `KEYWORDS` map adds words people type, such as SIN or remittance) |
@@ -27,12 +28,13 @@ Write the page and add it to `content-manifest.json` as before (see `docs/REORG.
 1. Add its slug to `RELATED` in `scripts/discovery.py`: at least one tool and at least two other essays.
 2. If its title is over 60 characters, or its description is outside 70 to 160, add a line to `ESSAY_META` in `scripts/seotext.py`. The build tells you which.
 3. Run the build chain in `docs/REORG.md`. `build-search.py` adds the essay to site search by itself.
+4. Date it with the day you post it: the same day in the page's "Published · ..." line and in `date` and `dateDisplay` in the manifest. The build stops if they differ.
 
 ## Facts to keep current
 
 - The checklist cites eleven Canada.ca pages (`SOURCES` in `scripts/checklist.py`; `LAST_CHECKED` records when). Check them each quarter. As of December 2026 the Canada Groceries and Essentials Benefit replaced the GST/HST credit (July 2026), and newcomer services from IRCC changed for economic-class permanent residents from April 2026.
 - The home page hook is taken from `about.html`: the refugee camp in Kenya, arrival in Canada in 2010, the economics degrees, the public service. If `about.html` changes, change `HOOK`.
-- `PUBLISH_DATES` in `scripts/build-seo.py` is False, so the sitemap carries no `<lastmod>` and the feed no dates. Turn them on together once real dates are chosen.
+- Dates (decided 17 December 2026): the website keeps the dates it was built with, in `content-manifest.json`. `PUBLISH_DATES` in `scripts/build-seo.py` is True, so the feed, each essay's structured data and a `<time datetime>` on the page all carry them, and the build stops if a page prints a date that differs from the file. The sitemap has no `<lastmod>`. Substack and X show the day a post goes out there, and the Substack import feed has no dates, so nothing is back-dated.
 
 ## Not built yet (decided, waiting)
 
