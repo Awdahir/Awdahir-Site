@@ -19,11 +19,13 @@ Search text
     and for the essays whose own title or description does not fit (ESSAY_META), a length rule for the rest. The build stops
     on a title over 60 characters, a description outside 70 to 160, an em dash or two pages with one title.
 
-What it does not do
-  - It never prints or syndicates an essay's date while PUBLISH_DATES is False. The dates in
-    content-manifest.json were reset by a script and the owner has not yet decided whether to
-    show real dates, "Updated" dates or none, so the feed and the structured data leave them out.
-    Flip PUBLISH_DATES after that decision and rerun.
+Dates
+  - The dates in content-manifest.json are the dates the website carries, and they stay as they were built. PUBLISH_DATES (True) puts
+    them in the feed, in each essay's structured data (datePublished) and in a <time datetime> around the "Published" line on the
+    page. The build stops if the line a page prints and the date on file ever differ, so a page cannot show one date and syndicate
+    another. The sitemap carries no lastmod: that would have to be the date of the last real change, which nothing here tracks.
+  - An essay added from now on gets the date it is posted. Substack and X show the day a post goes out there. The Substack import
+    feed (scripts/build-substack.py) carries no dates at all, so an import never back-dates a post.
 
 Usage (standard library only; safe to run twice)
     python3 scripts/build-seo.py            # rewrite everything
@@ -56,7 +58,7 @@ X_URL = "https://x.com/immigrantecnmst"
 SUBSTACK_URL = "https://immigranteconomist.substack.com"
 SITE_DESC = "Personal finance for immigrant families: essays, free tools and a book on saving, debt and investing."
 THEME = "#0e2b46"
-PUBLISH_DATES = False
+PUBLISH_DATES = True  # the website keeps the dates it was built with (decided 17 Dec 2026); see "Dates" above
 # Site-verification tags for Google Search Console and Bing Webmaster Tools. Empty by default: the plan verifies the whole
 # domain with a DNS record in Cloudflare, which needs no tag. If a service asks for an HTML tag instead, paste only the token
 # (the text inside content="...") here, rebuild, and the home page prints the tag.
@@ -435,6 +437,21 @@ def engage_block(prefix):
     return "%s%s%s\n" % (ENGAGE_START, tags, ENGAGE_END)
 
 
+PUBLISHED_LINE = re.compile(r'<span>Published · (?:<time datetime="[^"]*">)?([^<]+?)(?:</time>)?</span>')
+
+
+def stamp_published(rel, text, entry):
+    """Wrap the date an essay prints in <time datetime="YYYY-MM-DD">, so the date a reader sees, the structured data and the feed agree.
+    Safe to run twice. Stops the build when the printed date is not the date on file."""
+    found = PUBLISHED_LINE.findall(text)
+    if len(found) != 1:
+        sys.exit("%s: expected one 'Published' line, found %d" % (rel, len(found)))
+    if html.unescape(found[0]).strip() != entry["dateDisplay"]:
+        sys.exit("%s prints %r but content-manifest.json has %r" % (rel, found[0], entry["dateDisplay"]))
+    return PUBLISHED_LINE.sub(
+        lambda mo: '<span>Published · <time datetime="%s">%s</time></span>' % (entry["date"], mo.group(1)), text, count=1)
+
+
 def rewrite_page(rel, text, manifest_by_path):
     text = apply_search_text(rel, text)
     m = page_meta(rel, text, manifest_by_path)
@@ -456,6 +473,8 @@ def rewrite_page(rel, text, manifest_by_path):
         new = new[:end] + author_box(rel, m["entry"], "lesson") + new[end:]
     new = ENGAGE_BLOCK.sub("", new)
     new = new.replace("</body>", engage_block(prefix_for(rel)) + "</body>", 1)
+    if PUBLISH_DATES and m["kind"] == "essay":
+        new = stamp_published(rel, new, m["entry"])
     return new
 
 

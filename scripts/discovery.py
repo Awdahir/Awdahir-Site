@@ -55,40 +55,26 @@ TOOL_GROUPS = [
 ]
 
 # ---------------------------------------------------------------- the three problems a visitor arrives with
-# The questions are the author's own words. Every link goes to a page that exists.
+# The questions are the author's own words. A card on the home page shows the question, the answer and one button (cta), and the
+# button goes to a page that exists. The essays behind each answer are on Start Here, so the home page does not list them.
 PROBLEMS = [
     dict(
         key="arrived", n=1,
         question="I just arrived. What should I do first?",
         answer="Get your SIN, open two accounts, start your credit history, and learn the tax and benefit rules, in the order that protects you.",
         cta=("Follow the first-month path", START_PAGE + "#arrived"),
-        links=[
-            ("The five money systems nobody explains to newcomers", "articles/financial-infrastructure-crash-course.html"),
-            ("How to make your first budget with three numbers", "articles/first-budget-framework.html"),
-            ("Five rules that protect newcomers from scams", "articles/avoiding-predators.html"),
-        ],
     ),
     dict(
         key="debt", n=2,
         question="I have debt. Should I repay or invest?",
         answer="My order: a one-month cushion first, then any employer match, then debt that costs twenty percent or more, then investing.",
         cta=("See the order, step by step", "articles/employee-to-investor.html#what-to-do-in-order"),
-        links=[
-            ("Debt snowball or debt avalanche: how to choose", "articles/debt-snowball-vs-avalanche.html"),
-            ("How to pay yourself first with an automatic transfer", "articles/pay-yourself-first.html"),
-            ("Household Investment Simulator", "investment-simulator.html"),
-        ],
     ),
     dict(
         key="halal", n=3,
         question="I want halal investing. Where do I start?",
         answer="Start by checking one stock you already own. Then learn how a halal index fund works and how to work out your zakat.",
         cta=("Check a stock you own", "halal-screen.html"),
-        links=[
-            ("What an index fund is and how to buy a halal one", "articles/index-funds-explained.html"),
-            ("The Halal List: Nasdaq-100 names already screened", "halal-list.html"),
-            ("Zakat Calculator for Canada", "zakat-calculator.html"),
-        ],
     ),
 ]
 
@@ -136,20 +122,6 @@ START_TOOLS = [
     ("risk", "Turn the loss you can afford into a position size."),
     ("planner", "Put your household numbers on one page, in a free Excel file."),
 ]
-
-# ---------------------------------------------------------------- the lead magnet
-LEAD_MAGNET = dict(
-    name=CHECKLIST_NAME,
-    edition="Canada edition",
-    pitch="The things to do in your first 30 days, in order. Each one says why it matters and links to the official Canadian page.",
-    bullets=[
-        "Week by week: identity, banking, credit, taxes and benefits",
-        "Which steps are free, and which ones scammers will try to charge you for",
-        "A note for readers who avoid interest, where it matters",
-        "A one-page summary you can print and keep on the fridge",
-    ],
-    small="Free. You also get one short money idea by email every Sunday. Unsubscribe any time.",
-)
 
 # ---------------------------------------------------------------- social proof (renders only what is real)
 def proof():
@@ -271,7 +243,7 @@ def check(manifest):
             if s not in by:
                 problems.append("Start Here branch -> %s is not an essay" % s)
     for p in PROBLEMS:
-        for _, href in p["links"] + [p["cta"]]:
+        for _, href in [p["cta"]]:
             page, _, anchor = href.partition("#")
             target = ROOT / page
             if page not in (START_PAGE, CHECKLIST_PAGE) and not target.exists():

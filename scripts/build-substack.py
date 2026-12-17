@@ -21,7 +21,8 @@ How an essay is turned into Substack text
   the warning box becomes a quote, captions and chart sources become italic lines, and every link and
   image address is made absolute. Each copy ends with a line saying where the essay first appeared.
 
-Dates follow PUBLISH_DATES in scripts/build-seo.py: while it is False the feed carries no dates.
+This feed carries no dates on purpose: a post on Substack shows the day it was posted there, and an import must not back-date one
+(the website keeps its own built dates, see PUBLISH_DATES in scripts/build-seo.py).
 
 Usage (standard library only; safe to run twice). Run after build-seo.py; stamp-assets.py has nothing to stamp here.
     python3 scripts/build-substack.py            # rewrite substack/
@@ -45,7 +46,8 @@ OUT_DIR = "substack"
 _spec = importlib.util.spec_from_file_location("build_seo", ROOT / "scripts" / "build-seo.py")
 seo = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(seo)
-SITE, NAME, AUTHOR, PUBLISH_DATES = seo.SITE, seo.NAME, seo.AUTHOR, seo.PUBLISH_DATES
+SITE, NAME, AUTHOR = seo.SITE, seo.NAME, seo.AUTHOR
+PUBLISH_DATES = False  # never back-date a Substack post; do not follow the website flag
 SUBSTACK_HOME = seo.SUBSTACK_HOME
 
 BODY = re.compile(r'<article class="article-body">(.*?)<!--author:start-->', re.S)
