@@ -323,6 +323,18 @@ def proof_band():
     return '<section class="sx-proof" aria-label="What readers say"><div class="sx-wrap">%s</div></section>\n' % body
 
 
+def hook_aside(label_id, label, text):
+    """The dark author-story panel: the 15-second story, the name, and a link to the full story."""
+    return (
+        '<aside class="sx-hook" aria-labelledby="%s">\n'
+        '    <p class="sx-hook-label" id="%s">%s</p>\n'
+        '    <blockquote><p>%s</p></blockquote>\n'
+        '    <div class="sx-hook-by"><img src="assets/awdahir-avatar-2026.jpg" alt="" width="486" height="486" decoding="async">'
+        '<div><strong>Awdahir</strong><span>Economist, investor and author of Modern Money</span></div>'
+        '<a class="sx-link" href="about.html">My story <span aria-hidden="true">→</span></a></div>\n'
+        '  </aside>\n' % (label_id, label_id, esc(label), esc(text)))
+
+
 def page_home(m):
     problems = "".join(problem_card(p) for p in D.PROBLEMS)
     lm = D.LEAD_MAGNET
@@ -336,13 +348,7 @@ def page_home(m):
         '    <div class="sx-actions"><a class="button" href="%(start)s">Start here</a>'
         '<a class="sx-link" href="#checklist">Get the free first-month checklist <span aria-hidden="true">→</span></a></div>\n'
         '  </div>\n'
-        '  <aside class="sx-hook" aria-labelledby="hook-label">\n'
-        '    <p class="sx-hook-label" id="hook-label">Why I built this site</p>\n'
-        '    <blockquote><p>%(hook)s</p></blockquote>\n'
-        '    <div class="sx-hook-by"><img src="assets/awdahir-avatar-2026.jpg" alt="" width="486" height="486" decoding="async">'
-        '<div><strong>Awdahir</strong><span>Economist, investor and author of Modern Money</span></div>'
-        '<a class="sx-link" href="about.html">My story <span aria-hidden="true">→</span></a></div>\n'
-        '  </aside>\n'
+        '  %(hook_aside)s'
         '</div></section>\n'
         '<section class="sx-start" id="start" aria-labelledby="start-h"><div class="sx-wrap">\n'
         '  <p class="sx-eyebrow">Start with your situation</p>\n'
@@ -393,7 +399,7 @@ def page_home(m):
         '  </div>\n'
         '</div></section>\n'
     ) % {
-        "start": D.START_PAGE, "hook": esc(D.HOOK), "problems": problems,
+        "start": D.START_PAGE, "hook_aside": hook_aside("hook-label", "Why I built this site", D.HOOK), "problems": problems,
         "edition": esc(lm["edition"]), "name": esc(lm["name"]), "pitch": esc(lm["pitch"]), "bullets": bullets,
         "gate": gate_button(), "page": D.CHECKLIST_PAGE, "small": esc(lm["small"]), "proof": proof_band(),
         "buy": buy_button("modern-money", "Modern Money", "Buy the Flagship Book", "Buy the Flagship Book", "39", what="the flagship book, Modern Money,"),
@@ -622,6 +628,7 @@ def page_modern_money():
         '    </div>\n'
         '  </div>\n'
         '</section>\n'
+        '<section class="sx-wrap sx-bookhook" aria-label="About the author">  %(hook_aside)s</section>\n'
         '<section class="sx-formats" id="audiobook"><div class="sx-wrap">\n'
         '  <h2>Prefer to listen?</h2>\n'
         '  <div class="sx-format-grid">\n'
@@ -634,6 +641,7 @@ def page_modern_money():
     ) % {
         "cover": picture("modern-money", "Cover of Modern Money: Intelligent Financial Literacy to Escape the Debt Trap", "(min-width: 1000px) 340px, 70vw", 900, 1354, eager=True),
         "chips": chips, "email": EMAIL,
+        "hook_aside": hook_aside("book-hook-label", "Why I wrote this book", D.HOOK.replace("This site is", "This book is")),
         "buy": buy_button("modern-money", "Modern Money", "Buy on Payhip", "Buy now", "39", extra=' id="buy"'),
         "audio_img": '<img src="assets/store/modern-money-sm.jpg" width="420" height="632" alt="Cover of the Modern Money audiobook" loading="lazy" decoding="async">',
         "bundle_img": '<img src="assets/store/modern-money-sm.jpg" width="420" height="632" alt="" loading="lazy" decoding="async">',

@@ -680,3 +680,5 @@
 
 button.sx-link { background: none; border: 0; border-bottom: 2px solid var(--p-gold); padding: 0; font: inherit; font-weight: 700; color: var(--p-navy); cursor: pointer; }
 button.sx-link:hover, button.sx-link:focus-visible { background: oklch(95% .05 90); }
+.sx-bookhook { padding-top: 0; padding-bottom: 2.6rem; }
+.sx-bookhook .sx-hook { max-width: 56rem; }
