@@ -31,7 +31,7 @@ Files in the original that were not touched: the data folder (`data/`), the Two 
 - `[data-menu-toggle]` and `[data-primary-nav]` (mobile menu, `assets/site.js`).
 - Chart SVG ids and the XLSX download URLs in `downloads/`.
 - The simulator and risk-lab form ids.
-- `assets/market-suite/core.js` routes the four tool pages by `location.hash`. The static checker flags `mood-meter.html#mood` and similar as missing anchors. They are runtime routes, not broken links.
+- `assets/market-suite/core.js` routes the views inside a market page by `location.hash`. Only `ma200.html` has two (the live line and `#honesty`); `mood-meter.html` has one. The static checker flags `ma200.html#honesty` as a missing anchor. It is a runtime route, not a broken link. The page keeps its own static `<title>` for the first view.
 - `modern-money.html` uses `data-buy` ids that match the keys in `assets/store-config.js`.
 - Every essay in `articles/` is listed in `content-manifest.json` and in the rows on four list pages. Add or move an essay in all of them, or re-run the finalize step in `build-tools/essay/`.
 

@@ -9,14 +9,23 @@ What it writes
     When an essay's entry in content-manifest.json has "substackUrl" (the https address of the same
     essay posted on Substack), the note also shows a "Discuss on Substack" link to it, since
     readers comment there and not on this site. Essays without one show no such link.
-  - a managed script block before </body> (engage-config, consent, signup, revenue), between <!--engage:start--> and <!--engage:end-->
+  - a managed "Keep going" block (a tool to try, two essays to read next, the Start Here path) at the end of every essay,
+    between <!--related:start--> and <!--related:end-->. The choices live in scripts/discovery.py (RELATED).
+  - a managed script block before </body> (engage-config, consent, signup, download gate, reading progress, revenue), between <!--engage:start--> and <!--engage:end-->
   - sitemap.xml, robots.txt, feed.xml, 404.html, and ads.txt once an AdSense ID is set
 
-What it does not do
-  - It never prints or syndicates an essay's date while PUBLISH_DATES is False. The dates in
-    content-manifest.json were reset by a script and the owner has not yet decided whether to
-    show real dates, "Updated" dates or none, so the feed and the structured data leave them out.
-    Flip PUBLISH_DATES after that decision and rerun.
+Search text
+  - every page's <title> and meta description pass through scripts/seotext.py: hand-written lines for the main pages (META)
+    and for the essays whose own title or description does not fit (ESSAY_META), a length rule for the rest. The build stops
+    on a title over 60 characters, a description outside 70 to 160, an em dash or two pages with one title.
+
+Dates
+  - The dates in content-manifest.json are the dates the website carries, and they stay as they were built. PUBLISH_DATES (True) puts
+    them in the feed, in each essay's structured data (datePublished) and in a <time datetime> around the "Published" line on the
+    page. The build stops if the line a page prints and the date on file ever differ, so a page cannot show one date and syndicate
+    another. The sitemap carries no lastmod: that would have to be the date of the last real change, which nothing here tracks.
+  - An essay added from now on gets the date it is posted. Substack and X show the day a post goes out there. The Substack import
+    feed (scripts/build-substack.py) carries no dates at all, so an import never back-dates a post.
 
 Usage (standard library only; safe to run twice)
     python3 scripts/build-seo.py            # rewrite everything
@@ -36,17 +45,25 @@ from xml.sax.saxutils import escape as xml_escape
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import siteframe as frame  # noqa: E402  (the shared header, section bar, back link and footer)
+import discovery as D  # noqa: E402  (Start Here steps, related reading, the tool pages)
+import seotext  # noqa: E402  (search-result titles and descriptions)
+import checklist as CL  # noqa: E402  (the checklist items, for its structured data)
 
 SITE = "https://immigranteconomist.com"
 NAME = "Immigrant Economist"
 SUBSTACK_HOME = "https://immigranteconomist.substack.com"  # keep in step with signup.substack in assets/engage-config.js
 AUTHOR = "Awdahir"
-X_HANDLE = "@immigrantecnmst"
-X_URL = "https://x.com/immigrantecnmst"
+X_HANDLE = "@ModernMoney_AA"
+X_URL = "https://x.com/ModernMoney_AA"
 SUBSTACK_URL = "https://immigranteconomist.substack.com"
 SITE_DESC = "Personal finance for immigrant families: essays, free tools and a book on saving, debt and investing."
 THEME = "#0e2b46"
-PUBLISH_DATES = False
+PUBLISH_DATES = True  # the website keeps the dates it was built with (decided 17 Dec 2026); see "Dates" above
+# Site-verification tags for Google Search Console and Bing Webmaster Tools. Empty by default: the plan verifies the whole
+# domain with a DNS record in Cloudflare, which needs no tag. If a service asks for an HTML tag instead, paste only the token
+# (the text inside content="...") here, rebuild, and the home page prints the tag.
+VERIFY_GOOGLE = ""
+VERIFY_BING = ""
 # The book's price and where it is sold, for the structured data on modern-money.html.
 # Keep these in step with the price printed on that page and the one set in Payhip (assets/store-config.js has the Payhip key).
 BOOK_PRICE = "39.00"
@@ -69,7 +86,10 @@ AUTHOR_NOTE = (
     "and this essay is general education."
 )
 ENGAGE_START, ENGAGE_END = "<!--engage:start-->", "<!--engage:end-->"
-ENGAGE_SCRIPTS = ("engage-config.js", "consent.js", "signup.js", "download-gate.js", "revenue.js")
+ENGAGE_SCRIPTS = ("engage-config.js", "consent.js", "signup.js", "download-gate.js", "progress.js", "revenue.js")
+REL_START, REL_END = "<!--related:start-->", "<!--related:end-->"
+REL_BLOCK = re.compile(re.escape(REL_START) + r".*?" + re.escape(REL_END), re.S)
+BY_SLUG = {}  # slug -> manifest entry for every essay, filled in main()
 SEO_BLOCK = re.compile(re.escape(SEO_START) + r".*?" + re.escape(SEO_END) + r"\n?", re.S)
 LEGAL_BLOCK = re.compile(re.escape(LEGAL_START) + r".*?" + re.escape(LEGAL_END), re.S)
 ENGAGE_BLOCK = re.compile(r"[ \t]*" + re.escape(ENGAGE_START) + r".*?" + re.escape(ENGAGE_END) + r"\n?", re.S)
@@ -123,6 +143,25 @@ def page_kind(entry):
     return None if not entry else entry.get("type", "essay")
 
 
+def apply_search_text(rel, text):
+    """Print the page's own <title> and meta description through scripts/seotext.py."""
+    end = text.find("</head>")
+    if end < 0:
+        return text
+    head, rest = text[:end], text[end:]
+    t = re.search(r"<title>(.*?)</title>", head, re.S)
+    if not t:
+        return text
+    desc_re = re.compile(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']\s*/?>', re.S)
+    d = desc_re.search(head)
+    new_t, new_d = seotext.fit(rel, html.unescape(t.group(1).strip()), html.unescape(d.group(1).strip()) if d else "")
+    head = head[: t.start(1)] + html.escape(new_t, quote=False) + head[t.end(1):]
+    d = desc_re.search(head)
+    if d:
+        head = head[: d.start(1)] + html.escape(new_d, quote=True) + head[d.end(1):]
+    return head + rest
+
+
 def page_meta(rel, text, manifest_by_path):
     head = text.split("</head>")[0]
     t = re.search(r"<title>(.*?)</title>", head, re.S)
@@ -138,6 +177,50 @@ def page_meta(rel, text, manifest_by_path):
     else:
         image, alt = "assets/share/default.png", DEFAULT_ALT
     return {"title": title, "short": short, "desc": desc, "entry": entry, "kind": page_kind(entry), "image": SITE + "/" + image, "alt": alt}
+
+
+TOOL_BY_REL = {href: key for key, (_label, href) in D.TOOL_PAGES.items()}
+TOOL_NOTES = {
+    "planner": "A free Excel workbook for your household budget.",
+    "halal-list": "Nasdaq-100 names already screened.",
+    "halal-method": "How the five rulebooks differ.",
+    "book": "The flagship book on how money works.",
+}
+
+
+def crumb_trail(rel, url, short):
+    """Home > section > page, from the same map that draws the section bar."""
+    section, item, _back = frame.page_info(rel)
+    trail = [("Home", SITE + "/")]
+    if section and section != "home":
+        s = frame.BY_KEY[section]
+        s_url = SITE + "/" + s["href"]
+        it = next((i for i in s["items"] if i["key"] == item), None) if item else None
+        it_url = SITE + "/" + it["href"] if it and "#" not in it["href"] else None
+        if url == s_url:
+            trail.append((s["label"], url))
+        elif url == it_url:
+            trail += [(s["label"], s_url), (it["name"], url)]
+        else:
+            trail += [(s["label"], s_url), (short, url)]
+    else:
+        trail.append((short, url))
+    return trail
+
+
+def crumbs_node(rel, url, short):
+    trail = crumb_trail(rel, url, short)
+    return {
+        "@type": "BreadcrumbList", "@id": url + "#breadcrumbs", "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": name, "item": item} for i, (name, item) in enumerate(trail, 1)
+        ],
+    }
+
+
+def item_list(name, rows):
+    """rows: [(name, url)]"""
+    return {"@type": "ItemList", "name": name, "numberOfItems": len(rows), "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "url": u} for i, (n, u) in enumerate(rows, 1)]}
 
 
 def graph_for(rel, url, m):
@@ -156,13 +239,16 @@ def graph_for(rel, url, m):
         "@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": NAME,
         "description": SITE_DESC, "inLanguage": "en-CA", "publisher": {"@id": person["@id"]},
     }
+    website["potentialAction"] = {
+        "@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": SITE + "/search.html?q={search_term_string}"},
+        "query-input": "required name=search_term_string",
+    }
     if rel == "index.html":
         return [website, person]
+    page_base = {"@id": url + "#webpage", "url": url, "name": m["short"], "description": m["desc"], "inLanguage": "en-CA",
+                 "isPartOf": {"@id": website["@id"]}}
     if rel == "about.html":
-        return [{
-            "@type": "AboutPage", "@id": url + "#webpage", "url": url, "name": m["short"], "description": m["desc"],
-            "isPartOf": {"@id": website["@id"]}, "about": {"@id": person["@id"]},
-        }, person]
+        return [dict(page_base, **{"@type": "AboutPage", "about": {"@id": person["@id"]}}), crumbs_node(rel, url, m["short"]), person]
     if m["entry"]:
         e = m["entry"]
         kind = m["kind"]
@@ -215,8 +301,34 @@ def graph_for(rel, url, m):
                 "@type": "Offer", "price": BOOK_PRICE, "priceCurrency": BOOK_CURRENCY, "url": BOOK_BUY_URL,
                 "availability": "https://schema.org/InStock", "seller": {"@id": person["@id"]},
             },
-        }, person]
-    return []
+        }, crumbs_node(rel, url, m["short"]), person]
+    crumbs = crumbs_node(rel, url, m["short"])
+    if rel in TOOL_BY_REL:
+        tool = next(x for x in frame.TOOLS if x["key"] == TOOL_BY_REL[rel])
+        return [{
+            "@type": "WebApplication", "@id": url + "#app", "name": tool["name"], "url": url, "description": m["desc"],
+            "applicationCategory": "FinanceApplication", "operatingSystem": "Any (runs in your browser)",
+            "browserRequirements": "Requires JavaScript", "inLanguage": "en-CA", "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"},
+            "author": {"@id": person["@id"], "name": AUTHOR}, "isPartOf": {"@id": website["@id"]},
+        }, crumbs, person]
+    shelf = {"investment-101.html": "basics", "mental-models.html": "models", "library.html": "summaries"}
+    if rel == "ami.html":
+        rows = [(x["name"], SITE + "/" + x["href"]) for x in frame.TOOLS]
+        return [dict(page_base, **{"@type": "CollectionPage", "mainEntity": item_list("Free tools", rows)}), crumbs, person]
+    if rel == "blog.html":
+        rows = [(label, SITE + "/" + href) for label, href in frame.BLOG_SECTIONS.values()]
+        return [dict(page_base, **{"@type": "CollectionPage", "mainEntity": item_list("Blog categories", rows)}), crumbs, person]
+    if rel in shelf:
+        rows = [(a["title"], SITE + "/" + a["canonical"]) for a in BY_SLUG.values() if a.get("section") == shelf[rel]]
+        return [dict(page_base, **{"@type": "CollectionPage", "mainEntity": item_list(m["short"], rows)}), crumbs, person]
+    if rel == D.START_PAGE:
+        rows = [(s["title"], SITE + "/articles/%s.html" % s["slug"]) for s in D.START_STEPS]
+        return [dict(page_base, **{"@type": "WebPage", "author": {"@id": person["@id"], "name": AUTHOR}, "mainEntity": item_list("Start here, in order", rows)}), crumbs, person]
+    if rel == D.CHECKLIST_PAGE:
+        rows = [(i["title"], url + "#" + i["id"]) for w in CL.WEEKS for i in w["items"]]
+        return [dict(page_base, **{"@type": "WebPage", "author": {"@id": person["@id"], "name": AUTHOR}, "mainEntity": item_list(CL.TITLE, rows)}), crumbs, person]
+    return [dict(page_base, **{"@type": "WebPage"}), crumbs, person]
 
 
 def seo_block(rel, m):
@@ -242,6 +354,11 @@ def seo_block(rel, m):
         lines.append('<meta property="article:author" content="%s">' % attr(SITE + "/about.html"))
         if section_label(m["entry"]):
             lines.append('<meta property="article:section" content="%s">' % attr(section_label(m["entry"])))
+    if rel == "index.html":
+        if VERIFY_GOOGLE:
+            lines.append('<meta name="google-site-verification" content="%s">' % attr(VERIFY_GOOGLE))
+        if VERIFY_BING:
+            lines.append('<meta name="msvalidate.01" content="%s">' % attr(VERIFY_BING))
     lines += [
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:site" content="%s">' % X_HANDLE,
@@ -288,12 +405,55 @@ def author_box(rel, entry=None, noun="essay"):
     )
 
 
+def related_block(rel, entry):
+    """The "Keep going" block at the end of an essay: a tool to try, two essays to read next, and the Start Here path."""
+    r = D.RELATED.get((entry or {}).get("slug"))
+    if not r:
+        return ""
+    p = prefix_for(rel)
+    tools = []
+    for k in r["tools"]:
+        label, href = D.lookup_tool(k)
+        note = next((x["blurb"] for x in frame.TOOLS if x["key"] == k), TOOL_NOTES.get(k, ""))
+        tools.append('<li><a href="%s%s"><strong>%s</strong>%s</a></li>' % (p, href, html.escape(label), "<span>%s</span>" % html.escape(note) if note else ""))
+    essays = []
+    for s in r["essays"]:
+        a = BY_SLUG[s]
+        essays.append('<li><a href="%sarticles/%s.html" data-slug="%s"><strong>%s</strong><span>%s</span></a></li>'
+                      % (p, s, s, html.escape(a["title"]), html.escape(a.get("readTime", ""))))
+    path = ",".join(x["slug"] for x in D.START_STEPS)
+    return (
+        '%s<aside class="rel" aria-labelledby="rel-h"><h2 id="rel-h">Keep going</h2><div class="rel-grid">'
+        '<div><h3>%s</h3><ul>%s</ul></div><div><h3>Read next</h3><ul>%s</ul></div></div>'
+        '<p class="rel-start" data-path="%s">New to Canada? Follow the <a href="%s%s">five-step Start Here path</a>, '
+        'or get the <a href="%s%s">free first-month checklist</a>.</p></aside>%s'
+        % (REL_START, "Try the tool" if len(tools) == 1 else "Try the tools", "".join(tools), "".join(essays), path,
+           p, D.START_PAGE, p, D.CHECKLIST_PAGE, REL_END)
+    )
+
+
 def engage_block(prefix):
     tags = "".join('<script src="%sassets/%s"></script>' % (prefix, n) for n in ENGAGE_SCRIPTS)
     return "%s%s%s\n" % (ENGAGE_START, tags, ENGAGE_END)
 
 
+PUBLISHED_LINE = re.compile(r'<span>Published · (?:<time datetime="[^"]*">)?([^<]+?)(?:</time>)?</span>')
+
+
+def stamp_published(rel, text, entry):
+    """Wrap the date an essay prints in <time datetime="YYYY-MM-DD">, so the date a reader sees, the structured data and the feed agree.
+    Safe to run twice. Stops the build when the printed date is not the date on file."""
+    found = PUBLISHED_LINE.findall(text)
+    if len(found) != 1:
+        sys.exit("%s: expected one 'Published' line, found %d" % (rel, len(found)))
+    if html.unescape(found[0]).strip() != entry["dateDisplay"]:
+        sys.exit("%s prints %r but content-manifest.json has %r" % (rel, found[0], entry["dateDisplay"]))
+    return PUBLISHED_LINE.sub(
+        lambda mo: '<span>Published · <time datetime="%s">%s</time></span>' % (entry["date"], mo.group(1)), text, count=1)
+
+
 def rewrite_page(rel, text, manifest_by_path):
+    text = apply_search_text(rel, text)
     m = page_meta(rel, text, manifest_by_path)
     block = seo_block(rel, m)
     new = CANONICAL.sub("", SEO_BLOCK.sub("", text))
@@ -301,8 +461,9 @@ def rewrite_page(rel, text, manifest_by_path):
     new = LEGAL_BLOCK.sub("", new)
     new = new.replace('<div class="footer-bottom">', '<div class="footer-bottom">' + legal_row(rel), 1)
     new = AUTHOR_BLOCK.sub("", new)
+    new = REL_BLOCK.sub("", new)
     if m["kind"] == "essay" and '<article class="article-body">' in new:
-        box = author_box(rel, m["entry"])
+        box = related_block(rel, m["entry"]) + author_box(rel, m["entry"])
         callout = new.find('<section class="callout">', new.find('<article class="article-body">'))
         end = new.find("</article>", new.find('<article class="article-body">'))
         at = callout if 0 <= callout < end else end
@@ -312,6 +473,8 @@ def rewrite_page(rel, text, manifest_by_path):
         new = new[:end] + author_box(rel, m["entry"], "lesson") + new[end:]
     new = ENGAGE_BLOCK.sub("", new)
     new = new.replace("</body>", engage_block(prefix_for(rel)) + "</body>", 1)
+    if PUBLISH_DATES and m["kind"] == "essay":
+        new = stamp_published(rel, new, m["entry"])
     return new
 
 
@@ -390,9 +553,11 @@ def make_404(home_text):
     ) + '<script src="/assets/frame.js" defer></script>'
     links = [
         ("index.html", "Home", "The latest essays and the book."),
+        ("start-here.html", "Start here", "A five-step path for your first months in Canada."),
         ("blog.html", "The Blog", "Essays and a lecture series, in four categories."),
         ("modern-money.html", "Modern Money", "The book, and where to buy it."),
         ("ami.html", "Insights", "Eight free tools that show the numbers."),
+        ("search.html", "Search", "Find an essay, lesson or tool by topic."),
         ("about.html", "About", "Who writes this, and why."),
     ]
     items = "".join('<li><a href="/%s"><strong>%s</strong></a> <span>%s</span></li>' % l for l in links)
@@ -420,6 +585,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     manifest = json.loads((ROOT / "content-manifest.json").read_text(encoding="utf-8"))
+    BY_SLUG.clear()
+    BY_SLUG.update({a["slug"]: a for a in manifest["articles"]})
     by_path = {a["canonical"]: a for a in manifest["articles"]}
     course = manifest.get("coursePages", [])      # Economics 101: section page, lessons and glossary
     lessons = [c for c in course if c["type"] == "lesson"]
@@ -438,6 +605,16 @@ def main(argv=None):
 
     if "index.html" not in outputs:
         sys.exit("index.html not found")
+    printed = {}
+    for rel in indexable:
+        tt = re.search(r"<title>(.*?)</title>", outputs[rel], re.S)
+        dd = re.search(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']\s*/?>', outputs[rel].split("</head>")[0], re.S)
+        printed[rel] = (html.unescape(tt.group(1).strip()) if tt else "", html.unescape(dd.group(1).strip()) if dd else "")
+    problems = seotext.check(printed)
+    if problems:
+        for line in problems:
+            print("search text:", line)
+        sys.exit("%d problem(s) in page titles or descriptions" % len(problems))
     outputs["404.html"] = make_404(outputs["index.html"])
     outputs["sitemap.xml"] = make_sitemap(indexable)
     outputs["robots.txt"] = make_robots()

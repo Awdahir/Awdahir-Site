@@ -1,0 +1,6 @@
+{
+  "_note": "The home page shows this only when it is filled in. Use real numbers and real words, and get the reader's OK before you quote them. readers = people on the Sunday letter. households = downloads of the family planner. testimonials = [{\"quote\": \"One or two sentences\", \"name\": \"First name, city\"}]. Leave everything empty and the home page shows an invitation to send a note instead. After you edit this file, run: python3 scripts/build-sections.py",
+  "readers": null,
+  "households": null,
+  "testimonials": []
+}

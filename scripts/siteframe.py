@@ -39,9 +39,9 @@ TOOLS = [
          blurb="Is Bitcoin or Ether trending up, down or unclear today?"),
     dict(key="bands", bar="Two MA Bands", name="The Two MA Bands", href="two-ma-bands.html",
          blurb="Is Bitcoin or QQQ priced high or low against its long-run average?"),
-    dict(key="mood", bar="Mood Meter", name="Mr. Market Mood Meter", href="mood-meter.html#mood",
+    dict(key="mood", bar="Mood Meter", name="Mr. Market Mood Meter", href="mood-meter.html",
          blurb="A 0 to 100 gauge: is the market gloomy, even or manic?"),
-    dict(key="ma200", bar="200D MA", name="The 200D MA + Honesty Lab", href="mood-meter.html#ma200",
+    dict(key="ma200", bar="200D MA", name="The 200D MA + Honesty Lab", href="ma200.html",
          blurb="Is price above or below its 200-day average, and would that rule have beaten holding?"),
     dict(key="sim", bar="Investment Simulator", name="Household Investment Simulator", href="investment-simulator.html",
          blurb="See how monthly savings could grow, before and after inflation."),
@@ -52,13 +52,13 @@ TOOLS = [
 ]
 
 SECTIONS = [
+    # Two entries only. The checklist has its own page, the note is on the Modern Money page, and the letter is the last block of
+    # the page: a bar that is wider than a phone screen scrolls sideways, which readers on phones do not find.
     dict(key="home", label="Home", href="index.html", lead="Start here.", items=[
+        dict(key="start", bar="Start", name="Start with your situation", href="index.html#start",
+             blurb="Just arrived, in debt or new to halal investing? Pick your starting point."),
         dict(key="book", bar="The Book", name="The flagship book", href="index.html#book",
              blurb="Modern Money, and where to buy it."),
-        dict(key="note", bar="A Note", name="A note from Awdahir", href="index.html#note",
-             blurb="Why this site exists."),
-        dict(key="letter", bar="The Letter", name="The Awdahir Letter", href="index.html#letter",
-             blurb="One money idea, every Sunday."),
     ]),
     dict(key="about", label="About", href="about.html", lead="Who writes this, and how to reach me.", items=[
         dict(key="story", bar="My Story", name="My story", href="about.html#story",
@@ -96,8 +96,9 @@ BLOG_SECTIONS = {
     "models": ("Mental Models", "mental-models.html"),
 }
 
-# Pages whose bar entries are tabs inside one page (mood-meter.html shows one tool at a time by its #hash).
-HASH_ROUTED = {"mood-meter.html"}
+# Pages whose bar entries are tabs inside one page. None now: every tool has its own page.
+# (ma200.html holds two views, the live line and its Honesty Lab, but the bar has one entry for it.)
+HASH_ROUTED = set()
 
 NO_FRAME_BAR = {"privacy.html", "terms.html", "disclosures.html", "thank-you.html", "404.html"}
 
@@ -167,7 +168,6 @@ def page_info(rel):
     if rel == "ami.html":
         return "insights", None, None
     tool_pages = {t["href"].split("#")[0]: t["key"] for t in TOOLS if "#" not in t["href"]}
-    tool_pages["mood-meter.html"] = "mood"
     if rel in tool_pages:
         return "insights", tool_pages[rel], ("Insights Tools Menu", "ami.html")
     if rel in ("halal-list.html", "halal-methodology.html"):
@@ -180,6 +180,12 @@ def page_info(rel):
 # ---------------------------------------------------------------- the four parts
 def _prefix(rel):
     return "../" * rel.count("/")
+
+
+def _search_icon():
+    return ('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">'
+            '<circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>'
+            '<path d="M13 13l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>')
 
 
 def _caret():
@@ -210,20 +216,24 @@ def header_html(rel):
                esc(s["label"]), esc(s["label"]), esc(s["lead"]), entries)
         )
     bar = subbar_html(rel)
+    start = '      <a class="nav-start" href="%sstart-here.html"%s>Start here</a>' % (p, ' aria-current="page"' if rel == "start-here.html" else "")
+    search = '      <a class="nav-search" href="%ssearch.html"%s>%s<span>Search</span></a>' % (p, ' aria-current="page"' if rel == "search.html" else "", _search_icon())
+    nav = [start] + nav + [search]
     return (
         '<header class="site-header" data-frame%(bar_attr)s>\n'
         '  <div class="nav-shell">\n'
-        '    <a class="brand" href="%(p)sindex.html" aria-label="%(brand)s home"><img class="brand-mark" src="%(p)sassets/favicon/favicon.svg" alt="" width="46" height="46">'
-        '<span>%(brand)s<small>%(author)s</small></span></a>\n'
+        '    <a class="brand" href="%(p)sindex.html"><img class="brand-mark" src="%(p)sassets/favicon/favicon.svg" alt="" width="46" height="46">'
+        '<span>%(brand)s <small>%(author)s</small></span></a>\n'
+        '    <a class="header-search" href="%(p)ssearch.html" aria-label="Search the site">%(icon)s</a>\n'
         '    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" '
-        'aria-label="Open navigation"><span data-menu-label>Menu</span></button>\n'
+        'aria-label="Open navigation menu"><span data-menu-label>Menu</span></button>\n'
         '    <nav class="primary-nav" id="primary-navigation" data-primary-nav data-open="false" aria-label="Primary navigation">\n'
         '%(nav)s\n'
         '    </nav>\n'
         '  </div>\n'
         '%(bar)s'
         '</header>'
-        % {"p": p, "brand": BRAND, "author": esc(AUTHOR), "nav": "\n".join(nav), "bar": bar,
+        % {"p": p, "brand": BRAND, "author": esc(AUTHOR), "nav": "\n".join(nav), "bar": bar, "icon": _search_icon(),
            "bar_attr": ' data-bar="1"' if bar else ""}
     )
 
@@ -272,7 +282,8 @@ FOOTER_TEMPLATE = (
     '    <div class="footer-intro"><div class="footer-brand">%(brand)s</div><p>%(tag)s</p>'
     '<div class="social-row" data-social-links aria-label="Verified social and contact links"></div></div>\n'
     '    <nav class="footer-column" aria-label="Footer explore links"><h2>Explore</h2>'
-    '<a href="%(p)sindex.html">Home</a><a href="%(p)sabout.html">About</a>'
+    '<a href="%(p)sindex.html">Home</a><a href="%(p)sstart-here.html">Start here</a>'
+    '<a href="%(p)snewcomer-checklist.html">Free checklist</a><a href="%(p)ssearch.html">Search</a><a href="%(p)sabout.html">About</a>'
     '<a href="%(p)smodern-money.html">Modern Money</a><a href="%(p)sbooks.html">More books</a></nav>\n'
     '    <nav class="footer-column" aria-label="Footer reading links"><h2>Read</h2>'
     '<a href="%(p)sblog.html">The Blog</a><a href="%(p)sinvestment-101.html">Investment 101 Basics</a>'

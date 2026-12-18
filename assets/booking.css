@@ -40,3 +40,4 @@
 .ask{margin:1.5rem 0 2rem;padding:1.5rem;border:1px solid var(--line);border-radius:12px;background:#fff;max-width:640px}
 .ask[hidden]{display:none}
 .ask-title{margin:0 0 .75rem;font:600 1.4rem/1.2 var(--serif,Georgia,serif);color:var(--p-navy,#10243f)}
+.eyebrow > a { color: oklch(48% .11 72); text-decoration: underline; text-underline-offset: 3px; }

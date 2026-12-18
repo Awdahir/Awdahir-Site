@@ -12,7 +12,7 @@ Why this exists
 
 What it writes (all of it under substack/, kept out of search engines)
   - substack/import-feed.xml   RSS 2.0 with the full text of every essay in content:encoded, except essays
-                               already on Substack (substackUrl) or kept for a weekly email (substackEmail: true)
+                               already on Substack (substackUrl), scheduled there (substackScheduled: true) or kept for a weekly email (substackEmail: true)
   - substack/<slug>.html       one copy page per essay (noindex), with copy buttons and the steps
   - substack/index.html        the list of copy pages (noindex)
 
@@ -22,7 +22,8 @@ How an essay is turned into Substack text
   the warning box becomes a quote, captions and chart sources become italic lines, and every link and
   image address is made absolute. Each copy ends with a line saying where the essay first appeared.
 
-Dates follow PUBLISH_DATES in scripts/build-seo.py: while it is False the feed carries no dates.
+This feed carries no dates on purpose: a post on Substack shows the day it was posted there, and an import must not back-date one
+(the website keeps its own built dates, see PUBLISH_DATES in scripts/build-seo.py).
 
 Usage (standard library only; safe to run twice). Run after build-seo.py; stamp-assets.py has nothing to stamp here.
     python3 scripts/build-substack.py            # rewrite substack/
@@ -46,7 +47,8 @@ OUT_DIR = "substack"
 _spec = importlib.util.spec_from_file_location("build_seo", ROOT / "scripts" / "build-seo.py")
 seo = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(seo)
-SITE, NAME, AUTHOR, PUBLISH_DATES = seo.SITE, seo.NAME, seo.AUTHOR, seo.PUBLISH_DATES
+SITE, NAME, AUTHOR = seo.SITE, seo.NAME, seo.AUTHOR
+PUBLISH_DATES = False  # never back-date a Substack post; do not follow the website flag
 SUBSTACK_HOME = seo.SUBSTACK_HOME
 
 BODY = re.compile(r'<article class="article-body">(.*?)<!--author:start-->', re.S)
@@ -240,22 +242,36 @@ def tidy(fragment):
     return "\n".join(out)
 
 
+REL_ITEM = re.compile(r'<li><a href="([^"]+)"[^>]*><strong>(.*?)</strong><span>(.*?)</span></a></li>', re.S)
+
+
+def flatten_related(fragment):
+    """The on-site "Keep going" cards stack a title over a second line with CSS. A Substack post has no
+    such CSS, so the title and its second line would run together. Write each card as one plain line:
+    a read time goes in brackets after the link, a tool's sentence follows it."""
+    def one(m):
+        href, title, note = m.group(1), m.group(2), m.group(3)
+        tail = " (%s)" % note if re.fullmatch(r"\d+ min read", note) else ". %s" % note
+        return '<li><a href="%s">%s</a>%s</li>' % (href, title, tail)
+    return REL_ITEM.sub(one, fragment)
+
+
 def substack_body(article, page_text):
     url = SITE + "/" + article["canonical"]
     m = BODY.search(page_text)
     if not m:
         raise SystemExit("no essay body found in %s (expected <article class=\"article-body\"> ... <!--author:start-->)"
                          % article["canonical"])
-    body = tidy(Renderer(url).kids(parse(m.group(1))))
+    body = tidy(Renderer(url).kids(parse(flatten_related(m.group(1)))))
     closing = CLOSING % ('<a href="%s">%s</a>' % (html.escape(url, quote=True), NAME))
     return body + "\n<hr>\n<p><em>%s</em></p>" % closing
 
 
 # ---------------------------------------------------------------- outputs
 def on_substack_already(a):
-    """Essays posted on Substack (substackUrl) or kept for a weekly email (substackEmail: true) stay out of the
-    import file, so the one-time import does not add a second copy of them."""
-    return bool(a.get("substackUrl") or a.get("substackEmail"))
+    """Essays posted on Substack (substackUrl), scheduled there (substackScheduled: true) or kept for a weekly email
+    (substackEmail: true) stay out of the import file, so the one-time import does not add a second copy of them."""
+    return bool(a.get("substackUrl") or a.get("substackScheduled") or a.get("substackEmail"))
 
 
 def make_import_feed(entries):
@@ -354,7 +370,7 @@ def make_index(articles):
     rows = "\n".join(
         '<li><a href="%s.html">%s</a> <span class="note">%s%s</span></li>'
         % (html.escape(a["slug"], quote=True), esc(a["title"]), esc(a.get("category", "")),
-           " · on Substack" if a.get("substackUrl") else " · kept for a weekly email" if a.get("substackEmail") else "")
+           " · on Substack" if a.get("substackUrl") else " · scheduled on Substack" if a.get("substackScheduled") else " · kept for a weekly email" if a.get("substackEmail") else "")
         for a in articles)
     inner = (
         "<h1>Essays, ready for Substack</h1>\n"

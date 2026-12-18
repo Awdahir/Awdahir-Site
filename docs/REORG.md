@@ -8,17 +8,17 @@ Five sections, one frozen bar of subsections under the main menu, and the same f
 
 | Section | Subsections (frozen bar) | Pages |
 |---|---|---|
-| Home | The Book, A Note, The Letter | `index.html` (one page, under two screens) |
+| Home | Start, The Book | `index.html` (one page; the checklist has its own page, the note is on the Modern Money page, the Sunday letter is the last block) |
 | About | My Story, Contact | `about.html` (one page) |
 | Books | Flagship Book: Modern Money, Trading Systems Series, Money Basics Guides | `modern-money.html`, `books.html` (anchors `#trading` and `#money-basics`); `inside-the-book.html` is linked from Modern Money, not listed in the menu |
 | Blog | Investment 101 Basics, Economics 101, Mental Models, Other Book Summaries | `investment-101.html`, `economics-101.html` (+ 15 lessons and the glossary), `mental-models.html`, `library.html` |
 | Insights | Halal Stock Screener, Market Intelligence, Two MA Bands, Mood Meter, 200D MA, Investment Simulator, Risk Lab, Zakat Calculator | `ami.html` (overview), one page per tool |
 
 - Every main menu item opens a drop-down on hover (and on keyboard focus or tap) that lists everything inside that section.
-- The subsection bar is frozen under the menu on every page of its section. A bar with more than five items (Insights) gets the class `subbar-dense` and shrinks fluidly, so all eight tools stay on screen from 901 px up. Below 901 px every bar scrolls sideways.
+- The subsection bar is frozen under the menu on every page of its section. A bar with more than five items (Insights) gets the class `subbar-dense` and shrinks fluidly, so all eight tools stay on screen from 901 px up. Below 901 px a bar that is wider than the screen scrolls sideways. Home (two entries) and About (two) fit a 320 px phone; Books, Blog and Insights do not.
 - The last thing on every page, above the footer, is a link back up: `↑ Back to Home Top`, `About Top`, `Books Top`, `Blog Categories` (essays and category pages) or `Insights Tools Menu` (tool pages). Labels are set in `END_TOP` and `page_info` in `scripts/siteframe.py`.
 - The Blog hub (`blog.html`) holds four category cards. Every essay sits in exactly one category. On a category page each essay is a card with its title, a one-sentence takeaway, the read time and "Read essay". The takeaways live in the `TAKEAWAY` map in `scripts/build-sections.py`; the build fails if an essay has none or if one is longer than a sentence.
-- The Mood Meter, the 200D MA and the 200D MA Honesty Lab are three views of `mood-meter.html` (`#mood`, `#ma200`, `#honesty`).
+- The Mood Meter has its own page (`mood-meter.html`). The 200D MA and its Honesty Lab share `ma200.html` (default view the live line, `#honesty` the lab). Old links to `mood-meter.html#ma200`, `#awdahir` and `#honesty` forward to `ma200.html` with a small script in the head of `mood-meter.html`, and `awdahir-line.html` and `awdahir-line-lab.html` redirect there too.
 - The Halal Stock Screener (`halal-screen.html`) has two supporting pages that keep its tab lit: `halal-list.html` (the screened companies, paged 20 at a time, with filters and search) and `halal-methodology.html` (the five rulebooks, one collapsible note each). The Insights hub card for the screener links to the list.
 - Every tool page opens with two short blocks, Description (two sentences) and Usage (three points), in plain words. Their text lives in `scripts/toolintro.py`.
 - The email sign-up band (`assets/signup.js`, settings in `assets/engage-config.js`) is back to its pre-reorganization placement: essays, the Modern Money page and the Blog hub. It is not on the category pages, the Books pages or Home (Home has its own Letter block), which keeps those pages near two screens.
@@ -46,7 +46,7 @@ Dec 15, evening: the author dropped "Mr." (it had briefly replaced the bare surn
 
 The full name is gone from the site. Header and footer say "Awdahir". "Awdahir Line" is now "The Two MA Bands" (`two-ma-bands.html`). "Awdahir Market Intelligence" is now "Market Intelligence" (`market-intelligence.html`). The old URLs `awdahir-bands.html` and `awdahir-market-intelligence.html` stay as redirect stubs so old links keep working.
 
-The Home labels read "A note from Awdahir" and "The Awdahir Letter", and the sign-off line in the six-mental-models essay reads "I am Awdahir". The order and download emails in `worker/src/worker.js` sign off "Awdahir"; the deployed worker changes only when it is next deployed. The public email address stays as it is. The X handle is now `@immigrantecnmst` (it was `@Awdahir31` until December 2026; the old address no longer exists), and the site links and meta tags use the new one. Still carrying the full name, and left as is on the author's say-so: the cover art of Modern Money and The Money Reset (images), and the Payhip listing and PDF of The Money Reset (the store title there is still "The Awdahir Money Reset"; the site calls it "The Money Reset").
+The Modern Money page carries "A note from Awdahir" and Home carries "The Awdahir Letter", and the sign-off line in the six-mental-models essay reads "I am Awdahir". The order and download emails in `worker/src/worker.js` sign off "Awdahir"; the deployed worker changes only when it is next deployed. The public email address stays as it is. The X handle is now `@ModernMoney_AA` (changed 17 December 2026; before that it was `@immigrantecnmst`, and `@Awdahir31` before that; neither old address exists or redirects), and the site links and meta tags use the new one. Still carrying the full name, and left as is on the author's say-so: the cover art of Modern Money and The Money Reset (images), and the Payhip listing and PDF of The Money Reset (the store title there is still "The Awdahir Money Reset"; the site calls it "The Money Reset").
 
 ## What moved, and what was removed
 
@@ -79,13 +79,14 @@ Every page ends with the same footer. Its bottom line reads "© 2025–2026 Awda
 
 Run from the repo root, in this order:
 
-1. `python3 scripts/build-sections.py` (Home, About, Books, Blog and Insights pages)
+1. `python3 scripts/build-sections.py` (Home, Start Here, Checklist, Search, About, Books, Blog and Insights pages)
 2. `python3 scripts/build-economics-101.py`
 3. `python3 scripts/make-share-cards.py`
 4. `node scripts/build-halal-list.js` (only when `data/halal/screened.json` changed)
-5. `python3 scripts/build-tools.py` (Description and Usage blocks)
+5. `python3 scripts/build-tools.py` (Description and Usage blocks at the top of each tool, and the landing text under it)
 6. `python3 scripts/build-site-frame.py` (menu, subsection bar, footer, page-end link)
-7. `python3 scripts/build-seo.py`
+7. `python3 scripts/build-search.py` (writes `assets/search-index.json`; `--check` available)
+7b. `python3 scripts/build-seo.py`
 8. `python3 scripts/build-substack.py`
 9. `python3 scripts/stamp-assets.py` (cache-busting `?v=` on css and js; run it last after any css or js edit)
 
@@ -96,7 +97,9 @@ Adding an essay: write `articles/SLUG.html` (copy a sibling), add its entry to `
 Where to edit:
 - Menu, bar, tools list, hover previews, footer, page-end labels: `scripts/siteframe.py`
 - Section pages and essay takeaways: `scripts/build-sections.py`
-- Tool Description and Usage: `scripts/toolintro.py`
+- Tool Description and Usage: `scripts/toolintro.py`; the landing text under each tool (who it is for, how it works, example, limits, questions, where next): `scripts/toolpages.py`
+- Start Here path, the three problem cards, related reading for every essay and tool, social proof: `scripts/discovery.py` and `data/social-proof.json`. See `docs/DISCOVERABILITY.md`.
+- Page titles and meta descriptions for every page: `scripts/seotext.py`
 - Economics 101 hub: `scripts/economics-101/hub.md`
 - Halal List page: `scripts/build-halal-list.js` (the quarterly refresh job still uses it unchanged)
 - Site name ("Immigrant Economist"): `BRAND` in `scripts/siteframe.py` and `NAME` in `scripts/build-sections.py` and `scripts/build-seo.py`. Page titles also carry the name as a suffix ("... · Immigrant Economist") in each page's own `<title>`, and the SEO build strips that suffix by matching `NAME`, so a name change needs the suffix changed in the pages too.
