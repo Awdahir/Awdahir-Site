@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 39,
+  "articleCount": 40,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -726,6 +726,23 @@
         "econ101"
       ],
       "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "how-to-read-financial-statements",
+      "title": "How to read any company’s financial statements in 10 minutes",
+      "description": "Five numbers and four red flags show how a company is really doing. Learn the 10-minute method on Apple, then see it on seven stocks.",
+      "category": "Investing",
+      "date": "2026-12-18",
+      "dateDisplay": "Dec 18, 2026",
+      "readTime": "65 min read",
+      "canonical": "articles/how-to-read-financial-statements.html",
+      "aliases": [],
+      "collections": [
+        "models"
+      ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     }

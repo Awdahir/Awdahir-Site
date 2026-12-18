@@ -172,6 +172,7 @@ RELATED = {
     "one-light-day": dict(tools=["sim"], essays=["pay-yourself-first", "time-preference-generational-wealth-immigrant-families", "emergency-fund-that-survives"]),
     "gottman-marriage-and-money": dict(tools=["planner"], essays=["immigrant-money-mindset", "first-budget-framework", "generational-wealth-new-country"]),
     "bitcoin-bottom-is-in-or-weeks-away": dict(tools=["mi", "bands", "ma200"], essays=["reading-trend-shifts", "two-numbers-i-watch", "hard-assets-bid"]),
+    "how-to-read-financial-statements": dict(tools=["halal-list", "halal"], essays=["two-numbers-i-watch", "concentration-risk", "illusion-of-the-average-balance-sheet"]),
     # Other Book Summaries
     "psychology-of-money-lessons": dict(tools=["risk", "sim"], essays=["newcomers-money-routine", "immigrant-money-mindset", "what-is-money-history"]),
     "meet-the-frugalwoods-lessons": dict(tools=["planner", "sim"], essays=["newcomers-money-routine", "survival-budget", "pay-yourself-first"]),
