@@ -75,11 +75,11 @@ SHELVES = {
     },
     "models": {
         "page": "mental-models.html", "title": "Mental Models", "short": "Mental Models",
-        "lead": "Ways to think about money, markets and attention. Eight essays on how I read the economy, and eight on how habits, family and focus shape what you do with money.",
+        "lead": "Ways to think about money, markets and attention. Nine essays on how I read the economy and the companies in it, and eight on how habits, family and focus shape what you do with money.",
         "groups": [
             ("reading", "Reading markets and the economy",
-             "The few numbers I watch, and what they say about trend, concentration and risk.", [
-                 "two-numbers-i-watch", "reading-trend-shifts", "concentration-risk", "hard-assets-bid",
+             "The few numbers I watch, in markets and in company statements, and what they say about trend, concentration and risk.", [
+                 "how-to-read-financial-statements", "two-numbers-i-watch", "reading-trend-shifts", "concentration-risk", "hard-assets-bid",
                  "205-trillion-mirage", "illusion-of-the-average-balance-sheet", "snake-eating-its-tail",
                  "bitcoin-bottom-is-in-or-weeks-away"]),
             ("thinking", "Thinking about money, family and attention",
@@ -162,6 +162,7 @@ TAKEAWAY = {
     "one-light-day": "Voyager 1 keeps running on shrinking power a light-day from Earth, and that says something about saving a little at a time.",
     "gottman-marriage-and-money": "A four-minute video by Dr. John Gottman changed how I see marriage and money, and here is what his research means for an immigrant household.",
     "bitcoin-bottom-is-in-or-weeks-away": "Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close, and I give the evidence, the odds and what would prove me wrong.",
+    "how-to-read-financial-statements": "Five numbers and four red flags show how a company is really doing, and I use them on Apple and then on seven stocks from my Halal List.",
     # Other Book Summaries
     "psychology-of-money-lessons": "Why a janitor died with over $8 million while a Harvard-educated executive went bankrupt, and why that matters more if you grew up in an unstable economy.",
     "meet-the-frugalwoods-lessons": "Liz Thames and her husband saved over 70 percent of their income at their peak, and this review says which parts a newcomer can use.",

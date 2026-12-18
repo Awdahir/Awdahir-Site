@@ -55,7 +55,7 @@ META = {
         "What I took from nine books on money and investing, and what a newcomer can use from each. Read the summary first, then buy the book if it earns a place."),
     "mental-models.html": (
         "Mental Models for Money, Markets and Attention",
-        "Ways to think about money, markets and attention: eight essays on how I read the economy and eight on how habits, family and focus shape your money."),
+        "Ways to think about money, markets and attention: nine essays on reading the economy and companies, and eight on how habits, family and focus shape your money."),
     "halal-screen.html": (
         "Halal Stock Screener: Check One Stock Against 5 Rulebooks",
         "A free halal stock screener. Enter one company's numbers and see its status under AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah."),
