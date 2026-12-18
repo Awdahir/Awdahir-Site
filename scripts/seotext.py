@@ -34,7 +34,7 @@ META = {
         "Plain-English essays on budgeting, debt and halal investing for immigrant families, plus a free Economics 101 course. New here? Start with the five-step path."),
     "ami.html": (
         "Free Finance Tools: Zakat, Halal Screener, Simulator",
-        "Eight free tools for immigrant families: a Canadian zakat calculator, halal stock screener, investment simulator, risk lab and four market trend readings."),
+        "Nine free tools for immigrant families: a Canadian zakat calculator, halal stock screener, investment simulator, risk lab and five market readings."),
     "about.html": (
         "About Awdahir: Economist, Investor and Author",
         "Awdahir grew up in a refugee camp in Kenya and arrived in Canada in 2010 on a scholarship. He is an economist, investor and the author of Modern Money."),
@@ -71,6 +71,9 @@ META = {
     "two-ma-bands.html": (
         "The Two MA Bands: Is Bitcoin or QQQ Stretched?",
         "See Bitcoin and Nasdaq QQQ plotted against bands around their 20-week average, with the price-to-band ratios and the dated data behind every reading."),
+    "bitcoin-p2v-model.html": (
+        "Bitcoin P2V Model: Live 0 to 100 Cycle Reading",
+        "A live 0 to 100 reading of how stretched Bitcoin is against its own history, ranked against every hour since 2011. Blue marks the bottom, red the top."),
     "mood-meter.html": (
         "Market Mood Meter: A 0 to 100 Fear and Greed Gauge",
         "A free gauge from 0 to 100 of how nervous or confident the market feels, built from six market inputs, with the chart behind the reading."),

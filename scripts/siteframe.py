@@ -39,6 +39,8 @@ TOOLS = [
          blurb="Is Bitcoin or Ether trending up, down or unclear today?"),
     dict(key="bands", bar="Two MA Bands", name="The Two MA Bands", href="two-ma-bands.html",
          blurb="Is Bitcoin or QQQ priced high or low against its long-run average?"),
+    dict(key="p2v", bar="P2V Model", name="Bitcoin P2V Model", href="bitcoin-p2v-model.html",
+         blurb="How stretched is Bitcoin against its own history, from 0 to 100, live?"),
     dict(key="mood", bar="Mood Meter", name="Mr. Market Mood Meter", href="mood-meter.html",
          blurb="A 0 to 100 gauge: is the market gloomy, even or manic?"),
     dict(key="ma200", bar="200D MA", name="The 200D MA + Honesty Lab", href="ma200.html",
@@ -84,7 +86,7 @@ SECTIONS = [
         dict(key="summaries", bar="Other Book Summaries", name="Other Book Summaries", href="library.html",
              blurb="What I took from nine books on money."),
     ]),
-    dict(key="insights", label="Insights", href="ami.html", lead="Eight free tools. Each one says what you are looking at.", items=TOOLS),
+    dict(key="insights", label="Insights", href="ami.html", lead="Nine free tools. Each one says what you are looking at.", items=TOOLS),
 ]
 BY_KEY = {s["key"]: s for s in SECTIONS}
 

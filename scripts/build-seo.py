@@ -556,7 +556,7 @@ def make_404(home_text):
         ("start-here.html", "Start here", "A five-step path for your first months in Canada."),
         ("blog.html", "The Blog", "Essays and a lecture series, in four categories."),
         ("modern-money.html", "Modern Money", "The book, and where to buy it."),
-        ("ami.html", "Insights", "Eight free tools that show the numbers."),
+        ("ami.html", "Insights", "Nine free tools that show the numbers."),
         ("search.html", "Search", "Find an essay, lesson or tool by topic."),
         ("about.html", "About", "Who writes this, and why."),
     ]

@@ -31,6 +31,7 @@ TOOL_PAGES = {
     "halal": ("Halal Stock Screener", "halal-screen.html"),
     "mi": ("Market Intelligence", "market-intelligence.html"),
     "bands": ("The Two MA Bands", "two-ma-bands.html"),
+    "p2v": ("Bitcoin P2V Model", "bitcoin-p2v-model.html"),
     "mood": ("Mr. Market Mood Meter", "mood-meter.html"),
     "ma200": ("The 200D MA + Honesty Lab", "ma200.html"),
     "sim": ("Household Investment Simulator", "investment-simulator.html"),
@@ -50,8 +51,8 @@ TOOL_GROUPS = [
      "For planning your own household: what to set aside, what your savings could grow to, how much risk to carry, and what you owe in zakat.",
      ["zakat", "sim", "risk"]),
     ("market", "Market Analysis Tools",
-     "For reading markets and checking stocks before you buy: a halal screen for one company, trend readings and price bands.",
-     ["halal", "mi", "bands", "mood", "ma200"]),
+     "For reading markets and checking stocks before you buy: a halal screen for one company, trend readings, price bands and a cycle reading.",
+     ["halal", "mi", "bands", "p2v", "mood", "ma200"]),
 ]
 
 # ---------------------------------------------------------------- the three problems a visitor arrives with
@@ -188,6 +189,7 @@ TOOL_RELATED = {
     "halal": dict(essays=["index-funds-explained", "employee-to-investor", "concentration-risk"], tools=["halal-list", "halal-method", "zakat"]),
     "mi": dict(essays=["reading-trend-shifts", "two-numbers-i-watch", "bitcoin-bottom-is-in-or-weeks-away"], tools=["ma200", "bands", "mood"]),
     "bands": dict(essays=["bitcoin-bottom-is-in-or-weeks-away", "reading-trend-shifts", "hard-assets-bid"], tools=["mi", "ma200", "mood"]),
+    "p2v": dict(essays=["bitcoin-bottom-is-in-or-weeks-away", "reading-trend-shifts", "two-numbers-i-watch"], tools=["bands", "ma200", "mi"]),
     "mood": dict(essays=["two-numbers-i-watch", "psychology-of-money-lessons", "reading-trend-shifts"], tools=["ma200", "mi", "risk"]),
     "ma200": dict(essays=["reading-trend-shifts", "two-numbers-i-watch", "simple-path-to-wealth-explained"], tools=["mood", "bands", "mi"]),
     "sim": dict(essays=["pay-yourself-first", "index-funds-explained", "time-preference-generational-wealth-immigrant-families"], tools=["risk", "planner", "zakat"]),

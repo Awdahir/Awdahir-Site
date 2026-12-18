@@ -1,6 +1,6 @@
 """Plain-language "Description" and "Usage" for every Insights tool page.
 
-One file feeds all eight tool pages (and the three views inside mood-meter.html), so the
+One file feeds every tool page (and the three views inside mood-meter.html), so the
 wording stays consistent. scripts/build-tools.py renders each entry into its page between
 <!--tool-intro:start--> and <!--tool-intro:end-->.
 
@@ -16,6 +16,7 @@ PAGES = {
     "halal": "halal-screen.html",
     "mi": "market-intelligence.html",
     "bands": "two-ma-bands.html",
+    "p2v": "bitcoin-p2v-model.html",
     "mood": "mood-meter.html",
     "ma200": "ma200.html",
     "honesty": "ma200.html",
@@ -61,6 +62,18 @@ INTRO = {
             "Pick Bitcoin or Nasdaq QQQ and start with “Price + upper / lower bands”: price near the upper band is stretched, and near the lower band it is cheap against its own history. The bands show where price sits, not where it turns.",
             "Switch the metric to “Price ÷ upper band” or “Price ÷ lower band” to compare highs and lows on one scale. For Bitcoin I watch the upper ratio above 0.6 and 0.8 and the lower ratio near 1.0, as rules of thumb, not tested signals.",
             "Use the history and scale menus to zoom out; the log scale keeps the early years readable. Scroll or pinch to zoom the chart, and drag to pan.",
+        ],
+    },
+    "p2v": {
+        "eyebrow": "Insights · Read the market",
+        "title": "Bitcoin P2V Model",
+        "description": [
+            "**A live 0 to 100 reading of how stretched Bitcoin is.** It measures how far price sits above its long-run average and how far it has fallen from its all-time high, scales both by how widely Bitcoin's price swings (its volatility), and ranks today against every hour since 2011. Blue marks the bottom of the scale and red marks the top.",
+        ],
+        "usage": [
+            "Read the percentile first. Near 0 means Bitcoin looks washed out against its own history. Near 100 means it looks overheated. The colours in between show how far along it is.",
+            "Use it for context, not timing. A low reading can stay low for weeks and a high one can run higher. It shows where Bitcoin sits in its cycle, not what happens next.",
+            "The price and the reading update live. Use the range buttons to zoom from the full history to the last 90 days, and hover over the chart to see any date.",
         ],
     },
     "mood": {

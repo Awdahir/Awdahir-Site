@@ -11,7 +11,7 @@ Pages this script owns (every other page keeps its own file):
     investment-101.html   Blog shelf: Investment 101 Basics
     library.html          Blog shelf: Other Book Summaries
     mental-models.html    Blog shelf: Mental Models
-    ami.html              Insights: the eight tools
+    ami.html              Insights: the nine tools
 
 Economics 101 (the third Blog shelf) is written by scripts/build-economics-101.py.
 
@@ -92,7 +92,7 @@ SHELVES = {
     },
 }
 
-# ---------------------------------------------------------------- the eight tools: what you see, when to use it
+# ---------------------------------------------------------------- the nine tools: what you see, when to use it
 TOOL_SUMMARY = {
     "halal": ("A form for one company's numbers. It shows the Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) and the result under each of five halal rulebooks.",
               "You are checking one stock before you buy it."),
@@ -100,6 +100,8 @@ TOOL_SUMMARY = {
            "You want to know whether the trend is on your side before you add to a position or sell it."),
     "bands": ("Bitcoin or QQQ with two bands drawn around its slow, 20-week average.",
               "You hold for years and want to know whether price is stretched or cheap against its own history."),
+    "p2v": ("A live 0 to 100 reading of how stretched Bitcoin is against its own history, drawn as a chart from blue at the bottom to red at the top.",
+            "You want to know where Bitcoin sits in its cycle today, next to every cycle high and low since 2011."),
     "mood": ("A gauge from 0 to 100 built from six market inputs, with the chart behind it.",
              "Fear or greed is pulling at you and you want a calm second opinion."),
     "ma200": ("SPY, QQQ or Bitcoin against its 200-day average, and a test of how that rule would have done.",
@@ -279,7 +281,7 @@ GUIDE = (
     '    <article class="sx-guide-card is-blog"><h3><a href="blog.html">Blog <span aria-hidden="true">→</span></a></h3>'
     '<p class="sx-guide-lead">Explains the ideas.</p><p>Essays and a lecture series, in four categories.</p></article>\n'
     '    <article class="sx-guide-card is-insights"><h3><a href="ami.html">Insights <span aria-hidden="true">→</span></a></h3>'
-    '<p class="sx-guide-lead">Shows the numbers.</p><p>Eight free tools. Each one says what you are looking at.</p></article>\n'
+    '<p class="sx-guide-lead">Shows the numbers.</p><p>Nine free tools. Each one says what you are looking at.</p></article>\n'
     '    <article class="sx-guide-card is-books"><h3><a href="modern-money.html">Books <span aria-hidden="true">→</span></a></h3>'
     '<p class="sx-guide-lead">Cover the complete system.</p><p>Modern Money, and the shorter books beside it.</p></article>\n'
     '  </div>\n'
@@ -848,8 +850,8 @@ def page_insights():
                 "Free tools for your household and for the markets. Start with the three below, pick a group, or choose any tool in the bar above.") + \
         '<div class="sx-wrap sx-body">\n' \
         '<section class="sx-startrow" aria-labelledby="start-with-h"><h2 id="start-with-h">Start with</h2><ul>%s</ul></section>\n%s</div>\n' % (start_row, groups)
-    return shell("ami.html", "Insights: eight free money and market tools",
-                 "Eight free tools for money and markets.", main)
+    return shell("ami.html", "Insights: nine free money and market tools",
+                 "Nine free tools for money and markets.", main)
 
 
 # ---------------------------------------------------------------- run
