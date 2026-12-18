@@ -31,6 +31,13 @@ Each post can be re-dated in Substack's post settings.
 Each Substack copy ends with a line saying the essay first appeared on the site, with a link back.
 The copy pages carry `noindex`, so search engines leave them out.
 
+## Keeping the import from adding a second copy
+
+The import file leaves out every essay that is already on Substack (`substackUrl` in its manifest entry), every essay
+scheduled there (`"substackScheduled": true`) and every essay kept for a weekly email (`"substackEmail": true`). Mark
+the essays you plan to post or email before you run the import. Once a scheduled post is live, swap its
+`substackScheduled` for its `substackUrl`, so the essay page gets its Discuss on Substack link.
+
 ## Build order
 
 ```
