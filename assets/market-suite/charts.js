@@ -38,13 +38,17 @@ C.line=function(host,opts){
     // regions
     for(const r of(o.regions||[])){const x0=X(r.x0)-(W-m.l-m.r)/(n-1)/2,x1=X(r.x1)+(W-m.l-m.r)/(n-1)/2;s+=`<rect x="${Math.max(m.l,x0).toFixed(1)}" y="${m.t}" width="${Math.max(0,Math.min(W-m.r,x1)-Math.max(m.l,x0)).toFixed(1)}" height="${H-m.t-m.b}" style="fill:${col(r.color)}" opacity="${r.opacity||.1}"/>`;}
     // bands
-    for(const b of(o.bands||[])){const y1=Y(Math.min(hi,b.to)),y0=Y(Math.max(lo,b.from));if(y0>y1)s+=`<rect x="${m.l}" y="${y1.toFixed(1)}" width="${W-m.l-m.r}" height="${(y0-y1).toFixed(1)}" style="fill:${col(b.color)}" opacity="${b.opacity||.1}"/>`+(b.label?`<text x="${m.l+6}" y="${(y1+13).toFixed(1)}" font-size="10.5" style="fill:var(--ink3)">${esc(b.label)}</text>`:'');}
+    const bl=[];
+    for(const b of(o.bands||[])){const y1=Y(Math.min(hi,b.to)),y0=Y(Math.max(lo,b.from));if(y0>y1){s+=`<rect x="${m.l}" y="${y1.toFixed(1)}" width="${W-m.l-m.r}" height="${(y0-y1).toFixed(1)}" style="fill:${col(b.color)}" opacity="${b.opacity||.1}"/>`;if(b.label)bl.push({t:b.label,y:y1});}}
     // grid + y labels
     const ticks=log?logTicks(lo,hi):niceTicks(lo,hi,Math.max(3,Math.round((H-40)/60)));
     for(const t of ticks){if(t<lo||t>hi)continue;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" style="stroke:var(--line)"/><text x="${m.l-8}" y="${(Y(t)+4).toFixed(1)}" text-anchor="end" font-size="11" style="fill:var(--ink3)" font-family="var(--mono)">${esc(yf(t))}</text>`;}
-    // x labels
-    const xf=o.xFormat||(v=>String(v));const nx=Math.min(o.xTicks||6,n);
-    for(let k=0;k<nx;k++){const i=Math.round((n-1)*k/Math.max(1,nx-1));s+=`<text x="${X(i).toFixed(1)}" y="${H-(o.xTitle?24:9)}" text-anchor="${k===0?'start':k===nx-1?'end':'middle'}" font-size="11" style="fill:var(--ink3)">${esc(xf(x[i],i))}</text>`;}
+    // x labels: up to xTicks (6), but only as many as fit without touching, so a narrow phone shows 3 or 2 instead of a smear
+    const xf=o.xFormat||(v=>String(v));
+    const xAt=c=>{const a=[];for(let k=0;k<c;k++)a.push(Math.round((n-1)*k/Math.max(1,c-1)));return a;};
+    const xFit=c=>{const a=xAt(c);let edge=-1e9;for(let k=0;k<a.length;k++){const w=String(xf(x[a[k]],a[k])).length*6.5,cx=X(a[k]),l=k===0?cx:k===a.length-1?cx-w:cx-w/2;if(l<edge+8)return false;edge=l+w;}return true;};
+    let nx=Math.min(o.xTicks||6,n);while(nx>2&&!xFit(nx))nx--;
+    xAt(nx).forEach((i,k)=>{s+=`<text x="${X(i).toFixed(1)}" y="${H-(o.xTitle?24:9)}" text-anchor="${k===0?'start':k===nx-1?'end':'middle'}" font-size="11" style="fill:var(--ink3)">${esc(xf(x[i],i))}</text>`;});
     if(o.xTitle)s+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle" font-size="11" style="fill:var(--ink3)">${esc(o.xTitle)}</text>`;
     // refs
     for(const r of(o.refs||[])){if(!fin(r.y))continue;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(r.y).toFixed(1)}" y2="${Y(r.y).toFixed(1)}" style="stroke:${col(r.color||'ink3')}" stroke-dasharray="3 4" opacity=".8"/>`+(r.label?`<text x="${W-m.r-4}" y="${(Y(r.y)-5).toFixed(1)}" text-anchor="end" font-size="10.5" style="fill:var(--ink3)">${esc(r.label)}</text>`:'');}
@@ -69,13 +73,23 @@ C.line=function(host,opts){
       if(dl||sr.label){let li=n-1;while(li>0&&!fin(sr.values[li]))li--;if(fin(sr.values[li]))ends.push({y:Y(sr.values[li]),name:sr.short||sr.name,color:sr.color});}
     });
     if(ends.length){ends.sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<13)ends[k].y=ends[k-1].y+13;for(const e of ends)s+=`<text x="${W-m.r+7}" y="${(e.y+4).toFixed(1)}" font-size="11.5" font-weight="600" style="fill:${col(e.color)}">${esc(e.name)}</text>`;}
+    // band labels: top left of their band; if the line runs through that spot they hop to the right end, and they sit above the line so they stay readable
+    const lw=t=>String(t).length*5.8+10,bandBoxes=[];
+    const cuts=(ax,ay,cx,cy,x0,y0,x1,y1)=>{let t0=0,t1=1;const dx=cx-ax,dy=cy-ay;for(const[p,q]of[[-dx,ax-x0],[dx,x1-ax],[-dy,ay-y0],[dy,y1-ay]]){if(p===0){if(q<0)return false;}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}}}return true;};
+    const busy=(x0,y0,x1,y1)=>polys.some(pl=>{for(let q=2;q<pl.length;q+=2)if(fin(pl[q-2])&&fin(pl[q-1])&&fin(pl[q])&&fin(pl[q+1])&&cuts(pl[q-2],pl[q-1],pl[q],pl[q+1],x0,y0,x1,y1))return true;return false;});
+    const refBoxes=(o.refs||[]).filter(r=>fin(r.y)&&r.label).map(r=>{const yy=Y(r.y);return[W-m.r-4-lw(r.label),yy-19,W-m.r,yy+1];});
+    for(const b of bl){
+      const w=lw(b.t)-4,L=[m.l+4,b.y+2,m.l+8+w,b.y+17],R=[W-m.r-8-w,b.y+2,W-m.r-4,b.y+17];
+      const hop=busy(...L)&&!busy(...R)&&!refBoxes.some(r=>r[0]<R[2]&&r[2]>R[0]&&r[1]<R[3]&&r[3]>R[1]);
+      const bx=hop?R:L;bandBoxes.push([bx[0]-2,b.y+1,bx[2],b.y+18]);
+      s+=`<text x="${hop?W-m.r-6:m.l+6}" y="${(b.y+13).toFixed(1)}"${hop?' text-anchor="end"':''} font-size="10.5" style="fill:var(--ink3);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${esc(b.t)}</text>`;
+    }
     s+=`<line class="xh" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--ink3)" visibility="hidden"/><g class="dots"></g><rect class="hit" x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
     host.innerHTML=s;
     const svg=host.querySelector('svg'),xh=host.querySelector('.xh'),tip=host.querySelector('.tip'),hit=host.querySelector('.hit'),dots=host.querySelector('.dots');
     if(window.IEMark&&!o.noMark){
       /* the logo and domain, in the emptiest corner of the plot; band and reference labels count as data and stay clear */
-      const lw=t=>String(t).length*5.8+10,boxes=[];
-      for(const b of(o.bands||[])){if(b.label){const y1=Y(Math.min(hi,b.to));boxes.push([m.l+2,y1+1,m.l+6+lw(b.label),y1+18]);}}
+      const boxes=[...bandBoxes];
       for(const r of(o.refs||[])){if(fin(r.y)&&r.label){const yy=Y(r.y);boxes.push([W-m.r-4-lw(r.label),yy-19,W-m.r,yy+1]);}}
       for(const e of ends)boxes.push([W-m.r+3,e.y-12,W-m.r+7+String(e.name).length*7+4,e.y+6]);
       IEMark.mount(svg,{W,plot:{x0:m.l,y0:m.t,x1:W-m.r,y1:H-m.b},reach:{x1:W-4},lines:polys,boxes,before:'.xh',tone:'theme'});

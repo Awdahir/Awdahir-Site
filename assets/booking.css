@@ -1,5 +1,5 @@
 .bk-inner{max-width:760px}
-.bk-title{margin:.2em 0 .3em}
+.bk-title{margin:.2em 0 .3em;font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,4.2vw,3.2rem);line-height:1.05;letter-spacing:-.01em;color:var(--p-navy)}
 .bk-lead{margin-bottom:1.5rem}
 .bk-progress{display:flex;gap:.5rem;list-style:none;padding:0;margin:0 0 1.5rem;counter-reset:s}
 .bk-progress li{counter-increment:s;flex:1;padding:.55rem .2rem;border-top:3px solid var(--line);font-size:.85rem;color:var(--muted,#667)}
@@ -13,7 +13,7 @@
 .bk-choices-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bk-opts{display:grid;gap:.6rem;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:1rem}
 .bk-card,.bk-opt{display:flex;gap:.7rem;align-items:flex-start;padding:.9rem 1rem;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
-.bk-card input,.bk-opt input{margin-top:.3rem;accent-color:var(--p-navy,#10243f)}
+.bk-card input,.bk-opt input{margin-top:.3rem;accent-color:var(--p-navy,#10243f);flex:none;width:1.15rem;height:1.15rem;min-height:0}
 .bk-card strong,.bk-opt strong{display:block;color:var(--p-navy,#10243f)}
 .bk-card small,.bk-opt small{display:block;color:var(--muted,#667);font-size:.88rem;margin-top:.15rem}
 .bk-card:has(input:checked),.bk-opt:has(input:checked){border-color:var(--p-navy,#10243f);box-shadow:0 0 0 2px var(--p-navy,#10243f) inset}
