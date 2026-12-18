@@ -148,6 +148,8 @@
     const slowS = edge(slow), fastS = edge(fast);
     const closeS = chart.addSeries(LC.LineSeries, { color: col.ink, lineWidth: 1, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: true });
     closeS.setData(dates.map((t, i) => ({ time: t, value: closes[i] })));
+    /* the logo and immigranteconomist.com in the emptiest corner; the bottom-left corner holds the chart library's own credit, so it stays clear */
+    if (window.IEMark) IEMark.lwc(chart, { tone: IEMark.toneFor(col.bg), boxes: (W, H) => [[0, H - 34, 64, H]] });
     fastS.attachPrimitive(ribbonFill(() => ({ fast, slow, state: st, fills: { '1': rgba(col.up, 0.3), '0': rgba(col.flat, 0.17), '-1': rgba(col.down, 0.26) } })));
 
     const show = (i) => o.readout.replaceChildren(

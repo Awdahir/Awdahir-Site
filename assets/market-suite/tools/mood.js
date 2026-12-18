@@ -26,7 +26,8 @@ IE.register({
     const supBox=h('div');root.appendChild(supBox);
 
     /* hero */
-    els.gauge=h('div',{html:gauge()});els.score=h('div',{style:{font:'600 52px/1 var(--serif)',letterSpacing:'-.03em',textAlign:'center',marginTop:'-6px'}},'–');
+    els.gauge=h('div',{html:gauge()});
+    if(window.IEMark){const gs=els.gauge.querySelector('svg');if(gs)IEMark.mount(gs,{W:300,plot:{x0:0,y0:0,x1:300,y1:178},corner:'bl',pad:4,tone:'theme'});}els.score=h('div',{style:{font:'600 52px/1 var(--serif)',letterSpacing:'-.03em',textAlign:'center',marginTop:'-6px'}},'–');
     els.mood=h('div',{style:{textAlign:'center',font:'600 20px var(--serif)',marginTop:'4px'}});
     els.text=h('p',{class:'muted',style:{textAlign:'center',margin:'6px auto 0',maxWidth:'44ch',fontSize:'14px'}});
     els.chg=h('div',{class:'faint',style:{textAlign:'center',fontSize:'12.5px',marginTop:'8px'}});

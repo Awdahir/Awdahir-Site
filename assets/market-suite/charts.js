@@ -50,18 +50,20 @@ C.line=function(host,opts){
     for(const r of(o.refs||[])){if(!fin(r.y))continue;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(r.y).toFixed(1)}" y2="${Y(r.y).toFixed(1)}" style="stroke:${col(r.color||'ink3')}" stroke-dasharray="3 4" opacity=".8"/>`+(r.label?`<text x="${W-m.r-4}" y="${(Y(r.y)-5).toFixed(1)}" text-anchor="end" font-size="10.5" style="fill:var(--ink3)">${esc(r.label)}</text>`:'');}
     // series
     const stride=Math.max(1,Math.ceil(n/1400));
-    const ends=[];
+    const ends=[],polys=[];
     o.series.forEach((sr,si)=>{
-      let d='',pen=false,prev=null,lastI=-1,first=-1;
+      let d='',pen=false,prev=null,lastI=-1,first=-1;const pl=[];
       for(let i=0;i<n;i+=stride){
         const idx=(i+stride>=n&&i!==n-1)?i:i;const v=sr.values[idx];
-        if(!fin(v)||(log&&v<=0)){pen=false;continue;}
+        if(!fin(v)||(log&&v<=0)){pen=false;pl.push(NaN,NaN);continue;}
         const px=X(idx).toFixed(1),py=Y(v).toFixed(1);
+        if(pen&&sr.step)pl.push(+px,Y(prev));pl.push(+px,+py);
         if(!pen){d+=`M${px} ${py}`;pen=true;if(first<0)first=idx;}
         else if(sr.step)d+=`L${px} ${Y(prev).toFixed(1)}L${px} ${py}`;else d+=`L${px} ${py}`;
         prev=v;lastI=idx;
       }
-      if(stride>1&&fin(sr.values[n-1])&&lastI!==n-1){d+=`L${X(n-1).toFixed(1)} ${Y(sr.values[n-1]).toFixed(1)}`;lastI=n-1;}
+      if(stride>1&&fin(sr.values[n-1])&&lastI!==n-1){d+=`L${X(n-1).toFixed(1)} ${Y(sr.values[n-1]).toFixed(1)}`;lastI=n-1;pl.push(X(n-1),Y(sr.values[n-1]));}
+      polys.push(pl);
       if(sr.area&&d){s+=`<path d="${d}L${X(lastI).toFixed(1)} ${Y(log?lo:Math.max(lo,Math.min(0,hi))).toFixed(1)}L${X(first).toFixed(1)} ${Y(log?lo:Math.max(lo,Math.min(0,hi))).toFixed(1)}Z" style="fill:${col(sr.color)}" opacity=".12"/>`;}
       s+=`<path d="${d}" fill="none" style="stroke:${col(sr.color)}" stroke-width="${sr.width||2}" ${sr.dash?`stroke-dasharray="${sr.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
       if(dl||sr.label){let li=n-1;while(li>0&&!fin(sr.values[li]))li--;if(fin(sr.values[li]))ends.push({y:Y(sr.values[li]),name:sr.short||sr.name,color:sr.color});}
@@ -70,6 +72,14 @@ C.line=function(host,opts){
     s+=`<line class="xh" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--ink3)" visibility="hidden"/><g class="dots"></g><rect class="hit" x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
     host.innerHTML=s;
     const svg=host.querySelector('svg'),xh=host.querySelector('.xh'),tip=host.querySelector('.tip'),hit=host.querySelector('.hit'),dots=host.querySelector('.dots');
+    if(window.IEMark&&!o.noMark){
+      /* the logo and domain, in the emptiest corner of the plot; band and reference labels count as data and stay clear */
+      const lw=t=>String(t).length*5.8+10,boxes=[];
+      for(const b of(o.bands||[])){if(b.label){const y1=Y(Math.min(hi,b.to));boxes.push([m.l+2,y1+1,m.l+6+lw(b.label),y1+18]);}}
+      for(const r of(o.refs||[])){if(fin(r.y)&&r.label){const yy=Y(r.y);boxes.push([W-m.r-4-lw(r.label),yy-19,W-m.r,yy+1]);}}
+      for(const e of ends)boxes.push([W-m.r+3,e.y-12,W-m.r+7+String(e.name).length*7+4,e.y+6]);
+      IEMark.mount(svg,{W,plot:{x0:m.l,y0:m.t,x1:W-m.r,y1:H-m.b},reach:{x1:W-4},lines:polys,boxes,before:'.xh',tone:'theme'});
+    }
     const move=ev=>{
       const pt=ev.touches?ev.touches[0]:ev,rc=svg.getBoundingClientRect(),sx=W/rc.width;
       let i=Math.round(((pt.clientX-rc.left)*sx-m.l)/(W-m.l-m.r)*(n-1));i=Math.max(0,Math.min(n-1,i));

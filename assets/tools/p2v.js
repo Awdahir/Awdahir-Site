@@ -320,6 +320,15 @@
     [100, 99, 75, 50, 25, 0].forEach(function (p) { ctx.fillText(String(p), L.w - 7, yOf(p) + 1); });
     ctx.textAlign = 'center'; ctx.fillStyle = '#dfe6ef';
     tk.forEach(function (k) { ctx.fillText(k.label, xOf(k.t, v), L.y1 + 15); });
+    /* the logo and immigranteconomist.com, in the empty dark space above the line (the fill under the line counts as data), inside the canvas so a screenshot carries it */
+    if (window.IEMark) {
+      var flat = [];
+      pts.forEach(function (p) {
+        if (raw) flat.push(p[0], yOf(p[1]));
+        else flat.push(p[0], yOf(p[1].first), p[0], yOf(p[1].mx), p[0], yOf(p[1].mn), p[0], yOf(p[1].last));
+      });
+      S.markKeep = IEMark.stamp(ctx, { plot: { x0: L.x0, y0: L.y0, x1: L.x1, y1: L.y1 }, lines: [flat], below: [flat], boxes: [[L.x0, y99 - 1, L.x1, y99 + 1]], tone: 'dark', width: L.w, keep: S.markKeep, onReady: drawBase });
+    }
     S.tB = v.tB;
     drawOver();
   }

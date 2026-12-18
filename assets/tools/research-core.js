@@ -65,6 +65,8 @@
       handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true }
     });
     if (config.log) chart.priceScale('right').applyOptions({ mode: LC.PriceScaleMode.Logarithmic });
+    /* the logo and immigranteconomist.com, drawn inside the chart so "Download chart PNG" and screenshots carry it */
+    if (window.IEMark) IEMark.lwc(chart, { tone: IEMark.toneFor(config.background || '#ffffff') });
     let rows = config.rows || [], signals = config.signals || [], primary = null, primaryValues = rows.map(row => row[4]), selected = Math.max(0, rows.length - 1), rangeStart = 0;
     const series = [], disposables = [];
 

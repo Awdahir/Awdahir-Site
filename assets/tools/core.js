@@ -55,17 +55,21 @@
       const i = Math.round(j * (labels.length - 1) / Math.max(1, ticks - 1));
       xAxis += `<text class="chart-x-label" x="${x(i)}" y="${H - 18}" text-anchor="${j === 0 ? 'start' : j === ticks - 1 ? 'end' : 'middle'}">${escapeHtml(config.xFormat ? config.xFormat(labels[i]) : labels[i])}</text>`;
     }
+    const polys = [];
     const paths = series.map(s => {
       let d = '', active = false;
+      const pl = [];
       s.values.forEach((v, i) => {
         const valid = Number.isFinite(v) && (!log || v > 0);
-        if (valid) { d += `${active ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`; active = true; } else active = false;
+        if (valid) { d += `${active ? 'L' : 'M'}${x(i).toFixed(2)},${y(v).toFixed(2)}`; active = true; pl.push(x(i), y(v)); } else { active = false; pl.push(NaN, NaN); }
       });
+      polys.push(pl);
       return `<path class="chart-line" d="${d}" stroke="${s.color || 'var(--accent)'}" stroke-dasharray="${s.dash || ''}"/>`;
     }).join('');
     const legend = series.map(s => `<span><i style="--series-color:${s.color || 'var(--accent)'}"></i>${escapeHtml(s.name)}</span>`).join('');
     container.innerHTML = `<div class="chart-legend">${legend}</div><div class="chart-stage"><svg class="data-chart" viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${escapeHtml(config.ariaLabel || 'Interactive data chart. Use left and right arrow keys to inspect observations.')}"><g aria-hidden="true">${grid}${xAxis}</g>${paths}<g class="chart-focus" visibility="hidden"><line class="chart-crosshair" y1="${top}" y2="${H - bottom}"/><circle r="5"/></g></svg><div class="chart-tooltip" hidden></div></div><p class="chart-help">Hover, touch, or focus the chart and use ← → to inspect dated observations.</p>`;
     const svg = $('svg', container), focus = $('.chart-focus', container), crosshair = $('.chart-crosshair', container), circle = $('circle', focus), tooltip = $('.chart-tooltip', container);
+    if (window.IEMark) IEMark.mount(svg, { W, plot: { x0: left, y0: top, x1: W - right, y1: H - bottom }, lines: polys, before: '.chart-focus', tone: 'theme' });
     let selected = labels.length - 1;
     function inspect(i, show = true) {
       selected = Math.max(0, Math.min(labels.length - 1, i));
