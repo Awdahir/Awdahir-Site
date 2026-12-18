@@ -56,6 +56,6 @@ A missing hourly candle repeats the previous close. A step block needs 6 confirm
 ## Known limits (the page says the first two)
 
 - Not exact to the cent against Plan C's chart. The long-run average A matches the published figure within a few dollars. Readings at the old cycle lows come out lower than the published ones.
-- Hours before 2012 are built from Coin Metrics daily closes spread over each day, because hourly exchange data starts in 2012. Coin Metrics publishes that data under a non-commercial licence. The site sells books, so check the terms or ask Coin Metrics (info@coinmetrics.io) if you want to keep it, and keep the credit on the page.
+- Hours before 2012 are built from Coin Metrics daily closes spread over each day, because hourly exchange data starts in 2012. Coin Metrics publishes its free community data under a Creative Commons licence and asks to be contacted before commercial use. The site sells books, so check their terms or ask them (info@coinmetrics.io) if you want to keep using it, and keep the credit on the page. About 3 percent of the readings depend on it.
 - Step times after block 942,357 come from mempool.space `mediantime`. Between daily refreshes the browser estimates the next step from the recent spacing. The effect on V is under 0.002.
 - Coinbase Exchange, Bitstamp and Kraken public tickers and Bitstamp and Coinbase hourly candles all answer from this site's origin (checked in Chrome on 17 to 18 December 2026). Their terms are not reviewed here. Credit is in the page's small print.
