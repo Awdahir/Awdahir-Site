@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-19T01:20:13Z",
+  "generatedAt": "2026-12-19T05:46:41Z",
   "today": "2026-12-19",
   "mode": "refresh",
   "ok": true,
@@ -14,7 +14,6 @@
     "QQQ: used yahoo because nasdaq did not deliver",
     "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
     "BTC: 592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close",
-    "VIX: yahoo: added closes for 2026-12-18; it agrees with the stored closes on 22 shared dates (largest gap 0.943%)",
     "HYG: nasdaq: skipped, its last 2 requests in this run failed",
     "HYG: used yahoo because nasdaq did not deliver",
     "IEF: nasdaq: skipped, its last 2 requests in this run failed",
@@ -26,13 +25,13 @@
     "SPY": {
       "status": "ok",
       "provider": "yahoo",
-      "fetched": 20,
+      "fetched": 21,
       "rejected": 0,
       "added": 0,
-      "updated": 0,
+      "updated": 1,
       "bars": 4267,
       "lastDate": "2026-12-18",
-      "changed": false,
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": [
@@ -43,13 +42,13 @@
     "QQQ": {
       "status": "ok",
       "provider": "yahoo",
-      "fetched": 20,
+      "fetched": 21,
       "rejected": 0,
       "added": 0,
-      "updated": 0,
+      "updated": 1,
       "bars": 6981,
       "lastDate": "2026-12-18",
-      "changed": false,
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": [
@@ -100,15 +99,7 @@
       "changed": false,
       "failureKind": null,
       "errors": [],
-      "warnings": [
-        "yahoo: added closes for 2026-12-18; it agrees with the stored closes on 22 shared dates (largest gap 0.943%)"
-      ],
-      "topUp": {
-        "provider": "yahoo",
-        "dates": [
-          "2026-12-18"
-        ]
-      }
+      "warnings": []
     },
     "VIX3M": {
       "status": "ok",
@@ -127,7 +118,7 @@
     "HYG": {
       "status": "ok",
       "provider": "yahoo",
-      "fetched": 20,
+      "fetched": 21,
       "rejected": 0,
       "added": 0,
       "updated": 0,
@@ -144,13 +135,13 @@
     "IEF": {
       "status": "ok",
       "provider": "yahoo",
-      "fetched": 20,
+      "fetched": 21,
       "rejected": 0,
       "added": 0,
-      "updated": 0,
+      "updated": 1,
       "bars": 4267,
       "lastDate": "2026-12-18",
-      "changed": false,
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": [
@@ -161,7 +152,7 @@
     "RSP": {
       "status": "ok",
       "provider": "yahoo",
-      "fetched": 20,
+      "fetched": 21,
       "rejected": 0,
       "added": 0,
       "updated": 0,
@@ -180,11 +171,11 @@
       "provider": "altme_fng",
       "fetched": 3240,
       "rejected": 0,
-      "added": 1,
+      "added": 0,
       "updated": 0,
       "bars": 3240,
       "lastDate": "2026-12-19",
-      "changed": true,
+      "changed": false,
       "failureKind": null,
       "errors": [],
       "warnings": []
