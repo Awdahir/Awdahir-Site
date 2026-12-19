@@ -60,9 +60,9 @@
 .ami-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 .ami-tile{display:flex;align-items:center;gap:.8rem;padding:.9rem 1rem;border:1px solid #d6dbe2;background:#fff;color:#0f1f3d;min-width:0}
 .ami-tile .ami-mark{width:2.4rem;height:2.4rem;font-size:1rem}
-.ami-tile-asset{display:block;font-size:.66rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#4d5a6b}
+.ami-tile-asset{display:block;font-size:.75rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#4d5a6b}
 .ami-tile b{color:#0f1f3d;display:block;font:400 1.5rem/1.1 var(--serif,Georgia,serif);margin:.1rem 0}
-.ami-tile small{display:block;font-size:.74rem;line-height:1.35;color:#4d5a6b}
+.ami-tile small{display:block;font-size:.75rem;line-height:1.35;color:#4d5a6b}
 .ami-tiles-note{grid-column:1/-1;margin:0;padding:1rem;font-size:.88rem;color:#4d5a6b;background:#fff}
 .ami-feature-actions{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center;margin-top:1.4rem}
 

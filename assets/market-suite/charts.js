@@ -51,7 +51,7 @@ C.line=function(host,opts){
     xAt(nx).forEach((i,k)=>{s+=`<text x="${X(i).toFixed(1)}" y="${H-(o.xTitle?24:9)}" text-anchor="${k===0?'start':k===nx-1?'end':'middle'}" font-size="11" style="fill:var(--ink3)">${esc(xf(x[i],i))}</text>`;});
     if(o.xTitle)s+=`<text x="${(m.l+W-m.r)/2}" y="${H-4}" text-anchor="middle" font-size="11" style="fill:var(--ink3)">${esc(o.xTitle)}</text>`;
     // refs
-    for(const r of(o.refs||[])){if(!fin(r.y))continue;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(r.y).toFixed(1)}" y2="${Y(r.y).toFixed(1)}" style="stroke:${col(r.color||'ink3')}" stroke-dasharray="3 4" opacity=".8"/>`+(r.label?`<text x="${W-m.r-4}" y="${(Y(r.y)-5).toFixed(1)}" text-anchor="end" font-size="10.5" style="fill:var(--ink3)">${esc(r.label)}</text>`:'');}
+    for(const r of(o.refs||[])){if(!fin(r.y))continue;s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(r.y).toFixed(1)}" y2="${Y(r.y).toFixed(1)}" style="stroke:${col(r.color||'ink3')}" stroke-dasharray="3 4" opacity=".8"/>`+(r.label?`<text x="${W-m.r-4}" y="${(Y(r.y)-5).toFixed(1)}" text-anchor="end" font-size="11" style="fill:var(--ink3)">${esc(r.label)}</text>`:'');}
     // series
     const stride=Math.max(1,Math.ceil(n/1400));
     const ends=[],polys=[];
@@ -74,7 +74,7 @@ C.line=function(host,opts){
     });
     if(ends.length){ends.sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<13)ends[k].y=ends[k-1].y+13;for(const e of ends)s+=`<text x="${W-m.r+7}" y="${(e.y+4).toFixed(1)}" font-size="11.5" font-weight="600" style="fill:${col(e.color)}">${esc(e.name)}</text>`;}
     // band labels: top left of their band; if the line runs through that spot they hop to the right end, and they sit above the line so they stay readable
-    const lw=t=>String(t).length*5.8+10,bandBoxes=[];
+    const lw=t=>String(t).length*6.1+10,bandBoxes=[];
     const cuts=(ax,ay,cx,cy,x0,y0,x1,y1)=>{let t0=0,t1=1;const dx=cx-ax,dy=cy-ay;for(const[p,q]of[[-dx,ax-x0],[dx,x1-ax],[-dy,ay-y0],[dy,y1-ay]]){if(p===0){if(q<0)return false;}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}}}return true;};
     const busy=(x0,y0,x1,y1)=>polys.some(pl=>{for(let q=2;q<pl.length;q+=2)if(fin(pl[q-2])&&fin(pl[q-1])&&fin(pl[q])&&fin(pl[q+1])&&cuts(pl[q-2],pl[q-1],pl[q],pl[q+1],x0,y0,x1,y1))return true;return false;});
     const refBoxes=(o.refs||[]).filter(r=>fin(r.y)&&r.label).map(r=>{const yy=Y(r.y);return[W-m.r-4-lw(r.label),yy-19,W-m.r,yy+1];});
@@ -82,7 +82,7 @@ C.line=function(host,opts){
       const w=lw(b.t)-4,L=[m.l+4,b.y+2,m.l+8+w,b.y+17],R=[W-m.r-8-w,b.y+2,W-m.r-4,b.y+17];
       const hop=busy(...L)&&!busy(...R)&&!refBoxes.some(r=>r[0]<R[2]&&r[2]>R[0]&&r[1]<R[3]&&r[3]>R[1]);
       const bx=hop?R:L;bandBoxes.push([bx[0]-2,b.y+1,bx[2],b.y+18]);
-      s+=`<text x="${hop?W-m.r-6:m.l+6}" y="${(b.y+13).toFixed(1)}"${hop?' text-anchor="end"':''} font-size="10.5" style="fill:var(--ink3);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${esc(b.t)}</text>`;
+      s+=`<text x="${hop?W-m.r-6:m.l+6}" y="${(b.y+13).toFixed(1)}"${hop?' text-anchor="end"':''} font-size="11" style="fill:var(--ink3);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${esc(b.t)}</text>`;
     }
     s+=`<line class="xh" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--ink3)" visibility="hidden"/><g class="dots"></g><rect class="hit" x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
     host.innerHTML=s;

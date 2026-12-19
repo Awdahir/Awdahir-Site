@@ -88,7 +88,7 @@ html { scroll-padding-top: calc(var(--frame-total) + 16px); scroll-behavior: smo
 @media (min-width: 901px) {
   .subbar-dense { max-width: 1440px; padding: 0 clamp(.5rem, 1.6vw, 1.25rem); }
   .subbar-dense a { padding: 0 clamp(.4rem, .9vw, 1.05rem); font-size: clamp(.84rem, 1.1vw, 1rem); }
-  .subbar-dense a.subbar-label { padding: 0 clamp(.6rem, 1vw, 1.15rem) 0 0; margin-right: .4rem; font-size: .74rem; }
+  .subbar-dense a.subbar-label { padding: 0 clamp(.6rem, 1vw, 1.15rem) 0 0; margin-right: .4rem; font-size: .75rem; }
 }
 @media (min-width: 901px) and (max-width: 1099px) { .subbar-dense a.subbar-label { display: none; } }
 @media (min-width: 901px) and (max-width: 1000px) { .subbar-dense a { padding: 0 .4rem; font-size: .8rem; } }
@@ -97,7 +97,7 @@ html { scroll-padding-top: calc(var(--frame-total) + 16px); scroll-behavior: smo
 .subbar a[aria-current], .subbar a.is-active { color: #fff; border-bottom-color: var(--p-gold); }
 .subbar a.subbar-label {
   margin-right: .5rem; padding: 0 1.15rem 0 0;
-  font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--p-gold);
+  font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--p-gold);
   border-right: 1px solid oklch(99% .003 255 / .16);
 }
 .subbar a.subbar-label:hover { background: none; color: #fff; }
@@ -189,7 +189,7 @@ html { scroll-padding-top: calc(var(--frame-total) + 16px); scroll-behavior: smo
 /* ---------- "Keep going": the tool and the essays that follow, under every essay and on every tool page ---------- */
 .rel { margin: 2.4rem 0 1.6rem; padding: 1.4rem 1.5rem 1.5rem; background: var(--p-white); border: 1px solid var(--p-line); border-top: 4px solid var(--p-gold); border-radius: 4px; color: var(--p-ink); }
 .rel h2 { margin: 0 0 1rem; font-family: var(--serif); font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 400; line-height: 1.15; color: var(--p-navy); }
-.rel h3 { margin: 0 0 .55rem; font: 700 .74rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: oklch(48% .11 72); }
+.rel h3 { margin: 0 0 .55rem; font: 700 .75rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: oklch(48% .11 72); }
 .rel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2rem; }
 .rel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
 .rel li { margin: 0; }
@@ -202,7 +202,7 @@ html { scroll-padding-top: calc(var(--frame-total) + 16px); scroll-behavior: smo
 @media (max-width: 760px) { .rel-grid { grid-template-columns: 1fr; } .rel { padding: 1.1rem 1rem 1.2rem; } }
 
 /* ---------- reading progress (kept in the reader's own browser) ---------- */
-.read-badge { display: inline-flex; align-items: center; gap: .3rem; margin-left: .6rem; padding: .08rem .5rem; font: 700 .72rem/1.4 var(--sans); letter-spacing: .04em; color: oklch(38% .09 150); background: oklch(94% .05 150); border-radius: 999px; white-space: nowrap; }
+.read-badge { display: inline-flex; align-items: center; gap: .3rem; margin-left: .6rem; padding: .08rem .5rem; font: 700 .75rem/1.4 var(--sans); letter-spacing: .04em; color: oklch(38% .09 150); background: oklch(94% .05 150); border-radius: 999px; white-space: nowrap; }
 .read-toast { position: fixed; z-index: 90; left: 50%; bottom: 1.1rem; transform: translate(-50%, 20px); max-width: min(92vw, 420px); padding: .65rem 1rem; font-size: .92rem; font-weight: 600; color: #fff; background: var(--p-navy); border-radius: 999px; box-shadow: 0 10px 28px -10px rgba(6, 16, 36, .6); opacity: 0; transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
 .read-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .read-toast { transition: none; } }

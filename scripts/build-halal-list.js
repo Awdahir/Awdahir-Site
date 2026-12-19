@@ -92,7 +92,7 @@ function table(head, rows, cls) {
 function acceptedTable(r) {
   const a = accepted(r);
   if (!a.length) return '';
-  return '<h4>Passes under</h4>' + table([['Rulebook'], ['Organisation'], ['Approved by']], a.map(x =>
+  return '<h3>Passes under</h3>' + table([['Rulebook'], ['Organisation'], ['Approved by']], a.map(x =>
     '<tr><td><b>' + esc(x.short) + '</b><br><span class="hl-mut">' + esc(x.version) + '</span></td><td>' + esc(x.maker) + '</td><td>' + esc(x.approvedBy) + '</td></tr>'));
 }
 
@@ -109,7 +109,7 @@ function testsTable(r) {
     return '<td class="' + c + 't"><b>' + v + '</b><br><span class="hl-mut">' + esc(lim(t.limitText)) + (t.close ? ' · close' : '') + '</span></td>';
   };
   const get = (x, k) => x.tests.find(t => t.key === k);
-  return '<h4>Tests by rulebook</h4>' + table([['Rulebook'], ['Main business'], ['Debt'], ['Cash and securities'], ['Cash plus receivables'], ['Impermissible income']], r.tests.map(x =>
+  return '<h3>Tests by rulebook</h3>' + table([['Rulebook'], ['Main business'], ['Debt'], ['Cash and securities'], ['Cash plus receivables'], ['Impermissible income']], r.tests.map(x =>
     '<tr><td><b>' + esc(SHORT[x.id]) + '</b><br><span class="hl-chip ' + (CHIP[x.status] || CHIP.incomplete)[0] + '">' + esc(x.status) + '</span></td>' +
     ['business', 'debt', 'cash', 'liquidity', 'income'].map(k => cell(get(x, k))).join('') + '</tr>'), 'hl-tt') +
     '<p class="hl-mut hl-sm">Debt, cash and securities are measured against market value (AAOIFI: today; S&amp;P: 36-month average; Dow Jones Islamic: 24-month average) or against total assets (MSCI, FTSE).</p>';
@@ -117,7 +117,7 @@ function testsTable(r) {
 
 function numbersTable(r) {
   if (!r.rows || !r.rows.length) return '';
-  return '<h4>Numbers used</h4>' + table([['Item'], ['As filed'], ['USD m', 'r']], r.rows.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td class="r">' + nfmt(x[2]) + '</td></tr>'));
+  return '<h3>Numbers used</h3>' + table([['Item'], ['As filed'], ['USD m', 'r']], r.rows.map(x => '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td><td class="r">' + nfmt(x[2]) + '</td></tr>'));
 }
 
 function purify(r) {
@@ -125,8 +125,8 @@ function purify(r) {
   const pcts = (r.impure || []).filter(x => r.acceptedBy.includes(x.id) && x.pct !== null);
   if (!pcts.length) return '';
   const hi = pcts.reduce((a, b) => (b.pct > a.pct ? b : a));
-  if (hi.pct <= 1e-9) return '<h4>Purification</h4><p>Nothing to give away on these figures. No interest income or other impermissible income shows in the numbers used. Where a filing does not itemise interest income, it is counted as zero. <a href="halal-methodology.html#purification">How purification works</a>.</p>';
-  return '<h4>Purification</h4><p>Give away about <b>' + hi.pct.toFixed(2) + '%</b> of any dividend (' + n0(hi.amount) + ' USD m of impermissible income, measured the way ' + esc(SHORT[hi.id]) + ' counts it). This is the highest figure among the rulebooks that pass it. <a href="halal-methodology.html#purification">How purification works</a>.</p>';
+  if (hi.pct <= 1e-9) return '<h3>Purification</h3><p>Nothing to give away on these figures. No interest income or other impermissible income shows in the numbers used. Where a filing does not itemise interest income, it is counted as zero. <a href="halal-methodology.html#purification">How purification works</a>.</p>';
+  return '<h3>Purification</h3><p>Give away about <b>' + hi.pct.toFixed(2) + '%</b> of any dividend (' + n0(hi.amount) + ' USD m of impermissible income, measured the way ' + esc(SHORT[hi.id]) + ' counts it). This is the highest figure among the rulebooks that pass it. <a href="halal-methodology.html#purification">How purification works</a>.</p>';
 }
 
 function entry(r) {
@@ -146,9 +146,9 @@ function entry(r) {
   (r.flags || []).forEach(c => notes.push(c));
   (r.explanations || []).filter(e => !/^This company’s main business|^Revenue from/.test(e)).forEach(e => notes.push(e));
   if (r.corrected) notes.push('Corrected during checking: ' + r.corrected);
-  if (notes.length) body += '<h4>Things to know</h4><ul>' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>';
-  if (r.filing) body += '<h4>Source filing</h4><p>' + esc(r.filing.desc) + ', filed ' + esc(r.filing.filed) + '. <a href="' + esc(r.filing.docUrl) + '" target="_blank" rel="noopener">Filing document</a> · <a href="' + esc(r.filing.indexUrl) + '" target="_blank" rel="noopener">Filing index</a><br><span class="hl-mut hl-sm">' + esc(r.filing.check || '') + '</span></p>';
-  if (r.business) body += '<h4>Business</h4><p>' + esc(r.business) + '</p>';
+  if (notes.length) body += '<h3>Things to know</h3><ul>' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>';
+  if (r.filing) body += '<h3>Source filing</h3><p>' + esc(r.filing.desc) + ', filed ' + esc(r.filing.filed) + '. <a href="' + esc(r.filing.docUrl) + '" target="_blank" rel="noopener">Filing document</a> · <a href="' + esc(r.filing.indexUrl) + '" target="_blank" rel="noopener">Filing index</a><br><span class="hl-mut hl-sm">' + esc(r.filing.check || '') + '</span></p>';
+  if (r.business) body += '<h3>Business</h3><p>' + esc(r.business) + '</p>';
   body += testsTable(r) + numbersTable(r) + '</div>';
   return open + head + body + '</details>';
 }

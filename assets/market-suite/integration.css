@@ -27,7 +27,7 @@
 .market-suite-page .rail h4{color:var(--brass);margin-bottom:.6rem}
 .market-suite-page .rail a{min-height:44px;padding:.65rem .75rem;color:var(--ink2)}
 .market-suite-page .rail a[aria-current="page"]{border-color:var(--line2);border-left:3px solid var(--brass);box-shadow:none;background:var(--surface)}
-.market-suite-page .rail a small{font-size:.72rem;line-height:1.4;margin-top:.15rem;white-space:normal}
+.market-suite-page .rail a small{font-size:.75rem;line-height:1.4;margin-top:.15rem;white-space:normal}
 .market-suite-page .tool-head{border-bottom:1px solid var(--line);padding-bottom:1.2rem;margin-bottom:1.3rem}
 .market-suite-page .tool-head h2{font-size:clamp(2rem,3.5vw,3.1rem);font-weight:400}
 .market-suite-page .tool-head p{font-size:.98rem;line-height:1.65}
@@ -44,7 +44,7 @@
 .market-suite-page .callout.good{border-left-color:var(--good)}
 .market-suite-page .callout a,.market-suite-page .method a{text-decoration:underline;text-underline-offset:3px;color:var(--brass2)}
 .market-suite-page .tbl{font-size:.83rem;line-height:1.5}
-.market-suite-page .tbl th{font-size:.67rem;padding:.7rem}
+.market-suite-page .tbl th{font-size:.75rem;padding:.7rem}
 .market-suite-page .tbl td{padding:.75rem .7rem}
 .market-suite-page input[type=range]{min-height:32px}
 .market-suite-page .seg button{min-height:40px}

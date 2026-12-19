@@ -41,7 +41,7 @@ IE.register({
 
       /* state, with the numbers behind it */
       const exit=E.awdahirExitLevel(A,i),flips=countChanges(A,252);
-      out.appendChild(ui.card(null,null,h('div',{class:'lab faint',style:{fontSize:'11.5px',letterSpacing:'.1em',textTransform:'uppercase'}},asset+' · current state'),
+      out.appendChild(ui.card(null,null,h('div',{class:'lab faint',style:{fontSize:'12px',letterSpacing:'.1em',textTransform:'uppercase'}},asset+' · current state'),
         stale?h('div',{class:'big mono',style:{fontSize:'38px'}},'—'):h('div',{style:{font:'600 clamp(34px,5vw,54px)/1.05 var(--serif)',letterSpacing:'-.02em'},class:st.tone},st.icon+' '+st.label),
         stale?null:h('p',{class:'muted',style:{margin:'8px 0 12px'}},st.text),
         stale?null:h('div',{class:'row'},ui.badge(F.pct(snap.distToLine,1,true)+' from the '+len+'-day line','info'),

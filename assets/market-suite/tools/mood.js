@@ -8,7 +8,7 @@ function gauge(){
   const zones=[[0,20,'Despondent'],[20,40,'Gloomy'],[40,60,'Even-tempered'],[60,80,'Cheerful'],[80,100,'Manic']];
   let s=`<svg viewBox="0 0 300 178" role="img" aria-label="Mood gauge" style="max-width:420px;display:block;margin:0 auto">`;
   zones.forEach(z=>{s+=`<path d="${arc(118,z[0]+.6,z[1]-.6)}" fill="none" stroke="${ZC[z[2]]}" stroke-width="20" opacity=".85"/>`;});
-  [0,20,40,60,80,100].forEach(v=>{const t=(180-v*1.8)*Math.PI/180;s+=`<text x="${(150+138*Math.cos(t)).toFixed(1)}" y="${(152-138*Math.sin(t)).toFixed(1)}" font-size="10" text-anchor="middle" style="fill:var(--ink3)" font-family="var(--mono)">${v}</text>`;});
+  [0,20,40,60,80,100].forEach(v=>{const t=(180-v*1.8)*Math.PI/180;s+=`<text x="${(150+138*Math.cos(t)).toFixed(1)}" y="${(152-138*Math.sin(t)).toFixed(1)}" font-size="12" text-anchor="middle" style="fill:var(--ink3)" font-family="var(--mono)">${v}</text>`;});
   s+=`<g class="needle" style="transform-origin:150px 150px;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform:rotate(-90deg)"><path d="M146 150L150 58L154 150Z" style="fill:var(--ink)"/></g><circle cx="150" cy="150" r="9" style="fill:var(--ink)"/><circle cx="150" cy="150" r="3.5" style="fill:var(--surface)"/>`;
   return s+'</svg>';
 }
@@ -37,10 +37,10 @@ IE.register({
     /* components table (built once so sliders keep focus) */
     const tb=h('tbody');els.rows={};
     E.PILLARS.forEach(p=>{
-      const sp=h('span',{class:'spark'}),sc=h('div',{class:'num',style:{fontWeight:600}},'–'),tr=h('div',{class:'track'},h('i',{style:{width:'0%'}})),raw=h('div',{class:'pd',style:{fontSize:'12.5px'}}),dt=h('div',{class:'faint',style:{fontSize:'11.5px'}}),st=h('div',{style:{fontSize:'11.5px'}});
-      const sl=h('input',{type:'range',min:0,max:40,step:1,value:W[p.key],'aria-label':'Weight for '+p.label});const ew=h('div',{class:'faint',style:{fontSize:'11.5px',textAlign:'right'}});
+      const sp=h('span',{class:'spark'}),sc=h('div',{class:'num',style:{fontWeight:600}},'–'),tr=h('div',{class:'track'},h('i',{style:{width:'0%'}})),raw=h('div',{class:'pd',style:{fontSize:'12.5px'}}),dt=h('div',{class:'faint',style:{fontSize:'12px'}}),st=h('div',{style:{fontSize:'12px'}});
+      const sl=h('input',{type:'range',min:0,max:40,step:1,value:W[p.key],'aria-label':'Weight for '+p.label});const ew=h('div',{class:'faint',style:{fontSize:'12px',textAlign:'right'}});
       sl.addEventListener('input',()=>{W[p.key]=+sl.value;update();});
-      tb.appendChild(h('tr',null,h('td',null,h('div',{style:{fontWeight:600}},p.label),h('div',{class:'faint',style:{fontSize:'11.5px'}},p.what)),h('td',null,raw,dt,st),h('td',{style:{minWidth:'96px'}},sc,tr),h('td',null,sp),h('td',{style:{minWidth:'120px'}},sl,ew)));
+      tb.appendChild(h('tr',null,h('td',null,h('div',{style:{fontWeight:600}},p.label),h('div',{class:'faint',style:{fontSize:'12px'}},p.what)),h('td',null,raw,dt,st),h('td',{style:{minWidth:'96px'}},sc,tr),h('td',null,sp),h('td',{style:{minWidth:'120px'}},sl,ew)));
       els.rows[p.key]={sc,bar:tr.firstChild,raw,dt,st,ew,sp};
     });
     const table=h('div',{class:'scroll-x'},h('table',{class:'tbl'},h('thead',null,h('tr',null,['Signal','Reading and data date','Score (0 to 100)','12-month trend','Weight'].map(t=>h('th',null,t)))),tb));

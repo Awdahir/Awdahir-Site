@@ -93,16 +93,22 @@ class Collect(HTMLParser):
         self.cur = []
         self.heads = []
         self.skip = 0
+        self.rows = []  # one flag per open <details>: True for a company row on the halal list
 
     def handle_starttag(self, tag, attrs):
+        if tag == "details":
+            self.rows.append("hl-co" in (dict(attrs).get("class") or "").split())
         if tag == "main" or (tag == "article" and not self.in_main):
             self.in_main = True
         if tag in ("script", "style", "nav", "aside"):
             self.skip += 1
-        if self.in_main and not self.skip and tag in ("h2", "h3"):
+        # The section headings inside each halal list company row repeat 133 times: they are not page headings.
+        if self.in_main and not self.skip and not any(self.rows) and tag in ("h2", "h3"):
             self.in_h, self.cur = True, []
 
     def handle_endtag(self, tag):
+        if tag == "details" and self.rows:
+            self.rows.pop()
         if tag in ("script", "style", "nav", "aside") and self.skip:
             self.skip -= 1
         if tag in ("h2", "h3") and self.in_h:
