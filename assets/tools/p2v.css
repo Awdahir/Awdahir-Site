@@ -8,7 +8,7 @@
 /* the reading */
 .p2v-card { background: #fff; border: 1px solid var(--p2v-line); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 0 rgba(15, 31, 61, .04), 0 18px 40px -26px rgba(15, 31, 61, .35); }
 .p2v-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 1.5rem; padding: 1.15rem 1.3rem .7rem; }
-.p2v-kicker { margin: 0 0 .35rem; font: 700 .72rem/1.2 var(--sans, Inter, Arial, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--p2v-muted); }
+.p2v-kicker { margin: 0 0 .35rem; font: 700 .75rem/1.2 var(--sans, Inter, Arial, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--p2v-muted); }
 .p2v-live { margin: 0; display: flex; align-items: center; gap: .55rem; max-width: 46ch; font-size: .9rem; line-height: 1.35; color: var(--p2v-muted); }
 .p2v-dot { width: .62rem; height: .62rem; border-radius: 50%; background: #9aa5b5; flex: none; }
 .p2v-live[data-state="live"] .p2v-dot { background: #16a36a; animation: p2v-pulse 2.2s infinite; }
@@ -20,7 +20,7 @@
 .p2v-pill-price, .p2v-pill-pct { display: flex; align-items: center; font-size: clamp(1.35rem, 3.4vw, 2.1rem); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .p2v-pill-price { padding: .72rem 1.2rem .72rem 1.55rem; }
 .p2v-pill-pct { gap: .6rem; padding: .72rem 1.55rem .72rem 1.2rem; background: var(--zone); color: var(--p2v-dark); transition: background-color .5s; }
-.p2v-pill-pct small { font-size: .5em; font-weight: 700; letter-spacing: .02em; }
+.p2v-pill-pct small { font-size: max(.5em, .75rem); font-weight: 700; letter-spacing: .02em; }
 .p2v[data-live="no"] .p2v-pill { opacity: .6; }
 
 .p2v-zone { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; margin: 0; padding: .2rem 1.3rem 1.05rem; font-size: 1rem; line-height: 1.5; }
@@ -46,7 +46,7 @@
 .p2v-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--p2v-line); }
 .p2v-stats > div { display: flex; flex-direction: column; justify-content: space-between; gap: .3rem; padding: .95rem 1.3rem; border-right: 1px solid var(--p2v-line); }
 .p2v-stats > div:last-child { border-right: 0; }
-.p2v-stats dt { margin: 0; font: 700 .72rem/1.2 var(--sans, Inter, Arial, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--p2v-muted); }
+.p2v-stats dt { margin: 0; font: 700 .75rem/1.2 var(--sans, Inter, Arial, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--p2v-muted); }
 .p2v-stats dd { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.65rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--p2v-ink); }
 .p2v-meta { margin: 0; padding: .8rem 1.3rem; border-top: 1px solid var(--p2v-line); background: #fafbfc; font-size: .8rem; line-height: 1.5; color: var(--p2v-muted); }
 
@@ -56,7 +56,7 @@
 .p2v-rhyme h2 { margin: .3rem 0 .7rem; font-family: var(--serif, Georgia, serif); font-weight: 400; font-size: clamp(1.7rem, 3.8vw, 2.5rem); line-height: 1.08; letter-spacing: -.01em; color: #fff; }
 .p2v-rhyme > p { margin: 0 0 1.2rem; max-width: 64ch; font-size: 1.04rem; line-height: 1.65; color: #cbd6e4; }
 .p2v-turns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 2.2rem; }
-.p2v-turns h3 { margin: 0 0 .55rem; font: 700 .74rem/1.2 var(--sans, Inter, Arial, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #9fb0c6; }
+.p2v-turns h3 { margin: 0 0 .55rem; font: 700 .75rem/1.2 var(--sans, Inter, Arial, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #9fb0c6; }
 .p2v-turns ul { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .p2v-turns li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .5rem .75rem; border-radius: 9px; background: rgba(255, 255, 255, .07); font-size: .98rem; }
 .p2v-turns li b { padding: .12rem .65rem; border-radius: 999px; background: var(--c, #fff); color: var(--p2v-dark); font-variant-numeric: tabular-nums; }
@@ -67,7 +67,7 @@
 .p2v-recent summary:focus-visible { outline: 3px solid #f0c040; outline-offset: -3px; border-radius: 12px; }
 .p2v-recent table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
 .p2v-recent th, .p2v-recent td { padding: .55rem 1.2rem; border-top: 1px solid var(--p2v-line); text-align: left; }
-.p2v-recent th { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--p2v-muted); }
+.p2v-recent th { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--p2v-muted); }
 
 /* the bottom of the page */
 .p2v-about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; padding: 1.5rem; border: 1px solid var(--p2v-line); border-radius: 16px; background: #fff; }

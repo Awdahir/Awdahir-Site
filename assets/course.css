@@ -12,7 +12,7 @@
 .crumbs{display:flex;flex-wrap:wrap;gap:.5rem;font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;color:#d5e4dc;margin:0 0 1.75rem}
 .crumbs a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .crumbs a:hover{color:#fff}
-.course-kicker{margin:0 0 1rem;color:var(--c-gold);font-size:.72rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+.course-kicker{margin:0 0 1rem;color:var(--c-gold);font-size:.75rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
 .course-hero h1{max-width:24ch;margin:0 0 1.25rem;font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,4.6vw,3.9rem);line-height:1.08;letter-spacing:-.025em;color:var(--c-cream)}
 .hub-hero h1{max-width:19ch;font-size:clamp(2.5rem,5.4vw,4.6rem);line-height:1.05;letter-spacing:-.03em}
 .course-hero h1 em{color:var(--c-gold);font-style:italic}
@@ -82,15 +82,15 @@ html:not(.js) .needs-js{display:none}
 .guide-item:target{background:var(--c-cream);box-shadow:-1rem 0 0 var(--c-cream),1rem 0 0 var(--c-cream)}
 .guide-thumb{align-self:start;display:block;border:1px solid var(--line)}
 .guide-thumb img{display:block;width:100%;height:auto}
-.guide-num{margin:0 0 .4rem;color:var(--c-rust-ink);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.guide-num{margin:0 0 .4rem;color:var(--c-rust-ink);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .guide-text h3{margin:0 0 .75rem;font-size:1.5rem;line-height:1.2;color:var(--p-navy)}
 .guide-shows{padding-left:.8rem;border-left:3px solid var(--line);color:var(--muted);font-size:.9rem;line-height:1.55}
-.guide-shows span{margin-right:.35rem;font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.guide-shows span{margin-right:.35rem;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:720px){.guide-item{grid-template-columns:1fr;gap:1rem}}
 
 /* ---------- Practice, terms, applied boxes ---------- */
 .practice-card{padding:1.75rem;background:var(--c-cream);border-top:4px solid var(--c-rust)}
-.practice-label{display:inline-block;margin:0 0 .75rem;padding:.15rem .7rem;background:var(--c-green);color:var(--c-cream);font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.practice-label{display:inline-block;margin:0 0 .75rem;padding:.15rem .7rem;background:var(--c-green);color:var(--c-cream);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .practice-card h3{margin:1.5rem 0 .5rem;font-size:1.25rem;color:var(--p-navy)}
 .practice-card ol{margin:0 0 1rem;padding-left:1.25rem}
 .practice-card li{margin:.4rem 0}
@@ -109,7 +109,7 @@ html:not(.js) .needs-js{display:none}
 .term-list dd{margin:0;font-size:.97rem;line-height:1.6}
 @media(max-width:720px){.term-list{grid-template-columns:1fr}}
 
-.box-label{margin:0 0 .5rem;color:var(--c-rust-ink);font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.box-label{margin:0 0 .5rem;color:var(--c-rust-ink);font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .money-box{padding:2rem 2rem 1.1rem;background:var(--p-navy);color:var(--p-white);border-left:4px solid var(--gold)}
 .money-box .box-label{color:var(--gold)}
 .money-box h2{color:var(--p-white)}
@@ -123,7 +123,7 @@ html:not(.js) .needs-js{display:none}
 .lesson-pager{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:3rem}
 .lesson-pager+.feedback-box{margin-top:3rem}
 .pager-link{display:flex;flex-direction:column;gap:.25rem;min-height:44px;padding:1.1rem 1.25rem;border:1px solid var(--line);color:var(--p-navy)!important;text-decoration:none!important}
-.pager-link span{color:var(--muted);font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.pager-link span{color:var(--muted);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .pager-link strong{font-family:var(--serif);font-weight:400;font-size:1.2rem;line-height:1.25}
 .pager-link.next{text-align:right}
 .pager-link:hover{border-color:var(--c-green);background:var(--c-cream)}
@@ -133,7 +133,7 @@ html:not(.js) .needs-js{display:none}
 .feedback-box p:last-child{margin-bottom:0}
 .lesson-body a,.feedback-box a,.money-box a,.gloss-links a{text-decoration:underline;text-underline-offset:3px}
 .source-note{padding-top:1.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem;line-height:1.65}
-.source-note h2{font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.source-note h2{font-family:var(--sans);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .source-note p{max-width:none}
 .lesson-body .author-box{margin-top:3rem}
 
@@ -147,20 +147,20 @@ html:not(.js) .needs-js{display:none}
 .course-hero+.hub-section{border-top:0}
 .hub-map .hub-label{position:sticky;top:96px;align-self:start}
 .hub-section[id],.lesson-body [id]{scroll-margin-top:96px}
-.hub-label .kicker{margin:0 0 1rem;color:var(--c-rust-ink);font-size:.7rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+.hub-label .kicker{margin:0 0 1rem;color:var(--c-rust-ink);font-size:.75rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
 .hub-label h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.4vw,3rem);line-height:1.1;letter-spacing:-.02em;color:var(--p-navy)}
 .hub-label p:not(.kicker){margin-top:1rem;color:var(--muted)}
 .hub-copy p,.hub-copy li{max-width:62ch;line-height:1.75}
 .hub-copy a:not(.start-card){color:var(--c-rust-ink)}
 .start-card{display:block;padding:2rem;background:var(--c-green);color:var(--c-cream);text-decoration:none}
 .start-card:hover{background:var(--c-green-deep)}
-.start-meta{margin:0 0 .75rem;color:var(--c-gold);font-size:.7rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.start-meta{margin:0 0 .75rem;color:var(--c-gold);font-size:.75rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
 .start-card h3{margin:0 0 .75rem;font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.1;color:var(--c-cream)}
 .start-card p:not(.start-meta){margin:0 0 1.25rem;color:#e6efe9}
 .start-card strong{color:var(--c-gold)}
 .hub-modules{display:grid;gap:2.75rem}
 .module-head{margin-bottom:.5rem}
-.module-kicker{margin:0 0 .25rem;color:var(--c-rust-ink);font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.module-kicker{margin:0 0 .25rem;color:var(--c-rust-ink);font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .module-head h3{margin:0;font-family:var(--serif);font-weight:400;font-size:1.7rem;color:var(--p-navy)}
 .module-head p:not(.module-kicker){margin:.35rem 0 0;color:var(--muted);font-size:.95rem}
 .course-list{list-style:none;margin:0;padding:0}
@@ -193,7 +193,7 @@ html:not(.js) .needs-js{display:none}
 .gloss-row{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:.5rem 2rem;padding:1rem 0;border-bottom:1px solid var(--line)}
 .gloss-row dt{font-family:var(--serif);font-size:1.25rem;line-height:1.25;color:var(--p-navy)}
 .gloss-row dd{margin:0;line-height:1.6}
-.gloss-links{display:block;margin-top:.25rem;font-size:.85rem;color:var(--muted)}
+.gloss-links{display:block;margin-top:.25rem;font-size:.85rem;color:var(--muted)}.gloss-links a{padding-block:.3rem}
 @media(max-width:640px){.gloss-row{grid-template-columns:1fr;gap:.25rem}}
 
 /* ---------- The starting essay (articles/...html) ---------- */

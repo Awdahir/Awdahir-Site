@@ -33,7 +33,19 @@
   function lineChart(container, config) {
     const labels = config.labels || [], series = (config.series || []).filter(s => s.values?.length === labels.length);
     if (!labels.length || !series.length) { container.innerHTML = '<p class="empty-state">No chartable observations are available.</p>'; return; }
-    const W = 900, H = config.height || 360, left = 72, right = 24, top = 24, bottom = 54, pw = W - left - right, ph = H - top - bottom;
+    // Draw at the width the chart really has (1 SVG unit = 1 screen pixel), so the axis labels keep their size on a phone instead of shrinking with the picture.
+    const avail = Math.round(container.clientWidth || 0);
+    const W = avail >= 280 ? Math.min(avail, 1200) : 900;
+    const H = config.height || Math.round(Math.max(240, Math.min(360, W * .42)));
+    const left = 72, right = 24, top = 24, bottom = 54, pw = W - left - right, ph = H - top - bottom;
+    container._lcCfg = config; container._lcW = avail >= 280 ? W : 0;
+    if (!container._lcRO && 'ResizeObserver' in window) {
+      container._lcRO = new ResizeObserver(() => {
+        const w = Math.round(container.clientWidth || 0);
+        if (w >= 280 && container._lcCfg && Math.abs(w - (container._lcW || 0)) > 24) lineChart(container, container._lcCfg);
+      });
+      container._lcRO.observe(container);
+    }
     const log = Boolean(config.log);
     let values = series.flatMap(s => s.values).filter(v => Number.isFinite(v) && (!log || v > 0));
     if (!values.length) { container.innerHTML = '<p class="empty-state">No positive values are available for this scale.</p>'; return; }

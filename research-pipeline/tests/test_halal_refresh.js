@@ -54,7 +54,7 @@ const fakeYahoo = (map, fail = []) => ({ chart: async sym => { if (fail.includes
       const diffs = []; for (const k of DERIVED) same(d[k], c[k], k, diffs);
       assert.deepEqual(diffs, [], c.ticker + ' differs: ' + diffs.slice(0, 3).join(' | ')); n++;
     }
-    assert.equal(n, 133);
+    assert.equal(n, screened.length); assert.ok(n >= 100, 'a full list is replayed: ' + n);
   });
 
   await test('Every screened company has a configuration entry with a CIK, a price symbol and a mode; automatic ones carry a recipe', () => {
@@ -202,10 +202,26 @@ const fakeYahoo = (map, fail = []) => ({ chart: async sym => { if (fail.includes
       checked++;
       for (let r = 3; r < c.rows.length; r++) assert.deepEqual(n.rows[r], c.rows[r], c.ticker + ' row ' + r + ' is untouched');
     });
-    assert.ok(method.length >= 3 && method.length <= 8, 'the entries built with an approximation are flagged: ' + method.join());
+    /* Which entries are flagged depends on the data. After the Dec 15 refresh every stored average is exact, so none is, and a test that expects 3 to 8 of them
+       fails on a clean list. Every entry with a gap must be flagged (checked above) and no other (checked here); the flag itself is exercised with a made-up gap in the next test. */
+    const flagged = rep.warnings.filter(w => /: the earlier average market values were an approximation/.test(w)).map(w => w.split(':')[0]).sort();
+    assert.deepEqual(flagged, method.slice().sort(), 'only the entries built with an approximation are flagged');
     assert.ok(checked >= 110);
     assert.equal(rep.data.meta.prices, PRICE_DATE); assert.equal(rep.data.meta.built, TODAY);
     assert.deepEqual(rep.counts.before, rep.counts.after);
+  });
+
+  await test('An entry whose stored average market values were an approximation is flagged, and is rebuilt exactly', async () => {
+    const t = screened.find(c => charts[(config.companies[c.ticker] || {}).symbol] && c.input.avgCap36 > 0);
+    assert.ok(t, 'a company that can be replayed');
+    const d2 = clone(data), c2 = d2.companies.find(c => c.ticker === t.ticker);
+    c2.input.avgCap36 *= 1.01;   /* a 1% gap, the way the first entries were built */
+    assert.ok(F.averageGap(c2) > 0.002 && F.averageGap(c2) < 0.02, 'the made-up gap is about 1%');
+    const rep = await F.runRefresh({ data: d2, config, sec: fakeSec({}, {}), yahoo: fakeYahoo(charts, []), today: TODAY, options: { filings: 'skip', asOf: PRICE_DATE, tickers: [t.ticker] } });
+    assert.ok(rep.warnings.some(w => w.startsWith(t.ticker + ': the earlier average market values were an approximation')), t.ticker + ' is flagged');
+    const n = rep.data.companies.find(c => c.ticker === t.ticker), st = Rw.parsePriceRows(t.rows);
+    assert.ok(Math.abs(n.input.avgCap36 / (st.a36 * st.shares * st.mult / 1e6) - 1) < 3e-4, 'the 36-month average is worked out directly from price × shares');
+    assert.equal(rep.warnings.filter(w => /earlier average market values were an approximation/.test(w)).length, 1, 'no other entry is flagged');
   });
 
   await test('A big price move can change a verdict, and the report says which company and why', async () => {
@@ -246,12 +262,12 @@ const fakeYahoo = (map, fail = []) => ({ chart: async sym => { if (fail.includes
   const amatCfg = () => { const c = clone(config); Object.assign(c.companies.AMAT, { mode: 'auto', recipe: { totalAssets: ['Assets'], debt: ['LongTermDebtNoncurrent'], cash: ['CashAndCashEquivalentsAtCarryingValue', 'ShortTermInvestments'], receivables: ['AccountsReceivableNetCurrent'], revenue: ['Revenues'], interest: ['InvestmentIncomeInterest'], shares: 'dei' } }); return c; };
 
   await test('A new 10-Q is read with the recipe: numbers, filing link, period text, rows, tag and rulebook answers are rebuilt', async () => {
-    const cfg = amatCfg(); const cik = cfg.companies.AMAT.cik;
+    const cfg = amatCfg(); const cik = cfg.companies.AMAT.cik; const amatBefore = clone(data.companies.find(c => c.ticker === 'AMAT'));
     const rep = await F.runRefresh({ data, config: cfg, sec: fakeSec({ [cik]: subFor(NEW) }, { [cik]: newFacts() }), yahoo: fakeYahoo({}), today: '2027-02-22', options: { prices: 'skip', tickers: ['AMAT'] } });
     const a = rep.data.companies.find(c => c.ticker === 'AMAT'), old = data.companies.find(c => c.ticker === 'AMAT');
     assert.equal(rep.filingsRead.length, 1);
     assert.equal(a.input.totalAssets, 47000); assert.equal(a.input.debt, 7000); assert.equal(a.input.cash, 15500); assert.equal(a.input.receivables, 9500); assert.equal(a.input.revenue, 9000); assert.equal(a.input.interest, 100);
-    assert.ok(Math.abs(a.input.marketCap - 309.87 * 790) < 0.01, 'new cover shares × the stored close');
+    assert.ok(Math.abs(a.input.marketCap - Rw.parsePriceRows(old.rows).close * 790) < 0.01, 'new cover shares × the stored close');
     assert.equal(a.filing.form, '10-Q'); assert.equal(a.filing.desc, '10-Q · Quarter to 25 Jan 2027'); assert.equal(a.filing.accession, NEW.accession);
     assert.equal(a.filing.docUrl, 'https://www.sec.gov/Archives/edgar/data/6951/000000009927000001/amat-20270125.htm');
     assert.equal(a.filing.indexUrl, 'https://www.sec.gov/Archives/edgar/data/6951/000000009927000001/0000000099-27-000001-index.htm');
@@ -259,7 +275,7 @@ const fakeYahoo = (map, fail = []) => ({ chart: async sym => { if (fail.includes
     assert.deepEqual(a.rows.map(r => r[0]), old.rows.map(r => r[0]));
     assert.equal(a.rows[5][1], 'Cash And Cash Equivalents At Carrying Value 9,000 + Short Term Investments 6,500'); assert.equal(a.rows[4][2], 7000);
     const diffs = []; same(R.deriveFields('AMAT', a.input, data.meta.djimFilm).tests, a.tests, 'tests', diffs); assert.deepEqual(diffs, []);
-    assert.ok(rep.changes[0].filing); assert.equal(old.filing.accession, '0001628280-26-078645', 'the input data is not modified');
+    assert.ok(rep.changes[0].filing); assert.deepEqual(old, amatBefore, 'the input data is not modified');
   });
 
   await test('A new filing for a prices-only company, or one the recipe cannot read, is reported and its numbers are left alone', async () => {
@@ -272,7 +288,8 @@ const fakeYahoo = (map, fail = []) => ({ chart: async sym => { if (fail.includes
     rep = await F.runRefresh({ data, config: cfg2, sec: fakeSec({ [cik]: subFor(NEW) }, { [cik]: newFacts() }), yahoo: fakeYahoo({}), today: '2027-02-22', options: { prices: 'skip', tickers: ['AMAT'] } });
     assert.equal(rep.manual.length, 1); assert.match(rep.manual[0].why, /does not report SeniorNotes/);
     assert.deepEqual(rep.data.companies.find(c => c.ticker === 'AMAT'), data.companies.find(c => c.ticker === 'AMAT'));
-    const same1 = await F.runRefresh({ data, config: amatCfg(), sec: fakeSec({ [cik]: subFor({ form: '10-Q', accession: '0001628280-26-078645', filed: '2026-12-11', reportDate: '2026-10-25', primaryDocument: 'x.htm' }) }, {}), yahoo: fakeYahoo({}), today: '2027-02-22', options: { prices: 'skip', tickers: ['AMAT'] } });
+    const stored = data.companies.find(c => c.ticker === 'AMAT').filing;   /* whichever filing the data holds now */
+    const same1 = await F.runRefresh({ data, config: amatCfg(), sec: fakeSec({ [cik]: subFor({ form: stored.form, accession: stored.accession, filed: stored.filed, reportDate: stored.filed, primaryDocument: 'x.htm' }) }, {}), yahoo: fakeYahoo({}), today: '2027-02-22', options: { prices: 'skip', tickers: ['AMAT'] } });
     assert.equal(same1.filingsRead.length + same1.manual.length, 0, 'the filing already in the data is not new');
   });
 

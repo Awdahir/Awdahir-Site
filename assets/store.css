@@ -74,7 +74,7 @@
 .st-link{font-weight:600;color:var(--p-navy);text-decoration:underline;text-underline-offset:.22em;font-size:.9rem}
 /* style.css styles .button:not(.secondary):not(.ink) at (0,3,0); match that specificity so the disabled state wins. */
 .button.st-disabled:not(.secondary):not(.ink),.button.st-disabled:not(.secondary):not(.ink):hover{background:transparent;border:1px dashed var(--p-slate);color:var(--muted);opacity:1;cursor:not-allowed;transform:none}
-.st-badge{display:inline-block;margin:0 0 .75rem;padding:.25rem .6rem;border-radius:2px;background:var(--p-ink);color:var(--p-white);font-size:.74rem;font-weight:700;letter-spacing:.04em}
+.st-badge{display:inline-block;margin:0 0 .75rem;padding:.25rem .6rem;border-radius:2px;background:var(--p-ink);color:var(--p-white);font-size:.75rem;font-weight:700;letter-spacing:.04em}
 p.st-badge.st-badge-gold{background:var(--gold);color:var(--p-navy-deep)}
 p.st-badge{color:var(--p-white)}
 p.st-badge.st-badge-gold{color:var(--p-navy-deep)}
@@ -176,7 +176,7 @@ p.st-badge.st-badge-gold{color:var(--p-navy-deep)}
 .st-bundle-audio{grid-template-columns:250px minmax(0,1fr) auto}
 .st-bundle-audio .st-bundle-covers{max-width:250px}
 .st-bundle-audio .st-audio-cover{position:relative}
-.st-bundle-audio .st-audio-cover::after{content:"Audio";position:absolute;left:.4rem;bottom:.4rem;padding:.12rem .45rem;border-radius:2px;background:var(--gold);color:var(--p-navy-deep);font-size:.7rem;font-weight:700;letter-spacing:.04em}
+.st-bundle-audio .st-audio-cover::after{content:"Audio";position:absolute;left:.4rem;bottom:.4rem;padding:.12rem .45rem;border-radius:2px;background:var(--gold);color:var(--p-navy-deep);font-size:.75rem;font-weight:700;letter-spacing:.04em}
 
 /* ---- keep dark-section links readable ---- */
 .navy .st-link,.navy .st-retail{color:var(--gold)}
