@@ -109,7 +109,7 @@ IE.register({
     function drawHist(){
       const L=Math.min(252,n-200),from=n-L,x=P.dates.slice(from),reb=[];
       for(let i=from;i<n;i++){const r=E.mood.at(P,i,W);reb.push(r&&!r.suppressed?r.score:NaN);}
-      IE.charts.line(els.histHost,{x,xFormat:d=>F.ym(d),yMin:0,yMax:100,height:300,directLabels:true,aria:'Mood meter history',
+      IE.charts.line(els.histHost,{x,xFormat:d=>F.ym(d),yMin:0,yMax:100,height:300,directLabels:true,margin:{l:44,r:60},aria:'Mood meter history',
         bands:[{from:0,to:20,color:'bad',opacity:.08,label:'Despondent'},{from:20,to:40,color:'s2',opacity:.07,label:'Gloomy'},{from:40,to:60,color:'info',opacity:.06,label:'Even'},{from:60,to:80,color:'good',opacity:.07,label:'Cheerful'},{from:80,to:100,color:'s7',opacity:.08,label:'Manic'}],
         series:[{name:'Mood meter',short:'Meter',values:reb,color:'brass',width:2.4,fmt:v=>v.toFixed(0)}]});
     }

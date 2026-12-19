@@ -4,6 +4,8 @@
 .sx { background: var(--p-paper); color: var(--p-ink); }
 .sx-wrap { width: min(1240px, 100% - 3rem); margin-inline: auto; }
 .sx :where(h1, h2, h3) { margin: 0; font-family: var(--serif); font-weight: 400; color: var(--p-navy); letter-spacing: -.01em; }
+/* Section headings that wrap to two lines were inheriting the body's 1.68 leading and looked loose beside every other heading */
+.sx-shelf-head h2, .sx-group h2, .sx-bundle h3, .sx-free h3 { line-height: 1.15; }
 .sx :where(p, ul, ol, dl, dd, figure, blockquote) { margin: 0; }
 .sx-eyebrow { font: 700 .74rem/1.2 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: oklch(48% .11 72); }
 .sx-lead { max-width: 62ch; font-size: 1.14rem; line-height: 1.6; color: var(--p-slate); }

@@ -232,8 +232,9 @@
       var r = svg.getBoundingClientRect(), s = r.width > 0 && o.W ? r.width / o.W : 1;          // px per viewBox unit
       var sp = spec(r.width > 0 ? r.width : o.W);
       var P = o.plot;
-      /* a plot too narrow for the mark (a phone, with room kept for line labels) may borrow the margin on its right */
-      if (o.reach && (P.x1 - P.x0) * s < sp.w + 2 * (o.pad == null ? 8 : o.pad) + 12) P = { x0: P.x0, y0: P.y0, x1: o.reach.x1, y1: P.y1 };
+      /* a plot too narrow for the mark (a phone, with room kept for line labels) may borrow the margin on its right.
+         "Too narrow" includes the 200 px that place() asks for: a 190 px plot used to fall between the two tests and lost its mark */
+      if (o.reach && (P.x1 - P.x0) * s < Math.max(200, sp.w + 2 * (o.pad == null ? 8 : o.pad) + 12)) P = { x0: P.x0, y0: P.y0, x1: o.reach.x1, y1: P.y1 };
       var px = { x0: P.x0 * s, y0: P.y0 * s, x1: P.x1 * s, y1: P.y1 * s };
       var pos = o.corner ? fixed(px, sp.w, sp.h, o.corner, o.pad) : place({
         plot: px, size: { w: sp.w, h: sp.h },
