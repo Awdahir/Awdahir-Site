@@ -4,6 +4,8 @@
 Sources (all under scripts/economics-101/, see the README there)
   essay.md              the starting essay on time preference (becomes articles/<slug>.html)
   hub.md                the text of the section page (economics-101.html)
+  parts.json            the two parts of the section, Intro lectures and Brilliant Minds, and which essays and readings sit in each
+                        (read through scripts/e101parts.py, which the arrow menu in the section bar reads too)
   lessons/lesson-NN.md  the 15 lessons, in plain text with a few markers
   slides.json           lesson titles, part names, slide titles and what each slide shows (from the decks)
   glossary.json         the course glossary
@@ -42,6 +44,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import e101parts  # noqa: E402  (the two parts of the section and what sits in each)
 import siteframe  # noqa: E402  (the shared header, section bar, back link and footer)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,11 +72,6 @@ PARTS = [
     ("Money, Saving, and Cycles", [12, 13, 14], "Saving, credit and interest, and what happens when credit runs ahead of real resources."),
     ("Peace, Security, and Civilization", [15], "Why the book ends with cooperation, and what it says about defense and consent."),
 ]
-
-# The additional readings that sit beside the lessons: an introduction and twelve great economists. The articles
-# themselves are ordinary files under articles/ and ordinary entries in content-manifest.json; readings.json
-# only says which ones, and in what order, to list on the section page.
-READINGS_HEADING = "How brilliant economist minds would solve today's biggest problems"
 
 # Where lesson links point from the page being rendered, and the file name of each lesson.
 STATE = {"lessons": "", "files": {}}
@@ -446,79 +444,82 @@ def render_lesson(L, lessons, essay):
 
 
 # ---------------------------------------------------------------- section page
-def load_readings():
-    """The additional readings in order, with title and read time taken from the manifest."""
-    slugs = json.loads((SRC / "readings.json").read_text(encoding="utf-8"))["slugs"]
-    by = {a["slug"]: a for a in json.loads((ROOT / "content-manifest.json").read_text(encoding="utf-8"))["articles"]}
-    missing = [s for s in slugs if s not in by]
-    if missing:
-        sys.exit("readings.json names articles that are not in content-manifest.json: " + ", ".join(missing))
-    out = []
-    for s in slugs:
-        name, sep, question = by[s]["title"].partition(": ")
-        if not sep:
-            name, question = "Introduction", by[s]["title"]
-        out.append({"slug": s, "file": by[s]["canonical"], "kicker": name, "title": question, "time": by[s]["readTime"]})
-    return out
+CHEV = ('<svg class="e101-chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">'
+        '<path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
-def render_readings(sec, readings):
-    """The additional readings block: the introduction first, then one card per economist."""
-    cards = []
-    for k, r in enumerate(readings):
-        cls = "sx-reading sx-reading-intro" if k == 0 else "sx-reading"
-        kicker = "Start here · " + r["kicker"] if k == 0 else r["kicker"]
-        cards.append(
-            '<li class="%s"><a href="%s"><span class="sx-reading-kicker">%s</span><span class="sx-reading-title">%s</span>'
-            '<span class="sx-reading-meta">%s</span></a></li>' % (cls, A(r["file"]), T(kicker), T(r["title"]), T(r["time"]))
-        )
-    return (
-        '<section id="readings" class="sx-readings" aria-labelledby="readings-title">'
-        '<div class="sx-readings-head"><p class="sx-eyebrow">Additional readings · %d articles</p><h2 id="readings-title">%s</h2>%s</div>'
-        '<ol class="sx-readings-list">%s</ol></section>\n'
-        % (len(readings), T(READINGS_HEADING), paragraphs(sec["readings"]), "".join(cards))
-    )
+def lesson_row(i):
+    return '<li><a href="%s"><span class="e101-n">%02d</span><span class="e101-t">%s</span></a></li>' % (A(i["href"]), i["n"], T(i["title"]))
+
+
+def text_row(i, kicker=None, title=None, meta=None, start=False):
+    """A row for an essay, a reading or the glossary: a small label and the read time on the first line, the title under them."""
+    if kicker is None:
+        if i["kind"] == "essay":
+            kicker, title, start = "Start here", i["title"], True
+        elif i["kicker"] == "Introduction":
+            kicker, title, start = "Introduction", i["title"], True
+        else:
+            kicker, title = i["kicker"], i["question"]
+    return ('<li%s><a href="%s"><span class="e101-k">%s</span><span class="e101-m">%s</span><span class="e101-t">%s</span></a></li>'
+            % (' class="e101-start"' if start else "", A(i["href"]), T(kicker), T(i["time"] if meta is None else meta), T(title)))
+
+
+def part_summary(part, sub):
+    return '<summary><h2 class="e101-name">%s</h2><span class="e101-sum">%s</span>%s</summary>' % (T(part["title"]), T(sub), CHEV)
 
 
 def render_hub(lessons, essay):
-    """The lecture index. One screen of facts, five parts as cards, the additional readings, the ten questions, the source credit. No lesson text repeats here."""
+    """The section page: the course's introduction, then the two parts of the section as two closed blocks, one under the other.
+    Intro lectures holds the essay, the five parts of lessons, the glossary and the course's own notes; Brilliant Minds holds the readings.
+    Nothing of one part sits inside the other. The text comes from hub.md, the list of pages from parts.json through e101parts."""
     STATE["lessons"] = OUT + "/"
     sec = sections_of(read_front(SRC / "hub.md")[1])
-    readings = load_readings()
-    parts = []
-    for k, (name, nums, blurb) in enumerate(PARTS, 1):
-        items = "".join(
-            '<li><a href="%s"><span class="sx-num">%02d</span><span>%s</span></a></li>' % (lesson_file(L["n"], L["slug"]), L["n"], T(L["title"]))
-            for L in (lessons[j - 1] for j in nums)
-        )
-        parts.append(
-            '<li class="sx-part"><p class="sx-eyebrow">Part %d</p><h2>%s</h2><p class="sx-part-blurb">%s</p><ol class="sx-lessons">%s</ol></li>'
-            % (k, T(name), T(blurb), items)
-        )
+    intro, minds = e101parts.part("intro-lectures"), e101parts.part("brilliant-minds")
+    by_n = {i["n"]: i for i in intro["items"] if i["kind"] == "lesson"}
+    if sorted(by_n) != sorted(n for _, nums, _ in PARTS for n in nums):
+        sys.exit("PARTS in build-economics-101.py and the lessons in content-manifest.json do not list the same lessons")
+    groups = "".join(
+        '<div class="e101-grp"><h3>Part %d · %s</h3><p class="e101-blurb">%s</p><ol class="e101-rows e101-lessons">%s</ol></div>'
+        % (k, T(name), T(blurb), "".join(lesson_row(by_n[n]) for n in nums))
+        for k, (name, nums, blurb) in enumerate(PARTS, 1)
+    )
+    glossary_terms = len(json.loads((SRC / "glossary.json").read_text(encoding="utf-8")))
+    glossary = next(i for i in intro["items"] if i["kind"] == "glossary")
+    start = "".join(text_row(i) for i in intro["items"] if i["kind"] == "essay")
     steps = "".join("<li>%s</li>" % inline(re.sub(r"^\d+\.\s", "", l)) for l in sec["how"].splitlines() if re.match(r"^\d+\.\s", l))
     checklist = "".join("<li>%s</li>" % inline(re.sub(r"^\d+\.\s", "", l)) for l in sec["checklist"].splitlines() if re.match(r"^\d+\.\s", l))
+    notes = (
+        '<details class="e101-sub" id="how"><summary><span>How each lesson works</span>%(c)s</summary><div class="e101-note"><ol class="sx-steps">%(steps)s</ol></div></details>\n'
+        '<details class="e101-sub" id="questions"><summary><span>The whole course in ten questions</span>%(c)s</summary><div class="e101-note">%(qintro)s'
+        '<ol class="sx-ten-list">%(ten)s</ol></div></details>\n'
+        '<details class="e101-sub" id="source"><summary><span>Where the ideas come from</span>%(c)s</summary><div class="e101-note">%(source)s</div></details>\n'
+        % {"c": CHEV, "steps": steps, "qintro": paragraphs(sec["checklist_intro"]), "ten": checklist, "source": paragraphs(sec["source"])}
+    )
+    part_one = (
+        '<details class="e101-part" id="intro-lectures">%s\n<div class="e101-body">'
+        '<ol class="e101-rows">%s</ol>\n'
+        '<section id="lessons" aria-label="The fifteen lessons in five parts">%s</section>\n'
+        '<ol class="e101-rows e101-ref">%s</ol>\n%s</div></details>\n'
+        % (part_summary(intro, intro["summary"]), start, groups, text_row(glossary, "Reference", "Glossary", "%d terms" % glossary_terms), notes)
+    )
+    # id="readings" is the old address of this block. Pages and shared links from before the two parts still point at it.
+    part_two = (
+        '<details class="e101-part" id="brilliant-minds">%s\n<div class="e101-body" id="readings">'
+        '<p class="e101-tag">%s</p><p class="e101-lead">%s</p><ol class="e101-rows">%s</ol></div></details>\n'
+        % (part_summary(minds, minds["summary"]), T(minds["tagline"]), inline(sec["readings"].strip()), "".join(text_row(i) for i in minds["items"]))
+    )
     body = (
         '<header class="sx-head"><div class="sx-wrap">'
         '<p class="sx-eyebrow">The Blog · Lecture series</p><h1>Economics 101, <em>for people building a life in a new country</em></h1>'
         '<p class="sx-lead">%s</p>'
         '<div class="sx-actions" style="margin-top:1.1rem"><a class="button" href="%s">Start with Lesson 1</a>'
         '<a class="sx-link" href="articles/%s">Read the essay on time preference first <span aria-hidden="true">→</span></a>'
-        '<a class="sx-link" href="%s">Glossary <span aria-hidden="true">→</span></a>'
-        '<a class="sx-link" href="#readings">Additional readings <span aria-hidden="true">→</span></a></div>'
+        '<a class="sx-link" href="%s">Glossary <span aria-hidden="true">→</span></a></div>'
         '<p class="sx-head-meta">15 lessons · 12 slides in each · 20 to 30 minutes a lesson · free</p>'
         '</div></header>\n'
-        '<div class="sx-wrap sx-body">\n'
-        '<section id="lessons" aria-label="The fifteen lessons in five parts"><ul class="sx-parts">%s</ul></section>\n'
-        '%s'
-        '<div class="sx-lower">'
-        '<section id="how" class="sx-how"><p class="sx-eyebrow">How each lesson works</p><h2>Read, watch, write, apply</h2><ol class="sx-steps">%s</ol></section>\n'
-        '<section id="questions" class="sx-ten"><p class="sx-eyebrow">The whole course in ten questions</p><h2>Ask these about any decision</h2>%s'
-        '<ol class="sx-ten-list">%s</ol></section></div>\n'
-        '<section id="source" class="sx-source"><p class="sx-eyebrow">Where the ideas come from</p>%s</section>\n'
-        '</div>\n'
-        % (inline(sec["intro"]), lesson_file(1, lessons[0]["slug"]), essay["file"], GLOSSARY, "".join(parts),
-           render_readings(sec, readings),
-           steps, paragraphs(sec["checklist_intro"]), checklist, paragraphs(sec["source"]))
+        '<div class="sx-wrap sx-body">\n<div class="e101" role="group" aria-label="Economics 101 in two parts">\n%s%s</div><!--/e101-->\n</div>\n'
+        % (inline(sec["intro"]), lesson_file(1, lessons[0]["slug"]), essay["file"], GLOSSARY, part_one, part_two)
     )
     return page(HUB_TITLE, HUB_DESC, "", body, HUB, css=("sections.css",), main_class="sx")
 
@@ -619,10 +620,38 @@ def update_manifest(lessons, essay):
 
 # ---------------------------------------------------------------- checks and main
 def main_of(text):
-    """What this script owns: the part between <main> and </main>, without the author note build-seo adds."""
-    m = re.search(r'<main id="main">(.*?)</main>', text, re.S)
+    """What this script owns: the part between <main> and </main>, without what the later steps add
+    (the author note, the "Keep going" block, and <time> tags around the date)."""
+    m = re.search(r'<main id="main"[^>]*>(.*?)</main>', text, re.S)
     body = m.group(1) if m else text
-    return re.sub(r"<!--author:start-->.*?<!--author:end-->", "", body, flags=re.S)
+    body = re.sub(r"<!--author:start-->.*?<!--author:end-->", "", body, flags=re.S)
+    body = re.sub(r"<!--related:start-->.*?<!--related:end-->", "", body, flags=re.S)
+    return re.sub(r'<time datetime="[^"]*">(.*?)</time>', r"\1", body)
+
+
+def hub_problems(text):
+    """The section page must hold the two parts in order, every page of a part inside its own part, and no page of the section outside them
+    (the hero may link to Lesson 1, the essay and the glossary, which are also inside Intro lectures)."""
+    marks = ['<details class="e101-part" id="%s"' % k for k in e101parts.KEYS]
+    at = [text.find(m) for m in marks] + [text.find("<!--/e101-->")]
+    if -1 in at or at != sorted(at) or text.count('<details class="e101-part"') != len(e101parts.KEYS):
+        return ["the section page must hold exactly the parts %s, in that order, closed by <!--/e101-->" % ", ".join(e101parts.KEYS)]
+    if re.search(r'<details class="e101-part"[^>]*\bopen\b', text):
+        return ["a part of the section page is open by default: both parts must start closed"]
+    out, parts = [], e101parts.load()
+    blocks = [text[at[k]:at[k + 1]] for k in range(len(parts))]
+    outside = text[:at[0]] + text[at[-1]:]
+    hero_ok = {i["href"] for i in parts[0]["items"] if i["kind"] in ("essay", "glossary") or (i["kind"] == "lesson" and i["n"] == 1)}
+    for k, part in enumerate(parts):
+        for i in part["items"]:
+            if 'href="%s"' % i["href"] not in blocks[k]:
+                out.append("%s is missing from the part %s on the section page" % (i["href"], part["key"]))
+            for j in range(len(parts)):
+                if j != k and 'href="%s"' % i["href"] in blocks[j]:
+                    out.append("%s sits inside the part %s on the section page but belongs to %s" % (i["href"], parts[j]["key"], part["key"]))
+            if 'href="%s"' % i["href"] in outside and i["href"] not in hero_ok:
+                out.append("%s sits outside both parts on the section page" % i["href"])
+    return out
 
 
 def problems(lessons, outputs):
@@ -634,6 +663,9 @@ def problems(lessons, outputs):
                     out.append("missing image " + img_path(L["n"], s, thumb))
         if not (ROOT / pdf_path(L["n"])).exists():
             out.append("missing PDF " + pdf_path(L["n"]))
+    out += e101parts.problems()
+    if HUB in outputs:
+        out += hub_problems(main_of(outputs[HUB]))
     for rel, text in outputs.items():
         visible = re.sub(r"<script.*?</script>", "", text, flags=re.S)
         if "—" in visible:
@@ -653,10 +685,11 @@ def main(argv=None):
 
     lessons = load_lessons()
     essay = load_essay()
+    manifest_text = update_manifest(lessons, essay)
+    e101parts.use(json.loads(manifest_text))     # the arrow menu in every page's frame and the section page read the new manifest
     outputs = {HUB: render_hub(lessons, essay), GLOSSARY: render_glossary(lessons), "articles/" + essay["file"]: render_essay(essay)}
     for L in lessons:
         outputs[lesson_file(L["n"], L["slug"])] = render_lesson(L, lessons, essay)
-    manifest_text = update_manifest(lessons, essay)
 
     bad = problems(lessons, outputs)
     if bad:

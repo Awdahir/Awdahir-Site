@@ -90,7 +90,7 @@ Run from the repo root, in this order:
 8. `python3 scripts/build-substack.py`
 9. `python3 scripts/stamp-assets.py` (cache-busting `?v=` on css and js; run it last after any css or js edit)
 
-`--check` is available on 1, 2, 4, 5, 6, 8 and 9. Run the checks before step 7: `build-seo.py` adds blocks that the earlier builders do not expect, so its own `--check` and the checks on the Economics 101 hub and `404.html` report stale afterwards. That is expected.
+`--check` is available on 1, 2, 4, 5, 6, 7, 8 and 9. The check on 2 ignores what `build-seo.py` adds, so it can run after the whole chain. `build-seo.py --check` and `build-site-frame.py --check` report most pages stale once the stamps are added in step 9; that is expected. `python3 scripts/e101parts.py` checks the Economics 101 parts list on its own.
 
 Adding an essay: write `articles/SLUG.html` (copy a sibling), add its entry to `content-manifest.json` (`section` and `collections` name the Blog category), add the slug to its shelf in `SHELVES` and a one-sentence line in `TAKEAWAY` in `scripts/build-sections.py` (and change any count written in words, such as "Thirteen short essays"), then run the steps above.
 
@@ -100,7 +100,7 @@ Where to edit:
 - Tool Description and Usage: `scripts/toolintro.py`; the landing text under each tool (who it is for, how it works, example, limits, questions, where next): `scripts/toolpages.py`
 - Start Here path, the three problem cards, related reading for every essay and tool, social proof: `scripts/discovery.py` and `data/social-proof.json`. See `docs/DISCOVERABILITY.md`.
 - Page titles and meta descriptions for every page: `scripts/seotext.py`
-- Economics 101 hub: `scripts/economics-101/hub.md`
+- Economics 101 hub: `scripts/economics-101/hub.md`. Which pages sit in its two parts, Intro lectures and Brilliant Minds: `scripts/economics-101/parts.json` (read by `scripts/e101parts.py`, which feeds the hub, the arrow menu beside "Economics 101" in the section bar and the Blog card). See `scripts/economics-101/README.md`.
 - Halal List page: `scripts/build-halal-list.js` (the quarterly refresh job still uses it unchanged)
 - Site name ("Immigrant Economist"): `BRAND` in `scripts/siteframe.py` and `NAME` in `scripts/build-sections.py` and `scripts/build-seo.py`. Page titles also carry the name as a suffix ("... · Immigrant Economist") in each page's own `<title>`, and the SEO build strips that suffix by matching `NAME`, so a name change needs the suffix changed in the pages too.
 - Logo and every icon (browser tab, phone home screen, header mark, share-card mark): `scripts/make-favicon.py`. It draws the mark and writes all the files; run it by hand when the logo changes, then run the build steps above. `scripts/stamp-assets.py` puts `?v=` on the icon links so browsers fetch a changed icon instead of keeping the old one.

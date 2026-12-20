@@ -17,7 +17,11 @@ To add a page to a subsection, edit SECTIONS or content-manifest.json, then run 
 import html
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import e101parts  # noqa: E402  (the two parts of Economics 101, for the arrow menu in the section bar)
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = "Immigrant Economist"
@@ -79,8 +83,9 @@ SECTIONS = [
     dict(key="blog", label="Blog", href="blog.html", lead="Essays and a lecture series, in four categories.", items=[
         dict(key="basics", bar="Investment 101 Basics", name="Investment 101 Basics", href="investment-101.html",
              blurb="Budget, save, get out of debt and start investing."),
-        dict(key="econ101", bar="Economics 101", name="Economics 101", href="economics-101.html",
-             blurb="A lecture series: fifteen short lessons with slides."),
+        dict(key="econ101", bar="Economics 101", name="Economics 101", href="economics-101.html", menu="e101-menu",
+             blurb="Two parts: Intro lectures, %s short lessons with slides, and Brilliant Minds, %s readings."
+             % (e101parts.words(e101parts.count("lesson")), e101parts.words(e101parts.count("reading")))),
         dict(key="models", bar="Mental Models", name="Mental Models", href="mental-models.html",
              blurb="Ways to think about money, markets and attention."),
         dict(key="summaries", bar="Other Book Summaries", name="Other Book Summaries", href="library.html",
@@ -240,6 +245,31 @@ def header_html(rel):
     )
 
 
+def _parts_panel(entry, rel, p):
+    """The stacked list that the small arrow in the section bar opens: Economics 101 in its two parts, each part closed until
+    it is tapped (the part that holds the page you are on is marked with a gold edge, and its row is lit when it opens). The list comes from scripts/e101parts.py. Economics 101 is the
+    only subsection with parts; to give another one an arrow, add menu="..." to its entry in SECTIONS and teach this function its list."""
+    menu_id, here = entry["menu"], e101parts.part_of(rel)
+    groups = []
+    for part in e101parts.load():
+        rows = []
+        for it in part["items"]:
+            cur = ' aria-current="page"' if it["href"] == rel else ""
+            if it["kind"] == "lesson":
+                inner = '<b class="sp-num">%d</b><span>%s</span>' % (it["n"], esc(it["title"]))
+            elif it["kind"] == "reading":
+                inner = '<span><strong>%s</strong> <span class="sp-q">%s</span></span>' % (esc(it["kicker"]), esc(it["question"]))
+            else:
+                inner = '<span>%s</span>' % esc(it["label"])
+            rows.append('<li><a href="%s%s"%s>%s</a></li>' % (p, it["href"], cur, inner))
+        groups.append(
+            '<details class="sp-group" name="%s-parts"%s><summary><span class="sp-title">%s</span><small>%s</small>%s</summary><ul>%s</ul></details>'
+            % (menu_id, " data-here" if here == part["key"] else "", esc(part["title"]), esc(part["summary"]), _caret(), "".join(rows))
+        )
+    return ('  <nav class="subbar-panel" id="%s" aria-label="%s, in two parts" hidden>\n    %s\n  </nav>\n'
+            % (menu_id, esc(entry["name"]), "\n    ".join(groups)))
+
+
 def subbar_html(rel):
     cur_section, cur_item, _ = page_info(rel)
     if rel in NO_FRAME_BAR or cur_section is None:
@@ -248,17 +278,25 @@ def subbar_html(rel):
     s = BY_KEY[cur_section]
     mode = "hash" if rel in HASH_ROUTED else "scroll"
     links = []
+    panels = ""
     for it in s["items"]:
         here = ""
         target = it["href"]
         if cur_item == it["key"]:
             here = ' aria-current="page"'
-        links.append('<a href="%s%s"%s>%s</a>' % (p, target, here, esc(it["bar"])))
+        link = '<a href="%s%s"%s>%s</a>' % (p, target, here, esc(it["bar"]))
+        if it.get("menu"):
+            # A small arrow beside the entry opens a list of its parts. It stays hidden until frame.js has started, so a
+            # page without scripts shows no arrow that does nothing. The list itself sits after the bar (see _parts_panel).
+            link = ('<span class="subbar-split">%s<button class="subbar-caret" type="button" hidden aria-expanded="false" aria-controls="%s" '
+                    'aria-label="Show the two parts of %s">%s</button></span>' % (link, it["menu"], esc(it["name"]), _caret()))
+            panels += _parts_panel(it, rel, p)
+        links.append(link)
     return (
         '  <nav class="subbar" aria-label="%s sections" data-subbar data-mode="%s">\n'
         '    <div class="subbar-inner%s"><a class="subbar-label" href="%s%s">%s</a>%s</div>\n'
-        '  </nav>\n'
-        % (esc(s["label"]), mode, " subbar-dense" if len(links) > 5 else "", p, s["href"], esc(s["label"]), "".join(links))
+        '  </nav>\n%s'
+        % (esc(s["label"]), mode, " subbar-dense" if len(links) > 5 else "", p, s["href"], esc(s["label"]), "".join(links), panels)
     )
 
 

@@ -221,41 +221,73 @@
 .sx-note-line { margin-top: .9rem; font-size: .86rem; line-height: 1.5; color: var(--p-slate); max-width: 80ch; }
 
 
-/* ---------- Economics 101 hub ---------- */
-.sx-parts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin: 0; padding: 0; list-style: none; }
-.sx-part { display: grid; align-content: start; gap: .35rem; padding: 1.05rem 1.1rem 1.1rem; background: var(--p-white); border: 1px solid var(--p-line); border-radius: 10px; }
-.sx-part h2 { font-size: 1.28rem; line-height: 1.15; }
-.sx-part-blurb { margin-bottom: .5rem; font-size: .85rem; line-height: 1.5; color: var(--p-slate); }
-.sx-lessons, .sx-steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.sx-lessons li { border-top: 1px solid var(--p-line); }
-.sx-lessons a { display: grid; grid-template-columns: 1.9rem 1fr; gap: .4rem; align-items: baseline; padding: .5rem .1rem; color: var(--p-navy); font-size: .9rem; line-height: 1.35; font-weight: 600; }
-.sx-lessons a:hover, .sx-lessons a:focus-visible { background: oklch(97% .02 90); }
-.sx-lessons a:hover span:last-child { text-decoration: underline; text-decoration-color: var(--p-gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.sx-num { font: 400 1.1rem/1 var(--serif); color: oklch(52% .11 72); }
-.sx-lower { display: grid; grid-template-columns: .85fr 1.5fr; gap: 3rem; margin-top: 2rem; padding-top: 1.7rem; border-top: 1px solid var(--p-line); }
-.sx-lower h2 { margin: .4rem 0 .6rem; font-size: 1.6rem; line-height: 1.12; }
-.sx-how { counter-reset: step; }
-.sx-steps li { position: relative; padding: .5rem 0 .5rem 2rem; border-top: 1px solid var(--p-line); font-size: .92rem; line-height: 1.5; color: var(--p-ink); counter-increment: step; }
-.sx-steps li::before { content: counter(step); position: absolute; left: 0; top: .5rem; font: 400 1.1rem/1.3 var(--serif); color: oklch(52% .11 72); }
-.sx-ten > p:not(.sx-eyebrow) { margin-bottom: .6rem; font-size: .93rem; line-height: 1.55; color: var(--p-slate); max-width: 62ch; }
-.sx-ten-list { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 2.2rem; counter-reset: q; }
-.sx-ten-list li { position: relative; break-inside: avoid; padding: .45rem 0 .45rem 1.9rem; border-top: 1px solid var(--p-line); font-size: .9rem; line-height: 1.45; color: var(--p-ink); counter-increment: q; }
-.sx-ten-list li::before { content: counter(q); position: absolute; left: 0; top: .45rem; font: 400 1.05rem/1.3 var(--serif); color: oklch(52% .11 72); }
+/* ---------- Economics 101 hub: two closed parts, stacked at the left ----------
+   Written by scripts/build-economics-101.py (render_hub). Intro lectures and Brilliant Minds are two closed <details>; the course's own
+   notes sit inside the first, so nothing of one part is mixed into the other. Fonts are small on purpose: this page is read on phones. */
+.e101 { display: grid; gap: .7rem; max-width: 46rem; margin: 0; }
+.e101-part { background: var(--p-white); border: 1px solid var(--p-line); border-radius: 10px; }
+.e101-part > summary, .e101-sub > summary { list-style: none; cursor: pointer; }
+.e101-part > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n c" "s c"; align-items: center; column-gap: .6rem; row-gap: .15rem; }
+.e101-sub > summary { display: flex; align-items: center; gap: .6rem; }
+.e101-part > summary::-webkit-details-marker, .e101-sub > summary::-webkit-details-marker { display: none; }
+.e101-part > summary { min-height: 58px; padding: .7rem .9rem; border-radius: 10px; }
+.e101-part > summary:hover, .e101-part > summary:focus-visible { background: oklch(97% .02 90); }
+.e101-part > summary:focus-visible, .e101-sub > summary:focus-visible { outline-offset: -3px; }
+.e101-part[open] > summary { border-bottom: 1px solid var(--p-line); border-radius: 10px 10px 0 0; }
+.e101-name { grid-area: n; font-size: 1.3rem; line-height: 1.1; }
+.e101-sum { grid-area: s; font: 700 .7rem/1.25 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: oklch(48% .1 72); }
+.e101-part .e101-chev { color: var(--p-slate); transition: transform .15s; }
+.e101-part > summary > .e101-chev { grid-area: c; }
+.e101-sub > summary > .e101-chev { flex: none; color: var(--p-slate); transition: transform .15s; }
+.e101-part[open] > summary .e101-chev, .e101-sub[open] > summary .e101-chev { transform: rotate(180deg); }
+.e101-body { padding: .3rem .9rem .8rem; }
+.e101-body[id] { scroll-margin-top: 4.2rem; }   /* the old address #readings points at this block: stop below the part title, not above it */
+.e101-rows { margin: 0; padding: 0; list-style: none; }
+.e101-rows li { border-top: 1px solid var(--p-line); }
+.e101-rows li:first-child { border-top: 0; }
+.e101-rows a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k m" "t t"; column-gap: .6rem; row-gap: .1rem; align-items: baseline;
+  min-height: 42px; padding: .5rem .2rem; color: var(--p-navy); font: 600 .86rem/1.3 var(--sans);
+}
+.e101-lessons a { grid-template-columns: 1.7rem minmax(0, 1fr); grid-template-areas: "n t"; column-gap: .5rem; }
+.e101-rows a:hover, .e101-rows a:focus-visible { background: oklch(97% .02 90); outline-offset: -2px; }
+.e101-rows a:hover .e101-t, .e101-rows a:focus-visible .e101-t { text-decoration: underline; text-decoration-color: var(--p-gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.e101-n { grid-area: n; font: 400 1rem/1.2 var(--serif); color: oklch(52% .11 72); }
+.e101-grp { margin-top: .85rem; }
+.e101-grp:first-child { margin-top: .4rem; }
+.e101-grp h3 { font: 700 .7rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: oklch(48% .1 72); }
+.e101-blurb { display: none; margin: .1rem 0 .2rem; font-size: .8rem; line-height: 1.45; color: var(--p-slate); }
+/* essays, readings and the glossary: the small label and the read time on the first line, the title under them */
+.e101-k { grid-area: k; font: 700 .7rem/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: oklch(48% .1 72); }
+.e101-m { grid-area: m; font: 500 .72rem/1.3 var(--sans); color: var(--p-slate); white-space: nowrap; }
+.e101-t { grid-area: t; font-weight: 600; }
+.e101-start { box-shadow: inset 3px 0 0 var(--p-gold); }
+.e101-start a { padding-left: .7rem; }
+.e101-tag { margin: .5rem 0 .3rem; font: 400 1.05rem/1.3 var(--serif); font-style: italic; color: var(--p-navy); }
+.e101-lead { margin-bottom: .5rem; font-size: .84rem; line-height: 1.55; color: var(--p-slate); }
+.e101-ref { margin-top: .6rem; border-top: 1px solid var(--p-line); }
+/* the course's own notes: closed inside Intro lectures */
+.e101-sub { border-top: 1px solid var(--p-line); }
+.e101-sub:first-of-type { margin-top: .7rem; }
+.e101-sub > summary { min-height: 46px; padding: .5rem .2rem; font: 700 .86rem/1.3 var(--sans); color: var(--p-navy); }
+.e101-sub > summary span { flex: 1; }
+.e101-sub > summary:hover, .e101-sub > summary:focus-visible { background: oklch(97% .02 90); }
+.e101-note { padding: .1rem .2rem .9rem; }
+.e101-note p { margin-bottom: .5rem; font-size: .82rem; line-height: 1.55; color: var(--p-slate); }
+.e101-note a { color: var(--p-navy); text-decoration: underline; text-underline-offset: 2px; }
+.sx-steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.sx-steps li { position: relative; padding: .45rem 0 .45rem 1.8rem; border-top: 1px solid var(--p-line); font-size: .84rem; line-height: 1.5; color: var(--p-ink); counter-increment: step; }
+.sx-steps li:first-child { border-top: 0; }
+.sx-steps li::before { content: counter(step); position: absolute; left: 0; top: .42rem; font: 400 1rem/1.4 var(--serif); color: oklch(52% .11 72); }
+.sx-ten-list { margin: 0; padding: 0; list-style: none; counter-reset: q; }
+.sx-ten-list li { position: relative; padding: .4rem 0 .4rem 1.8rem; border-top: 1px solid var(--p-line); font-size: .84rem; line-height: 1.45; color: var(--p-ink); counter-increment: q; }
+.sx-ten-list li::before { content: counter(q); position: absolute; left: 0; top: .38rem; font: 400 1rem/1.4 var(--serif); color: oklch(52% .11 72); }
 .sx-ten-list strong { color: var(--p-navy); }
-.sx-source { margin-top: 1.8rem; padding-top: 1.3rem; border-top: 1px solid var(--p-line); columns: 2; column-gap: 3rem; }
-.sx-source .sx-eyebrow { column-span: all; margin-bottom: .5rem; }
-.sx-source p:not(.sx-eyebrow) { break-inside: avoid; margin-bottom: .5rem; font-size: .84rem; line-height: 1.55; color: var(--p-slate); }
-.sx-source a { color: var(--p-navy); text-decoration: underline; text-underline-offset: 2px; }
-@media (max-width: 1200px) {
-  .sx-parts { grid-template-columns: repeat(3, 1fr); }
-}
-@media (max-width: 900px) {
-  .sx-parts { grid-template-columns: 1fr 1fr; }
-  .sx-lower { grid-template-columns: 1fr; gap: 1.6rem; }
-}
-@media (max-width: 600px) {
-  .sx-parts { grid-template-columns: 1fr; }
-  .sx-ten-list, .sx-source { columns: 1; }
+@media (min-width: 760px) {
+  .e101-blurb { display: block; }
+  .e101-part > summary { padding-inline: 1.1rem; }
+  .e101-body { padding-inline: 1.1rem; }
+  .e101-rows a { font-size: .92rem; }
 }
 
 /* ---------- phones and small tablets ---------- */
@@ -684,29 +716,3 @@ button.sx-link { background: none; border: 0; border-bottom: 2px solid var(--p-g
 button.sx-link:hover, button.sx-link:focus-visible { background: oklch(95% .05 90); }
 .sx-bookhook { padding-top: 0; padding-bottom: 2.6rem; }
 .sx-bookhook .sx-hook { max-width: 56rem; }
-
-/* ---------- Economics 101: additional readings (the great economists series) ----------
-   Written by scripts/build-economics-101.py. One intro card across the top, then one card per economist. */
-.sx-readings { margin-top: 2.2rem; padding-top: 1.7rem; border-top: 1px solid var(--p-line); scroll-margin-top: 5rem; }
-.sx-readings-head { display: grid; gap: .5rem; max-width: 72ch; margin-bottom: 1.2rem; }
-.sx-readings-head h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.15; }
-.sx-readings-head p:not(.sx-eyebrow) { font-size: 1rem; line-height: 1.6; color: var(--p-slate); }
-.sx-readings-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 0; padding: 0; list-style: none; }
-.sx-reading a { display: grid; align-content: start; gap: .35rem; height: 100%; padding: 1.05rem 1.1rem 1.1rem; background: var(--p-white); border: 1px solid var(--p-line); border-radius: 10px; color: var(--p-navy); }
-.sx-reading a:hover, .sx-reading a:focus-visible { border-color: oklch(70% .06 85); background: oklch(97% .02 90); }
-.sx-reading a:hover .sx-reading-title, .sx-reading a:focus-visible .sx-reading-title { text-decoration: underline; text-decoration-color: var(--p-gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.sx-reading-kicker { font: 700 .75rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: oklch(48% .11 72); }
-.sx-reading-title { font: 400 1.2rem/1.22 var(--serif); color: var(--p-navy); }
-.sx-reading-meta { margin-top: .15rem; font-size: .85rem; line-height: 1.3; color: var(--p-slate); }
-.sx-reading-intro { grid-column: 1 / -1; }
-.sx-reading-intro a { border-left: 4px solid var(--p-gold); }
-.sx-reading-intro .sx-reading-title { font-size: 1.45rem; }
-@media (max-width: 1200px) {
-  .sx-readings-list { grid-template-columns: repeat(3, 1fr); }
-}
-@media (max-width: 900px) {
-  .sx-readings-list { grid-template-columns: 1fr 1fr; }
-}
-@media (max-width: 600px) {
-  .sx-readings-list { grid-template-columns: 1fr; }
-}
