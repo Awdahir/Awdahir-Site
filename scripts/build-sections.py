@@ -173,6 +173,21 @@ TAKEAWAY = {
     "antifragile-barbell-strategy": "Taleb says danger hides in the middle, at medium risk and medium reward, and I show how a newcomer can use his barbell instead.",
     "antifragile-stronger-from-storm": "Some things get stronger from shocks, and I explain why Taleb’s idea fits the immigrant story and what I like and dislike about the book.",
     "simple-path-to-wealth-explained": "JL Collins wrote the clearest investing book I know, and this essay takes you through every big idea in it, in plain words and with charts.",
+    # --- Economics 101: the great economists readings (begin)
+    "how-great-economists-would-solve-todays-problems": "The twelve left powerful mechanisms but few portable prescriptions, so use them as lenses, check the conditions each answer assumed and test every answer against current data.",
+    "adam-smith-should-government-rebalance-the-economy": "Smith would have opposed picking winning industries but backed the open trade, fair competition and basic public services that let an economy reshape itself.",
+    "ricardo-do-trade-deficits-matter": "Ricardo’s theory explains why countries trade but not why their trade accounts stay unbalanced, so a deficit is a clue about saving, money and investment, not a verdict on competitiveness.",
+    "marx-can-china-become-rich": "Marx showed why owners chase profit and what that does to workers, but China grew by leaving his program behind, so the lessons that matter are about prices, incentives and the hard rebalancing still ahead.",
+    "marshall-is-inequality-inevitable": "Marshall showed that scarcity and skills set pay and that schooling and measured taxes can narrow gaps, but five countries facing the same technology ended up with different Gini coefficients, so policy choices help decide how unequal a rich country becomes.",
+    "fisher-are-we-repeating-the-1930s": "Fisher showed how falling prices make debts heavier and turn a fall into a spiral, but the record says the spiral needs heavy private debt, falling asset prices and falling goods prices together, so credit and property deserve more watching than prices alone.",
+    "keynes-to-invest-or-not-to-invest": "Keynes was right that fear can starve an economy of spending and that public investment can help while rates are low and workers idle, but his own rule was to save in the boom, and today’s higher rates make every project earn its keep.",
+    "schumpeter-what-drives-innovation": "Schumpeter was right that innovation comes from entrepreneurs who disrupt old firms, but the record shows weakening start-up rates, a large public role and a payoff that arrives in bursts, so the engine needs open entry, public research and room to fail, not just heroes.",
+    "hayek-what-can-we-learn-from-financial-crises": "Hayek was right that credit booms plant the seeds of busts, but the record does not show that cheap policy rates alone cause them, and letting everything liquidate has a bad history, so the lesson is to restrain credit booms and keep failure orderly.",
+    "joan-robinson-why-are-wages-so-low": "Robinson was right that employers can pay less than workers add, but half the productivity-pay gap is a price effect and most of labor’s real loss came after 2000, so target concentrated labor markets and test every remedy against the data.",
+    "friedman-are-central-banks-doing-too-much": "Friedman was right that a collapsing money supply deepens a slump, but quantitative easing moved bond yields more clearly than prices or growth and his money-growth rule failed, so judge each central bank tool on its own evidence.",
+    "north-why-are-so-few-countries-prosperous": "North was right that rules shape who gets rich, but the evidence cannot yet say which rules matter most or how a country changes them, so treat institutions as a question to test and not a recipe to copy.",
+    "solow-do-we-face-a-slow-growth-future": "Solow was right that machines alone cannot lift incomes for good, but the slowdown has several causes and his model cannot say where new ideas come from, so distrust any forecast built on one growth rate.",
+    # --- Economics 101: the great economists readings (end)
 }
 
 
@@ -795,6 +810,10 @@ def page_shelf(key, m):
     return shell(sh["page"], sh["title"], desc, main)
 
 
+# The additional readings listed on the Economics 101 page (see scripts/economics-101/readings.json).
+READINGS = json.loads((ROOT / "scripts" / "economics-101" / "readings.json").read_text(encoding="utf-8"))["slugs"]
+
+
 def page_blog(m):
     by = essays_by_slug(m)
     lessons = [c for c in m["coursePages"] if c.get("type") == "lesson"]
@@ -803,8 +822,8 @@ def page_blog(m):
         ("basics", "Investment 101 Basics", "investment-101.html", "%d essays" % sum(len(g[3]) for g in SHELVES["basics"]["groups"]),
          "Start here if money is new in this country. Thirteen short essays run from what money is to a first budget, an emergency fund, debt, scams, registered accounts and your first index fund.",
          (first("basics")["title"], first("basics")["canonical"])),
-        ("econ101", "Economics 101", "economics-101.html", "%d lessons with slides" % len(lessons),
-         "A lecture series. Fifteen short lessons with slides, a glossary and an essay on time preference.",
+        ("econ101", "Economics 101", "economics-101.html", "%d lessons with slides, %d readings" % (len(lessons), len(READINGS)),
+         "A lecture series. Fifteen short lessons with slides, a glossary and an essay on time preference, plus thirteen readings on how the great economists think.",
          (lessons[0]["title"], lessons[0]["canonical"])),
         ("models", "Mental Models", "mental-models.html", "%d essays" % sum(len(g[3]) for g in SHELVES["models"]["groups"]),
          "Ways to think about money, markets and attention. How I read the economy, and how habits, family and focus shape what you do with money.",

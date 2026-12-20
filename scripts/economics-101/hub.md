@@ -31,3 +31,6 @@ Use these ten questions on any ordinary decision: a purchase, a job offer, a loa
 Every economic idea in the lessons comes from one book: Saifedean Ammous, *Principles of Economics* (The Saif House, 2023), explained through the Austrian school's method. This is an independent educational companion. It is not endorsed by the author, and it does not replace the book, which you can find at [saifedean.com/poe](https://saifedean.com/poe).
 
 All the named people and cases in the lessons are fictional. Where the book makes a contested claim, the lesson attributes it to Ammous or to the Austrian framework, and some lessons add a short note on where economists disagree. My own commentary sits in clearly labeled boxes. Nothing here is legal, immigration, tax, investment or financial advice.
+
+## readings
+The lessons follow one book and one method. These thirteen readings add twelve other voices, from Adam Smith to Robert Solow. Each one takes a problem we face today, shows how the economist framed it, tests the idea against the evidence and gives the Austrian and the Classical objection. Start with the introduction, then read any economist in any order.

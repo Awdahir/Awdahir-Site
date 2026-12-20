@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 40,
+  "articleCount": 53,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -743,6 +743,227 @@
         "models"
       ],
       "section": "models",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "how-great-economists-would-solve-todays-problems",
+      "title": "How the Great Economists Would Tackle Today’s Challenges",
+      "description": "How twelve great economists framed today’s problems, which of their ideas survive the data, and the Austrian and Classical objections to asking them.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "13 min read",
+      "canonical": "articles/how-great-economists-would-solve-todays-problems.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "adam-smith-should-government-rebalance-the-economy",
+      "title": "Adam Smith: Should Government Rebalance the Economy?",
+      "description": "Adam Smith on rebalancing an economy: why he opposed picking industries, what he let the state do, and the Austrian and Classical objections to his view.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "14 min read",
+      "canonical": "articles/adam-smith-should-government-rebalance-the-economy.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "ricardo-do-trade-deficits-matter",
+      "title": "David Ricardo: Do Trade Deficits Matter?",
+      "description": "David Ricardo on trade deficits: what comparative advantage explains, what it cannot, and the Austrian and Classical objections to the book’s reading.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "14 min read",
+      "canonical": "articles/ricardo-do-trade-deficits-matter.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "marx-can-china-become-rich",
+      "title": "Karl Marx: Can China Become Rich?",
+      "description": "Karl Marx and China: how a Communist state grew by adopting markets, where the book’s reading falls short, and the Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/marx-can-china-become-rich.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "marshall-is-inequality-inevitable",
+      "title": "Alfred Marshall: Is Inequality Inevitable?",
+      "description": "Alfred Marshall on inequality: supply and demand, schooling and progressive taxes, data from five countries, and the Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/marshall-is-inequality-inevitable.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "fisher-are-we-repeating-the-1930s",
+      "title": "Irving Fisher: Are We at Risk of Repeating the 1930s?",
+      "description": "Irving Fisher on debt and deflation: how falling prices make debts heavier, what the 1930s and Japan show, and the Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/fisher-are-we-repeating-the-1930s.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "keynes-to-invest-or-not-to-invest",
+      "title": "John Maynard Keynes: To Invest or Not to Invest?",
+      "description": "John Maynard Keynes on austerity and public investment: how the multiplier works, what the record since 2008 shows, and the Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/keynes-to-invest-or-not-to-invest.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "schumpeter-what-drives-innovation",
+      "title": "Joseph Schumpeter: What Drives Innovation?",
+      "description": "Schumpeter on creative destruction: what drives innovation, what productivity, R&D and start-up data show, and the Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/schumpeter-what-drives-innovation.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "hayek-what-can-we-learn-from-financial-crises",
+      "title": "Friedrich Hayek: What Can We Learn from Financial Crises?",
+      "description": "Hayek on financial crises: cheap credit, bailouts and QE tested against credit data, the Fed record and critics, plus the Austrian and Classical views.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "14 min read",
+      "canonical": "articles/hayek-what-can-we-learn-from-financial-crises.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "joan-robinson-why-are-wages-so-low",
+      "title": "Joan Robinson: Why Are Wages So Low?",
+      "description": "Joan Robinson on low pay: employer power, productivity and labor’s share tested against US data, with the Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/joan-robinson-why-are-wages-so-low.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "friedman-are-central-banks-doing-too-much",
+      "title": "Milton Friedman: Are Central Banks Doing Too Much?",
+      "description": "Milton Friedman on central banks: money in the Great Depression, QE and inflation tested against Fed data, with Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/friedman-are-central-banks-doing-too-much.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "north-why-are-so-few-countries-prosperous",
+      "title": "Douglass North: Why Are So Few Countries Prosperous?",
+      "description": "Douglass North on why so few countries get rich: the rules of the game. Tested against World Bank data, with Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/north-why-are-so-few-countries-prosperous.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "solow-do-we-face-a-slow-growth-future",
+      "title": "Robert Solow: Do We Face a Slow-Growth Future?",
+      "description": "Robert Solow on slow growth: only technology lifts incomes for good. Tested against data on aging and productivity, with Austrian and Classical objections.",
+      "category": "Economics 101",
+      "date": "2026-12-19",
+      "dateDisplay": "Dec 19, 2026",
+      "readTime": "15 min read",
+      "canonical": "articles/solow-do-we-face-a-slow-growth-future.html",
+      "aliases": [],
+      "collections": [
+        "econ101"
+      ],
+      "section": "econ101",
       "cover": null,
       "sourceUrl": null
     }

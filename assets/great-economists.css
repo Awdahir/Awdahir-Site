@@ -1,0 +1,57 @@
+/* The Great Economists reading series (Economics 101, additional readings).
+   Loaded after essay-color.css. Adds the subtitle under the headline, a violet note for the Classical objection,
+   the series bar, and a little room for the infographics. Every note still carries a text label. */
+
+:root {
+  --ec-violet: oklch(52% .14 295);
+  --ec-violet-bg: oklch(96% .022 295);
+  --ec-violet-ink: oklch(36% .12 295);
+}
+
+/* The subtitle every reading carries, set between the headline and the deck */
+.article-hero .article-subtitle {
+  margin: 0 0 1.1rem; max-width: 62ch;
+  font: 700 .82rem/1.5 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--gold, #f0c040);
+}
+.article-hero .article-subtitle::before {
+  content: ""; display: inline-block; width: 2.2rem; height: 2px; margin-right: .75rem;
+  vertical-align: middle; background: currentColor;
+}
+
+/* Classical objection (violet) */
+.article-body .note-classical { --n: var(--ec-violet); --nb: var(--ec-violet-bg); --ni: var(--ec-violet-ink) }
+.article-body .essay-key .key-classical { --sw: var(--ec-violet) }
+
+/* Series bar: where this reading sits among the thirteen */
+.article-body .ge-series {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.25rem;
+  margin: 0 0 2rem; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface-raised); font-size: .85rem; line-height: 1.5; color: var(--p-ink);
+}
+.article-body .ge-series strong { font: 700 .75rem/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-navy) }
+.article-body .ge-series .ge-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem }
+.article-body .ge-series a { color: var(--p-navy); text-decoration: underline; text-underline-offset: 3px }
+.article-body .ge-series.ge-end { margin: 2.5rem 0 1.5rem }
+
+/* Pictures of charts and infographics inside the dark figure card */
+.article-body .figure > img {
+  display: block; width: 100%; height: auto; border-radius: 3px; background: #f6f2e8;
+}
+.article-body .figure > figcaption:last-child { margin: 1rem 0 0 }
+
+/* The two questions that close each reading */
+.article-body .ge-questions { margin: 1.5rem 0; padding-left: 1.3rem }
+.article-body .ge-questions li { margin: 0 0 .65rem }
+
+@media (max-width: 860px) {
+  .article-body .figure.figure-wide { margin-left: 0; margin-right: 0 }
+}
+@media (max-width: 640px) {
+  .article-hero .article-subtitle { font-size: .75rem; letter-spacing: .09em }
+  .article-body .ge-series { padding: .65rem .85rem }
+  .article-body .figure { padding: .9rem }
+}
+@media print {
+  .article-body .note-classical { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+}
