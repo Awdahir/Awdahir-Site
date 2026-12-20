@@ -52,6 +52,16 @@
 .sx-hero-book img { display: block; width: min(270px, 62vw); height: auto; border-radius: 3px; box-shadow: 0 30px 46px -22px rgba(10, 25, 50, .6), 0 4px 10px rgba(10, 25, 50, .18); }
 .sx-hero-book figcaption { display: grid; justify-items: center; gap: .7rem; max-width: 46ch; font-size: .98rem; line-height: 1.55; color: var(--p-ink); }
 
+/* two-column band on the About page (money rules and why I started the site); these rules were dropped with the old Home layout */
+.sx-duo { padding: 2.8rem 0 3.2rem; border-top: 1px solid var(--p-line); background: var(--p-white); }
+.sx-duo-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.sx-duo-grid > * { padding: 0 3rem; }
+.sx-duo-grid > :first-child { padding-left: 0; }
+.sx-duo-grid > :last-child { padding-right: 0; }
+.sx-duo-grid > * + * { border-left: 1px solid var(--p-line); }
+.sx-duo-grid h2 { margin: .6rem 0 .9rem; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.1; }
+.sx-duo-grid p + p, .sx-duo-grid p + .sx-actions { margin-top: 1rem; }
+
 .sx-letterband { padding: 2.4rem 0 2.8rem; border-top: 1px solid var(--p-line); background: var(--p-white); }
 .sx-letterband-grid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.4rem 3rem; }
 .sx-letterband-grid > div:first-child { flex: 1 1 28rem; max-width: 46rem; }
@@ -306,6 +316,9 @@
   .sx-guide { padding-bottom: 2.2rem; }
   .sx-guide-grid { grid-template-columns: 1fr; gap: .9rem; }
   .sx-hero-book img { width: min(210px, 52vw); }
+  .sx-duo-grid { grid-template-columns: 1fr; gap: 2.4rem; }
+  .sx-duo-grid > * { padding: 0; }
+  .sx-duo-grid > * + * { border-left: 0; border-top: 1px solid var(--p-line); padding-top: 2.2rem; }
   .sx-list, .sx-cards, .sx-format-grid, .sx-built { grid-template-columns: 1fr; }
   .sx-list { gap: 0; }
   .sx-cover img { width: min(230px, 56vw); }
