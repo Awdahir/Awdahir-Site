@@ -35,6 +35,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import e101parts  # noqa: E402  (the two parts of Economics 101)
 import siteframe as F  # noqa: E402
 import discovery as D  # noqa: E402
 import checklist as CL  # noqa: E402
@@ -810,8 +811,8 @@ def page_shelf(key, m):
     return shell(sh["page"], sh["title"], desc, main)
 
 
-# The additional readings listed on the Economics 101 page (see scripts/economics-101/readings.json).
-READINGS = json.loads((ROOT / "scripts" / "economics-101" / "readings.json").read_text(encoding="utf-8"))["slugs"]
+# The Brilliant Minds readings of Economics 101 (listed in scripts/economics-101/parts.json, read through scripts/e101parts.py).
+READINGS = [i for i in e101parts.part("brilliant-minds")["items"]]
 
 
 def page_blog(m):
@@ -823,7 +824,8 @@ def page_blog(m):
          "Start here if money is new in this country. Thirteen short essays run from what money is to a first budget, an emergency fund, debt, scams, registered accounts and your first index fund.",
          (first("basics")["title"], first("basics")["canonical"])),
         ("econ101", "Economics 101", "economics-101.html", "%d lessons with slides, %d readings" % (len(lessons), len(READINGS)),
-         "A lecture series. Fifteen short lessons with slides, a glossary and an essay on time preference, plus thirteen readings on how the great economists think.",
+         "Two parts. Intro lectures: %s short lessons with slides, a glossary and an essay on time preference. Brilliant Minds: %s readings on how the great economists think."
+         % (e101parts.words(len(lessons)), e101parts.words(len(READINGS))),
          (lessons[0]["title"], lessons[0]["canonical"])),
         ("models", "Mental Models", "mental-models.html", "%d essays" % sum(len(g[3]) for g in SHELVES["models"]["groups"]),
          "Ways to think about money, markets and attention. How I read the economy, and how habits, family and focus shape what you do with money.",

@@ -1,4 +1,4 @@
-/* The Great Economists reading series (Economics 101, additional readings).
+/* The Great Economists reading series (Economics 101, Brilliant Minds).
    Loaded after essay-color.css. Adds the subtitle under the headline, a violet note for the Classical objection,
    the series bar, and a little room for the infographics. Every note still carries a text label. */
 
@@ -32,7 +32,6 @@
 .article-body .ge-series strong { font: 700 .75rem/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-navy) }
 .article-body .ge-series .ge-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem }
 .article-body .ge-series a { color: var(--p-navy); text-decoration: underline; text-underline-offset: 3px }
-.article-body .ge-series.ge-end { margin: 2.5rem 0 1.5rem }
 
 /* Pictures of charts and infographics inside the dark figure card */
 .article-body .figure > img {
@@ -49,7 +48,15 @@
 }
 @media (max-width: 640px) {
   .article-hero .article-subtitle { font-size: .75rem; letter-spacing: .09em }
-  .article-body .ge-series { padding: .65rem .85rem }
+  /* phones: two short rows (the label and "Brilliant Minds", then previous on the left and next on the right) instead of three loose lines */
+  .article-body .ge-series { gap: 0 .75rem; padding: .35rem .85rem }
+  .article-body .ge-series .ge-links { display: contents }
+  .article-body .ge-series strong { order: 0; flex: 1 1 auto }
+  .article-body .ge-series a { display: inline-flex; align-items: center; min-height: 38px }
+  .article-body .ge-series a[href*="#brilliant-minds"] { order: 1 }
+  .article-body .ge-series::after { content: ""; order: 1; flex: 0 0 100%; height: 0 }
+  .article-body .ge-series a:not([href*="#brilliant-minds"]) { order: 2 }
+  .article-body .ge-series a:not([href*="#brilliant-minds"]):last-child { margin-left: auto }
   .article-body .figure { padding: .9rem }
 }
 @media print {

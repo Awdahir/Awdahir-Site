@@ -133,3 +133,66 @@
   window.addEventListener('load', openTarget);
   openTarget();
 })();
+
+/* The small arrow beside "Economics 101" in the section bar opens a stacked list of its two parts. The list stays closed until the arrow is
+   pressed, and closes again on a press anywhere else, on Escape, when focus leaves it, and on going back to the page. */
+(function () {
+  'use strict';
+  var header = document.querySelector('.site-header[data-frame]');
+  if (!header) return;
+  var wide = window.matchMedia('(min-width: 901px)');
+  var shell = header.querySelector('.nav-shell');
+
+  [].slice.call(header.querySelectorAll('.subbar-caret')).forEach(function (btn) {
+    var panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) return;
+    var slot = btn.parentNode;
+    btn.hidden = false;                       /* shown only when this script runs, so a page without scripts has no arrow that does nothing */
+
+    function reveal() {                       /* phones: scroll the bar so that the current entry and its arrow are both on screen */
+      var box = slot.parentNode;
+      if (!box || box.scrollWidth <= box.clientWidth || !slot.querySelector('a[aria-current]')) return;
+      box.scrollLeft = Math.max(0, slot.offsetLeft - (box.clientWidth - slot.offsetWidth) / 2);
+    }
+    reveal();
+
+    function place() {                        /* wide screens: hang the list under its entry; phones: the style sheet keeps it at the left edge */
+      if (!wide.matches) { panel.style.left = ''; return; }
+      var h = header.getBoundingClientRect();
+      var left = slot.getBoundingClientRect().left - h.left;
+      panel.style.left = Math.max(12, Math.min(left, h.width - panel.offsetWidth - 12)) + 'px';
+    }
+    function show(open) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.hidden = !open;
+      if (!open) return;
+      place();
+    }
+
+    panel.addEventListener('toggle', function (e) {            /* a part opened: bring the page you are on into view inside it */
+      var here = e.target.open && e.target.querySelector('a[aria-current="page"]');
+      if (here) panel.scrollTop = Math.max(0, here.offsetTop - panel.clientHeight / 3);
+    }, true);
+    btn.addEventListener('click', function (e) {
+      var open = panel.hidden;
+      show(open);
+      if (open && e.detail === 0) { var first = panel.querySelector('summary'); if (first) first.focus(); }   /* a keyboard press moves into the list, which sits after the bar in the page order */
+    });
+    document.addEventListener('click', function (e) {          /* capture: other menus stop their clicks from travelling */
+      if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) show(false);
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || panel.hidden) return;
+      var inside = panel.contains(document.activeElement) || document.activeElement === btn;
+      show(false);
+      if (inside) btn.focus();
+    });
+    header.addEventListener('focusout', function (e) {
+      var to = e.relatedTarget;
+      if (!panel.hidden && to && !panel.contains(to) && !btn.contains(to)) show(false);
+    });
+    if (shell) shell.addEventListener('mouseenter', function () { if (wide.matches && !panel.hidden) show(false); });
+    if (wide.addEventListener) wide.addEventListener('change', function () { show(false); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) show(false); });
+  });
+})();

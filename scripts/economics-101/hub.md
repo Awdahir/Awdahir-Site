@@ -33,4 +33,4 @@ Every economic idea in the lessons comes from one book: Saifedean Ammous, *Princ
 All the named people and cases in the lessons are fictional. Where the book makes a contested claim, the lesson attributes it to Ammous or to the Austrian framework, and some lessons add a short note on where economists disagree. My own commentary sits in clearly labeled boxes. Nothing here is legal, immigration, tax, investment or financial advice.
 
 ## readings
-The lessons follow one book and one method. These thirteen readings add twelve other voices, from Adam Smith to Robert Solow. Each one takes a problem we face today, shows how the economist framed it, tests the idea against the evidence and gives the Austrian and the Classical objection. Start with the introduction, then read any economist in any order.
+Twelve other voices, from Adam Smith to Robert Solow, each on a problem we face today. I follow Linda Yueh’s *What Would the Great Economists Do?*, then test each idea against the evidence and add the Austrian and the Classical objection. Start with the introduction, then read any economist in any order.
