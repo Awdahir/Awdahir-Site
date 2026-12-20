@@ -183,6 +183,21 @@ RELATED = {
     "antifragile-barbell-strategy": dict(tools=["risk", "sim"], essays=["antifragile-25-lessons", "antifragile-stronger-from-storm", "concentration-risk"]),
     "antifragile-stronger-from-storm": dict(tools=["risk"], essays=["antifragile-25-lessons", "antifragile-barbell-strategy", "emergency-fund-that-survives"]),
     "simple-path-to-wealth-explained": dict(tools=["sim", "halal"], essays=["index-funds-explained", "investing-101-graham-felix", "employee-to-investor"]),
+    # --- Economics 101: the great economists readings (begin)
+    "how-great-economists-would-solve-todays-problems": dict(tools=["risk", "planner"], essays=["adam-smith-should-government-rebalance-the-economy", "time-preference-generational-wealth-immigrant-families", "what-is-money-history"]),
+    "adam-smith-should-government-rebalance-the-economy": dict(tools=["sim"], essays=["ricardo-do-trade-deficits-matter", "how-great-economists-would-solve-todays-problems", "time-preference-generational-wealth-immigrant-families"]),
+    "ricardo-do-trade-deficits-matter": dict(tools=["risk", "sim"], essays=["marx-can-china-become-rich", "adam-smith-should-government-rebalance-the-economy", "time-preference-generational-wealth-immigrant-families"]),
+    "marx-can-china-become-rich": dict(tools=["mood", "sim"], essays=["marshall-is-inequality-inevitable", "ricardo-do-trade-deficits-matter", "time-preference-generational-wealth-immigrant-families"]),
+    "marshall-is-inequality-inevitable": dict(tools=["planner", "sim"], essays=["fisher-are-we-repeating-the-1930s", "marx-can-china-become-rich", "time-preference-generational-wealth-immigrant-families"]),
+    "fisher-are-we-repeating-the-1930s": dict(tools=["risk", "sim"], essays=["keynes-to-invest-or-not-to-invest", "marshall-is-inequality-inevitable", "time-preference-generational-wealth-immigrant-families"]),
+    "keynes-to-invest-or-not-to-invest": dict(tools=["planner", "sim"], essays=["schumpeter-what-drives-innovation", "fisher-are-we-repeating-the-1930s", "time-preference-generational-wealth-immigrant-families"]),
+    "schumpeter-what-drives-innovation": dict(tools=["ma200", "sim"], essays=["hayek-what-can-we-learn-from-financial-crises", "keynes-to-invest-or-not-to-invest", "time-preference-generational-wealth-immigrant-families"]),
+    "hayek-what-can-we-learn-from-financial-crises": dict(tools=["mood", "risk"], essays=["joan-robinson-why-are-wages-so-low", "schumpeter-what-drives-innovation", "time-preference-generational-wealth-immigrant-families"]),
+    "joan-robinson-why-are-wages-so-low": dict(tools=["planner", "sim"], essays=["friedman-are-central-banks-doing-too-much", "hayek-what-can-we-learn-from-financial-crises", "time-preference-generational-wealth-immigrant-families"]),
+    "friedman-are-central-banks-doing-too-much": dict(tools=["planner", "sim"], essays=["north-why-are-so-few-countries-prosperous", "joan-robinson-why-are-wages-so-low", "time-preference-generational-wealth-immigrant-families"]),
+    "north-why-are-so-few-countries-prosperous": dict(tools=["risk", "sim"], essays=["solow-do-we-face-a-slow-growth-future", "friedman-are-central-banks-doing-too-much", "time-preference-generational-wealth-immigrant-families"]),
+    "solow-do-we-face-a-slow-growth-future": dict(tools=["planner", "sim"], essays=["north-why-are-so-few-countries-prosperous", "time-preference-generational-wealth-immigrant-families", "what-is-money-history"]),
+    # --- Economics 101: the great economists readings (end)
 }
 
 # What each tool page points to: the essays that explain the idea behind it, and the tools to try next.

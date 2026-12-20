@@ -70,6 +70,11 @@ PARTS = [
     ("Peace, Security, and Civilization", [15], "Why the book ends with cooperation, and what it says about defense and consent."),
 ]
 
+# The additional readings that sit beside the lessons: an introduction and twelve great economists. The articles
+# themselves are ordinary files under articles/ and ordinary entries in content-manifest.json; readings.json
+# only says which ones, and in what order, to list on the section page.
+READINGS_HEADING = "How brilliant economist minds would solve today's biggest problems"
+
 # Where lesson links point from the page being rendered, and the file name of each lesson.
 STATE = {"lessons": "", "files": {}}
 
@@ -441,10 +446,45 @@ def render_lesson(L, lessons, essay):
 
 
 # ---------------------------------------------------------------- section page
+def load_readings():
+    """The additional readings in order, with title and read time taken from the manifest."""
+    slugs = json.loads((SRC / "readings.json").read_text(encoding="utf-8"))["slugs"]
+    by = {a["slug"]: a for a in json.loads((ROOT / "content-manifest.json").read_text(encoding="utf-8"))["articles"]}
+    missing = [s for s in slugs if s not in by]
+    if missing:
+        sys.exit("readings.json names articles that are not in content-manifest.json: " + ", ".join(missing))
+    out = []
+    for s in slugs:
+        name, sep, question = by[s]["title"].partition(": ")
+        if not sep:
+            name, question = "Introduction", by[s]["title"]
+        out.append({"slug": s, "file": by[s]["canonical"], "kicker": name, "title": question, "time": by[s]["readTime"]})
+    return out
+
+
+def render_readings(sec, readings):
+    """The additional readings block: the introduction first, then one card per economist."""
+    cards = []
+    for k, r in enumerate(readings):
+        cls = "sx-reading sx-reading-intro" if k == 0 else "sx-reading"
+        kicker = "Start here · " + r["kicker"] if k == 0 else r["kicker"]
+        cards.append(
+            '<li class="%s"><a href="%s"><span class="sx-reading-kicker">%s</span><span class="sx-reading-title">%s</span>'
+            '<span class="sx-reading-meta">%s</span></a></li>' % (cls, A(r["file"]), T(kicker), T(r["title"]), T(r["time"]))
+        )
+    return (
+        '<section id="readings" class="sx-readings" aria-labelledby="readings-title">'
+        '<div class="sx-readings-head"><p class="sx-eyebrow">Additional readings · %d articles</p><h2 id="readings-title">%s</h2>%s</div>'
+        '<ol class="sx-readings-list">%s</ol></section>\n'
+        % (len(readings), T(READINGS_HEADING), paragraphs(sec["readings"]), "".join(cards))
+    )
+
+
 def render_hub(lessons, essay):
-    """The lecture index. One screen of facts, five parts as cards, the ten questions, the source credit. No lesson text repeats here."""
+    """The lecture index. One screen of facts, five parts as cards, the additional readings, the ten questions, the source credit. No lesson text repeats here."""
     STATE["lessons"] = OUT + "/"
     sec = sections_of(read_front(SRC / "hub.md")[1])
+    readings = load_readings()
     parts = []
     for k, (name, nums, blurb) in enumerate(PARTS, 1):
         items = "".join(
@@ -463,11 +503,13 @@ def render_hub(lessons, essay):
         '<p class="sx-lead">%s</p>'
         '<div class="sx-actions" style="margin-top:1.1rem"><a class="button" href="%s">Start with Lesson 1</a>'
         '<a class="sx-link" href="articles/%s">Read the essay on time preference first <span aria-hidden="true">→</span></a>'
-        '<a class="sx-link" href="%s">Glossary <span aria-hidden="true">→</span></a></div>'
+        '<a class="sx-link" href="%s">Glossary <span aria-hidden="true">→</span></a>'
+        '<a class="sx-link" href="#readings">Additional readings <span aria-hidden="true">→</span></a></div>'
         '<p class="sx-head-meta">15 lessons · 12 slides in each · 20 to 30 minutes a lesson · free</p>'
         '</div></header>\n'
         '<div class="sx-wrap sx-body">\n'
         '<section id="lessons" aria-label="The fifteen lessons in five parts"><ul class="sx-parts">%s</ul></section>\n'
+        '%s'
         '<div class="sx-lower">'
         '<section id="how" class="sx-how"><p class="sx-eyebrow">How each lesson works</p><h2>Read, watch, write, apply</h2><ol class="sx-steps">%s</ol></section>\n'
         '<section id="questions" class="sx-ten"><p class="sx-eyebrow">The whole course in ten questions</p><h2>Ask these about any decision</h2>%s'
@@ -475,6 +517,7 @@ def render_hub(lessons, essay):
         '<section id="source" class="sx-source"><p class="sx-eyebrow">Where the ideas come from</p>%s</section>\n'
         '</div>\n'
         % (inline(sec["intro"]), lesson_file(1, lessons[0]["slug"]), essay["file"], GLOSSARY, "".join(parts),
+           render_readings(sec, readings),
            steps, paragraphs(sec["checklist_intro"]), checklist, paragraphs(sec["source"]))
     )
     return page(HUB_TITLE, HUB_DESC, "", body, HUB, css=("sections.css",), main_class="sx")
