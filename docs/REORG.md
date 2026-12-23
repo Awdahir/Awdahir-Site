@@ -9,7 +9,7 @@ Five sections, one frozen bar of subsections under the main menu, and the same f
 | Section | Subsections (frozen bar) | Pages |
 |---|---|---|
 | Home | Start, The Book | `index.html` (one page; the checklist has its own page, the note is on the Modern Money page, the Sunday letter is the last block) |
-| About | My Story, Contact, Coaching | `about.html` (one page); Coaching opens `book-coaching.html`. Below 421 px the About bar hides its "About" label so all three entries fit a 320 px phone (`subbar-compact`) |
+| About | My Story, Contact | `about.html` (one page) |
 | Books | Flagship Book: Modern Money, Trading Systems Series, Money Basics Guides | `modern-money.html`, `books.html` (anchors `#trading` and `#money-basics`); `inside-the-book.html` is linked from Modern Money, not listed in the menu |
 | Blog | Investment 101 Basics, Economics 101, Mental Models, Other Book Summaries | `investment-101.html`, `economics-101.html` (+ 15 lessons and the glossary), `mental-models.html`, `library.html` |
 | Insights | Halal Stock Screener, Market Intelligence, Two MA Bands, Mood Meter, 200D MA, Investment Simulator, Risk Lab, Zakat Calculator | `ami.html` (overview), one page per tool |
