@@ -189,6 +189,8 @@ html { scroll-padding-top: calc(var(--frame-total) + 16px); scroll-behavior: smo
   .subbar a { padding: 0 .85rem; font-size: .96rem; }
 }
 
+/* About has three short entries: on narrow phones the section label gives way (the first entry already opens that page) so all three stay on screen */
+@media (max-width: 420px) { .subbar-compact a.subbar-label { display: none; } .subbar-compact { padding: 0 .5rem; } .subbar-compact a { padding: 0 .7rem; } }
 @media print { .subbar, .subbar-panel, .page-end { display: none !important; } }
 
 /* ---------- Start here and Search, beside the five sections ---------- */
