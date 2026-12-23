@@ -176,7 +176,7 @@
     btn.addEventListener('click', function (e) {
       var open = panel.hidden;
       show(open);
-      if (open && e.detail === 0) { var first = panel.querySelector('summary'); if (first) first.focus(); }   /* a keyboard press moves into the list, which sits after the bar in the page order */
+      if (open && e.detail === 0) { var first = panel.querySelector('summary, a'); if (first) first.focus(); }   /* a keyboard press moves into the list, which sits after the bar in the page order */
     });
     document.addEventListener('click', function (e) {          /* capture: other menus stop their clicks from travelling */
       if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) show(false);

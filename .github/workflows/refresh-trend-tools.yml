@@ -1,0 +1,78 @@
+name: Refresh trend tools
+
+# The BTC 4-Hour Trend Ensemble and QQQ Weekly Stage-2 pages read data/trend/*.json. This job rebuilds them every four
+# hours, a little after each 4-hour Bitcoin candle closes. QQQ is read from data/history/QQQ.csv, which "Refresh market data"
+# keeps current. The settings of both rules are private: they come from the TREND_TOOLS_CONFIG secret (docs/TREND-TOOLS.md).
+# Without the secret the job does nothing and says so; it never fails for that reason.
+
+on:
+  schedule:
+    - cron: '23 0,4,8,12,16,20 * * *'   # minutes off the hour: GitHub starts top-of-the-hour jobs late
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/trend-update.mjs'
+      - 'scripts/trend-engine.mjs'
+      - 'research-pipeline/tests/test_trend_engine.mjs'
+      - '.github/workflows/refresh-trend-tools.yml'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: data-commits
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run tests
+        run: node research-pipeline/tests/test_trend_engine.mjs
+
+      - name: Refresh trend tools
+        env:
+          TREND_TOOLS_CONFIG: ${{ secrets.TREND_TOOLS_CONFIG }}
+        # A tool that fails keeps its old file; the other tool's new file is still committed, and the last step turns the run red.
+        run: node scripts/trend-update.mjs || echo "TREND_FAILED=1" >> "$GITHUB_ENV"
+
+      - name: Commit changed data files
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p data/trend
+          git add data/trend/
+          if git diff --cached --quiet; then
+            echo "No trend data changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Refresh trend tools data [bot]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Ask GitHub Pages to rebuild
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
+      - name: Report a failed refresh
+        if: env.TREND_FAILED == '1'
+        run: |
+          echo "::error::A trend tool was not refreshed. Read the warnings in the 'Refresh trend tools' step."
+          exit 1

@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "tool": "qqqw",
+ "name": "QQQ Weekly Stage-2",
+ "asOf": "2026-12-22",
+ "weekEnding": "2026-12-18",
+ "close": 669.19,
+ "source": "QQQ daily closes (data/history/QQQ.csv)",
+ "state": "Out",
+ "size": 0,
+ "stateSince": "2026-11-20",
+ "changes": [
+  {
+   "at": "2016-03-18",
+   "from": "Out",
+   "to": "In"
+  },
+  {
+   "at": "2016-05-13",
+   "from": "In",
+   "to": "Out"
+  },
+  {
+   "at": "2016-07-15",
+   "from": "Out",
+   "to": "In"
+  },
+  {
+   "at": "2018-12-07",
+   "from": "In",
+   "to": "Out"
+  },
+  {
+   "at": "2019-04-12",
+   "from": "Out",
+   "to": "In"
+  },
+  {
+   "at": "2020-03-20",
+   "from": "In",
+   "to": "Out"
+  },
+  {
+   "at": "2020-04-17",
+   "from": "Out",
+   "to": "In"
+  },
+  {
+   "at": "2022-01-28",
+   "from": "In",
+   "to": "Out"
+  },
+  {
+   "at": "2023-01-27",
+   "from": "Out",
+   "to": "In"
+  },
+  {
+   "at": "2025-03-28",
+   "from": "In",
+   "to": "Out"
+  },
+  {
+   "at": "2025-05-16",
+   "from": "Out",
+   "to": "In"
+  },
+  {
+   "at": "2026-11-20",
+   "from": "In",
+   "to": "Out"
+  }
+ ],
+ "note": "State is read from completed weeks only (week ending weekEnding). Size is the share of a full TQQQ position the rule allows after the close of asOf. Educational, not financial advice."
+}

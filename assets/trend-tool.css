@@ -1,0 +1,45 @@
+/* The status card and change log of the two trend tools (assets/trend-tool.js). */
+.tt-root { padding: 1.4rem 0 2rem; }
+.tt-card {
+  padding: 1.3rem 1.4rem 1.1rem; border: 1px solid var(--p-line, #ded9cf); border-top: 5px solid var(--p-slate, #5b6873);
+  border-radius: 14px; background: var(--p-white, #fffefa); color: var(--p-ink, #243848);
+  box-shadow: 0 18px 40px -30px rgba(6, 16, 36, .45);
+}
+.tt-card.is-in { border-top-color: oklch(55% .13 150); }
+.tt-card.is-out { border-top-color: oklch(56% .19 32); }
+.tt-top { display: grid; grid-template-columns: minmax(10rem, auto) minmax(0, 1fr); gap: 1rem 2rem; align-items: center; }
+.tt-kicker { margin: 0; font: 700 .74rem/1.2 var(--sans, 'Inter', sans-serif); letter-spacing: .14em; text-transform: uppercase; color: oklch(48% .11 72); }
+.tt-state { display: flex; align-items: center; gap: .6rem; margin: .3rem 0 0; font: 400 clamp(2.6rem, 5vw, 3.4rem)/1 var(--serif, 'DM Serif Display', serif); letter-spacing: -.02em; color: var(--p-navy, #0e2b46); }
+.tt-dot { width: .42em; height: .42em; flex: none; border-radius: 50%; background: var(--p-slate, #5b6873); }
+.is-in .tt-dot { background: oklch(60% .15 150); box-shadow: 0 0 0 .18em oklch(60% .15 150 / .18); }
+.is-out .tt-dot { background: oklch(58% .19 32); box-shadow: 0 0 0 .18em oklch(58% .19 32 / .16); }
+.is-in .tt-state { color: oklch(38% .1 150); }
+.is-out .tt-state { color: oklch(42% .15 32); }
+.is-waiting .tt-state { font-size: 2rem; color: var(--p-slate, #5b6873); }
+.tt-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.tt-fig { display: flex; flex-direction: column; gap: .15rem; padding: .7rem .85rem; border-radius: 10px; background: var(--p-paper, #F8F7F4); border: 1px solid var(--p-line, #ded9cf); min-width: 0; }
+.tt-fig-label { font: 700 .7rem/1.25 var(--sans, 'Inter', sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--p-slate, #5b6873); }
+.tt-fig-value { font: 700 1.35rem/1.2 var(--sans, 'Inter', sans-serif); color: var(--p-navy, #0e2b46); overflow-wrap: anywhere; }
+.tt-fig-note { font-size: .8rem; line-height: 1.3; color: var(--p-slate, #5b6873); }
+.tt-line { margin: 1rem 0 0; max-width: 80ch; font-size: .96rem; line-height: 1.55; }
+.tt-late { margin: .8rem 0 0; padding: .55rem .8rem; border-radius: 8px; background: oklch(96% .04 85); color: oklch(36% .09 70); font-size: .92rem; line-height: 1.45; }
+.tt-fine { margin: .8rem 0 0; padding-top: .7rem; border-top: 1px solid var(--p-line, #ded9cf); font-size: .84rem; line-height: 1.5; color: var(--p-slate, #5b6873); }
+.tt-noscript { margin: 0; padding: 1rem 1.2rem; border: 1px solid var(--p-line, #ded9cf); border-radius: 12px; background: var(--p-white, #fffefa); }
+.tt-log { margin-top: 1.6rem; }
+.tt-log h2 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.tt-log-lead { margin: .3rem 0 .8rem; color: var(--p-slate, #5b6873); font-size: .95rem; }
+.tt-log-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--p-line, #ded9cf); max-width: 44rem; }
+.tt-log-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem .2rem; border-bottom: 1px solid var(--p-line, #ded9cf); font-size: .95rem; }
+.tt-log-when { color: var(--p-ink, #243848); }
+.tt-log-what { font-weight: 700; white-space: nowrap; }
+.tt-log-what.is-up { color: oklch(40% .11 150); }
+.tt-log-what.is-down { color: oklch(46% .16 32); }
+@media (max-width: 760px) {
+  .tt-top { grid-template-columns: 1fr; }
+  .tt-figs { grid-template-columns: 1fr 1fr; }
+  .tt-card { padding: 1.1rem 1rem 1rem; }
+}
+@media (max-width: 420px) {
+  .tt-figs { grid-template-columns: 1fr; }
+  .tt-log-list li { flex-direction: column; gap: .1rem; }
+}

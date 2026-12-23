@@ -34,7 +34,7 @@ META = {
         "Plain-English essays on budgeting, debt and halal investing for immigrant families, plus a free Economics 101 course. New here? Start with the five-step path."),
     "ami.html": (
         "Free Finance Tools: Zakat, Halal Screener, Simulator",
-        "Nine free tools for immigrant families: a Canadian zakat calculator, halal stock screener, investment simulator, risk lab and five market readings."),
+        "Eleven free tools in two groups: a halal stock screener, Canadian zakat calculator, simulator and risk lab, and seven market trend readings."),
     "about.html": (
         "About Awdahir: Economist, Investor and Author",
         "Awdahir grew up in a refugee camp in Kenya and arrived in Canada in 2010 on a scholarship. He is an economist, investor and the author of Modern Money."),
@@ -65,6 +65,12 @@ META = {
     "halal-methodology.html": (
         "Halal Screening Methodology: Five Rulebooks Explained",
         "The limits, dates and sources behind the Halal Stock Screener: AAOIFI, S&P, Dow Jones Islamic, MSCI Islamic and FTSE Shariah, and what the screen leaves out."),
+    "btc-4h-trend-ensemble.html": (
+        "BTC 4-Hour Trend Ensemble: Bitcoin In or Out",
+        "A free Bitcoin trend reading, updated every four hours: In or Out, an exposure level from 0% to 100%, and a dated log of every change. Rules, not hype."),
+    "qqq-weekly-stage-2.html": (
+        "QQQ Weekly Stage-2: Nasdaq-100 Weekly Trend",
+        "A free weekly trend reading for the Nasdaq-100 (QQQ): In or Out, the position size the rule allows, and a dated log of every change. Rules, not hype."),
     "market-intelligence.html": (
         "Market Intelligence: Bitcoin and Ether Daily Trend",
         "Market Intelligence reads the daily trend of Bitcoin and Ether as Up, Down or Inconclusive. It commits only when the trend is clear, and every reading is dated."),

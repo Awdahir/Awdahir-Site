@@ -37,6 +37,8 @@ TOOL_PAGES = {
     "sim": ("Household Investment Simulator", "investment-simulator.html"),
     "risk": ("Household Risk Lab", "risk-lab.html"),
     "zakat": ("Zakat Calculator for Canada", "zakat-calculator.html"),
+    "btc4h": ("BTC 4-Hour Trend Ensemble", "btc-4h-trend-ensemble.html"),
+    "qqqw": ("QQQ Weekly Stage-2", "qqq-weekly-stage-2.html"),
 }
 EXTRA_PAGES = {
     "planner": ("Free Family Financial Planner (Excel)", "family-financial-planner.html"),
@@ -45,15 +47,14 @@ EXTRA_PAGES = {
     "book": ("Modern Money, the book", "modern-money.html"),
 }
 
-# The two groups on the Insights hub. The author's review of the site (December 2026) asked for this split.
-TOOL_GROUPS = [
-    ("family", "Family Finance Tools",
-     "For planning your own household: what to set aside, what your savings could grow to, how much risk to carry, and what you owe in zakat.",
-     ["zakat", "sim", "risk"]),
-    ("market", "Market Analysis Tools",
-     "For reading markets and checking stocks before you buy: a halal screen for one company, trend readings, price bands and a cycle reading.",
-     ["halal", "mi", "bands", "p2v", "mood", "ma200"]),
-]
+# The two groups on the Insights hub, in the author's words (December 2026): "Halal & Risk Management" and
+# "Market Intelligence Tools". The keys and the order come from TOOL_GROUPS in scripts/siteframe.py, so the hub, the
+# section bar and the hover box always agree. The two old anchors on the hub (#family, #market) still land on the right group.
+TOOL_GROUP_TEXT = {
+    "halal-risk": "For your own household and your own conscience: check a stock against five halal rulebooks, size the most you could lose, see what your savings could grow to, and work out the zakat you owe.",
+    "market-tools": "For reading markets: trend, cycle and mood readings for Bitcoin, Ether and the Nasdaq-100. Each one shows its current status, dated. They describe the market. They do not tell you what to buy or sell.",
+}
+OLD_GROUP_ANCHORS = {"halal-risk": "family", "market-tools": "market"}
 
 # ---------------------------------------------------------------- the three problems a visitor arrives with
 # The questions are the author's own words. A card on the home page shows the question, the answer and one button (cta), and the
@@ -211,6 +212,8 @@ TOOL_RELATED = {
     "sim": dict(essays=["pay-yourself-first", "index-funds-explained", "time-preference-generational-wealth-immigrant-families"], tools=["risk", "planner", "zakat"]),
     "risk": dict(essays=["antifragile-barbell-strategy", "concentration-risk", "avoiding-predators"], tools=["sim", "halal", "mi"]),
     "zakat": dict(essays=["financial-infrastructure-crash-course", "employee-to-investor", "index-funds-explained"], tools=["halal", "sim", "planner"]),
+    "btc4h": dict(essays=["reading-trend-shifts", "bitcoin-bottom-is-in-or-weeks-away", "two-numbers-i-watch"], tools=["mi", "p2v", "risk"]),
+    "qqqw": dict(essays=["reading-trend-shifts", "concentration-risk", "index-funds-explained"], tools=["ma200", "mood", "risk"]),
 }
 
 

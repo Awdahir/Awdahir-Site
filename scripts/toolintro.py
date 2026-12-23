@@ -9,7 +9,12 @@ Rules for the copy: plain words, every piece of jargon defined where it first ap
 no disclaimers, no em dashes, no "moreover".
 """
 import html
+import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import riskflag  # noqa: E402  (the one-line trading risk warning)
 
 # key -> page. ma200 and honesty are two views of one page (ma200.html, switched by its #hash).
 PAGES = {
@@ -25,7 +30,13 @@ PAGES = {
     "zakat": "zakat-calculator.html",
     "list": "halal-list.html",
     "method": "halal-methodology.html",
+    "btc4h": "btc-4h-trend-ensemble.html",
+    "qqqw": "qqq-weekly-stage-2.html",
 }
+
+# Tools that someone could use to trade. Each of their pages opens with the trading risk warning (scripts/riskflag.py).
+# The same list as the "Market Intelligence Tools" group in scripts/siteframe.py, plus the Honesty Lab view of the 200D MA page.
+TRADING = {"mi", "bands", "p2v", "mood", "ma200", "honesty", "btc4h", "qqqw"}
 
 INTRO = {
     "halal": {
@@ -148,6 +159,32 @@ INTRO = {
             "Read three numbers: Zakat due, Zakatable wealth and the Threshold. Scholars differ on a few items, such as worn jewellery and retirement accounts, so ask a scholar you trust when your case is not simple. Nothing you type leaves your device.",
         ],
     },
+    "btc4h": {
+        "eyebrow": "Insights · Read the market",
+        "title": "BTC 4-Hour Trend Ensemble",
+        "description": [
+            "**A trend reading for Bitcoin that says In or Out, and how much.** Every four hours, four separate trend checks each cast a vote, and the votes set an exposure level: 0%, 25%, 50%, 75% or 100% of a full position. A daily safety gate sits above them. When Bitcoin's daily trend is weak, the reading is 0%, whatever the votes say.",
+            "It is a systematic tool. It takes the feelings out of the decision. It does not predict the next move.",
+        ],
+        "usage": [
+            "Read the status card: In or Out, the exposure level, and the time of the 4-hour close it is based on. The reading can change only when a 4-hour candle closes (every four hours, starting at midnight UTC).",
+            "Treat the exposure level as a share of a full position you sized in advance. 50% means the rule would hold half of it. Size the full position first with the [Risk Lab](risk-lab.html), so that a deep fall would not break your plans.",
+            "Follow it every time or not at all. The edge of a trend rule comes from sitting out long falls, and it is gone the day you skip an exit that feels wrong. The log shows how often it switches.",
+        ],
+    },
+    "qqqw": {
+        "eyebrow": "Insights · Read the market",
+        "title": "QQQ Weekly Stage-2",
+        "description": [
+            "**A slow, weekly trend reading for the Nasdaq-100 (the QQQ fund): In when the weekly uptrend is confirmed, Out when it breaks.** Stage 2 is the rising stage of a market's four-stage cycle. The tool reads completed weeks only, so one bad Tuesday cannot flip it. When daily swings get wild, it also cuts the position size in steps of 25%.",
+            "In my research the rule was traded through TQQQ, a fund built to move three times as much as QQQ each day, and the size steps are set for that fund.",
+        ],
+        "usage": [
+            "Read the status card: In or Out, the week it is based on, and the position size the rule allows. Check it once a week, after the Friday close.",
+            "The In or Out state changes only when a week closes. The size can step down or back up on any trading day, when the market gets calmer or jumpier.",
+            "Holding plain QQQ or a halal Nasdaq fund? Use In and Out, and ignore the size. TQQQ uses borrowing and swaps, which most halal screens reject. Check any fund in the [Halal Stock Screener](halal-screen.html) first.",
+        ],
+    },
     "list": {
         "eyebrow": "Insights · Check a stock",
         "title": "Halal List",
@@ -193,12 +230,13 @@ def head_html(key, hidden=False):
     steps = "".join("<li>%s</li>" % inline(x) for x in t["usage"])
     return (
         '<header class="tp-head" data-tool="%(k)s"%(h)s>'
-        '<p class="tp-eyebrow">%(e)s</p><h1>%(t)s</h1>'
+        '<p class="tp-eyebrow">%(e)s</p><h1>%(t)s</h1>%(flag)s'
         '<div class="tp-cols">'
         '<section class="tp-col tp-desc" aria-labelledby="tp-%(k)s-d"><h2 id="tp-%(k)s-d">Description</h2>%(d)s</section>'
         '<section class="tp-col tp-use" aria-labelledby="tp-%(k)s-u"><h2 id="tp-%(k)s-u">Usage</h2><ol>%(s)s</ol></section>'
         "</div></header>"
     ) % {"k": key, "h": " hidden" if hidden else "", "e": html.escape(t["eyebrow"], quote=False),
+         "flag": riskflag.flag_html() if key in TRADING else "",
          "t": html.escape(t["title"], quote=False), "d": desc, "s": steps}
 
 
