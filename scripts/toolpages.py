@@ -179,36 +179,18 @@ ABOUT = {
     ),
     "btc4h": dict(
         title="About the BTC 4-Hour Trend Ensemble",
-        who="People who hold Bitcoin and want a rule, not their mood, to decide when the trend is with them. It suits someone who checks a few times a day and will follow the same rule through good and bad weeks. **It is not for someone who needs that money in the next few years.**",
-        how=[
-            "Every four hours, when a Bitcoin candle closes, four separate trend checks look at the price. Each one votes In or Out.",
-            "The votes set the exposure level: no votes is 0%, one vote is 25%, and all four is 100% of a full position.",
-            "A daily safety gate sits on top. When Bitcoin's daily trend is weak, the level is 0%, whatever the votes say. The page shows the result, the time of the candle it used and every change in the log.",
-        ],
-        example_label="A made-up example",
-        example="Suppose your full Bitcoin position, sized in advance, is $2,000. The card reads In, 75%. Following the rule means holding about $1,500 of Bitcoin. Four hours later it reads 50%, so you would trim to about $1,000. A day later the daily gate closes and the card reads Out, 0%, so you would hold none until it turns back In.",
-        limits="It does not predict prices or pick tops and bottoms. It will be late at every turn, and in a choppy market it can switch several times and lose a little each time. In my test on years it was never tuned on (2022 to December 2026), after trading costs, it ended with about 2.6 times the money of buying and holding Bitcoin, and its worst fall was about 34% against about 67%. Read that number with care: Bitcoin itself ended those years roughly flat, so most of the edge came from sitting out the 2022 bear market. Past results do not promise future ones.",
-        faqs=[
-            ("Why not show the settings?", "The page shows what the rule says, not how it is built. The method is my own research. What matters for you is the reading, its time and the record of changes, which are all here."),
-            ("How often does it update?", "Every four hours, after each 4-hour candle closes, starting at midnight UTC. The status card shows the time of the candle it used. If that time is more than a day old, the card says the reading is late."),
-            ("Can I use it for Ether or other coins?", "No. It was built and tested on Bitcoin only. A rule tested on one market says nothing about another."),
+        short=[
+            "**Green, red and the arrows.** The chart above is the whole idea. Green shading is the rule in the market, and the deeper the green, the bigger the position. Red is the rule out, in cash. An up arrow marks an entry and a down arrow an exit. The strip under the chart shows the position size after every 4-hour candle.",
+            "**The dashed line.** It is the daily entry and exit level. While Bitcoin closes a day below it, the rule holds nothing. A daily close back above it opens the door, and the four trend checks decide how much to buy.",
+            "**The honest part.** The backtest shows only years the settings never saw, after trading costs. Bitcoin went nowhere for long stretches of those years, so much of the edge came from sitting out the 2022 bear market. A trend rule is always late at the turns and can lose a little in choppy weeks.",
         ],
     ),
     "qqqw": dict(
         title="About the QQQ Weekly Stage-2",
-        who="Long-term investors in the Nasdaq-100 who want a slow, weekly rule that keeps them out of long downtrends, and who will check it once a week. **It suits patient people. It is not built for day trading.**",
-        how=[
-            "Once a week, after the Friday close, the tool checks whether the Nasdaq-100 (QQQ) is in Stage 2, the rising stage of a market's four-stage cycle. If the uptrend is confirmed, the state is In. When the uptrend breaks, it is Out.",
-            "Between those two signals it holds its last state, so a single bad week does not flip it.",
-            "Each trading day it also measures how wildly prices swing, and steps the position size down in 25% steps when swings are big. The sizes are set for TQQQ, the 3x fund the rule was tested with.",
-        ],
-        example_label="A made-up example",
-        example="Suppose the card reads In, with a size of 50%. In the rule as tested, that means holding half of a full TQQQ position. If you hold plain QQQ or a halal Nasdaq fund instead, the reading you use is In: stay invested. If the card turns Out after a Friday close, the rule says move to cash until it turns back In.",
-        limits="It does not forecast and it will be late at every turn: it waits for a week to close. TQQQ is a leveraged fund. It can fall far faster than QQQ, it loses value in choppy markets, and it uses borrowing and swaps that most halal screens reject. In my test on 2013 to December 2026, years the rule was never tuned on, after trading costs and using a simulated 3x fund, it ended with about 1.3 times the money of holding TQQQ the whole time. Against plain QQQ the multiple looks far bigger, but the leverage did most of that work, and leverage also makes the falls deeper. Past results do not promise future ones.",
-        faqs=[
-            ("Can I follow it with plain QQQ?", "Yes. Use the In and Out state and hold QQQ, or a halal Nasdaq fund, while it reads In. The size steps are tuned for a 3x fund, so you can ignore them."),
-            ("Why weekly and not daily?", "Weekly closes ignore most of the day-to-day noise. You get fewer false signals and fewer trades, at the price of being later at the turns."),
-            ("When does it update?", "The trend state updates after each Friday close. The size updates after each US trading day, once the closing prices are in."),
+        short=[
+            "**Green, red and the arrows.** The chart above is the whole idea. Green shading is the rule in the market, and the deeper the green, the bigger the position. Red is the rule out, in cash. An up arrow marks an entry and a down arrow an exit.",
+            "**The dashed line.** It is the weekly entry and exit level. A weekly close above it while it rises means In. A weekly close below it while it is not rising means Out. In between, the rule holds its last state.",
+            "**The honest part.** The backtest shows QQQ from 2013, years the settings never saw, after trading costs, with prices only and nothing earned on cash. Read both numbers: how much money each path ended with, and how deep each one fell on the way.",
         ],
     ),
 }
@@ -245,6 +227,10 @@ def block(key, hidden=False):
     rel = D.TOOL_RELATED[_related_key(key)]
     parts = ['<section class="tp-about" data-tool="%s" aria-labelledby="about-%s"%s>' % (key, key, " hidden" if hidden else "")]
     parts.append('<h2 id="about-%s">%s</h2>' % (key, html.escape(a["title"], quote=False)))
+    if "short" in a:
+        # the trend tools: the charts carry the explanation, so the text below them is three short paragraphs
+        parts.append("".join("<p>%s</p>" % inline(x) for x in a["short"]))
+        return _tail(parts, by, rel)
     parts.append("<h3>Who it is for</h3><p>%s</p>" % inline(a["who"]))
     parts.append("<h3>How it works</h3><ol>%s</ol>" % "".join("<li>%s</li>" % inline(x) for x in a["how"]))
     if a["example"]:
@@ -253,6 +239,10 @@ def block(key, hidden=False):
     parts.append("<h3>Questions people ask</h3>")
     for q, ans in a["faqs"]:
         parts.append("<details><summary>%s</summary><p>%s</p></details>" % (html.escape(q, quote=False), inline(ans)))
+    return _tail(parts, by, rel)
+
+
+def _tail(parts, by, rel):
     essays = "".join(
         '<li><a href="articles/%s.html">%s</a></li>' % (s, html.escape(by[s]["title"], quote=False)) for s in rel["essays"]
     )
