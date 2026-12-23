@@ -78,14 +78,9 @@ TRADING_TOOLS = set(next(g for g in TOOL_GROUPS if g["key"] == "market-tools")["
 assert sorted(GROUP_OF) == sorted(BY_TOOL), "every tool sits in exactly one Insights group"
 
 SECTIONS = [
-    # Two entries only. The checklist has its own page, the note is on the Modern Money page, and the letter is the last block of
-    # the page: a bar that is wider than a phone screen scrolls sideways, which readers on phones do not find.
-    dict(key="home", label="Home", href="index.html", lead="Start here.", items=[
-        dict(key="start", bar="Start", name="Start with your situation", href="index.html#start",
-             blurb="Just arrived, in debt or new to halal investing? Pick your starting point."),
-        dict(key="book", bar="The Book", name="The flagship book", href="index.html#book",
-             blurb="Modern Money, and where to buy it."),
-    ]),
+    # Home is a plain link: no dropdown and no section bar (23 Dec 2026). The page is short, and a second frozen row that only
+    # repeated "Start" and "The Book" cost phone readers about a tenth of the screen.
+    dict(key="home", label="Home", href="index.html", lead="Start here.", items=[]),
     dict(key="about", label="About", href="about.html", lead="Who writes this, and how to reach me.", items=[
         dict(key="story", bar="My Story", name="My story", href="about.html#story",
              blurb="Where I come from, and why I write about money."),
@@ -238,6 +233,11 @@ def header_html(rel):
         is_here = s["key"] == cur_section
         link_attrs = ' aria-current="page"' if (rel == s["href"] or (s["key"] == "home" and rel == "index.html")) else ""
         cls = "nav-link" + (" is-section" if is_here else "")
+        if not s["items"]:
+            # A section with nothing inside it is a plain link: no arrow, no hover box.
+            nav.append('      <div class="nav-item nav-plain" data-nav-item="%s" data-open="false">\n        <a class="%s" href="%s%s"%s>%s</a>\n      </div>'
+                       % (s["key"], cls, p, s["href"], link_attrs, esc(s["label"])))
+            continue
         entries = "".join(_panel_entries(it, p) for it in s["items"])
         nav.append(
             '      <div class="nav-item" data-nav-item="%s" data-open="false">\n'
@@ -311,7 +311,7 @@ def _parts_panel(entry, rel, p):
 
 def subbar_html(rel):
     cur_section, cur_item, _ = page_info(rel)
-    if rel in NO_FRAME_BAR or cur_section is None:
+    if rel in NO_FRAME_BAR or cur_section is None or not BY_KEY[cur_section]["items"]:
         return ""
     p = _prefix(rel)
     s = BY_KEY[cur_section]

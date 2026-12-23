@@ -163,12 +163,31 @@
     document.querySelectorAll('[data-pay-methods]').forEach((n) => { n.textContent = ' Pay by ' + list + '.'; });
   }
 
-  if (payhipNeeded && !document.querySelector('script[data-payhip]')) {
-    const s = document.createElement('script');
-    s.src = 'https://payhip.com/payhip.js';
-    s.async = true;
-    s.setAttribute('data-payhip', '');
-    document.head.appendChild(s);
+  // Payhip's script turns the buy buttons into an on-page checkout. It comes from another company and can set cookies, so it
+  // loads when a buy button comes near the screen, or is touched or focused, and not when the page loads. A reader who never
+  // reaches a button never contacts Payhip. If the script is not ready at the tap, the button's own link opens the Payhip page.
+  if (payhipNeeded) {
+    let asked = false;
+    const load = () => {
+      if (asked || document.querySelector('script[data-payhip]')) return;
+      asked = true;
+      const s = document.createElement('script');
+      s.src = 'https://payhip.com/payhip.js';
+      s.async = true;
+      s.setAttribute('data-payhip', '');
+      document.head.appendChild(s);
+    };
+    const buttons = [].slice.call(document.querySelectorAll('[data-buy]'));
+    if (!('IntersectionObserver' in window) || !buttons.length) load();
+    else {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+      }, { rootMargin: '300px 0px' });
+      buttons.forEach((b) => {
+        io.observe(b);
+        ['pointerenter', 'touchstart', 'focus'].forEach((ev) => b.addEventListener(ev, load, { once: true, passive: true }));
+      });
+    }
   }
 
   // Highlight the current section in the sticky sub-navigation.

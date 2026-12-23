@@ -552,11 +552,11 @@ def make_404(home_text):
         '<script src="/assets/%s"></script>' % n for n in ("social-footer.js", "site.js") + ENGAGE_SCRIPTS
     ) + '<script src="/assets/frame.js" defer></script>'
     links = [
-        ("index.html", "Home", "The latest essays and the book."),
+        ("index.html", "Home", "Pick your starting point, and see the book."),
         ("start-here.html", "Start here", "A five-step path for your first months in Canada."),
         ("blog.html", "The Blog", "Essays and a lecture series, in four categories."),
         ("modern-money.html", "Modern Money", "The book, and where to buy it."),
-        ("ami.html", "Insights", "Nine free tools that show the numbers."),
+        ("ami.html", "Insights", "Eleven free tools that show the numbers."),
         ("search.html", "Search", "Find an essay, lesson or tool by topic."),
         ("about.html", "About", "Who writes this, and why."),
         ("about.html#contact", "Contact", "Email me, ask a question or book a session."),

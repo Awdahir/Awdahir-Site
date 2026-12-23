@@ -43,10 +43,10 @@ INTRO = {
         "eyebrow": "Insights · Check a stock",
         "title": "Halal Stock Screener",
         "description": [
-            "**A Quantitative Shariah Permissibility & Balance-Sheet Audit.** This tool will help you in Shariah Compliance & Permissibility Audit research: type in a company’s numbers and it tests them against five halal rulebooks (AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah) and gives one Current Permissibility Status: Compliant, Purification required, Doubtful or Non-compliant.",
+            "**A Quantitative Shariah Permissibility & Balance-Sheet Audit.** This tool will help you in Shariah Compliance & Permissibility Audit research: type a ticker to see the result for a company already screened from its SEC filings, or type in a company’s numbers, and it tests them against five halal rulebooks (AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah) and gives one Current Permissibility Status: Compliant, Purification required, Doubtful or Non-compliant.",
         ],
         "usage": [
-            "Look the company up in the [Halal List](halal-list.html) first. If it is not there, type its numbers from the latest annual report into the form, using one unit for every amount.",
+            "Type the ticker in the box above and press Check. If the company is already screened, its status shows at once. If it is not, type its numbers from the latest annual report into the form, using one unit for every amount.",
             "Pick the rulebook your own scholar follows, then read the Current Permissibility Status. It is arithmetic against published rulebooks, not a religious ruling, so a close call goes to your scholar.",
             "Read the five cards to see where the rulebooks disagree: a tick means passes, an exclamation mark means doubtful and a cross means fails. The [rulebook notes](halal-methodology.html) list every limit and how the status is decided.",
         ],
@@ -212,6 +212,25 @@ INTRO = {
 }
 
 
+# A tool can put its main control straight under the page title, above Description and Usage, so a reader on a phone
+# reaches it first. Halal Stock Screener: the ticker box (assets/tools/halal-lookup.js fills in the result).
+LEAD = {
+    "halal": (
+        '<section class="halal-lookup" id="lookup" aria-labelledby="lookup-h">\n'
+        '<h2 id="lookup-h">Check a stock by its ticker</h2>\n'
+        '<p class="lk-lead">Type a ticker or a company name. <span data-lookup-count>135</span> companies are already screened from their SEC filings, including the Nasdaq-100, so you do not need to find any numbers.</p>\n'
+        '<form id="lookup-form" class="lk-form" role="search" novalidate data-src="data/halal/screened.json">\n'
+        '<label for="lookup-q">Ticker or company name</label>\n'
+        '<div class="lk-row"><input id="lookup-q" name="t" type="search" list="lookup-options" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="For example AAPL or Microsoft" enterkeyhint="search"><button class="button" type="submit">Check</button></div>\n'
+        '<datalist id="lookup-options"></datalist>\n'
+        '<p class="lk-try">Try one: <button type="button" class="lk-pick" data-ticker="AAPL">AAPL</button> <button type="button" class="lk-pick" data-ticker="MSFT">MSFT</button> <button type="button" class="lk-pick" data-ticker="NVDA">NVDA</button> <button type="button" class="lk-pick" data-ticker="AMZN">AMZN</button> <button type="button" class="lk-pick" data-ticker="GOOG">GOOG</button> <button type="button" class="lk-pick" data-ticker="TSLA">TSLA</button> <button type="button" class="lk-pick" data-ticker="COST">COST</button></p>\n'
+        '</form>\n'
+        '<div id="lookup-result" class="lk-result" aria-live="polite"></div>\n'
+        '</section>\n'
+    ),
+}
+
+
 def inline(text):
     """Escape, then apply the three bits of inline markup."""
     s = html.escape(text, quote=False)
@@ -230,13 +249,14 @@ def head_html(key, hidden=False):
     steps = "".join("<li>%s</li>" % inline(x) for x in t["usage"])
     return (
         '<header class="tp-head" data-tool="%(k)s"%(h)s>'
-        '<p class="tp-eyebrow">%(e)s</p><h1>%(t)s</h1>%(flag)s'
+        '<p class="tp-eyebrow">%(e)s</p><h1>%(t)s</h1>%(flag)s%(lead)s'
         '<div class="tp-cols">'
         '<section class="tp-col tp-desc" aria-labelledby="tp-%(k)s-d"><h2 id="tp-%(k)s-d">Description</h2>%(d)s</section>'
         '<section class="tp-col tp-use" aria-labelledby="tp-%(k)s-u"><h2 id="tp-%(k)s-u">Usage</h2><ol>%(s)s</ol></section>'
         "</div></header>"
     ) % {"k": key, "h": " hidden" if hidden else "", "e": html.escape(t["eyebrow"], quote=False),
          "flag": riskflag.flag_html() if key in TRADING else "",
+         "lead": LEAD.get(key, ""),
          "t": html.escape(t["title"], quote=False), "d": desc, "s": steps}
 
 

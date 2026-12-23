@@ -16,7 +16,8 @@
   if (!useSubstack && (!action || !address || !list)) return;
 
   const path = location.pathname.replace(/index\.html$/, '');
-  const where = /\/articles\//.test(path) ? 'essays' : /modern-money\.html$/.test(path) ? 'book' : /blog\.html$/.test(path) ? 'blog' : (path === '/' || path === '') ? 'home' : '';
+  const where = /\/articles\//.test(path) ? 'essays' : /modern-money\.html$/.test(path) ? 'book' : /blog\.html$/.test(path) ? 'blog' : (path === '/' || path === '') ? 'home'
+    : /\/(ami|market-intelligence|two-ma-bands|bitcoin-p2v-model|mood-meter|ma200|btc-4h-trend-ensemble|qqq-weekly-stage-2|halal-screen|halal-list|halal-methodology|risk-lab|investment-simulator|zakat-calculator)\.html$/.test(path) ? 'tools' : '';
   if (!where || (Array.isArray(C.placement) ? C.placement : []).indexOf(where) < 0) return;
   const footer = document.querySelector('.site-footer');
   if (!footer || document.querySelector('.signup')) return;
@@ -31,7 +32,13 @@
     copy.querySelector('h2').id = 'signup-title';
     if (list) copy.append(el('p', '', list));
     const frame = document.createElement('iframe');
-    frame.src = sub + '/embed';
+    // The box is Substack's page, so it is fetched only when a reader scrolls near it, not when the page loads.
+    const arm = () => {
+      const go = () => { frame.src = sub + '/embed'; };
+      if (!('IntersectionObserver' in window)) return go();
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '200px 0px' });
+      io.observe(frame);
+    };
     frame.title = 'Subscribe on Substack';
     frame.loading = 'lazy';
     frame.setAttribute('scrolling', 'no');
@@ -43,10 +50,25 @@
     a.href = me2 ? new URL('../privacy.html#collect', me2).href : 'privacy.html#collect';
     a.textContent = 'How your email is handled';
     note.append(a);
+    // If a blocker stops Substack's box from loading, the reader still has a plain link to the same sign-up page.
+    const alt = document.createElement('a');
+    alt.href = sub + '/subscribe'; alt.target = '_blank'; alt.rel = 'noopener noreferrer';
+    alt.textContent = 'Box not showing? Subscribe on Substack';
+    note.append(' · ', alt);
+    // Home: the letter band already says what the letter is, so the box goes inside it, in place of the button.
+    const slot = where === 'home' ? document.querySelector('[data-signup-slot]') : null;
+    if (slot) {
+      slot.textContent = '';
+      slot.classList.add('signup-form');
+      slot.append(frame, note);
+      arm();
+      return;
+    }
     side.append(frame, note);
     inner.append(copy, side);
     box.append(inner);
     footer.parentNode.insertBefore(box, footer);
+    arm();
     return;
   }
 

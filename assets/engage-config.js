@@ -11,7 +11,7 @@
        mailingAddress  Your mailing address as it will appear in every email. A PO box works.
                        Canadian anti-spam law (CASL) requires it, so the form will not show without it.
        doubleOptIn     true if the tool emails a confirmation link before anyone is added. Keep this on.
-       placement       Where the form appears: 'home', 'blog', 'essays', 'book'.
+       placement       Where the form appears: 'home' (inside the letter band), 'blog', 'essays', 'book', 'tools' (above the footer of each tool page).
        substack        Your Substack address. While action is empty, the site shows Substack's own
                        subscribe box instead (Substack handles confirmation and unsubscribe).
        gateDownloads   true asks for an email before the free spreadsheets download (assets/download-gate.js).
@@ -54,7 +54,7 @@ window.ENGAGE_CONFIG = {
     headline: 'Get the next essay by email',
     mailingAddress: '',
     doubleOptIn: true,
-    placement: ['blog', 'essays', 'book'],
+    placement: ['home', 'blog', 'essays', 'book', 'tools'],
     substack: 'https://immigranteconomist.substack.com',
     gateDownloads: true
   },

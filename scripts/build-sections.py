@@ -96,7 +96,7 @@ SHELVES = {
 
 # ---------------------------------------------------------------- the eleven tools: what you see, when to use it
 TOOL_SUMMARY = {
-    "halal": ("A form for one company's numbers. It shows the Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) and the result under each of five halal rulebooks.",
+    "halal": ("A box for a ticker and, for a company not yet screened, a form for its numbers. It shows the Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) and the result under each of five halal rulebooks.",
               "You are checking one stock before you buy it."),
     "mi": ("A reading for Bitcoin and Ether: Up, Down or Inconclusive, a price chart and a dated log of every change.",
            "You want to know whether the trend is on your side before you add to a position or sell it."),
@@ -282,19 +282,6 @@ def buy_button(pid, name, label, live, price, href=PAYHIP, cls="button st-buy-bt
 
 
 # ---------------------------------------------------------------- Home
-RIBBON = (
-    '<section class="topic-ribbon" aria-label="Immigrant Economist money topics" data-topic-ribbon>\n'
-    '<div class="topic-ribbon-viewport"><div class="topic-track">\n'
-    '<div class="topic-group"><span>Building wealth</span><span>Budgeting</span><span>Saving</span><span>Getting out of debt</span>'
-    '<span>Investing basics</span><span>Money mindset</span><span>Family obligations</span><span>Emergency funds</span></div>\n'
-    '<div class="topic-group" aria-hidden="true"><span>Building wealth</span><span>Budgeting</span><span>Saving</span><span>Getting out of debt</span>'
-    '<span>Investing basics</span><span>Money mindset</span><span>Family obligations</span><span>Emergency funds</span></div>\n'
-    '</div></div>\n'
-    '<button class="topic-toggle" type="button" data-topic-toggle aria-pressed="false">Pause topics</button>\n'
-    '</section>\n'
-)
-
-
 # The three-card guide under the book band (it replaced the slate strip under the menu). The one-line descriptions are the menu panels' own.
 GUIDE = (
     '<section class="sx-guide" aria-labelledby="guide-head"><div class="sx-wrap">\n'
@@ -328,7 +315,7 @@ def problem_card(p):
 
 
 def proof_band():
-    """Social proof. Shows only what data/social-proof.json holds. With nothing in it, an honest invitation, never a made-up number."""
+    """Social proof. Shows only what data/social-proof.json holds. With nothing in it, the band is left out. Never a made-up number."""
     pr = D.proof()
     facts = []
     if pr["readers"]:
@@ -338,12 +325,10 @@ def proof_band():
     quotes = "".join('<figure class="sx-quote"><blockquote><p>%s</p></blockquote><figcaption>%s</figcaption></figure>' % (esc(q["quote"]), esc(q["name"])) for q in pr["quotes"])
     ask = '<a class="sx-link" href="about.html#contact">Send me a note <span aria-hidden="true">→</span></a>'
     if not facts and not quotes:
-        body = ('<div class="sx-proof-row"><p><strong>Read something here that helped?</strong> Tell me in one sentence. '
-                'With your permission, I will share it here.</p>%s</div>' % ask)
-    else:
-        body = '<div class="sx-proof-row">%s%s</div>' % ("".join(facts), ask)
-        if quotes:
-            body += '<div class="sx-quotes">%s</div>' % quotes
+        return ""   # nothing to show yet, and an empty proof band is worse than none (23 Dec 2026)
+    body = '<div class="sx-proof-row">%s%s</div>' % ("".join(facts), ask)
+    if quotes:
+        body += '<div class="sx-quotes">%s</div>' % quotes
     return '<section class="sx-proof" aria-label="What readers say"><div class="sx-wrap">%s</div></section>\n' % body
 
 
@@ -408,15 +393,13 @@ def page_home(m):
         '  </div>\n'
         '</div></section>\n'
         '%(guide)s'
-        '%(ribbon)s'
         '<section class="sx-letterband" id="letter" aria-labelledby="letter-h"><div class="sx-wrap sx-letterband-grid">\n'
         '  <div>\n'
         '    <p class="sx-eyebrow">The Awdahir Letter</p>\n'
         '    <h2 id="letter-h">One money idea, every Sunday.</h2>\n'
         '    <p>I write a short essay on Substack with one practical idea about spending, saving or investing, readable in under five minutes. It is free.</p>\n'
         '  </div>\n'
-        '  <div class="sx-actions"><a class="button" href="%(substack)s" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>'
-        '<a class="sx-link" href="%(patreon)s" target="_blank" rel="noopener noreferrer">Support on Patreon <span aria-hidden="true">\u2197</span></a></div>\n'
+        '  <div class="sx-actions" data-signup-slot><a class="button" href="%(substack)s" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a></div>\n'
         '</div></section>\n'
     ) % {
         "start": D.START_PAGE, "page": D.CHECKLIST_PAGE, "hook_aside": hook_aside("hook-label", "Why I built this site", D.HOOK),
@@ -424,7 +407,7 @@ def page_home(m):
         "buy": buy_button("modern-money", "Modern Money", "Buy the Flagship Book", "Buy the Flagship Book", "39", what="the flagship book, Modern Money,"),
         "cover": picture("modern-money", "Cover of Modern Money: Intelligent Financial Literacy to Escape the Debt Trap, by %s" % AUTHOR,
                          "(min-width: 1000px) 250px, 58vw", 900, 1354),
-        "ribbon": RIBBON, "guide": GUIDE, "substack": SUBSTACK, "patreon": PATREON,
+        "guide": GUIDE, "substack": SUBSTACK, "patreon": PATREON,
     }
     return shell("index.html", "Money lessons for immigrant families",
                  "I explain saving, debt and investing to people who are building a life in a new country.",

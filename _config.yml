@@ -9,3 +9,8 @@ exclude:
   - research-pipeline/
   - scripts/
   - content-manifest.json
+
+# Folders that start with a dot are left out unless named here. /.well-known/security.txt tells security researchers
+# where to report a problem with the site.
+include:
+  - .well-known

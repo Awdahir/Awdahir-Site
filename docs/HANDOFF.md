@@ -158,3 +158,18 @@ For KIMI and future edits. The owner asked for payment and delivery to happen to
 
 - "Mr. Awdahir" is now "Awdahir" everywhere (about 650 places in 95 files, plus the byline on the 58 share-card images). Reason, in the author's words: no classroom-style distance from readers, peer-level credibility. The source of the name on generated pages is `AUTHOR` in `scripts/siteframe.py` and in `scripts/build-seo.py`. The essays carry the name in their own HTML.
 - The Books menu and the Books bar have three items. "Inside the book" is gone from both. The page `inside-the-book.html` still exists, reached from "Read more about the book" on the Modern Money page and "See what's inside" on Home.
+
+## Audit fixes and the ticker box (Dec 23)
+
+A full review of the live site was done on 23 Dec 2026. These are the changes that came out of it. Every one is in a generator or a shared file, so a rebuild keeps it.
+
+- **Home is a plain link.** The Home menu and its sub-bar only pointed at parts of the same page. `SECTIONS` in `scripts/siteframe.py` has `items=[]` for Home; a section with no items is drawn as a link with no menu and no sub-bar.
+- **Home is shorter.** The empty "what readers say" band is not drawn while `data/social-proof.json` has no facts or quotes (`proof_band()` in `scripts/build-sections.py` returns nothing). The scrolling ribbon is gone. The newsletter band holds the Substack sign-up box itself, not a button to another page.
+- **The sign-up box is on the tool pages too**, the pages with the most visits. `placement` in `assets/engage-config.js` lists where it shows. Substack's form is fetched only when a reader scrolls near it (`arm()` in `assets/signup.js`).
+- **No request leaves the site when a page loads.** The four typefaces are files in `assets/fonts/` (SIL Open Font License, licence files beside them) and `assets/style.css` names them with `@font-face`. Payhip's script loads when a buy button comes near the screen (`assets/store.js`). `privacy.html` says the same.
+- **404 page.** The two link descriptions that were out of date are corrected in `scripts/build-seo.py`.
+- **`/.well-known/security.txt`** tells a researcher where to report a problem. `_config.yml` has `include: [.well-known]` so GitHub Pages publishes the folder. Renew the `Expires` line before 23 Dec 2027.
+- **Halal Stock Screener opens with a ticker box.** `assets/tools/halal-lookup.js` reads `data/halal/screened.json` and shows the Current Permissibility Status, the five rulebook results, the reasons, the filing and the notes for any company on the Halal List. The form for typing numbers stays below it for companies not yet screened. The box's markup is `LEAD["halal"]` in `scripts/toolintro.py`; styles are at the end of `assets/halal.css`. A link such as `halal-screen.html?t=AAPL` opens a result directly.
+
+Left alone on purpose: essay dates (`PUBLISH_DATES`, decided 17 Dec), the `substack/` copies (Substack's importer reads them) and `data/status.json` (`assets/live-feed.js` reads it).
+
