@@ -46,7 +46,11 @@ const UNSURE = {
   'Interactive Home Entertainment': 'Video games. Some titles include simulated gambling',
   'Advertising': 'Advertising agencies. The clients and the content are not checked',
   'Publishing': 'News and publishing. Some rulebooks exclude media',
-  'Leisure Facilities': 'Leisure venues. Bars or gaming on site are not itemised'
+  'Leisure Facilities': 'Leisure venues. Bars or gaming on site are not itemised',
+  'Human Resource & Employment Services': 'Payroll and staffing services. Interest earned on client funds sits inside revenue and is not read',
+  'Automobile Manufacturers': 'Vehicle maker with a lending arm. Its borrowing and its interest income are not read reliably',
+  'Construction Machinery & Heavy Transportation Equipment': 'Machinery maker that may have a lending arm. Its borrowing and its interest income are not read reliably',
+  'Agricultural & Farm Machinery': 'Machinery maker that may have a lending arm. Its borrowing and its interest income are not read reliably'
 };
 const MEDIA = { 'Movies & Entertainment': 'Film, television and live entertainment', 'Broadcasting': 'Television broadcasting', 'Cable & Satellite': 'Cable television and broadband' };
 const HOTELS = { 'Hotels, Resorts & Cruise Lines': 'Hotel, resort or travel-booking company', 'Hotel & Resort REITs': 'Landlord of hotels and resorts' };
@@ -57,12 +61,8 @@ const NOTES = {
   'Food Distributors': 'Distributes some alcohol and pork, not itemised',
   'Drug Retail': 'Sells some tobacco or alcohol, not itemised',
   'Packaged Foods & Meats': 'Any pork or alcohol ingredients are not itemised',
-  'Automobile Manufacturers': 'Has a lending arm, and its interest income may sit inside revenue',
   'Homebuilding': 'Has a mortgage arm, and its interest income may sit inside revenue',
-  'Construction Machinery & Heavy Transportation Equipment': 'May have a lending arm, and its interest income may sit inside revenue',
-  'Agricultural & Farm Machinery': 'May have a lending arm, and its interest income may sit inside revenue',
-  'Passenger Airlines': 'Serves alcohol on board, not itemised',
-  'Human Resource & Employment Services': 'May earn interest on client funds'
+  'Passenger Airlines': 'Serves alcohol on board, not itemised'
 };
 /* One company at a time, where the industry group alone would mislead. [class, words]. */
 const OVERRIDE = {
@@ -121,9 +121,9 @@ function classify(u, sic, sicText) {
 /* ---------- 2. the six numbers ---------- */
 
 const ST_DEBT = ['ShortTermBorrowings', 'CommercialPaper', 'ShortTermBankLoansAndNotesPayable', 'OtherShortTermBorrowings', 'NotesPayableCurrent', 'LinesOfCreditCurrent'];
-const OTHER_DEBT = ['ConvertibleLongTermNotesPayable', 'ConvertibleNotesPayable', 'ConvertibleNotesPayableNoncurrent', 'ConvertibleDebtNoncurrent', 'ConvertibleDebt', 'LongTermNotesPayable', 'SeniorNotes', 'NotesPayable', 'LongTermLoansPayable', 'SecuredDebt', 'UnsecuredDebt', 'OtherLongTermDebtNoncurrent', 'LongTermLineOfCredit', 'LineOfCredit'];
+const OTHER_DEBT = ['SeniorLongTermNotes', 'UnsecuredLongTermDebt', 'ConvertibleLongTermNotesPayable', 'ConvertibleNotesPayable', 'ConvertibleNotesPayableNoncurrent', 'ConvertibleDebtNoncurrent', 'ConvertibleDebt', 'LongTermNotesPayable', 'SeniorNotes', 'NotesPayable', 'LongTermLoansPayable', 'SecuredDebt', 'UnsecuredDebt', 'OtherLongTermDebtNoncurrent', 'LongTermLineOfCredit', 'LineOfCredit'];
 const OTHER_DEBT_CURRENT = ['ConvertibleDebtCurrent', 'ConvertibleNotesPayableCurrent', 'LongTermDebtCurrent', 'OtherLongTermDebtCurrent'];
-const CASH = ['CashAndCashEquivalentsAtCarryingValue', 'CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents', 'Cash'];
+const CASH = ['CashAndCashEquivalentsAtCarryingValue', 'CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations', 'Cash'];
 const SEC_CURRENT = ['ShortTermInvestments', 'MarketableSecuritiesCurrent', 'AvailableForSaleSecuritiesDebtSecuritiesCurrent', 'DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent', 'DebtSecuritiesCurrent', 'OtherShortTermInvestments', 'HeldToMaturitySecuritiesCurrent', 'CertificatesOfDepositAtCarryingValue', 'TimeDepositsAtCarryingValue'];
 const SEC_NONCURRENT = ['MarketableSecuritiesNoncurrent', 'AvailableForSaleSecuritiesDebtSecuritiesNoncurrent', 'DebtSecuritiesAvailableForSaleExcludingAccruedInterestNoncurrent', 'HeldToMaturitySecuritiesNoncurrent', 'LongTermInvestments'];
 const SEC_ALL = ['MarketableSecurities', 'AvailableForSaleSecuritiesDebtSecurities', 'DebtSecuritiesAvailableForSaleExcludingAccruedInterest'];
@@ -131,10 +131,19 @@ const CASH_AND_SHORT = ['CashCashEquivalentsAndShortTermInvestments', 'CashAndSh
 const RECEIVABLES = ['AccountsReceivableNetCurrent', 'ReceivablesNetCurrent', 'AccountsAndOtherReceivablesNetCurrent', 'AccountsNotesAndLoansReceivableNetCurrent', 'AccountsReceivableNet'];
 const RECEIVABLES_LONG = ['AccountsReceivableNetNoncurrent', 'NotesAndLoansReceivableNetNoncurrent'];
 const REVENUE = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'SalesRevenueNet', 'RegulatedAndUnregulatedOperatingRevenue', 'RevenuesNetOfInterestExpense'];
-const INTEREST = ['InvestmentIncomeInterest', 'InterestIncomeOther', 'InvestmentIncomeInterestAndDividend', 'InterestIncomeDepositsWithFinancialInstitutions', 'InterestIncomeOperating', 'InterestAndDividendIncomeOperating', 'InvestmentIncomeNonoperating', 'InterestAndFeeIncomeLoansAndLeases'];
+const INTEREST = ['InvestmentIncomeInterest', 'InterestIncomeOther', 'InvestmentIncomeInterestAndDividend', 'InterestIncomeDepositsWithFinancialInstitutions', 'InterestIncomeOperating', 'InterestAndDividendIncomeOperating', 'InvestmentIncomeNonoperating'];
+/* interest a company earns by lending to its own customers: counted on top of the interest on its cash */
+const INTEREST_LENDING = ['InterestAndFeeIncomeLoansAndLeases', 'InterestAndFeeIncomeLoansConsumer', 'InterestAndFeeIncomeLoansCommercial', 'InterestAndFeeIncomeOtherLoans'];
 const INTEREST_BROAD = ['InvestmentIncomeNet', 'InterestAndOtherIncome'];
-const INTEREST_STAND_IN = ['OtherNonoperatingIncomeExpense', 'NonoperatingIncomeExpense', 'OtherNonoperatingIncome', 'InterestIncomeExpenseNonoperatingNet', 'InterestIncomeExpenseNet'];
 const INTEREST_PAID = ['InterestExpense', 'InterestExpenseDebt', 'InterestExpenseNonoperating', 'InterestExpenseLongTermDebt', 'InterestPaidNet'];
+const INTEREST_NET = ['InterestIncomeExpenseNonoperatingNet', 'InterestIncomeExpenseNet'];   // negative when the company pays more interest than it earns
+const INTEREST_STAND_IN = ['OtherNonoperatingIncomeExpense', 'NonoperatingIncomeExpense', 'OtherNonoperatingIncome'];
+const REPAID = ['RepaymentsOfLongTermDebt', 'RepaymentsOfDebt', 'RepaymentsOfDebtMaturingInMoreThanThreeMonths', 'RepaymentsOfSeniorDebt', 'RepaymentsOfNotesPayable', 'RepaymentsOfConvertibleDebt', 'RepaymentsOfUnsecuredDebt', 'RepaymentsOfSecuredDebt', 'RepaymentsOfLongTermLinesOfCredit'];
+const LENT = ['PaymentsToAcquireFinanceReceivables', 'PaymentsToAcquireLoansAndLeasesHeldForInvestment', 'PaymentsToAcquireLoansReceivable', 'PaymentsToAcquireNotesReceivable'];
+const BORROWED = ['ProceedsFromIssuanceOfLongTermDebt', 'ProceedsFromIssuanceOfDebt', 'ProceedsFromDebtMaturingInMoreThanThreeMonths', 'ProceedsFromIssuanceOfSeniorLongTermDebt', 'ProceedsFromIssuanceOfUnsecuredDebt', 'ProceedsFromIssuanceOfSecuredDebt', 'ProceedsFromNotesPayable', 'ProceedsFromConvertibleNotesPayable', 'ProceedsFromLongTermLinesOfCredit'];
+/* With no interest line to read, interest income is the larger of two stand-ins: the filing's "other income" line, or this yearly rate on the cash and
+ * securities that were read. Both lean high. */
+const ASSUMED_YIELD = 0.05;
 
 const sum = parts => parts.reduce((s, p) => s + p.value, 0);
 
@@ -168,24 +177,30 @@ function readFiling(facts, { accn, end }) {
   /* debt: every usual way of adding it up, and the largest answer wins */
   const st = largest(ST_DEBT), dc = at('DebtCurrent');
   const debts = [];
-  for (const whole of ['DebtLongtermAndShorttermCombinedAmount', 'DebtAndCapitalLeaseObligations']) if (at(whole)) debts.push([at(whole)]);
+  for (const whole of ['DebtLongtermAndShorttermCombinedAmount', 'DebtAndCapitalLeaseObligations', 'DebtInstrumentCarryingAmount']) if (at(whole)) debts.push([at(whole)]);
   if (at('LongTermDebt')) {
     debts.push([at('LongTermDebt'), st]);
     /* "Debt, current" usually holds the current part of long-term debt, which the long-term total already counts */
     const cur = at('LongTermDebtCurrent');
     if (dc) debts.push(cur && cur.value <= dc.value ? [at('LongTermDebt'), dc, { tag: 'LongTermDebtCurrent', label: 'less the current part of long-term debt, already counted', value: -cur.value }] : [at('LongTermDebt'), dc]);
   }
-  if (at('LongTermDebtNoncurrent')) { debts.push([at('LongTermDebtNoncurrent'), dc]); debts.push([at('LongTermDebtNoncurrent'), at('LongTermDebtCurrent'), st]); }
+  if (at('LongTermDebtNoncurrent')) {
+    const ltn = at('LongTermDebtNoncurrent'), cur = at('LongTermDebtCurrent') || at('OtherLongTermDebtCurrent');
+    debts.push([ltn, dc]); debts.push([ltn, cur, st]);
+    /* a convertible line larger than the long-term debt line cannot be inside it, so the two are added */
+    const conv = largest(['ConvertibleLongTermNotesPayable', 'ConvertibleNotesPayable', 'ConvertibleNotesPayableNoncurrent', 'ConvertibleDebtNoncurrent']);
+    if (conv && conv.value > ltn.value) debts.push([ltn, cur, st, conv]);
+  }
   if (at('LongTermDebtAndCapitalLeaseObligations')) { debts.push([at('LongTermDebtAndCapitalLeaseObligations'), dc]); debts.push([at('LongTermDebtAndCapitalLeaseObligations'), at('LongTermDebtAndCapitalLeaseObligationsCurrent'), st]); }
   debts.push([largest(OTHER_DEBT), dc || largest(OTHER_DEBT_CURRENT), dc ? null : st]);
   parts.debt = best(debts); values.debt = sum(parts.debt);
 
   /* cash and interest-bearing securities, short and long term */
-  const longSec = largest(SEC_NONCURRENT);
+  const longSec = largest(SEC_NONCURRENT), allSec = largest(SEC_ALL), cashEq = at('CashEquivalentsAtCarryingValue');
   parts.cash = best([
     [largest(CASH_AND_SHORT), longSec],
     [first(CASH), largest(SEC_CURRENT), longSec],
-    [first(CASH), largest(SEC_ALL)]
+    [first(CASH), allSec, allSec && cashEq && cashEq.value < allSec.value ? { tag: 'CashEquivalentsAtCarryingValue', label: 'less cash equivalents, already counted as cash', value: -cashEq.value } : null]
   ]);
   values.cash = sum(parts.cash);
   if (!parts.cash.length) problems.push('no cash line was found in the structured data');
@@ -193,6 +208,8 @@ function readFiling(facts, { accn, end }) {
 
   parts.receivables = [largest(RECEIVABLES), largest(RECEIVABLES_LONG)].filter(Boolean);
   values.receivables = sum(parts.receivables);
+  /* a balance sheet reported by segment shows up as: no plain cash line, no receivables and no debt */
+  if (parts.cash.length && !parts.debt.length && !parts.receivables.length && !CASH.slice(0, 2).includes(parts.cash[0].tag) && !CASH_AND_SHORT.includes(parts.cash[0].tag)) problems.push('its balance sheet is reported by segment, and the structured data does not give the totals');
 
   /* the income-statement period: the longest one of 2 to 12 months that ends on the balance-sheet date */
   let period = null;
@@ -205,20 +222,37 @@ function readFiling(facts, { accn, end }) {
     const rev = largestOver(REVENUE);
     parts.revenue = rev ? [rev] : []; values.revenue = rev ? rev.value : 0;
     if (!rev) problems.push('revenue reads as zero');
-    let int = largestOver(INTEREST) || largestOver(INTEREST_BROAD);
-    if (!int) { int = largestOver(INTEREST_STAND_IN); standIn = !!int; }
-    parts.interest = int ? [int] : []; values.interest = int ? int.value : 0;
-    const paid = largestOver(INTEREST_PAID);
-    if (!parts.debt.length && paid && rev && paid.value > Math.max(1, rev.value * 0.002)) problems.push('the company pays interest (' + R.nfmt(paid.value) + ') but no debt line was found');
+    const own = largestOver(INTEREST) || largestOver(INTEREST_BROAD), lending = largestOver(INTEREST_LENDING);
+    parts.interest = [own, lending].filter(Boolean);
+    if (!own) {
+      /* no line for interest on its cash: the larger of the "other income" line and an estimate from the cash itself */
+      const est = values.cash * ASSUMED_YIELD * period.days / 365, other = largestOver(INTEREST_STAND_IN);
+      if (other && other.value >= est) parts.interest.push({ tag: other.tag, label: 'Stand-in, the “other income” line: ' + other.label, value: other.value });
+      else if (est > 0) parts.interest.push({ tag: 'estimate', label: 'Estimate, ' + Math.round(ASSUMED_YIELD * 100) + '% a year on cash and securities of ' + R.nfmt(values.cash) + ':', value: est });
+      standIn = parts.interest.length > (lending ? 1 : 0);
+    }
+    values.interest = sum(parts.interest);
+    /* three checks that the debt was really found */
+    const yearly = v => v * 365 / period.days;
+    const paid = [largestOver(INTEREST_PAID)].concat(INTEREST_NET.map(tg => { const v = X.durationAt(facts, tg, accn, period.start, period.end); return v < 0 ? { tag: tg, value: -v / 1e6 } : null; })).filter(Boolean).sort((a, b) => b.value - a.value)[0] || null;
+    const floor = Math.max(10, yearly(values.revenue) * 0.005);
+    if (paid && yearly(paid.value) > floor && yearly(paid.value) > values.debt * 0.15) problems.push(values.debt > 0 ? 'the interest it pays (' + R.nfmt(yearly(paid.value)) + ' a year) is too large for the debt that was read (' + R.nfmt(values.debt) + ')' : 'the company pays interest (' + R.nfmt(yearly(paid.value)) + ' a year) but no debt line was found');
+    const borrowed = largestOver(BORROWED), repaid = largestOver(REPAID);
+    const net = borrowed ? borrowed.value - (repaid ? repaid.value : 0) : 0;
+    if (net > 5 && values.debt < net * 0.8) problems.push('it borrowed ' + R.nfmt(net) + ' more than it repaid in the period, but only ' + R.nfmt(values.debt) + ' of debt was read');
+    const lent = largestOver(LENT);
+    if (lent && lent.value > values.totalAssets * 0.01 && values.debt < lent.value) problems.push('it made ' + R.nfmt(lent.value) + ' of loans to customers in the period, but the debt that funds them was not found');
+    if (lending && values.debt < lending.value) problems.push('it earns interest by lending (' + R.nfmt(lending.value) + '), but the debt that funds the lending was not found');
   }
-  if (values.totalAssets > 0) for (const f of ['debt', 'cash', 'receivables']) if (values[f] > values.totalAssets * 1.0001) problems.push(f + ' reads larger than total assets');
+  /* debt can be larger than total assets (a company with negative equity); cash and receivables cannot */
+  if (values.totalAssets > 0) for (const f of ['cash', 'receivables']) if (values[f] > values.totalAssets * 1.0001) problems.push(f + ' reads larger than total assets');
 
   /* shares: the cover page, all classes added. If that looks like one class only, the period's average count is used instead. */
   let shares = X.coverShares(facts, accn, 'dei-sum');
   let sharesNote = shares ? (shares.classes > 1 ? ' (all share classes on the filing cover added together)' : ' from the filing cover') : '';
   const wavg = (() => {
     if (!period) return null;
-    for (const t of ['WeightedAverageNumberOfSharesOutstandingBasic', 'WeightedAverageNumberOfSharesOutstandingBasicAndDiluted']) {
+    for (const t of ['WeightedAverageNumberOfSharesOutstandingBasic', 'WeightedAverageNumberOfSharesOutstandingBasicAndDiluted', 'WeightedAverageNumberOfDilutedSharesOutstanding']) {
       const e = X.entriesFor(facts, t, 'shares', accn).filter(x => x.start === period.start && x.end === period.end);
       if (e.length && e[e.length - 1].val > 0) return e[e.length - 1].val;
     }
@@ -273,12 +307,12 @@ function autoRecord(ctx) {
   const priceRows = Rw.buildPriceRows({ close: price.close, date: price.closeDate, shares, suffix: ex.sharesNote, a36: price.a36, a24: price.a24, usdm: input, monthsOfHistory: price.monthsOfHistory, daysOfHistory: price.daysOfHistory });
   const filingRows = Rw.buildFilingRows(ex, { interestStandIn: ex.standIn });
   const tags = [AUTO_TAG]; const flags = [];
-  if (ex.standIn) { tags.push('interest estimated'); flags.push('Interest income is not itemised in the structured data, so the “other income” line is used as an upper bound.'); }
-  else if (!ex.parts.interest.length) flags.push('Interest income is not itemised in the structured data, so it is counted as zero.');
+  if (ex.standIn) { tags.push('interest estimated'); flags.push('Interest income is not itemised in the structured data. The larger of two stand-ins is used: the “other income” line, or ' + Math.round(ASSUMED_YIELD * 100) + '% a year on the company’s cash and securities. Both lean high.'); }
   if (!ex.parts.debt.length) flags.push('No debt line was found in the structured data, so debt is counted as zero.');
   for (const w of ex.warnings) flags.push(w);
   if (price.monthsOfHistory < 35) { tags.push('short price history'); flags.push('Its share price history covers only about ' + Rw.historyText(price.monthsOfHistory, price.daysOfHistory) + ', so the 36- and 24-month averages are short.'); }
   const f = ctx.filing;
+  if (ctx.older) { tags.push('older report'); flags.push('Its latest report (' + ctx.older.form + ', filed ' + R.dmy(ctx.older.filed) + ') is not in the SEC’s structured data, so these numbers are from the report before it.'); }
   return Object.assign({ ticker: u.ticker, name: u.name, source: 'sp500', auto: true }, d, {
     tags, flags, business: cls.business,
     filing: {
@@ -290,9 +324,18 @@ function autoRecord(ctx) {
   });
 }
 
+/* The annual and quarterly reports that an SEC company file holds numbers for, newest first: [accession, form, filed, balance-sheet date]. */
+function filingsInFacts(facts) {
+  const us = (facts && facts.facts && facts.facts['us-gaap']) || {};
+  const list = ((us.Assets || us.LiabilitiesAndStockholdersEquity || {}).units || {}).USD || [];
+  const seen = new Map();
+  for (const x of list) { if (x.start || !/^10-[KQ]/.test(x.form || '')) continue; const p = seen.get(x.accn); if (!p || x.end > p[3]) seen.set(x.accn, [x.accn, x.form, x.filed, x.end]); }
+  return [...seen.values()].sort((a, b) => (a[2] < b[2] ? 1 : -1));
+}
+
 /* The part of an SEC company file that a reading can use: one filing, one balance-sheet date, the tag families the reader looks at.
  * Saved by a calibration run so the reading rules can be tried again without asking the SEC. */
-const SLICE = /Debt|Borrowing|Notes|LoansPayable|CommercialPaper|Convertible|LineOfCredit|LinesOfCredit|Cash|Investment|Securities|Deposit|Receivable|Revenue|Sales|Interest|NonoperatingIncome|^Assets|LiabilitiesAndStockholdersEquity|SharesOutstanding/;
+const SLICE = /Debt|Borrowing|Notes|LoansPayable|CommercialPaper|Convertible|LineOfCredit|LinesOfCredit|Cash|Investment|Securities|Deposit|Receivable|Revenue|Sales|Interest|NonoperatingIncome|^Assets|^Liabilities|StockholdersEquity$|OperatingLeaseLiability|SharesOutstanding/;
 function sliceFacts(facts, accn, end) {
   const out = { facts: {} };
   for (const ns of ['us-gaap', 'dei']) {
@@ -312,4 +355,4 @@ function sliceFacts(facts, accn, end) {
   return out;
 }
 
-module.exports = { sliceFacts, classify, sicSecondOpinion, readFiling, balanceDate, businessOnlyRecord, unreadRecord, autoRecord, CORE, UNSURE, MEDIA, HOTELS, NOTES, OVERRIDE, AUTO_TAG };
+module.exports = { sliceFacts, filingsInFacts, classify, sicSecondOpinion, readFiling, balanceDate, businessOnlyRecord, unreadRecord, autoRecord, CORE, UNSURE, MEDIA, HOTELS, NOTES, OVERRIDE, AUTO_TAG };

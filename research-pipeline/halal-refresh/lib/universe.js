@@ -53,12 +53,20 @@ async function runUniverse({ universe, data, config, sec, yahoo, today, options 
       if (!latest) throw new Error('no annual or quarterly report is on file with the SEC');
       if (!/^10-[KQ]$/.test(latest.form)) throw new Error('its latest report is a ' + latest.form + ', which a person has to read');
       const facts = await sec.facts(u.cik);
-      const bd = A.balanceDate(facts, latest.accession, latest.reportDate);
-      if (!bd) throw new Error('its latest report (' + latest.form + ', filed ' + R.dmy(latest.filed) + ') is not in the SEC’s structured data yet');
-      if (capture) capture('universe', u.ticker, { cik: Number(u.cik), sic: sub.sic, sicDescription: sub.sicDescription, filing: latest, end: bd.end, facts: A.sliceFacts(facts, latest.accession, bd.end) });
-      const ex = A.readFiling(facts, { accn: latest.accession, end: bd.end });
+      let filing = latest, older = null;
+      let bd = A.balanceDate(facts, latest.accession, latest.reportDate);
+      if (!bd) {
+        /* the newest report can be missing from the structured data; the one before it is still better than nothing */
+        for (const f of S.periodicList(sub, ['10-K', '10-Q']).slice(1, 4)) { const b = A.balanceDate(facts, f.accession, f.reportDate); if (b) { filing = f; bd = b; older = latest; break; } }
+      }
+      if (!bd) {
+        if (capture) capture('universe', u.ticker, { cik: Number(u.cik), missing: true, tried: latest, have: A.filingsInFacts(facts).slice(0, 8) });
+        throw new Error('its latest report (' + latest.form + ', filed ' + R.dmy(latest.filed) + ') is not in the SEC’s structured data');
+      }
+      if (capture) capture('universe', u.ticker, { cik: Number(u.cik), sic: sub.sic, sicDescription: sub.sicDescription, filing, end: bd.end, facts: A.sliceFacts(facts, filing.accession, bd.end) });
+      const ex = A.readFiling(facts, { accn: filing.accession, end: bd.end });
       if (!ex.ok) throw new Error(ex.problems.join('; '));
-      pending.push({ u, cls, cik: Number(u.cik), filing: latest, ex });
+      pending.push({ u, cls, cik: Number(u.cik), filing, ex, older });
       log(u.ticker + ' read');
     } catch (e) { records.set(u.ticker, A.unreadRecord(u, cls, e.message)); log(u.ticker + ' not read: ' + e.message); }
   }
@@ -80,7 +88,7 @@ async function runUniverse({ universe, data, config, sec, yahoo, today, options 
     s.daysOfHistory = P.daysBetween(s.firstDate, priceDate);
     if (capture) capture('prices', p.u.ticker, s);
     try {
-      const rec = A.autoRecord({ u: p.u, cls: p.cls, cik: p.cik, filing: p.filing, ex: p.ex, price: s, today, djimFilm: p.cls.djimFilm ? [p.u.ticker] : [] });
+      const rec = A.autoRecord({ u: p.u, cls: p.cls, cik: p.cik, filing: p.filing, older: p.older, ex: p.ex, price: s, today, djimFilm: p.cls.djimFilm ? [p.u.ticker] : [] });
       /* a member of a large-company index worth under 1 billion dollars means the share count is not the whole company */
       if (p.u.sp500 && rec.input.marketCap < 1000) { fail('the share count in the structured data does not cover the whole company'); continue; }
       records.set(p.u.ticker, rec);

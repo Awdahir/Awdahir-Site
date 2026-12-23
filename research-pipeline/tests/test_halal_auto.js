@@ -40,6 +40,8 @@ const subFor = (f, sic, sicDescription) => ({ sic, sicDescription, filings: { re
     assert.equal(c('HST', 'Hotel & Resort REITs').mainBusiness, 'hotels');
     assert.equal(c('LMT', 'Aerospace & Defense').mainBusiness, 'weapons');
     assert.equal(c('BA', 'Aerospace & Defense').mainBusiness, 'unsure');
+    assert.equal(c('F', 'Automobile Manufacturers').mainBusiness, 'unsure', 'a lending arm is not read reliably');
+    assert.equal(c('PAYC', 'Human Resource & Employment Services').mainBusiness, 'unsure');
     assert.equal(c('HRL', 'Packaged Foods & Meats').mainBusiness, 'core');
     const ok = c('NVDA', 'Semiconductors', 3674, 'Semiconductors & Related Devices');
     assert.equal(ok.mainBusiness, 'ok');
@@ -76,7 +78,8 @@ const subFor = (f, sic, sicDescription) => ({ sic, sicDescription, filings: { re
   });
   await test('reading: no debt line is zero debt, unless the company pays interest', () => {
     const none = read(filing({ instants: { Assets: 1000, CashAndCashEquivalentsAtCarryingValue: 100 }, durations: { Revenues: 600 } }));
-    assert.equal(none.ok, true); assert.equal(none.values.debt, 0); assert.equal(none.values.interest, 0);
+    assert.equal(none.ok, true); assert.equal(none.values.debt, 0);
+    assert.ok(Math.abs(none.values.interest - 100 * 0.05 * 364 / 365) < 1e-9, 'with no interest line, 5% a year on the cash stands in'); assert.equal(none.standIn, true);
     const odd = read(filing({ instants: { Assets: 1000, CashAndCashEquivalentsAtCarryingValue: 100 }, durations: { Revenues: 600, InterestExpense: 30 } }));
     assert.equal(odd.ok, false); assert.match(odd.problems.join(' '), /pays interest/);
   });
@@ -95,6 +98,30 @@ const subFor = (f, sic, sicDescription) => ({ sic, sicDescription, filings: { re
     const stand = read(filing({ durations: { Revenues: 600, OtherNonoperatingIncomeExpense: 30 } }));
     assert.equal(stand.values.interest, 30); assert.equal(stand.standIn, true);
   });
+  await test('reading: checks that the debt was really found', () => {
+    const base = { Assets: 1000, CashAndCashEquivalentsAtCarryingValue: 100, AccountsReceivableNetCurrent: 80 };
+    const p = (instants, durations) => read(filing({ instants: Object.assign({}, base, instants), durations: Object.assign({ Revenues: 600, InvestmentIncomeInterest: 6 }, durations) })).problems.join(' ');
+    assert.match(p({ ShortTermBorrowings: 60 }, { InterestPaidNet: 40 }), /interest it pays \(40\.11 a year\) is too large for the debt that was read \(60\)/);
+    assert.match(p({ ShortTermBorrowings: 60 }, { InterestIncomeExpenseNonoperatingNet: -40 }), /too large for the debt/, 'a negative net interest line counts as interest paid');
+    assert.equal(p({ LongTermDebt: 400 }, { InterestExpense: 30 }), '');
+    assert.match(p({ LongTermDebt: 100 }, { ProceedsFromIssuanceOfLongTermDebt: 500, RepaymentsOfLongTermDebt: 50 }), /borrowed 450 more than it repaid/);
+    assert.equal(p({ LongTermDebt: 100 }, { ProceedsFromIssuanceOfLongTermDebt: 500, RepaymentsOfLongTermDebt: 480 }), '', 'a credit line drawn and repaid in the period is fine');
+    assert.match(p({}, { PaymentsToAcquireFinanceReceivables: 300 }), /made 300 of loans to customers/);
+    assert.match(p({ LongTermDebt: 50 }, { InterestAndFeeIncomeLoansConsumer: 90 }), /earns interest by lending/);
+    const seg = read(filing({ instants: { Assets: 1000, CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents: 100 }, durations: { Revenues: 600 } }));
+    assert.match(seg.problems.join(' '), /reported by segment/);
+  });
+  await test('reading: lending interest is added, convertibles are added when they cannot be inside long-term debt, and cash equivalents are not counted twice', () => {
+    const lend = read(filing({ instants: { Assets: 1000, CashAndCashEquivalentsAtCarryingValue: 100, LongTermDebt: 400 }, durations: { Revenues: 600, InvestmentIncomeInterest: 6, InterestAndFeeIncomeLoansConsumer: 20 } }));
+    assert.equal(lend.values.interest, 26); assert.equal(lend.standIn, false);
+    const conv = read(filing({ instants: { Assets: 1000, CashAndCashEquivalentsAtCarryingValue: 100, LongTermDebtNoncurrent: 40, LongTermDebtCurrent: 60, ConvertibleLongTermNotesPayable: 130 } }));
+    assert.equal(conv.values.debt, 230);
+    const eq = read(filing({ instants: { Assets: 1000, CashAndCashEquivalentsAtCarryingValue: 440, AvailableForSaleSecuritiesDebtSecurities: 460, CashEquivalentsAtCarryingValue: 430 } }));
+    assert.equal(eq.values.cash, 470, '440 + 460 less the 430 of cash equivalents that sit in both');
+    const sh = facts([filing({ shares: [] })]);
+    sh.facts['us-gaap'].WeightedAverageNumberOfDilutedSharesOutstanding = { label: 'Diluted shares', units: { shares: [{ accn: ACCN, start: '2025-10-01', end: '2026-09-30', val: 350e6 }] } };
+    assert.equal(A.readFiling(sh, { accn: ACCN, end: '2026-09-30' }).shares.value, 350e6);
+  });
   await test('reading: a 10-Q uses the year to date, and revenue takes the larger tag', () => {
     const f = filing({ form: '10-Q', start: '2026-01-01', qstart: '2026-07-01', durations: { Revenues: 610, RevenueFromContractWithCustomerExcludingAssessedTax: 600, InvestmentIncomeInterest: 6 }, quarter: { Revenues: 220, InvestmentIncomeInterest: 2 } });
     const ex = read(f);
@@ -104,7 +131,9 @@ const subFor = (f, sic, sicDescription) => ({ sic, sicDescription, filings: { re
     assert.match(read(filing({ instants: { CashAndCashEquivalentsAtCarryingValue: 100 } })).problems.join(' '), /total assets/);
     assert.match(read(filing({ durations: {} })).problems.join(' '), /no revenue/);
     assert.match(read(filing({ shares: [] })).problems.join(' '), /no share count/);
-    assert.match(read(filing({ instants: { Assets: 100, CashAndCashEquivalentsAtCarryingValue: 100, LongTermDebt: 500 } })).problems.join(' '), /debt reads larger than total assets/);
+    assert.match(read(filing({ instants: { Assets: 100, CashAndCashEquivalentsAtCarryingValue: 150 } })).problems.join(' '), /cash reads larger than total assets/);
+    const negEquity = read(filing({ instants: { Assets: 100, CashAndCashEquivalentsAtCarryingValue: 50, LongTermDebt: 500 }, durations: { Revenues: 600, InvestmentIncomeInterest: 1, InterestExpense: 25 } }));
+    assert.equal(negEquity.ok, true, 'debt above total assets is a company with negative equity, not an error'); assert.equal(negEquity.values.debt, 500);
   });
   await test('reading: one share class on the cover falls back to the average share count', () => {
     const f = facts([filing({ shares: [100e6] })]);
@@ -143,6 +172,7 @@ const subFor = (f, sic, sicDescription) => ({ sic, sicDescription, filings: { re
     assert.equal(U.statusKey(b), 'noncompliant'); assert.equal(b.rows, undefined); assert.deepEqual(b.tags, ['automatic reading', 'business only']);
     assert.equal(U.statusKey(run.records.get('DEBT')), 'noncompliant', 'debt of 30,000 against a value of 40,000 fails every rulebook');
     const o = run.records.get('OLDF'); assert.equal(o.verdict, 'na'); assert.match(o.why, /20-F/);
+    assert.deepEqual(g.flags, [], 'GOOD has its own interest line, so nothing is flagged');
     const t = run.records.get('TINY'); assert.equal(t.verdict, 'na'); assert.match(t.why, /share count/);
     assert.deepEqual(run.counts, { compliant: 0, purify: 1, doubtful: 0, noncompliant: 2, pending: 2 });
     assert.equal(run.priceDate, '2026-12-21');

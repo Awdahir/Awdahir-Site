@@ -218,7 +218,7 @@ LEAD = {
     "halal": (
         '<section class="halal-lookup" id="lookup" aria-labelledby="lookup-h">\n'
         '<h2 id="lookup-h">Check a stock by its ticker</h2>\n'
-        '<p class="lk-lead">Type a ticker or a company name. <span data-lookup-count>135</span> companies are already screened from their SEC filings, including the Nasdaq-100, so you do not need to find any numbers.</p>\n'
+        '<p class="lk-lead">Type a ticker or a company name. The S&amp;P 500 and the Nasdaq-100 are covered: <span data-lookup-count>135</span> companies checked by hand against their SEC filings, and <span data-lookup-auto>406</span> more read automatically and marked as such. You do not need to find any numbers.</p>\n'
         '<form id="lookup-form" class="lk-form" role="search" novalidate data-src="data/halal/screened.json">\n'
         '<label for="lookup-q">Ticker or company name</label>\n'
         '<div class="lk-row"><input id="lookup-q" name="t" type="search" list="lookup-options" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="For example AAPL or Microsoft" enterkeyhint="search"><button class="button" type="submit">Check</button></div>\n'
