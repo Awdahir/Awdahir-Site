@@ -137,15 +137,15 @@ const INTEREST_LENDING = ['InterestAndFeeIncomeLoansAndLeases', 'InterestAndFeeI
 const INTEREST_BROAD = ['InvestmentIncomeNet', 'InterestAndOtherIncome'];
 const INTEREST_PAID = ['InterestExpense', 'InterestExpenseDebt', 'InterestExpenseNonoperating', 'InterestExpenseLongTermDebt', 'InterestPaidNet'];
 const INTEREST_NET = ['InterestIncomeExpenseNonoperatingNet', 'InterestIncomeExpenseNet'];   // negative when the company pays more interest than it earns
-const INTEREST_STAND_IN = ['OtherNonoperatingIncomeExpense', 'NonoperatingIncomeExpense', 'OtherNonoperatingIncome'];
 const REPAID = ['RepaymentsOfLongTermDebt', 'RepaymentsOfDebt', 'RepaymentsOfDebtMaturingInMoreThanThreeMonths', 'RepaymentsOfSeniorDebt', 'RepaymentsOfNotesPayable', 'RepaymentsOfConvertibleDebt', 'RepaymentsOfUnsecuredDebt', 'RepaymentsOfSecuredDebt', 'RepaymentsOfLongTermLinesOfCredit'];
 const LENT = ['PaymentsToAcquireFinanceReceivables', 'PaymentsToAcquireLoansAndLeasesHeldForInvestment', 'PaymentsToAcquireLoansReceivable', 'PaymentsToAcquireNotesReceivable'];
 const BORROWED = ['ProceedsFromIssuanceOfLongTermDebt', 'ProceedsFromIssuanceOfDebt', 'ProceedsFromDebtMaturingInMoreThanThreeMonths', 'ProceedsFromIssuanceOfSeniorLongTermDebt', 'ProceedsFromIssuanceOfUnsecuredDebt', 'ProceedsFromIssuanceOfSecuredDebt', 'ProceedsFromNotesPayable', 'ProceedsFromConvertibleNotesPayable', 'ProceedsFromLongTermLinesOfCredit'];
-/* With no interest line to read, interest income is the larger of two stand-ins: the filing's "other income" line, or this yearly rate on the cash and
- * securities that were read. Both lean high. */
+/* With no interest line to read, interest income is estimated at this yearly rate on the cash and securities that were read. It is set on the high side,
+ * and the cash it is applied to also leans high. */
 const ASSUMED_YIELD = 0.05;
 
 const sum = parts => parts.reduce((s, p) => s + p.value, 0);
+const usd = v => '$' + R.nfmt(v) + ' million';
 
 /* The balance-sheet date of a filing: the latest date for which it reports total assets. */
 function balanceDate(facts, accn, hint) {
@@ -225,24 +225,23 @@ function readFiling(facts, { accn, end }) {
     const own = largestOver(INTEREST) || largestOver(INTEREST_BROAD), lending = largestOver(INTEREST_LENDING);
     parts.interest = [own, lending].filter(Boolean);
     if (!own) {
-      /* no line for interest on its cash: the larger of the "other income" line and an estimate from the cash itself */
-      const est = values.cash * ASSUMED_YIELD * period.days / 365, other = largestOver(INTEREST_STAND_IN);
-      if (other && other.value >= est) parts.interest.push({ tag: other.tag, label: 'Stand-in, the “other income” line: ' + other.label, value: other.value });
-      else if (est > 0) parts.interest.push({ tag: 'estimate', label: 'Estimate, ' + Math.round(ASSUMED_YIELD * 100) + '% a year on cash and securities of ' + R.nfmt(values.cash) + ':', value: est });
-      standIn = parts.interest.length > (lending ? 1 : 0);
+      /* no line for interest on its cash: estimate it from the cash itself. The "other income" line is not used as a stand-in,
+       * because it often holds currency and investment gains that are many times the interest. */
+      const est = values.cash * ASSUMED_YIELD * period.days / 365;
+      if (est > 0) { parts.interest.push({ tag: 'estimate', label: 'Estimate, ' + Math.round(ASSUMED_YIELD * 100) + '% a year on cash and securities of ' + R.nfmt(values.cash) + ':', value: est }); standIn = true; }
     }
     values.interest = sum(parts.interest);
     /* three checks that the debt was really found */
     const yearly = v => v * 365 / period.days;
     const paid = [largestOver(INTEREST_PAID)].concat(INTEREST_NET.map(tg => { const v = X.durationAt(facts, tg, accn, period.start, period.end); return v < 0 ? { tag: tg, value: -v / 1e6 } : null; })).filter(Boolean).sort((a, b) => b.value - a.value)[0] || null;
     const floor = Math.max(10, yearly(values.revenue) * 0.005);
-    if (paid && yearly(paid.value) > floor && yearly(paid.value) > values.debt * 0.15) problems.push(values.debt > 0 ? 'the interest it pays (' + R.nfmt(yearly(paid.value)) + ' a year) is too large for the debt that was read (' + R.nfmt(values.debt) + ')' : 'the company pays interest (' + R.nfmt(yearly(paid.value)) + ' a year) but no debt line was found');
+    if (paid && yearly(paid.value) > floor && yearly(paid.value) > values.debt * 0.15) problems.push(values.debt > 0 ? 'the interest it pays (' + usd(yearly(paid.value)) + ' a year) is too large for the debt that was read (' + usd(values.debt) + ')' : 'the company pays interest (' + usd(yearly(paid.value)) + ' a year) but no debt line was found');
     const borrowed = largestOver(BORROWED), repaid = largestOver(REPAID);
     const net = borrowed ? borrowed.value - (repaid ? repaid.value : 0) : 0;
-    if (net > 5 && values.debt < net * 0.8) problems.push('it borrowed ' + R.nfmt(net) + ' more than it repaid in the period, but only ' + R.nfmt(values.debt) + ' of debt was read');
+    if (net > 5 && values.debt < net * 0.8) problems.push('it borrowed ' + usd(net) + ' more than it repaid in the period, but only ' + usd(values.debt) + ' of debt was read');
     const lent = largestOver(LENT);
-    if (lent && lent.value > values.totalAssets * 0.01 && values.debt < lent.value) problems.push('it made ' + R.nfmt(lent.value) + ' of loans to customers in the period, but the debt that funds them was not found');
-    if (lending && values.debt < lending.value) problems.push('it earns interest by lending (' + R.nfmt(lending.value) + '), but the debt that funds the lending was not found');
+    if (lent && lent.value > values.totalAssets * 0.01 && values.debt < lent.value) problems.push('it made ' + usd(lent.value) + ' of loans to customers in the period, but the debt that funds them was not found');
+    if (lending && values.debt < lending.value) problems.push('it earns interest by lending (' + usd(lending.value) + '), but the debt that funds the lending was not found');
   }
   /* debt can be larger than total assets (a company with negative equity); cash and receivables cannot */
   if (values.totalAssets > 0) for (const f of ['cash', 'receivables']) if (values[f] > values.totalAssets * 1.0001) problems.push(f + ' reads larger than total assets');
@@ -307,7 +306,7 @@ function autoRecord(ctx) {
   const priceRows = Rw.buildPriceRows({ close: price.close, date: price.closeDate, shares, suffix: ex.sharesNote, a36: price.a36, a24: price.a24, usdm: input, monthsOfHistory: price.monthsOfHistory, daysOfHistory: price.daysOfHistory });
   const filingRows = Rw.buildFilingRows(ex, { interestStandIn: ex.standIn });
   const tags = [AUTO_TAG]; const flags = [];
-  if (ex.standIn) { tags.push('interest estimated'); flags.push('Interest income is not itemised in the structured data. The larger of two stand-ins is used: the “other income” line, or ' + Math.round(ASSUMED_YIELD * 100) + '% a year on the company’s cash and securities. Both lean high.'); }
+  if (ex.standIn) { tags.push('interest estimated'); flags.push('Interest income is not itemised in the structured data. It is estimated at ' + Math.round(ASSUMED_YIELD * 100) + '% a year on the company’s cash and securities, which leans high.'); }
   if (!ex.parts.debt.length) flags.push('No debt line was found in the structured data, so debt is counted as zero.');
   for (const w of ex.warnings) flags.push(w);
   if (price.monthsOfHistory < 35) { tags.push('short price history'); flags.push('Its share price history covers only about ' + Rw.historyText(price.monthsOfHistory, price.daysOfHistory) + ', so the 36- and 24-month averages are short.'); }

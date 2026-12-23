@@ -91,22 +91,22 @@ const subFor = (f, sic, sicDescription) => ({ sic, sicDescription, filings: { re
     const none = read(filing({ instants: { Assets: 1000 } }));
     assert.equal(none.ok, false); assert.match(none.problems.join(' '), /no cash line/);
   });
-  await test('reading: interest prefers the itemised line, then a broad one, then a stand-in', () => {
+  await test('reading: interest prefers the itemised line, then a broad one, then an estimate from the cash', () => {
     assert.equal(read(filing({ durations: { Revenues: 600, InvestmentIncomeInterest: 6, InterestAndOtherIncome: 15, OtherNonoperatingIncomeExpense: 30 } })).values.interest, 6);
     const broad = read(filing({ durations: { Revenues: 600, InterestAndOtherIncome: 15, OtherNonoperatingIncomeExpense: 30 } }));
     assert.equal(broad.values.interest, 15); assert.equal(broad.standIn, false);
     const stand = read(filing({ durations: { Revenues: 600, OtherNonoperatingIncomeExpense: 30 } }));
-    assert.equal(stand.values.interest, 30); assert.equal(stand.standIn, true);
+    assert.ok(Math.abs(stand.values.interest - 150 * 0.05 * 364 / 365) < 1e-9, 'the other-income line of 30 is not used: 5% a year on cash of 150'); assert.equal(stand.standIn, true);
   });
   await test('reading: checks that the debt was really found', () => {
     const base = { Assets: 1000, CashAndCashEquivalentsAtCarryingValue: 100, AccountsReceivableNetCurrent: 80 };
     const p = (instants, durations) => read(filing({ instants: Object.assign({}, base, instants), durations: Object.assign({ Revenues: 600, InvestmentIncomeInterest: 6 }, durations) })).problems.join(' ');
-    assert.match(p({ ShortTermBorrowings: 60 }, { InterestPaidNet: 40 }), /interest it pays \(40\.11 a year\) is too large for the debt that was read \(60\)/);
+    assert.match(p({ ShortTermBorrowings: 60 }, { InterestPaidNet: 40 }), /interest it pays \(\$40\.11 million a year\) is too large for the debt that was read \(\$60 million\)/);
     assert.match(p({ ShortTermBorrowings: 60 }, { InterestIncomeExpenseNonoperatingNet: -40 }), /too large for the debt/, 'a negative net interest line counts as interest paid');
     assert.equal(p({ LongTermDebt: 400 }, { InterestExpense: 30 }), '');
-    assert.match(p({ LongTermDebt: 100 }, { ProceedsFromIssuanceOfLongTermDebt: 500, RepaymentsOfLongTermDebt: 50 }), /borrowed 450 more than it repaid/);
+    assert.match(p({ LongTermDebt: 100 }, { ProceedsFromIssuanceOfLongTermDebt: 500, RepaymentsOfLongTermDebt: 50 }), /borrowed \$450 million more than it repaid/);
     assert.equal(p({ LongTermDebt: 100 }, { ProceedsFromIssuanceOfLongTermDebt: 500, RepaymentsOfLongTermDebt: 480 }), '', 'a credit line drawn and repaid in the period is fine');
-    assert.match(p({}, { PaymentsToAcquireFinanceReceivables: 300 }), /made 300 of loans to customers/);
+    assert.match(p({}, { PaymentsToAcquireFinanceReceivables: 300 }), /made \$300 million of loans to customers/);
     assert.match(p({ LongTermDebt: 50 }, { InterestAndFeeIncomeLoansConsumer: 90 }), /earns interest by lending/);
     const seg = read(filing({ instants: { Assets: 1000, CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents: 100 }, durations: { Revenues: 600 } }));
     assert.match(seg.problems.join(' '), /reported by segment/);
