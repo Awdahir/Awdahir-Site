@@ -176,11 +176,13 @@ class UpdateTests(unittest.TestCase):
         Tx = int(T[-1]) + HOUR * np.arange(1, cls.EXTRA_HOURS + 1)
         Px = np.round(float(P[-1]) * np.exp(np.cumsum(rng.normal(0, 0.003, cls.EXTRA_HOURS))), 2)
         cls.Tf, cls.Pf = np.concatenate([T, Tx]), np.concatenate([P, Px])
-        # One more step block. Real step blocks come about 24 hours apart, but the fake one must not be newer than
-        # the fake clock (the updater refuses a median time in the future). When the saved hours end less than about
-        # 18 hours after the last saved step, 24 hours later would be in the future, so cap it at the newest fake hour.
-        cls.stepsf = np.append(steps, min(int(steps[-1]) + DAY, int(Tx[-1])))
-        cls.now = int(cls.Tf[-1]) + 600
+        # One more step block. Real step blocks come about 24 hours apart, but the fake one must pass the updater's
+        # own checks whatever the time of the saved data: at least 3 hours after the step before, and not newer than
+        # the fake clock. So it lands 24 hours on unless that is past the newest fake hour, and never under 3 hours on.
+        # The clock is set after both the newest fake hour and the fake step, so the test does not depend on the day.
+        step = max(min(int(steps[-1]) + DAY, int(Tx[-1])), int(steps[-1]) + 3 * HOUR)
+        cls.stepsf = np.append(steps, step)
+        cls.now = max(int(cls.Tf[-1]), step) + 600
         cls.expected = M.export_site(M.compute(cls.Tf, cls.Pf, cls.stepsf), generated=cls.now)
 
     def setUp(self):
