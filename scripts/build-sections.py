@@ -864,7 +864,7 @@ def page_insights():
         see, use = TOOL_SUMMARY[key]
         return ('<li class="sx-card sx-tool" id="tool-%s"><span class="sx-tool-n" aria-hidden="true">%d</span><h3><a href="%s">%s</a></h3>'
                 '<p class="sx-tool-line"><b>You see</b>%s</p><p class="sx-tool-line"><b>Use it when</b>%s</p>%s'
-                '<a class="sx-link sx-tool-open" href="%s" aria-label="Open the %s">Open the tool <span aria-hidden="true">→</span></a></li>'
+                '<a class="sx-link sx-tool-open" href="%s" aria-label="Open the tool: %s">Open the tool <span aria-hidden="true">→</span></a></li>'
                 % (key, n[0], esc(t["href"]), esc(t["name"]), esc(see), esc(use), TOOL_EXTRA.get(key, ""), esc(t["href"]), esc(t["name"])))
 
     start_row = "".join(
