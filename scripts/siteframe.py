@@ -71,9 +71,7 @@ SECTIONS = [
              blurb="Where I come from, and why I write about money."),
         dict(key="contact", bar="Contact", name="Contact", href="about.html#contact",
              blurb="Email me, ask a question or book a session."),
-        dict(key="coaching", bar="Coaching", name="One-to-one coaching", href="book-coaching.html",
-             blurb="Book a session on investing basics, TradingView, trading or crypto."),
-    ], compact=True),
+    ]),
     dict(key="book", label="Books", href="modern-money.html", lead="Modern Money, and the shorter books beside it.", items=[
         dict(key="modern-money", bar="Flagship Book: Modern Money", name="Modern Money", href="modern-money.html",
              blurb="The flagship book. Buy it here."),
@@ -146,7 +144,7 @@ def page_info(rel):
     if rel == "about.html":
         return "about", None, None
     if rel == "book-coaching.html":
-        return "about", "coaching", ("Contact", "about.html#contact")
+        return "about", "contact", ("Contact", "about.html#contact")
     if rel == "modern-money.html":
         return "book", "modern-money", None
     if rel == "inside-the-book.html":
@@ -298,7 +296,7 @@ def subbar_html(rel):
         '  <nav class="subbar" aria-label="%s sections" data-subbar data-mode="%s">\n'
         '    <div class="subbar-inner%s"><a class="subbar-label" href="%s%s">%s</a>%s</div>\n'
         '  </nav>\n%s'
-        % (esc(s["label"]), mode, " subbar-dense" if len(links) > 5 else (" subbar-compact" if s.get("compact") else ""), p, s["href"], esc(s["label"]), "".join(links), panels)
+        % (esc(s["label"]), mode, " subbar-dense" if len(links) > 5 else "", p, s["href"], esc(s["label"]), "".join(links), panels)
     )
 
 
