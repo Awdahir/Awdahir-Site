@@ -1,0 +1,22 @@
+name: Screen the index universe
+
+# First step only: checks that this job can reach the two data sources. The full job replaces it.
+on:
+  push:
+    branches: [halal-universe-run]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reach the SEC and Yahoo
+        run: |
+          UA="Immigrant Economist halal list refresh (awdahir@immigranteconomist.com)"
+          echo "SEC submissions: $(curl -s -o /dev/null -w '%{http_code} %{size_download}' -A "$UA" https://data.sec.gov/submissions/CIK0000320193.json)"
+          echo "SEC facts: $(curl -s -o /dev/null -w '%{http_code} %{size_download}' --compressed -A "$UA" https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json)"
+          echo "Yahoo: $(curl -s -o /dev/null -w '%{http_code} %{size_download}' -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' 'https://query1.finance.yahoo.com/v8/finance/chart/JPM?range=5y&interval=1d')"
+          echo "Constituents: $(curl -s -o /dev/null -w '%{http_code} %{size_download}' https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv)"
