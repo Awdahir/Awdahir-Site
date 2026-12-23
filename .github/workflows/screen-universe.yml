@@ -70,6 +70,7 @@ jobs:
           if [ "$AGREEMENT" = "true" ]; then ARGS+=(--agreement); fi
           if [ -n "$TICKERS" ]; then ARGS+=(--tickers "$TICKERS"); fi
           if [ "$DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then ARGS+=(--save-facts "$RUNNER_TEMP/facts-slice.json"); fi
           node scripts/halal-universe.js "${ARGS[@]}"
 
       - name: Check what was written
@@ -82,7 +83,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/halal/auto data/halal/auto-index.json research-pipeline/halal-refresh/universe.json research-pipeline/halal-refresh/universe-report.md
+          mkdir -p calibration && gzip -9 -c "$RUNNER_TEMP/facts-slice.json" > calibration/facts-slice.json.gz
+          git add calibration data/halal/auto data/halal/auto-index.json research-pipeline/halal-refresh/universe.json research-pipeline/halal-refresh/universe-report.md
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Automatic screen of the index universe, $(date -u '+%-d %B %Y') [bot]"
           git push origin HEAD:halal-universe-run

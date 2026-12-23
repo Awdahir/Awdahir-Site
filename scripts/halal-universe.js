@@ -8,7 +8,7 @@
  *   node scripts/halal-universe.js --agreement           also read the hand-checked companies the same way and report how often the two agree
  *   node scripts/halal-universe.js --refresh-universe    fetch the current S&P 500 list first
  *
- * Options: --report FILE  --dry-run
+ * Options: --report FILE  --dry-run  --save-facts FILE (a calibration run: keeps the part of each SEC file that was read)
  * Writes one small file per company to data/halal/auto/, the list data/halal/auto-index.json, and
  * research-pipeline/halal-refresh/universe-report.md. The hand-checked file data/halal/screened.json is never touched.
  * Environment: SEC_USER_AGENT (the SEC wants a name and a contact address), RUN_HINT (a commit message that may hold
@@ -28,7 +28,7 @@ const LIST_URL = 'https://raw.githubusercontent.com/datasets/s-and-p-500-compani
 const lib = n => require(path.join(ROOT, 'research-pipeline', 'halal-refresh', 'lib', n));
 
 function args(argv) {
-  const o = { tickers: null, limit: 0, agreement: false, refreshUniverse: false, dry: false, report: null };
+  const o = { tickers: null, limit: 0, agreement: false, refreshUniverse: false, dry: false, report: null, saveFacts: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--tickers') o.tickers = argv[++i].split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
@@ -36,6 +36,7 @@ function args(argv) {
     else if (a === '--agreement') o.agreement = true;
     else if (a === '--refresh-universe') o.refreshUniverse = true;
     else if (a === '--report') o.report = argv[++i];
+    else if (a === '--save-facts') o.saveFacts = argv[++i];
     else if (a === '--dry-run') o.dry = true;
     else throw new Error('Unknown option ' + a);
   }
@@ -110,10 +111,13 @@ async function main() {
   const yahoo = new P.YahooClient();
   const log = m => process.stdout.write(m + '\n');
 
-  const run = await U.runUniverse({ universe, data, config, sec, yahoo, today, options: { tickers: o.tickers, limit: o.limit }, log });
+  const saved = { universe: {}, prices: {}, agreement: {} };
+  const capture = o.saveFacts ? (kind, ticker, obj) => { saved[kind][ticker] = obj; } : null;
+
+  const run = await U.runUniverse({ universe, data, config, sec, yahoo, today, options: { tickers: o.tickers, limit: o.limit }, log, capture });
   const partial = !!(o.tickers || o.limit);
   let agreement = null;
-  if (o.agreement) agreement = await U.runAgreement({ data, config, sec, options: { limit: partial ? (o.limit || 15) : 0 }, log });
+  if (o.agreement) agreement = await U.runAgreement({ data, config, sec, options: { limit: partial ? (o.limit || 15) : 0 }, log, capture });
   if (partial) notes.push('This was a partial run (' + run.picked + ' companies). Files of other companies were left as they were.');
   const md = U.reportMarkdown({ run, agreement, universe, today, notes });
 
@@ -145,6 +149,7 @@ async function main() {
     fs.writeFileSync(REPORT, md + '\n');
   }
   if (o.report) fs.writeFileSync(o.report, md + '\n');
+  if (o.saveFacts) fs.writeFileSync(o.saveFacts, JSON.stringify({ today, priceDate: run.priceDate, universe: saved.universe, prices: saved.prices, agreement: saved.agreement }) + '\n');
   summary(md);
   out('changed', o.dry ? 'false' : 'true');
   log('Read ' + run.picked + ' companies: ' + JSON.stringify(run.counts) + (agreement ? ' | agreement: ' + JSON.stringify(agreement.summary) : ''));

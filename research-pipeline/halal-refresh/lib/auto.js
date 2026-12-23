@@ -155,6 +155,7 @@ function readFiling(facts, { accn, end }) {
   const warnings = []; const problems = [];
   const at = tag => { const v = X.instantAt(facts, tag, accn, end); return v === undefined || !(v > 0) ? null : { tag, label: X.labelOf(facts, tag), value: v / 1e6 }; };
   const largest = tags => tags.map(at).filter(Boolean).sort((a, b) => b.value - a.value)[0] || null;
+  const first = tags => tags.map(at).filter(Boolean)[0] || null;
   const best = combos => combos.map(c => c.filter(Boolean)).filter(c => c.length).sort((a, b) => sum(b) - sum(a))[0] || [];
   const values = {}; const parts = {};
 
@@ -183,8 +184,8 @@ function readFiling(facts, { accn, end }) {
   const longSec = largest(SEC_NONCURRENT);
   parts.cash = best([
     [largest(CASH_AND_SHORT), longSec],
-    [largest(CASH), largest(SEC_CURRENT), longSec],
-    [largest(CASH), largest(SEC_ALL)]
+    [first(CASH), largest(SEC_CURRENT), longSec],
+    [first(CASH), largest(SEC_ALL)]
   ]);
   values.cash = sum(parts.cash);
   if (!parts.cash.length) problems.push('no cash line was found in the structured data');
@@ -289,4 +290,26 @@ function autoRecord(ctx) {
   });
 }
 
-module.exports = { classify, sicSecondOpinion, readFiling, balanceDate, businessOnlyRecord, unreadRecord, autoRecord, CORE, UNSURE, MEDIA, HOTELS, NOTES, OVERRIDE, AUTO_TAG };
+/* The part of an SEC company file that a reading can use: one filing, one balance-sheet date, the tag families the reader looks at.
+ * Saved by a calibration run so the reading rules can be tried again without asking the SEC. */
+const SLICE = /Debt|Borrowing|Notes|LoansPayable|CommercialPaper|Convertible|LineOfCredit|LinesOfCredit|Cash|Investment|Securities|Deposit|Receivable|Revenue|Sales|Interest|NonoperatingIncome|^Assets|LiabilitiesAndStockholdersEquity|SharesOutstanding/;
+function sliceFacts(facts, accn, end) {
+  const out = { facts: {} };
+  for (const ns of ['us-gaap', 'dei']) {
+    const src = facts && facts.facts && facts.facts[ns];
+    if (!src) continue;
+    out.facts[ns] = {};
+    for (const tag of Object.keys(src)) {
+      if (!SLICE.test(tag)) continue;
+      const units = src[tag].units || {}; let keep = null;
+      for (const unit of ['USD', 'shares']) {
+        const e = (units[unit] || []).filter(x => x.accn === accn && (ns === 'dei' || x.end === end)).map(x => (x.start ? { start: x.start, end: x.end, val: x.val, accn } : { end: x.end, val: x.val, accn }));
+        if (e.length) (keep = keep || {})[unit] = e;
+      }
+      if (keep) out.facts[ns][tag] = { label: src[tag].label, units: keep };
+    }
+  }
+  return out;
+}
+
+module.exports = { sliceFacts, classify, sicSecondOpinion, readFiling, balanceDate, businessOnlyRecord, unreadRecord, autoRecord, CORE, UNSURE, MEDIA, HOTELS, NOTES, OVERRIDE, AUTO_TAG };

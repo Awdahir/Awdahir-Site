@@ -35,7 +35,7 @@ function plan(universe, data, config) {
   return { todo, aliases, handCount: hand.size };
 }
 
-async function runUniverse({ universe, data, config, sec, yahoo, today, options = {}, log = () => {} }) {
+async function runUniverse({ universe, data, config, sec, yahoo, today, options = {}, log = () => {}, capture = null }) {
   const { todo, aliases } = plan(universe, data, config);
   const only = options.tickers && options.tickers.length ? new Set(options.tickers) : null;
   let picked = todo.filter(u => !only || only.has(u.ticker));
@@ -55,6 +55,7 @@ async function runUniverse({ universe, data, config, sec, yahoo, today, options 
       const facts = await sec.facts(u.cik);
       const bd = A.balanceDate(facts, latest.accession, latest.reportDate);
       if (!bd) throw new Error('its latest report (' + latest.form + ', filed ' + R.dmy(latest.filed) + ') is not in the SEC’s structured data yet');
+      if (capture) capture('universe', u.ticker, { cik: Number(u.cik), sic: sub.sic, sicDescription: sub.sicDescription, filing: latest, end: bd.end, facts: A.sliceFacts(facts, latest.accession, bd.end) });
       const ex = A.readFiling(facts, { accn: latest.accession, end: bd.end });
       if (!ex.ok) throw new Error(ex.problems.join('; '));
       pending.push({ u, cls, cik: Number(u.cik), filing: latest, ex });
@@ -77,6 +78,7 @@ async function runUniverse({ universe, data, config, sec, yahoo, today, options 
     if (ch.currency && ch.currency !== 'USD') { fail('its shares are quoted in ' + ch.currency); continue; }
     if (P.daysBetween(s.closeDate, priceDate) > 7) { fail('its last share price is from ' + R.dmy(s.closeDate)); continue; }
     s.daysOfHistory = P.daysBetween(s.firstDate, priceDate);
+    if (capture) capture('prices', p.u.ticker, s);
     try {
       const rec = A.autoRecord({ u: p.u, cls: p.cls, cik: p.cik, filing: p.filing, ex: p.ex, price: s, today, djimFilm: p.cls.djimFilm ? [p.u.ticker] : [] });
       /* a member of a large-company index worth under 1 billion dollars means the share count is not the whole company */
@@ -107,7 +109,7 @@ async function runUniverse({ universe, data, config, sec, yahoo, today, options 
 
 /* Reads the hand-checked companies the automatic way, from the same filing, and compares.
  * This is how far the automatic tier can be trusted: the hand-checked numbers are the ground truth. */
-async function runAgreement({ data, config, sec, options = {}, log = () => {} }) {
+async function runAgreement({ data, config, sec, options = {}, log = () => {}, capture = null }) {
   const only = options.tickers && options.tickers.length ? new Set(options.tickers) : null;
   const rank = { compliant: 3, purify: 3, doubtful: 2, noncompliant: 1, pending: 0 };
   const rows = [];
@@ -119,11 +121,12 @@ async function runAgreement({ data, config, sec, options = {}, log = () => {} })
       const facts = await sec.facts(cfg.cik);
       const bd = A.balanceDate(facts, c.filing.accession, null);
       if (!bd) { rows.push({ ticker: c.ticker, skipped: 'the filing is not in the structured data' }); continue; }
+      if (capture) capture('agreement', c.ticker, { cik: Number(cfg.cik), accession: c.filing.accession, end: bd.end, facts: A.sliceFacts(facts, c.filing.accession, bd.end) });
       const ex = A.readFiling(facts, { accn: c.filing.accession, end: bd.end });
       const diffs = {}; const off = [];
       for (const k of SIX) {
         const a = ex.values[k] || 0, b = c.input[k] || 0;
-        diffs[k] = { auto: R.r4(a), hand: R.r4(b) };
+        diffs[k] = { auto: R.r4(a), hand: R.r4(b), tags: (ex.parts[k] || []).map(p => p.tag).join(' + ') };
         if (Math.abs(a - b) > Math.max(1, Math.abs(b) * 0.02)) off.push(k);
       }
       const input2 = Object.assign({}, c.input);
@@ -185,6 +188,14 @@ function reportMarkdown({ run, agreement, universe, today, notes = [] }) {
       L.push('### Where they differ'); L.push('');
       L.push('| Ticker | Hand-checked | Automatic | Numbers that differ (automatic / hand-checked, USD millions) |'); L.push('|---|---|---|---|');
       for (const r of bad) L.push('| ' + r.ticker + ' | ' + r.key1 + ' | ' + r.key2 + (r.tooKind ? ' **(kinder)**' : '') + ' | ' + (r.off.map(k => k + ' ' + R.nfmt(r.diffs[k].auto) + ' / ' + R.nfmt(r.diffs[k].hand)).join('; ') || 'none above 2%') + ' |');
+      L.push('');
+    }
+    const offRows = agreement.rows.filter(r => !r.skipped && r.readable && r.off.length);
+    if (offRows.length) {
+      L.push('### Every number more than 2% away'); L.push('');
+      L.push('A lower automatic number for debt, cash, receivables or interest is the direction that could let a company pass when it should not.'); L.push('');
+      L.push('| Ticker | Number | Automatic | Hand-checked | Automatic is | Tags the automatic reading used |'); L.push('|---|---|---|---|---|---|');
+      for (const r of offRows) for (const k of r.off) L.push('| ' + r.ticker + ' | ' + k + ' | ' + R.nfmt(r.diffs[k].auto) + ' | ' + R.nfmt(r.diffs[k].hand) + ' | ' + (r.diffs[k].auto < r.diffs[k].hand ? '**lower**' : 'higher') + ' | ' + (r.diffs[k].tags || 'none') + ' |');
       L.push('');
     }
     const refused = agreement.rows.filter(r => !r.skipped && !r.readable);
