@@ -43,3 +43,31 @@
   .tt-figs { grid-template-columns: 1fr; }
   .tt-log-list li { flex-direction: column; gap: .1rem; }
 }
+/* live chart and backtest */
+.tt-sec { margin-top: 1.8rem; }
+.tt-sec h2 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.tt-sec-lead { margin: .3rem 0 .8rem; max-width: 80ch; color: var(--p-slate, #5b6873); font-size: .95rem; line-height: 1.55; }
+.tt-key { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0 0 .55rem; font-size: .86rem; color: var(--p-ink, #243848); }
+.tt-key span { display: inline-flex; align-items: center; gap: .4rem; }
+.tt-key i { display: inline-block; width: 1.1rem; height: .75rem; border-radius: 3px; }
+.tt-key-in { background: rgba(31, 138, 76, .32); border: 1px solid rgba(31, 138, 76, .6); }
+.tt-key-out { background: rgba(200, 64, 47, .16); border: 1px solid rgba(200, 64, 47, .5); }
+.tt-key-level { height: 0 !important; border-top: 2px dashed #0e2b46; border-radius: 0 !important; }
+.tt-key-buy { width: 0 !important; height: 0 !important; border-left: .4rem solid transparent; border-right: .4rem solid transparent; border-bottom: .65rem solid #1f8a4c; border-radius: 0 !important; }
+.tt-key-sell { width: 0 !important; height: 0 !important; border-left: .4rem solid transparent; border-right: .4rem solid transparent; border-top: .65rem solid #c8402f; border-radius: 0 !important; }
+.tt-key-rule { height: 0 !important; border-top: 3px solid #1f8a4c; border-radius: 0 !important; }
+.tt-key-hold { height: 0 !important; border-top: 3px solid #5b6873; border-radius: 0 !important; }
+.tt-readout { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; min-height: 1.9rem; margin-bottom: .35rem; font-size: .9rem; color: var(--p-ink, #243848); }
+.tt-tag { padding: .1rem .5rem; border-radius: 99px; font-weight: 700; font-size: .8rem; }
+.tt-tag.is-in { background: rgba(31, 138, 76, .14); color: #17663a; }
+.tt-tag.is-out { background: rgba(200, 64, 47, .12); color: #9b2f21; }
+.tt-chart { height: 460px; border: 1px solid var(--p-line, #ded9cf); border-radius: 12px; overflow: hidden; background: #fffefa; }
+.tt-chart-bt { height: 340px; }
+.tt-hint { margin: .45rem 0 0; font-size: .82rem; color: var(--p-slate, #5b6873); }
+.tt-figs-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 .9rem; }
+.tt-bt-read { margin: .7rem 0 0; max-width: 80ch; font-size: .95rem; line-height: 1.55; }
+@media (max-width: 760px) {
+  .tt-chart { height: 380px; }
+  .tt-chart-bt { height: 280px; }
+  .tt-figs-4 { grid-template-columns: 1fr 1fr; }
+}

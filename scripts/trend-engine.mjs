@@ -160,14 +160,46 @@ export function ensemble(bars, cfg) {
   const gateByDay = new Map();
   for (let k = 1; k < days.length; k++) {
     const p = k - 1;
-    gateByDay.set(days[k].day, isNum(dAvg[p]) && days[p].c > dAvg[p]);
+    gateByDay.set(days[k].day, { open: isNum(dAvg[p]) && days[p].c > dAvg[p], level: isNum(dAvg[p]) ? dAvg[p] : NaN });
   }
   return bars.map((b, i) => {
     const day = new Date(b.t).toISOString().slice(0, 10);
-    const gate = gateByDay.get(day) === true;
+    const g = gateByDay.get(day) || { open: false, level: NaN };
     const on = votes.reduce((n, v) => n + (v[i] ? 1 : 0), 0);
-    return { t: b.t, c: b.c, gate, exposure: gate ? Math.round((on / votes.length) * 100) : 0 };
+    return { t: b.t, c: b.c, gate: g.open, level: g.level, exposure: g.open ? Math.round((on / votes.length) * 100) : 0 };
   });
+}
+
+/* The daily average behind the gate, as of the last completed day in the bars: a daily close above it opens the gate. */
+export function gateLevelNow(bars, cfg) {
+  const days = dailyCloses(bars);
+  const avg = ma(cfg.gate.ma, days.map((d) => d.c), cfg.gate.len);
+  // the last day in the bars may still be running; its average is not final, so use the day before it when it is incomplete
+  const lastBar = bars[bars.length - 1];
+  const complete = new Date(lastBar.t + 4 * 3600e3).toISOString().slice(11, 13) === '00';
+  const k = complete ? days.length - 1 : days.length - 2;
+  return { day: days[k].day, level: avg[k] };
+}
+
+/* Growth of 1 for a series of exposures (0..1) decided at each close and held over the next period, with a cost per unit
+ * of turnover. Returns [{at, rule, hold}] from index `from`. */
+export function backtest(closes, weights, from, cost) {
+  const out = [];
+  let eq = 1, w = 0;
+  const base = closes[from];
+  for (let i = from; i < closes.length; i++) {
+    if (i > from) eq *= 1 + w * (closes[i] / closes[i - 1] - 1);
+    const nw = weights[i];
+    if (nw !== w) { eq *= 1 - cost * Math.abs(nw - w); w = nw; }
+    out.push({ i, rule: eq, hold: closes[i] / base });
+  }
+  return out;
+}
+
+export function maxDrawdown(vals) {
+  let peak = -Infinity, dd = 0;
+  for (const v of vals) { if (v > peak) peak = v; dd = Math.min(dd, v / peak - 1); }
+  return dd;
 }
 
 /* ---------------------------------------------------------------- weekly trend with daily sizing */

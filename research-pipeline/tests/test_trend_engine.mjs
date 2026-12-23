@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { sma, ema, rma, supertrendDir, stdevPop, realizedVol, completedWeeks, weeklyState, volSize, ensemble, dailyCloses, changes } from '../../scripts/trend-engine.mjs';
+import { sma, ema, rma, supertrendDir, stdevPop, realizedVol, completedWeeks, weeklyState, volSize, ensemble, dailyCloses, changes, backtest, maxDrawdown, gateLevelNow } from '../../scripts/trend-engine.mjs';
 import { run, parseCsv, qqqStatus, btcStatus, readConfig } from '../../scripts/trend-update.mjs';
 
 let passed = 0;
@@ -217,6 +217,44 @@ await test('the BTC status lists changes with times of candle closes', () => {
   const s = btcStatus(bars, CFG.btc4h, 'Bitstamp', NOW);
   assert.ok(s.changes.length > 0);
   for (const c of s.changes) assert.equal(Date.parse(c.at) % H4, 0);
+});
+
+
+// ---------------------------------------------------------------- charts and backtests
+await test('backtest: fully in matches holding, fully out stays flat, and a switch costs', () => {
+  const c = [100, 110, 99, 120];
+  const allIn = backtest(c, [1, 1, 1, 1], 0, 0);
+  close(allIn.at(-1).rule, 1.2); close(allIn.at(-1).hold, 1.2);
+  close(backtest(c, [0, 0, 0, 0], 0, 0).at(-1).rule, 1);
+  close(backtest(c, [1, 1, 1, 1], 0, 0.01).at(-1).rule, 1.2 * 0.99);
+});
+await test('backtest: a position decided at a close earns only the next return', () => {
+  const r = backtest([100, 200, 300], [0, 1, 1], 0, 0);
+  close(r[1].rule, 1); close(r[2].rule, 1.5);
+});
+await test('max drawdown', () => { close(maxDrawdown([1, 2, 1, 3, 1.5]), -0.5); });
+await test('the gate level is the daily average of the last complete day', () => {
+  const bars = trendBars(240, 0.002);          // 40 full days
+  const g = gateLevelNow(bars, CFG.btc4h);
+  const days = dailyCloses(bars);
+  close(g.level, sma(days.map((d) => d.c), 10).at(-1), 1e-6);
+});
+await test('the status files carry a chart and a backtest, and the QQQ text never names a 3x fund', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'trend-'));
+  const longQ = 'date,o,h,l,c\n' + dailyRows('2010-01-04', 4300, (i) => 50 * Math.exp(0.0005 * i + 0.05 * Math.sin(i / 60)))
+    .map((r) => `${r.day},${r.c},${r.c},${r.c},${r.c.toFixed(2)}`).join('\n') + '\n';
+  await run({ ...quiet, out: dir, configText: JSON.stringify(CFG), fetchImpl: exchange().fetchImpl, qqqCsv: longQ });
+  const q = JSON.parse(await readFile(path.join(dir, 'qqq-weekly.json'), 'utf8'));
+  assert.equal(q.chart.d.length, q.chart.c.length); assert.equal(q.chart.s.length, q.chart.z.length);
+  assert.ok(q.backtest && q.backtest.stats.from >= '2013-01-01');
+  assert.equal(q.backtest.d.length, q.backtest.rule.length);
+  assert.ok(!/TQQQ|3x/.test(JSON.stringify(q)));
+  const b = JSON.parse(await readFile(path.join(dir, 'btc-4h.json'), 'utf8'));
+  assert.equal(b.chart.t.length, b.chart.x.length);
+  assert.ok(b.chart.t.every((t, i) => i === 0 || t > b.chart.t[i - 1]));
+  assert.ok(b.safetyLine && b.safetyLine.level > 0);
+  assert.ok(b.backtest && b.backtest.stats.from >= '2022-01-01');
+  await rm(dir, { recursive: true, force: true });
 });
 
 console.log(`${passed} trend tests passed`);

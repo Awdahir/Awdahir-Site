@@ -163,26 +163,26 @@ INTRO = {
         "eyebrow": "Insights · Read the market",
         "title": "BTC 4-Hour Trend Ensemble",
         "description": [
-            "**A trend reading for Bitcoin that says In or Out, and how much.** Every four hours, four separate trend checks each cast a vote, and the votes set an exposure level: 0%, 25%, 50%, 75% or 100% of a full position. A daily safety gate sits above them. When Bitcoin's daily trend is weak, the reading is 0%, whatever the votes say.",
+            "**A trend reading for Bitcoin that says In or Out, and how much.** Every four hours, four separate trend checks each cast a vote, and the votes set the position size: 0%, 25%, 50%, 75% or 100% of a full position. A daily safety line sits above them. When Bitcoin closes a day below it, the rule holds no Bitcoin, whatever the votes say.",
             "It is a systematic tool. It takes the feelings out of the decision. It does not predict the next move.",
         ],
         "usage": [
-            "Read the status card: In or Out, the exposure level, and the time of the 4-hour close it is based on. The reading can change only when a 4-hour candle closes (every four hours, starting at midnight UTC).",
-            "Treat the exposure level as a share of a full position you sized in advance. 50% means the rule would hold half of it. Size the full position first with the [Risk Lab](risk-lab.html), so that a deep fall would not break your plans.",
-            "Follow it every time or not at all. The edge of a trend rule comes from sitting out long falls, and it is gone the day you skip an exit that feels wrong. The log shows how often it switches.",
+            "Read the card: In or Out, the position size, and the entry or exit level. The reading can change only when a 4-hour candle closes, every four hours from midnight UTC.",
+            "Read the chart. Green means the rule is in the market, red means it is out, and the arrows mark every entry and exit. Size your full position first with the [Risk Lab](risk-lab.html).",
+            "Check the backtest below the chart before you trust it. Then follow it every time or not at all: the edge comes from sitting out long falls, and it is gone the day you skip an exit.",
         ],
     },
     "qqqw": {
         "eyebrow": "Insights · Read the market",
         "title": "QQQ Weekly Stage-2",
         "description": [
-            "**A slow, weekly trend reading for the Nasdaq-100 (the QQQ fund): In when the weekly uptrend is confirmed, Out when it breaks.** Stage 2 is the rising stage of a market's four-stage cycle. The tool reads completed weeks only, so one bad Tuesday cannot flip it. When daily swings get wild, it also cuts the position size in steps of 25%.",
-            "In my research the rule was traded through TQQQ, a fund built to move three times as much as QQQ each day, and the size steps are set for that fund.",
+            "**A slow, weekly trend reading for the Nasdaq-100 (the QQQ fund): In when the weekly uptrend is confirmed, Out when it breaks.** Stage 2 is the rising stage of a market's four-stage cycle. The tool reads completed weeks only, so one bad Tuesday cannot flip it. When daily swings get wild, it trims the position in steps of 25%.",
+            "Want more exposure than QQQ gives? You can follow the same reading with a fund that moves more. Halal investors often look at SPUS or SPTE, two Shariah-screened funds that move closely with QQQ, and sometimes by more in both directions.",
         ],
         "usage": [
-            "Read the status card: In or Out, the week it is based on, and the position size the rule allows. Check it once a week, after the Friday close.",
-            "The In or Out state changes only when a week closes. The size can step down or back up on any trading day, when the market gets calmer or jumpier.",
-            "Holding plain QQQ or a halal Nasdaq fund? Use In and Out, and ignore the size. TQQQ uses borrowing and swaps, which most halal screens reject. Check any fund in the [Halal Stock Screener](halal-screen.html) first.",
+            "Read the card: In or Out, the position size, and the entry or exit level. Check it once a week, after the Friday close.",
+            "Read the chart. Green means the rule is in the market, red means it is out, the dashed line is the weekly entry and exit level, and the arrows mark every switch.",
+            "Check the backtest below the chart to see what the rule did in years it never saw. Before you buy any fund, check it in the [Halal Stock Screener](halal-screen.html).",
         ],
     },
     "list": {
