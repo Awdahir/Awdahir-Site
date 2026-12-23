@@ -173,3 +173,11 @@ A full review of the live site was done on 23 Dec 2026. These are the changes th
 
 Left alone on purpose: essay dates (`PUBLISH_DATES`, decided 17 Dec), the `substack/` copies (Substack's importer reads them) and `data/status.json` (`assets/live-feed.js` reads it).
 
+## Automatic halal screen of the S&P 500 (Dec 23)
+
+- The ticker box on the Halal Stock Screener now answers for the whole S&P 500. Companies on the Halal List come from `data/halal/screened.json` (checked by hand). The other 406 come from `data/halal/auto/` and are marked **Automatic reading** in the result, with the numbers they rest on.
+- How it works, how to change a business class and how to run it: `research-pipeline/halal-refresh/README.md`, section "The automatic tier". The job is `.github/workflows/screen-universe.yml` and it opens a pull request four times a year.
+- First run: 210 Purification required, 34 Doubtful, 145 Non-compliant, 17 not read. The report is `research-pipeline/halal-refresh/universe-report.md`.
+- The hand-checked file, the Halal List page and the screening engine were not changed.
+- Open question for the author: `assets/tools/halal-engine.js` lets Dow Jones Islamic pass defence and hotel companies (`weapons: false`, `hotels: false` in its `activities`). S&P Dow Jones Indices' own comparison of its two index families says the Dow Jones Islamic indices exclude defence. Check the current methodology and change the engine if it is wrong.
+

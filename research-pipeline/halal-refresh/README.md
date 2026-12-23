@@ -82,3 +82,24 @@ The SEC asks automated readers to identify themselves. The job uses the contact 
 ## Tests
 
 `research-pipeline/tests/test_halal_refresh.js` runs offline against made-up SEC and price data: it rebuilds every stored record from its stored inputs (zero differences expected), reads filings, finds recipes, computes averages, runs whole refreshes with fake price and SEC servers, and renders the report.
+
+## The automatic tier (the rest of the S&P 500)
+
+The hand-checked list above covers about 135 companies. Every other S&P 500 company is read by `scripts/halal-universe.js` with no person in the loop, so that the ticker box on the Halal Stock Screener can answer for the whole index. These results are kept apart from the hand-checked file and are marked "Automatic reading" wherever they are shown.
+
+- **Job:** `.github/workflows/screen-universe.yml`, two days after each halal list refresh, or by hand from the Actions tab. It opens a pull request. Nothing is published until someone merges it.
+- **Output:** `data/halal/auto/<TICKER>.json` (one small file per company), `data/halal/auto-index.json` (ticker, name, status) and `universe-report.md` in this folder (what was read, what was refused, and how the method scores against the hand-checked list).
+- **Universe:** `universe.json`, the S&P 500 list from Wikipedia through github.com/datasets/s-and-p-500-companies (CC BY-SA 4.0). The job refreshes it on every run. A company already on the hand-checked list is skipped, and a second share class points at the first.
+- **Main business:** `lib/auto.js` classes it from the industry group in `universe.json`, with the SEC's industry number as a second opinion that can only make the class stricter. Banks, insurers, asset managers, brokers, alcohol, tobacco and casinos get a business-only record and their numbers are not read. Edit the tables `CORE`, `UNSURE`, `MEDIA`, `HOTELS`, `NOTES` and `OVERRIDE` at the top of that file to change a class.
+- **Numbers:** `readFiling` in `lib/auto.js` uses the SEC's standard tags. Where a filing can be read two ways it takes the larger debt and the larger cash. Interest income that is not itemised is estimated at 5% a year on cash and securities (`ASSUMED_YIELD`).
+- **Refusals:** a company is left as "not read", with the reason, when the debt found is too small for the interest paid, when it borrowed more in the period than the debt found, when it lends to customers, when the balance sheet is reported by segment, or when revenue, cash, total assets or the share count cannot be found.
+- **Agreement check:** `--agreement` reads the hand-checked companies the same way, from the same filing, and compares. First run, 23 Dec 2026: 118 compared, 6 refused, same status for 100 of 112, no rulebook result kinder than the hand check, 18 stricter out of 560. The rules were tuned on that same set.
+
+```
+node scripts/halal-universe.js --tickers KO,XOM --dry-run     # try two companies, write nothing
+node scripts/halal-universe.js --agreement                    # the full run, with the comparison
+node research-pipeline/tests/test_halal_auto.js               # offline tests, and a check of the published files
+```
+
+To run the job from a branch without the Actions tab, push to a branch named `halal-universe-run`: the job runs and commits its result to that branch. A commit message may hold `[tickers: KO,XOM]`, `[limit: 20]` or `[no-agreement]`.
+

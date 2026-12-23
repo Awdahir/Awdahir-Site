@@ -1,0 +1,122 @@
+name: Screen the index universe
+
+# Reads the latest SEC report and the closing prices of every S&P 500 company that is not on the hand-checked Halal List,
+# screens each one against the five rulebooks and writes data/halal/auto/ (one small file per company) for the ticker box
+# on the Halal Stock Screener. It runs two days after the quarterly halal list refresh.
+# It never changes the live site by itself: it opens a pull request, and nothing is published until someone merges it.
+# How a filing is read, and why the reading leans towards "fails": research-pipeline/halal-refresh/lib/auto.js
+
+on:
+  schedule:
+    - cron: '23 15 12 3 *'        # 12 March
+    - cron: '23 15 22 5,8,11 *'   # 22 May, 22 August, 22 November
+  workflow_dispatch:              # run it by hand from the Actions tab
+    inputs:
+      tickers:
+        description: 'Only these tickers, separated by commas (empty means all)'
+        type: string
+        default: ''
+      agreement:
+        description: 'Also compare the automatic reading with the hand-checked list'
+        type: boolean
+        default: true
+      dry_run:
+        description: 'Report only: change nothing and open no pull request'
+        type: boolean
+        default: false
+  push:
+    branches: [halal-universe-run]   # a push to this branch runs the job and saves the result on the branch itself
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: halal-universe
+  cancel-in-progress: false
+
+env:
+  BRANCH: halal-universe-data
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run tests
+        run: |
+          node research-pipeline/tests/test_halal_engine.js
+          node research-pipeline/tests/test_halal_auto.js
+
+      - name: Read filings and prices
+        id: screen
+        env:
+          # The SEC asks automated readers to say who they are. Set the repository variable SEC_USER_AGENT to change this.
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+          TICKERS: ${{ inputs.tickers }}
+          AGREEMENT: ${{ github.event_name != 'workflow_dispatch' || inputs.agreement }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          RUN_HINT: ${{ github.event_name == 'push' && github.event.head_commit.message || '' }}
+        run: |
+          ARGS=(--refresh-universe --report "$RUNNER_TEMP/universe-report.md")
+          if [ "$AGREEMENT" = "true" ]; then ARGS+=(--agreement); fi
+          if [ -n "$TICKERS" ]; then ARGS+=(--tickers "$TICKERS"); fi
+          if [ "$DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then ARGS+=(--save-facts "$RUNNER_TEMP/facts-slice.json"); fi
+          node scripts/halal-universe.js "${ARGS[@]}"
+
+      - name: Check what was written
+        if: steps.screen.outputs.changed == 'true'
+        run: node research-pipeline/tests/test_halal_auto.js
+
+      - name: Save the result on the run branch
+        if: steps.screen.outputs.changed == 'true' && github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p calibration && gzip -9 -c "$RUNNER_TEMP/facts-slice.json" > calibration/facts-slice.json.gz
+          git add calibration data/halal/auto data/halal/auto-index.json research-pipeline/halal-refresh/universe.json research-pipeline/halal-refresh/universe-report.md
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Automatic screen of the index universe, $(date -u '+%-d %B %Y') [bot]"
+          git push origin HEAD:halal-universe-run
+
+      - name: Open or update the pull request
+        if: steps.screen.outputs.changed == 'true' && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data/halal/auto data/halal/auto-index.json research-pipeline/halal-refresh/universe.json research-pipeline/halal-refresh/universe-report.md
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Automatic screen of the index universe, $(date -u '+%-d %B %Y')"
+          git push --force origin "$BRANCH"
+          TITLE="Automatic screen of the index universe, $(date -u '+%-d %B %Y')"
+          NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=$GITHUB_REPOSITORY_OWNER:$BRANCH&state=open" --jq '.[0].number // empty')
+          if [ -n "$NUMBER" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -f title="$TITLE" -F body=@"$RUNNER_TEMP/universe-report.md" --jq '"Updated pull request #" + (.number|tostring)'
+          elif OUT=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="$TITLE" -f head="$BRANCH" -f base=main -F body=@"$RUNNER_TEMP/universe-report.md" --jq '"Opened pull request #" + (.number|tostring)' 2>&1); then
+            echo "$OUT"
+          else
+            echo "$OUT"
+            {
+              echo
+              echo "## The pull request could not be opened"
+              echo
+              echo "The new data is saved on the branch \`$BRANCH\`. Open it yourself: https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+              echo
+              echo "To let this job open it next time, turn on *Allow GitHub Actions to create and approve pull requests* in the repository's Settings, under Actions, General, Workflow permissions."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
