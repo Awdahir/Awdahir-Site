@@ -19,14 +19,14 @@ const CURRENCY = 'cad';
 
 const FILES = {
   'modern-money':        { key: 'modern-money.pdf',        name: 'Modern Money.pdf' },
-  'money-reset':         { key: 'money-reset.pdf',         name: 'The Awdahir Money Reset.pdf' },
+  'money-reset':         { key: 'money-reset.pdf',         name: 'Money Reset.pdf' },
   'debt-free-blueprint': { key: 'debt-free-blueprint.pdf', name: 'Debt-Free Blueprint.pdf' },
   'investing-basics':    { key: 'investing-basics.pdf',    name: 'Investing Basics Workbook.pdf' }
 };
 
 export const CATALOG = {
   'modern-money':        { name: 'Modern Money (PDF ebook)',          amount: 3900, files: [FILES['modern-money']] },
-  'money-reset':         { name: 'The Awdahir Money Reset (PDF)',     amount: 1299, files: [FILES['money-reset']] },
+  'money-reset':         { name: 'Money Reset (PDF)',                amount: 1299, files: [FILES['money-reset']] },
   'debt-free-blueprint': { name: 'Debt-Free Blueprint (PDF)',         amount: 1299, files: [FILES['debt-free-blueprint']] },
   'investing-basics':    { name: 'Investing Basics Workbook (PDF)',   amount: 1299, files: [FILES['investing-basics']] },
   'bundle':              { name: 'The complete library (4 PDFs)',     amount: 6000, files: Object.values(FILES) },

@@ -132,7 +132,7 @@ await t('webhook: unpaid (async) sessions are ignored until payment succeeds', a
 await t('webhook: bundle email lists all four files', async () => {
   const env = makeEnv(); await hook(env, evt(paidSession({ amount_total: 6000, metadata: { product: 'bundle' } })));
   const buyer = env._sent.find((m) => m.to === 'buyer@example.com');
-  for (const n of ['Modern Money.pdf', 'The Awdahir Money Reset.pdf', 'Debt-Free Blueprint.pdf', 'Investing Basics Workbook.pdf']) assert.ok(buyer.text.includes(n), n);
+  for (const n of ['Modern Money.pdf', 'Money Reset.pdf', 'Debt-Free Blueprint.pdf', 'Investing Basics Workbook.pdf']) assert.ok(buyer.text.includes(n), n);
 });
 
 await t('webhook: paid coaching emails the owner every answer and the buyer the calendar link; booking marked paid', async () => {

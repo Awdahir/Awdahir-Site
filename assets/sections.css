@@ -716,3 +716,18 @@ button.sx-link { background: none; border: 0; border-bottom: 2px solid var(--p-g
 button.sx-link:hover, button.sx-link:focus-visible { background: oklch(95% .05 90); }
 .sx-bookhook { padding-top: 0; padding-bottom: 2.6rem; }
 .sx-bookhook .sx-hook { max-width: 56rem; }
+
+/* ---------- the one-line trading risk warning (scripts/riskflag.py): trading books shelf, Market Intelligence tools, Insights hub ----------
+   The class is doubled on purpose: it must beat "section > p" rules such as .sx-toolgroup > p. */
+.risk-flag.risk-flag {
+  display: flex; align-items: flex-start; gap: .6rem; margin: 0 0 1rem; padding: .7rem .95rem;
+  max-width: none; border: 1px solid oklch(62% .19 27); border-left-width: 5px; border-radius: 10px;
+  background: oklch(96.5% .025 25); color: oklch(30% .09 27); font-size: .95rem; line-height: 1.5;
+}
+.risk-flag-icon { flex: none; font-size: 1.05rem; line-height: 1.4; color: oklch(50% .2 27); }
+.risk-flag strong { color: oklch(40% .17 27); }
+.risk-flag a { color: oklch(38% .15 27); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.risk-flag a:hover, .risk-flag a:focus-visible { background: oklch(92% .05 25); }
+.tp-head .risk-flag.risk-flag { margin: 0 0 1.1rem; }
+.sx-shelf .risk-flag.risk-flag, .sx-toolgroup .risk-flag.risk-flag { margin: .2rem 0 1.1rem; }
+.sx-anchor { display: block; height: 0; }

@@ -55,7 +55,27 @@ TOOLS = [
          blurb="Work out the most you could lose before you put money in."),
     dict(key="zakat", bar="Zakat Calculator", name="Zakat Calculator for Canada", href="zakat-calculator.html",
          blurb="Add up what you own and owe, and see the zakat due in Canadian dollars."),
+    dict(key="btc4h", bar="BTC 4H Trend", name="BTC 4-Hour Trend Ensemble", href="btc-4h-trend-ensemble.html",
+         blurb="Is Bitcoin's 4-hour trend in or out, and at what exposure level?"),
+    dict(key="qqqw", bar="QQQ Weekly", name="QQQ Weekly Stage-2", href="qqq-weekly-stage-2.html",
+         blurb="Is the Nasdaq-100 in a weekly uptrend (Stage 2), and how big a position does the rule allow?"),
 ]
+BY_TOOL = {t["key"]: t for t in TOOLS}
+
+# The two groups of Insights, in the order they show in the section bar, the hover box and on the Insights hub (ami.html).
+# Each group is one entry in the section bar, with a small arrow that opens the list of its tools (see _parts_panel).
+# The trading tools all sit in "Market Intelligence Tools", and every page in that group carries the trading risk warning.
+TOOL_GROUPS = [
+    dict(key="halal-risk", bar="Halal & Risk Management", name="Halal & Risk Management", href="ami.html#halal-risk", menu="ins-halal-risk",
+         blurb="Check a stock against halal rulebooks, size a risk, plan your savings and work out zakat.",
+         tools=["halal", "risk", "sim", "zakat"]),
+    dict(key="market-tools", bar="Market Intelligence Tools", name="Market Intelligence Tools", href="ami.html#market-tools", menu="ins-market-tools",
+         blurb="Trend, cycle and mood readings for Bitcoin, Ether and the Nasdaq-100, each with its current status.",
+         tools=["mi", "bands", "p2v", "mood", "ma200", "btc4h", "qqqw"]),
+]
+GROUP_OF = {k: g["key"] for g in TOOL_GROUPS for k in g["tools"]}
+TRADING_TOOLS = set(next(g for g in TOOL_GROUPS if g["key"] == "market-tools")["tools"])
+assert sorted(GROUP_OF) == sorted(BY_TOOL), "every tool sits in exactly one Insights group"
 
 SECTIONS = [
     # Two entries only. The checklist has its own page, the note is on the Modern Money page, and the letter is the last block of
@@ -91,7 +111,7 @@ SECTIONS = [
         dict(key="summaries", bar="Other Book Summaries", name="Other Book Summaries", href="library.html",
              blurb="What I took from nine books on money."),
     ]),
-    dict(key="insights", label="Insights", href="ami.html", lead="Nine free tools. Each one says what you are looking at.", items=TOOLS),
+    dict(key="insights", label="Insights", href="ami.html", lead="Eleven free tools in two groups. Each one says what you are looking at.", items=TOOL_GROUPS),
 ]
 BY_KEY = {s["key"]: s for s in SECTIONS}
 
@@ -176,9 +196,10 @@ def page_info(rel):
         return "insights", None, None
     tool_pages = {t["href"].split("#")[0]: t["key"] for t in TOOLS if "#" not in t["href"]}
     if rel in tool_pages:
-        return "insights", tool_pages[rel], ("Insights Tools Menu", "ami.html")
+        # The bar entry that lights up is the tool's group; the page-end link goes back to the Insights hub.
+        return "insights", GROUP_OF[tool_pages[rel]], ("Insights Tools Menu", "ami.html")
     if rel in ("halal-list.html", "halal-methodology.html"):
-        return "insights", "halal", ("Halal Stock Screener", "halal-screen.html")
+        return "insights", GROUP_OF["halal"], ("Halal Stock Screener", "halal-screen.html")
     if rel in ("ledger.html", "ledger-entry-001.html", "risk-language.html"):
         return "insights", None, ("Insights Tools Menu", "ami.html")
     return None, None, ("Home", "index.html")
@@ -200,6 +221,15 @@ def _caret():
             '<path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
+def _panel_entries(it, p):
+    """One entry of a hover box. An Insights group is a small heading followed by its tools."""
+    if "tools" not in it:
+        return '<a href="%s%s"><strong>%s</strong><span>%s</span></a>' % (p, it["href"], esc(it["name"]), esc(it["blurb"]))
+    tools = "".join('<a href="%s%s"><strong>%s</strong><span>%s</span></a>' % (p, BY_TOOL[k]["href"], esc(BY_TOOL[k]["name"]), esc(BY_TOOL[k]["blurb"]))
+                    for k in it["tools"])
+    return '<p class="nav-panel-group"><a href="%s%s">%s</a></p>%s' % (p, it["href"], esc(it["name"]), tools)
+
+
 def header_html(rel):
     p = _prefix(rel)
     cur_section, cur_item, _ = page_info(rel)
@@ -208,10 +238,7 @@ def header_html(rel):
         is_here = s["key"] == cur_section
         link_attrs = ' aria-current="page"' if (rel == s["href"] or (s["key"] == "home" and rel == "index.html")) else ""
         cls = "nav-link" + (" is-section" if is_here else "")
-        entries = "".join(
-            '<a href="%s%s"><strong>%s</strong><span>%s</span></a>' % (p, it["href"], esc(it["name"]), esc(it["blurb"]))
-            for it in s["items"]
-        )
+        entries = "".join(_panel_entries(it, p) for it in s["items"])
         nav.append(
             '      <div class="nav-item" data-nav-item="%s" data-open="false">\n'
             '        <a class="%s" href="%s%s"%s>%s</a>'
@@ -243,6 +270,18 @@ def header_html(rel):
         % {"p": p, "brand": BRAND, "author": esc(AUTHOR), "nav": "\n".join(nav), "bar": bar, "icon": _search_icon(),
            "bar_attr": ' data-bar="1"' if bar else ""}
     )
+
+
+def _tools_panel(entry, rel, p):
+    """The list that the small arrow beside an Insights group opens: the tools in that group, the page you are on marked."""
+    rows = []
+    for k in entry["tools"]:
+        t = BY_TOOL[k]
+        cur = ' aria-current="page"' if t["href"] == rel else ""
+        rows.append('<li><a href="%s%s"%s><span><strong>%s</strong> <span class="sp-q">%s</span></span></a></li>'
+                    % (p, t["href"], cur, esc(t["name"]), esc(t["blurb"])))
+    return ('  <nav class="subbar-panel sp-tools" id="%s" aria-label="%s: the tools" hidden>\n    <ul>%s</ul>\n  </nav>\n'
+            % (entry["menu"], esc(entry["name"]), "".join(rows)))
 
 
 def _parts_panel(entry, rel, p):
@@ -288,9 +327,10 @@ def subbar_html(rel):
         if it.get("menu"):
             # A small arrow beside the entry opens a list of its parts. It stays hidden until frame.js has started, so a
             # page without scripts shows no arrow that does nothing. The list itself sits after the bar (see _parts_panel).
+            what = "the tools in" if "tools" in it else "the two parts of"
             link = ('<span class="subbar-split">%s<button class="subbar-caret" type="button" hidden aria-expanded="false" aria-controls="%s" '
-                    'aria-label="Show the two parts of %s">%s</button></span>' % (link, it["menu"], esc(it["name"]), _caret()))
-            panels += _parts_panel(it, rel, p)
+                    'aria-label="Show %s %s">%s</button></span>' % (link, it["menu"], what, esc(it["name"]), _caret()))
+            panels += _tools_panel(it, rel, p) if "tools" in it else _parts_panel(it, rel, p)
         links.append(link)
     return (
         '  <nav class="subbar" aria-label="%s sections" data-subbar data-mode="%s">\n'

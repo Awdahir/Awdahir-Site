@@ -12,7 +12,7 @@ Five sections, one frozen bar of subsections under the main menu, and the same f
 | About | My Story, Contact | `about.html` (one page) |
 | Books | Flagship Book: Modern Money, Trading Systems Series, Money Basics Guides | `modern-money.html`, `books.html` (anchors `#trading` and `#money-basics`); `inside-the-book.html` is linked from Modern Money, not listed in the menu |
 | Blog | Investment 101 Basics, Economics 101, Mental Models, Other Book Summaries | `investment-101.html`, `economics-101.html` (+ 15 lessons and the glossary), `mental-models.html`, `library.html` |
-| Insights | Halal Stock Screener, Market Intelligence, Two MA Bands, Mood Meter, 200D MA, Investment Simulator, Risk Lab, Zakat Calculator | `ami.html` (overview), one page per tool |
+| Insights | Two groups (Dec 23): Halal & Risk Management (Halal Stock Screener, Risk Lab, Investment Simulator, Zakat Calculator) and Market Intelligence Tools (Market Intelligence, Two MA Bands, P2V Model, Mood Meter, 200D MA, BTC 4-Hour Trend Ensemble, QQQ Weekly Stage-2). Each group is one bar entry with an arrow that lists its tools. | `ami.html` (overview, anchors `#halal-risk` and `#market-tools`; the old `#family` and `#market` still land on the groups), one page per tool |
 
 - Every main menu item opens a drop-down on hover (and on keyboard focus or tap) that lists everything inside that section.
 - The subsection bar is frozen under the menu on every page of its section. A bar with more than five items (Insights) gets the class `subbar-dense` and shrinks fluidly, so all eight tools stay on screen from 901 px up. Below 901 px a bar that is wider than the screen scrolls sideways. Home (two entries) and About (two) fit a 320 px phone; Books, Blog and Insights do not.
@@ -46,7 +46,7 @@ Dec 15, evening: the author dropped "Mr." (it had briefly replaced the bare surn
 
 The full name is gone from the site. Header and footer say "Awdahir". "Awdahir Line" is now "The Two MA Bands" (`two-ma-bands.html`). "Awdahir Market Intelligence" is now "Market Intelligence" (`market-intelligence.html`). The old URLs `awdahir-bands.html` and `awdahir-market-intelligence.html` stay as redirect stubs so old links keep working.
 
-The Modern Money page carries "A note from Awdahir" and Home carries "The Awdahir Letter", and the sign-off line in the six-mental-models essay reads "I am Awdahir". The order and download emails in `worker/src/worker.js` sign off "Awdahir"; the deployed worker changes only when it is next deployed. The public email address stays as it is. The X handle is now `@ModernMoney_AA` (changed 17 December 2026; before that it was `@immigrantecnmst`, and `@Awdahir31` before that; neither old address exists or redirects), and the site links and meta tags use the new one. Still carrying the full name, and left as is on the author's say-so: the cover art of Modern Money and The Money Reset (images), and the Payhip listing and PDF of The Money Reset (the store title there is still "The Awdahir Money Reset"; the site calls it "The Money Reset").
+The Modern Money page carries "A note from Awdahir" and Home carries "The Awdahir Letter", and the sign-off line in the six-mental-models essay reads "I am Awdahir". The order and download emails in `worker/src/worker.js` sign off "Awdahir"; the deployed worker changes only when it is next deployed. The public email address stays as it is. The X handle is now `@ModernMoney_AA` (changed 17 December 2026; before that it was `@immigrantecnmst`, and `@Awdahir31` before that; neither old address exists or redirects), and the site links and meta tags use the new one. Dec 23: "The Awdahir Money Reset" is now "Money Reset" everywhere on the site and in the Worker, and the seven shorter books (not Modern Money) carry only "Awdahir" and "immigranteconomist.com". Their covers in `assets/store/` were re-rendered from the revised PDFs. Still carrying the full name, on the author's say-so: the Modern Money cover. The Payhip listings change when the author uploads the new PDFs.
 
 ## What moved, and what was removed
 
@@ -119,3 +119,9 @@ Where to edit:
 ## How to restore the old site
 
 The last commit before this work is `c79abae` on `main`. To go back: revert the merge commit of this branch, or check out `c79abae`. Redirect stubs and the cache-busting stamps can be regenerated with the steps above.
+
+## December 23: trading risk warning, Insights groups, two trend tools
+
+- One-line trading risk warning (`scripts/riskflag.py`, styles `.risk-flag` in `assets/sections.css`): top of the Trading Systems Series shelf on `books.html`, top of every Market Intelligence tool page (through `scripts/toolintro.py`, list `TRADING`) and above the Market Intelligence Tools group on `ami.html`. Source: Chague, De-Losso and Giovannetti (2019). Do not replace it with "90% of traders lose", which has no known source.
+- Insights groups: `TOOL_GROUPS` in `scripts/siteframe.py` is the one list; the hub text is in `TOOL_GROUP_TEXT` in `scripts/discovery.py`.
+- Two new tools: `btc-4h-trend-ensemble.html` and `qqq-weekly-stage-2.html`. Everything about them, including the private settings secret and the paywall plan, is in `docs/TREND-TOOLS.md`.

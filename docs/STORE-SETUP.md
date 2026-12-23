@@ -39,7 +39,7 @@ The store has three cohorts: the flagship (Modern Money), the Trading Systems Se
 | FOMO (PDF) | $14.99 | Series book 2. 49 pages. Product id `fomo`. |
 | The Path to Success in Trading (PDF) | $14.99 | Series book 3. 49 pages. Product id `path-to-success`. |
 | The Psychology of Trading (PDF) | $14.99 | Series book 4. 45 pages. Product id `psychology-of-trading`. |
-| The Money Reset (PDF) | $12.99 | 86 pages |
+| Money Reset (PDF) | $12.99 | 86 pages |
 | Debt-Free Blueprint (PDF + payoff tracker .xlsx) | $12.99 | 78 pages. Upload both files in one product. |
 | Investing Basics Workbook (PDF) | $12.99 | 64 pages |
 | **Bundle 1: the money library** | $60 | A Payhip bundle of Modern Money and the three money guides: Money Reset, Debt-Free Blueprint and Investing Basics. The page says "Bought separately: $77.97, save $17.97", which is 39 + 3 x 12.99. The Payhip bundle is named "The money library", is published, and its key is `kj5PI`. Payhip gives a bundle a page link but no pop-up Buy button, so the site button opens the bundle page: the link `https://payhip.com/b/kj5PI` is in the `url` field, and `payhipKey` stays empty. An all-eight-books bundle is a separate product you can add later once the prices are set. |

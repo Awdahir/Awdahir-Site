@@ -11,7 +11,7 @@ Pages this script owns (every other page keeps its own file):
     investment-101.html   Blog shelf: Investment 101 Basics
     library.html          Blog shelf: Other Book Summaries
     mental-models.html    Blog shelf: Mental Models
-    ami.html              Insights: the nine tools
+    ami.html              Insights: the eleven tools, in two groups
 
 Economics 101 (the third Blog shelf) is written by scripts/build-economics-101.py.
 
@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e101parts  # noqa: E402  (the two parts of Economics 101)
 import siteframe as F  # noqa: E402
 import discovery as D  # noqa: E402
+import riskflag  # noqa: E402  (the one-line trading risk warning)
 import checklist as CL  # noqa: E402
 import seotext as T  # noqa: E402
 
@@ -93,7 +94,7 @@ SHELVES = {
     },
 }
 
-# ---------------------------------------------------------------- the nine tools: what you see, when to use it
+# ---------------------------------------------------------------- the eleven tools: what you see, when to use it
 TOOL_SUMMARY = {
     "halal": ("A form for one company's numbers. It shows the Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) and the result under each of five halal rulebooks.",
               "You are checking one stock before you buy it."),
@@ -113,6 +114,10 @@ TOOL_SUMMARY = {
              "You are about to put money into something that can lose value."),
     "zakat": ("A form for cash, gold, silver, shares, business stock and debts, and the zakat due in Canadian dollars.",
               "Your zakat date has come round."),
+    "btc4h": ("Bitcoin's 4-hour trend as In or Out, with an exposure level from 0% to 100% and the time of the last reading.",
+              "You hold Bitcoin and want a rule, not your feelings, to say when the trend is with you."),
+    "qqqw": ("The Nasdaq-100 (QQQ) weekly trend as In or Out, with the position size the rule allows and the date of the last reading.",
+             "You invest in the Nasdaq-100 and want a slow, weekly rule that keeps you out of long downtrends."),
 }
 
 # a pointer on one card: the Halal List is a page of the Halal Stock Screener, not a ninth tool
@@ -298,7 +303,7 @@ GUIDE = (
     '    <article class="sx-guide-card is-blog"><h3><a href="blog.html">Blog <span aria-hidden="true">→</span></a></h3>'
     '<p class="sx-guide-lead">Explains the ideas.</p><p>Essays and a lecture series, in four categories.</p></article>\n'
     '    <article class="sx-guide-card is-insights"><h3><a href="ami.html">Insights <span aria-hidden="true">→</span></a></h3>'
-    '<p class="sx-guide-lead">Shows the numbers.</p><p>Nine free tools. Each one says what you are looking at.</p></article>\n'
+    '<p class="sx-guide-lead">Shows the numbers.</p><p>Eleven free tools in two groups. Each one says what you are looking at.</p></article>\n'
     '    <article class="sx-guide-card is-books"><h3><a href="modern-money.html">Books <span aria-hidden="true">→</span></a></h3>'
     '<p class="sx-guide-lead">Cover the complete system.</p><p>Modern Money, and the shorter books beside it.</p></article>\n'
     '  </div>\n'
@@ -705,7 +710,7 @@ TRADING = [
      "Cover of Trading System Architecture: How to Build a Rule-Based Trading Strategy and Edge from Scratch, Book 1 of 4 in the Trading Systems Series"),
     ("fomo", "FOMO", "Book 2 of 4", "The thinking behind the irrational instinct of chasing prices.",
      "A rising price you do not own feels like pain. This book explains why, shows how the 2019 to 2025 boom was built to feed it, and gives you a weekly routine that says no before emotion gets a vote. A missed-trade ledger turns regret into data.",
-     "49 pages · one-page playbook · PDF", "14.99", 1350,
+     "49 pages · one-page playbook · PDF", "14.99", 1165,
      "Cover of FOMO: The Thinking behind the Irrational Instinct of Chasing Prices, Book 2 of 4 in the Trading Systems Series"),
     ("path-to-success", "The Path to Success in Trading", "Book 3 of 4", "From beginner to consistent: the five stages, and what to do at each one.",
      "Know your stage and you know your next job. You start with the real numbers on how most retail traders do, then climb five stages. Every chapter ends with actions to take before you turn the page, and a 24-month plan tells you when to go up, go back or stop.",
@@ -717,9 +722,9 @@ TRADING = [
      "Cover of The Psychology of Trading: Reshaping Your Beliefs Through Probabilistic Thinking, Book 4 of 4 in the Trading Systems Series"),
 ]
 GUIDES = [
-    ("money-reset", "The Money Reset", "A 30-day system to take control of your money.",
+    ("money-reset", "Money Reset", "A 30-day system to take control of your money.",
      "You take one small action a day, 15 to 30 minutes each, and in four weeks you see where your money goes, build a budget, automate your saving and protect yourself from traps.",
-     "86 pages · worksheets · PDF", "12.99", 1165, "Cover of The Money Reset: A 30-Day System to Take Control of Your Money"),
+     "86 pages · worksheets · PDF", "12.99", 1165, "Cover of Money Reset: A 30-Day System to Take Control of Your Money"),
     ("debt-free-blueprint", "Debt-Free Blueprint", "A step-by-step plan to eliminate what you owe.",
      "It walks you out of debt one chapter and one worksheet at a time, with a payoff tracker spreadsheet. It is written for Canada first, with notes for the United States.",
      "78 pages · Excel payoff tracker · PDF", "12.99", 1165, "Cover of Debt-Free Blueprint: A Step-by-Step Plan to Eliminate What You Owe"),
@@ -744,6 +749,7 @@ def page_books():
                 "Four short trading books, three money guides and two free workbooks. The flagship, Modern Money, has its own page.") + (
         '<div class="sx-wrap">\n'
         '<section class="sx-shelf" id="trading">\n'
+        '  %(riskflag)s\n'
         '  <div class="sx-shelf-head"><p class="sx-eyebrow">Trading Systems Series</p><h2>Four short books on trading with rules, not hype</h2>'
         '<p>For beginner, intermediate and advanced traders. Each book is a short PDF with the sources named and tools you can use the same week.</p></div>\n'
         '  <ul class="sx-books is-4">%(trading)s</ul>\n'
@@ -763,7 +769,7 @@ def page_books():
         '<p>Both are Excel files with ordinary formulas and no macros. Download a copy before you enter household information. This website does not transmit anything you enter. The planner also has <a href="family-financial-planner.html">its own page</a>, with what is inside.</p></div>\n'
         '</section>\n'
         '</div>\n'
-    ) % {"trading": trading, "guides": guides,
+    ) % {"trading": trading, "guides": guides, "riskflag": riskflag.flag_html(),
          "bundle": buy_button("bundle", "The money library", "Buy the bundle", "Buy the bundle", "60", href=PAYHIP)}
     return shell("books.html", "Trading books and money guides",
                  "Four short books on trading with rules, three practical money guides for budgeting, debt and investing, a bundle, and two free workbooks.",
@@ -865,15 +871,18 @@ def page_insights():
         '<li><a href="%s"><strong>%s</strong><span>%s</span></a></li>' % (esc(D.lookup_tool(k)[1]), esc(D.lookup_tool(k)[0]), esc(line))
         for k, line in D.START_TOOLS[:3])
     groups = ""
-    for gid, title, blurb, keys in D.TOOL_GROUPS:
-        groups += ('<section class="sx-toolgroup" id="%s" aria-labelledby="%s-h"><h2 id="%s-h">%s</h2><p>%s</p><ul class="sx-cards">%s</ul></section>\n'
-                   % (gid, gid, gid, esc(title), esc(blurb), "".join(card(k) for k in keys)))
+    for g in F.TOOL_GROUPS:
+        gid = g["key"]
+        old_anchor = '<span class="sx-anchor" id="%s" aria-hidden="true"></span>' % D.OLD_GROUP_ANCHORS[gid] if gid in D.OLD_GROUP_ANCHORS else ""
+        flag = riskflag.flag_html() if gid == "market-tools" else ""
+        groups += ('<section class="sx-toolgroup" id="%s" aria-labelledby="%s-h">%s<h2 id="%s-h">%s</h2><p>%s</p>%s<ul class="sx-cards">%s</ul></section>\n'
+                   % (gid, gid, old_anchor, gid, esc(g["name"]), esc(D.TOOL_GROUP_TEXT[gid]), flag, "".join(card(k) for k in g["tools"])))
     main = head("Insights", "Tools that show the numbers.",
-                "Free tools for your household and for the markets. Start with the three below, pick a group, or choose any tool in the bar above.") + \
+                "Free tools for your household and for the markets, in two groups: Halal &amp; Risk Management, and Market Intelligence Tools. Start with the three below, or open a group in the bar above.") + \
         '<div class="sx-wrap sx-body">\n' \
         '<section class="sx-startrow" aria-labelledby="start-with-h"><h2 id="start-with-h">Start with</h2><ul>%s</ul></section>\n%s</div>\n' % (start_row, groups)
-    return shell("ami.html", "Insights: nine free money and market tools",
-                 "Nine free tools for money and markets.", main)
+    return shell("ami.html", "Insights: eleven free money and market tools",
+                 "Eleven free tools for money and markets, in two groups: Halal & Risk Management, and Market Intelligence Tools.", main)
 
 
 # ---------------------------------------------------------------- run
