@@ -6,27 +6,27 @@ This job reads the latest annual or quarterly report of every S&P 500 company th
 
 - Companies read this run: **406** (the universe was last listed on 2026-12-23)
 - Share prices to: 2026-12-21
-- Compliant: 0 · Purification required: 208 · Doubtful: 34 · Non-compliant: 147 · Not read: 17
+- Compliant: 0 · Purification required: 210 · Doubtful: 34 · Non-compliant: 145 · Not read: 17
 
 ## Not read (17)
 
 The page tells a reader that these could not be read, and offers the form.
 
-- **ALGN** Align Technology: it made 71.87 of loans to customers in the period, but the debt that funds them was not found
+- **ALGN** Align Technology: it made $71.87 million of loans to customers in the period, but the debt that funds them was not found
 - **APA** APA Corporation: no revenue for a period of 2 to 12 months was found in the structured data
-- **BAX** Baxter International: the company pays interest (256.31 a year) but no debt line was found
-- **XYZ** Block, Inc.: it made 24,997 of loans to customers in the period, but the debt that funds them was not found
-- **CAT** Caterpillar Inc.: it made 13,123 of loans to customers in the period, but the debt that funds them was not found
-- **CVX** Chevron Corporation: the interest it pays (1,345 a year) is too large for the debt that was read (731)
-- **ED** Consolidated Edison: the interest it pays (1,269 a year) is too large for the debt that was read (642)
-- **DE** Deere & Company: it made 25,989 of loans to customers in the period, but the debt that funds them was not found
-- **F** Ford Motor Company: the company pays interest (1,465 a year) but no debt line was found; it made 38,728 of loans to customers in the period, but the debt that funds them was not found
+- **BAX** Baxter International: the company pays interest ($256.31 million a year) but no debt line was found
+- **XYZ** Block, Inc.: it made $24,997 million of loans to customers in the period, but the debt that funds them was not found
+- **CAT** Caterpillar Inc.: it made $13,123 million of loans to customers in the period, but the debt that funds them was not found
+- **CVX** Chevron Corporation: the interest it pays ($1,345 million a year) is too large for the debt that was read ($731 million)
+- **ED** Consolidated Edison: the interest it pays ($1,269 million a year) is too large for the debt that was read ($642 million)
+- **DE** Deere & Company: it made $25,989 million of loans to customers in the period, but the debt that funds them was not found
+- **F** Ford Motor Company: the company pays interest ($1,465 million a year) but no debt line was found; it made $38,728 million of loans to customers in the period, but the debt that funds them was not found
 - **HSY** Hershey Company (The): no share count was found in the structured data
-- **JKHY** Jack Henry & Associates: it borrowed 188 more than it repaid in the period, but only 85 of debt was read
+- **JKHY** Jack Henry & Associates: it borrowed $188 million more than it repaid in the period, but only $85 million of debt was read
 - **LEN** Lennar: its balance sheet is reported by segment, and the structured data does not give the totals
 - **NVR** NVR, Inc.: its balance sheet is reported by segment, and the structured data does not give the totals
-- **ORCL** Oracle Corporation: the interest it pays (5,934 a year) is too large for the debt that was read (19,875)
-- **TXT** Textron: its balance sheet is reported by segment, and the structured data does not give the totals; the company pays interest (132.85 a year) but no debt line was found
+- **ORCL** Oracle Corporation: the interest it pays ($5,934 million a year) is too large for the debt that was read ($19,875 million)
+- **TXT** Textron: its balance sheet is reported by segment, and the structured data does not give the totals; the company pays interest ($132.85 million a year) but no debt line was found
 - **V** Visa Inc.: no share count was found in the structured data
 - **VMRK** Vivmark Residential: no revenue for a period of 2 to 12 months was found in the structured data
 
@@ -35,12 +35,12 @@ The page tells a reader that these could not be read, and offers the form.
 The same method was run on the filings of the hand-checked companies, and its answers were compared with the numbers a person read from those filings.
 
 - Companies compared: **118** (6 of them the automatic method refused to read, 4 skipped)
-- Same Current Permissibility Status: **99 of 112** (88%)
-- Same result under all five rulebooks: 99 of 112 (88%)
+- Same Current Permissibility Status: **100 of 112** (89%)
+- Same result under all five rulebooks: 100 of 112 (89%)
 - Automatic status **kinder** than the hand-checked one (the dangerous direction): **1** (COIN)
-- Automatic status stricter than the hand-checked one: 5 (NFLX, REGN, U, FIG, PYPL)
-- Single rulebook results: 0 kinder, 19 stricter, out of 560
-- Numbers more than 2% away from the hand-checked ones, by field: totalAssets 0, debt 17, cash 29, receivables 11, revenue 4, interest 43
+- Automatic status stricter than the hand-checked one: 4 (REGN, U, FIG, PYPL)
+- Single rulebook results: 0 kinder, 18 stricter, out of 560
+- Numbers more than 2% away from the hand-checked ones, by field: totalAssets 0, debt 17, cash 29, receivables 11, revenue 4, interest 48
 
 ### Where they differ
 
@@ -50,7 +50,6 @@ The same method was run on the filings of the hand-checked companies, and its an
 | PAYX | purify | purify | cash 5,245 / 934.2; revenue 1,631 / 1,581; interest 49.8 / 60.7 |
 | GEHC | purify | purify | cash 3,209 / 2,826; receivables 4,111 / 3,925; interest 14 / 78 |
 | AVGO | purify | purify | debt 61,079 / 59,419; interest 893.32 / 649 |
-| NFLX | purify | noncompliant | debt 17,607 / 15,132; cash 16,421 / 8,223; interest 2,947 / 129 |
 | KLAC | purify | purify | debt 5,950 / 5,723; cash 3,513 / 4,741; receivables 3,339 / 3,072; interest 43.79 / 30.34 |
 | REGN | purify | noncompliant | interest 702.67 / 548.6 |
 | MDLN | purify | purify | none above 2% |
@@ -84,6 +83,7 @@ A lower automatic number for debt, cash, receivables or interest is the directio
 | CDNS | debt | 2,633 | 2,483 | higher | LongTermDebt + LinesOfCreditCurrent |
 | CDNS | cash | 1,597 | 1,452 | higher | CashAndCashEquivalentsAtCarryingValue + LongTermInvestments |
 | ADBE | interest | 210.11 | 157 | higher | estimate |
+| INTU | interest | 70.96 | 170 | **lower** | estimate |
 | MPWR | interest | 40.66 | 23.32 | higher | estimate |
 | IDXX | debt | 848.88 | 374.88 | higher | LongTermDebtNoncurrent + LongTermDebtCurrent + LinesOfCreditCurrent |
 | LITE | debt | 2,760 | 1,400 | higher | LongTermDebtNoncurrent + LongTermDebtCurrent + ShortTermBorrowings |
@@ -101,6 +101,7 @@ A lower automatic number for debt, cash, receivables or interest is the directio
 | TER | cash | 556.43 | 624.87 | **lower** | CashAndCashEquivalentsAtCarryingValue + AvailableForSaleSecuritiesDebtSecurities |
 | ODFL | debt | 40 | 20 | higher | SeniorNotes + LongTermDebtCurrent |
 | CPRT | cash | 2,123 | 1,478 | higher | CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents + AvailableForSaleSecuritiesDebtSecurities + CashEquivalentsAtCarryingValue |
+| CPRT | interest | 26.46 | 41.51 | **lower** | estimate |
 | CRDO | interest | 14.9 | 30 | **lower** | InterestIncomeOperating |
 | AAPL | interest | 6,809 | 1,174 | higher | estimate |
 | AVGO | debt | 61,079 | 59,419 | higher | DebtLongtermAndShorttermCombinedAmount |
@@ -108,7 +109,7 @@ A lower automatic number for debt, cash, receivables or interest is the directio
 | AMGN | cash | 25,811 | 13,190 | higher | CashAndCashEquivalentsAtCarryingValue + AvailableForSaleSecuritiesDebtSecurities |
 | NFLX | debt | 17,607 | 15,132 | higher | NotesPayable + ShortTermBorrowings |
 | NFLX | cash | 16,421 | 8,223 | higher | CashAndCashEquivalentsAtCarryingValue + AvailableForSaleSecuritiesDebtSecurities |
-| NFLX | interest | 2,947 | 129 | higher | NonoperatingIncomeExpense |
+| NFLX | interest | 611.84 | 129 | higher | estimate |
 | TXN | interest | 303.93 | 188 | higher | estimate |
 | AMAT | debt | 7,732 | 6,532 | higher | LongTermDebtNoncurrent + LongTermDebtCurrent + ShortTermBorrowings |
 | CRWD | receivables | 1,312 | 1,064 | higher | AccountsReceivableNetCurrent + NotesAndLoansReceivableNetNoncurrent |
@@ -119,18 +120,21 @@ A lower automatic number for debt, cash, receivables or interest is the directio
 | KLAC | receivables | 3,339 | 3,072 | higher | AccountsReceivableNetCurrent + AccountsReceivableNetNoncurrent |
 | KLAC | interest | 43.79 | 30.34 | higher | estimate |
 | PEP | interest | 383.82 | 0 | higher | estimate |
+| APP | interest | 118.25 | 191.07 | **lower** | estimate |
 | ISRG | cash | 7,250 | 6,800 | higher | CashAndCashEquivalentsAtCarryingValue + AvailableForSaleSecuritiesDebtSecurities |
 | ISRG | interest | 270.13 | 243.6 | higher | estimate |
 | BKNG | cash | 16,249 | 15,814 | higher | CashAndCashEquivalentsAtCarryingValue + LongTermInvestments |
 | ABNB | debt | 2,500 | 2,371 | higher | DebtInstrumentCarryingAmount |
 | REGN | interest | 702.67 | 548.6 | higher | estimate |
-| MAR | interest | 18 | 38 | **lower** | OtherNonoperatingIncomeExpense |
+| MAR | interest | 16.88 | 38 | **lower** | estimate |
+| CSX | interest | 59.8 | 69 | **lower** | estimate |
 | MNST | interest | 172.56 | 82.78 | higher | estimate |
+| MDLZ | interest | 60.66 | 237 | **lower** | estimate |
 | HLT | interest | 28.84 | 23 | higher | estimate |
 | NXPI | debt | 12,978 | 10,978 | higher | LongTermDebtAndCapitalLeaseObligations + LongTermDebtAndCapitalLeaseObligationsCurrent + CommercialPaper |
 | HONA | interest | 57.2 | 0 | higher | estimate |
 | ADSK | interest | 70.83 | 24 | higher | estimate |
-| BKR | interest | 534 | 0 | higher | OtherNonoperatingIncomeExpense |
+| BKR | interest | 151.57 | 0 | higher | estimate |
 | WDAY | cash | 6,456 | 5,643 | higher | CashAndCashEquivalentsAtCarryingValue + DebtSecuritiesAvailableForSaleExcludingAccruedInterest |
 | CIEN | cash | 3,138 | 2,636 | higher | CashAndCashEquivalentsAtCarryingValue + AvailableForSaleSecuritiesDebtSecurities |
 | CIEN | interest | 156.04 | 71.7 | higher | estimate |
@@ -157,10 +161,10 @@ A lower automatic number for debt, cash, receivables or interest is the directio
 | MELI | receivables | 1,028 | 439 | higher | AccountsReceivableNetCurrent + NotesAndLoansReceivableNetNoncurrent |
 | HOOD | revenue | 3,799 | 2,636 | higher | Revenues |
 | HOOD | interest | 217.19 | 1,163 | **lower** | estimate |
-| XEL | interest | 121 | 0 | higher | OtherNonoperatingIncomeExpense |
+| XEL | interest | 92.52 | 0 | higher | estimate |
 | RKLB | debt | 1.72 | 3.01 | **lower** | LongTermDebtNoncurrent |
 | COIN | revenue | 3,849 | 3,646 | higher | Revenues |
-| CRWV | interest | 162 | 0 | higher | OtherNonoperatingIncomeExpense |
+| CRWV | interest | 155.9 | 0 | higher | estimate |
 | IONQ | cash | 1,879 | 1,662 | higher | CashAndCashEquivalentsAtCarryingValue + AvailableForSaleSecuritiesDebtSecurities |
 | IONQ | interest | 70.03 | 80.1 | **lower** | estimate |
 | ABCL | receivables | 38.29 | 18 | higher | ReceivablesNetCurrent |
@@ -169,14 +173,14 @@ A lower automatic number for debt, cash, receivables or interest is the directio
 | ONDS | cash | 838.01 | 789 | higher | CashAndCashEquivalentsAtCarryingValue + ShortTermInvestments + LongTermInvestments |
 | AXTI | debt | 88 | 72.5 | higher | LongTermDebtNoncurrent + LongTermDebtCurrent + ShortTermBorrowings |
 | AXTI | cash | 1,102 | 785 | higher | CashCashEquivalentsAndShortTermInvestments + LongTermInvestments |
-| INFQ | interest | 23.28 | 13.5 | higher | OtherNonoperatingIncomeExpense |
+| INFQ | interest | 20.87 | 13.5 | higher | estimate |
 
 ### Refused by the automatic method
 
-- SHOP: it made 4,300 of loans to customers in the period, but the debt that funds them was not found; it earns interest by lending (271), but the debt that funds the lending was not found
-- ALNY: the interest it pays (316.3 a year) is too large for the debt that was read (1,013)
-- TMUS: the interest it pays (4,185 a year) is too large for the debt that was read (6,343)
-- GM: it made 28,505 of loans to customers in the period, but the debt that funds them was not found; it earns interest by lending (6,034), but the debt that funds the lending was not found
-- PCAR: its balance sheet is reported by segment, and the structured data does not give the totals; it made 4,110 of loans to customers in the period, but the debt that funds them was not found
-- WLTH: the interest it pays (13.16 a year) is too large for the debt that was read (2.63)
+- SHOP: it made $4,300 million of loans to customers in the period, but the debt that funds them was not found; it earns interest by lending ($271 million), but the debt that funds the lending was not found
+- ALNY: the interest it pays ($316.3 million a year) is too large for the debt that was read ($1,013 million)
+- TMUS: the interest it pays ($4,185 million a year) is too large for the debt that was read ($6,343 million)
+- GM: it made $28,505 million of loans to customers in the period, but the debt that funds them was not found; it earns interest by lending ($6,034 million), but the debt that funds the lending was not found
+- PCAR: its balance sheet is reported by segment, and the structured data does not give the totals; it made $4,110 million of loans to customers in the period, but the debt that funds them was not found
+- WLTH: the interest it pays ($13.16 million a year) is too large for the debt that was read ($2.63 million)
 

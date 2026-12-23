@@ -1,4 +1,4 @@
-{"meta":{"built":"2026-12-23","prices":"2026-12-21","universe":"2026-12-23","count":406,"counts":{"compliant":0,"purify":208,"doubtful":34,"noncompliant":147,"pending":17},"about":"Automatic readings for the index universe. companies: [ticker, name, status]. Each company has its own file in data/halal/auto/. aliases: a ticker that points at another record."},"aliases":{"GOOGL":"GOOG","FOX":"FOXA","NWS":"NWSA"},"companies":[
+{"meta":{"built":"2026-12-23","prices":"2026-12-21","universe":"2026-12-23","count":406,"counts":{"compliant":0,"purify":210,"doubtful":34,"noncompliant":145,"pending":17},"about":"Automatic readings for the index universe. companies: [ticker, name, status]. Each company has its own file in data/halal/auto/. aliases: a ticker that points at another record."},"aliases":{"GOOGL":"GOOG","FOX":"FOXA","NWS":"NWSA"},"companies":[
 ["A","Agilent Technologies","purify"],
 ["ABBV","AbbVie","purify"],
 ["ABT","Abbott Laboratories","purify"],
@@ -143,7 +143,7 @@
 ["F","Ford Motor Company","pending"],
 ["FCX","Freeport-McMoRan","purify"],
 ["FDS","FactSet","doubtful"],
-["FDX","FedEx","noncompliant"],
+["FDX","FedEx","purify"],
 ["FDXF","FedEx Freight","purify"],
 ["FE","FirstEnergy","noncompliant"],
 ["FERG","Ferguson Enterprises","purify"],
@@ -299,7 +299,7 @@
 ["PRU","Prudential Financial","noncompliant"],
 ["PSA","Public Storage","purify"],
 ["PSX","Phillips 66","purify"],
-["PTC","PTC Inc.","noncompliant"],
+["PTC","PTC Inc.","purify"],
 ["PWR","Quanta Services","purify"],
 ["Q","Qnity Electronics","purify"],
 ["RCL","Royal Caribbean Group","doubtful"],
