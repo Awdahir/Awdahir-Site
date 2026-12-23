@@ -559,6 +559,7 @@ def make_404(home_text):
         ("ami.html", "Insights", "Nine free tools that show the numbers."),
         ("search.html", "Search", "Find an essay, lesson or tool by topic."),
         ("about.html", "About", "Who writes this, and why."),
+        ("about.html#contact", "Contact", "Email me, ask a question or book a session."),
     ]
     items = "".join('<li><a href="/%s"><strong>%s</strong></a> <span>%s</span></li>' % l for l in links)
     page = (

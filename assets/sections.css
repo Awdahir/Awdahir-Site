@@ -545,7 +545,7 @@
 .sx-path { padding: 1.6rem 0 1rem; }
 .sx-path h2, .sx-branches-wrap h2, .sx-tools-row h2 { margin: .4rem 0 .5rem; font-size: clamp(1.7rem, 2.8vw, 2.3rem); line-height: 1.12; }
 .sx-progress { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .9rem 0 1.2rem; }
-.sx-progress-text { font-size: .92rem; font-weight: 700; color: var(--p-navy); }
+.sx-progress-text { font-size: .92rem; font-weight: 700; color: var(--p-navy); font-variant-numeric: tabular-nums; min-width: 9.5em; }
 .sx-progress-bar { flex: 1 1 200px; max-width: 420px; height: 10px; background: var(--p-line); border-radius: 999px; overflow: hidden; }
 .sx-progress-bar > span { display: block; height: 100%; width: 0; background: var(--p-gold); border-radius: 999px; transition: width .25s ease; }
 @media (prefers-reduced-motion: reduce) { .sx-progress-bar > span { transition: none; } }
