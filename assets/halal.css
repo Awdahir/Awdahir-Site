@@ -87,3 +87,34 @@ details.hl-co{margin:.35rem 0;scroll-margin-top:calc(var(--frame-total,115px) + 
 .halal-verdict .hv-line{margin:.6rem 0 0;max-width:68ch;font-size:1rem;line-height:1.55;color:var(--text)}
 .halal-verdict .hv-line a{color:var(--p-navy);font-weight:600}
 .halal-verdict.v-compliant{--vt:#1a6b45}.halal-verdict.v-purify{--vt:var(--p-navy)}.halal-verdict.v-doubtful{--vt:#7a5a10}.halal-verdict.v-noncompliant{--vt:var(--accent)}.halal-verdict.v-pending{--vt:var(--p-slate)}
+
+/* ---------- ticker lookup at the top of the screener (assets/tools/halal-lookup.js) ---------- */
+.halal-lookup{margin:0 0 1.6rem;padding:1.4rem 1.4rem 1.5rem;border:1px solid var(--line);border-top:4px solid var(--p-gold);background:var(--p-white)}
+.halal-lookup h2{margin:0 0 .4rem}
+.lk-lead{margin:0 0 1rem;max-width:68ch;color:var(--muted)}
+.lk-form label{display:block;margin:0 0 .35rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lk-row{display:flex;flex-wrap:wrap;gap:.6rem;max-width:34rem}
+.lk-row input{flex:1 1 14rem;min-width:0;min-height:52px;padding:.6rem .9rem;border:2px solid var(--p-navy);border-radius:2px;font:600 1.1rem/1.2 var(--sans);color:var(--text);background:var(--p-white)}
+.lk-row input::placeholder{font-weight:400;color:var(--muted)}
+.lk-row input:focus-visible{outline:3px solid var(--p-gold);outline-offset:2px}
+.lk-row .button{min-height:52px}
+.lk-try{margin:.8rem 0 0;font-size:.92rem;color:var(--muted)}
+.lk-pick{margin:.15rem .2rem .15rem 0;padding:.3rem .6rem;min-height:36px;border:1px solid var(--line);border-radius:2px;background:var(--p-paper);font:600 .88rem/1.2 var(--sans);color:var(--p-navy);cursor:pointer}
+.lk-pick:hover,.lk-pick:focus-visible{border-color:var(--p-navy)}
+.lk-result{margin-top:1.2rem}
+.lk-result:empty{display:none}
+.lk-name{margin:0 0 .7rem;font-family:var(--serif);font-weight:400;font-size:1.5rem;line-height:1.2}
+.lk-ticker{display:inline-block;margin-right:.4rem;padding:.1rem .5rem;border:1px solid currentColor;font:700 .95rem/1.4 var(--sans);letter-spacing:.04em;vertical-align:middle}
+.lk-chips{margin:0 0 1rem;flex-wrap:wrap}
+.lk-block{margin:0 0 1rem;max-width:72ch}
+.lk-block h4{margin:0 0 .35rem;font:700 .8rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lk-block ul{margin:0;padding-left:1.1rem}
+.lk-block li{margin:.25rem 0;line-height:1.5}
+.lk-more{margin:1rem 0 .6rem}
+.lk-fine,.lk-wait{margin:0;font-size:.9rem;color:var(--muted)}
+.lk-miss{padding:1rem 1.1rem;border:1px solid var(--line);border-left:6px solid var(--p-slate);background:var(--p-paper)}
+.lk-miss p{margin:0}
+.lk-near{margin-top:.7rem!important}
+.lk-manual{margin:0 0 .3rem}
+.lk-manual-lead{margin:0 0 1.2rem;max-width:68ch;color:var(--muted)}
+@media (max-width:600px){.halal-lookup{padding:1.1rem 1rem 1.2rem}.lk-row .button{flex:1 1 100%}}

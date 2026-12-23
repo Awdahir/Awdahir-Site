@@ -57,6 +57,12 @@
 .sx-letterband-grid > div:first-child { flex: 1 1 28rem; max-width: 46rem; }
 .sx-letterband h2 { margin: .5rem 0 .7rem; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.1; }
 .sx-letterband p:not(.sx-eyebrow) { font-size: 1.04rem; line-height: 1.55; color: var(--p-slate); }
+/* Home: Substack's own sign-up box sits inside the letter band, in place of the button (assets/signup.js) */
+.sx-letterband [data-signup-slot].signup-form { display: block; flex: 1 1 22rem; max-width: 30rem; }
+.sx-letterband-grid:has([data-signup-slot].signup-form) { align-items: flex-start; }
+.sx-letterband [data-signup-slot] iframe { display: block; width: 100%; max-width: 480px; height: 320px; border: 0; }
+.sx-letterband p.signup-consent { margin: .6rem 0 0 !important; font-size: .8rem; line-height: 1.5; color: var(--p-slate); }
+.sx-letterband p.signup-consent a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* the note from Awdahir, at the end of the Modern Money page */
 .sx-notesec { padding: 2.6rem 0 3rem; border-top: 1px solid var(--p-line); background: var(--p-white); }
