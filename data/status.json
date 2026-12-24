@@ -1,25 +1,30 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T06:45:19Z",
+  "generatedAt": "2026-12-24T19:17:42Z",
   "today": "2026-12-24",
   "mode": "refresh",
   "ok": true,
   "exitCode": 0,
-  "marketJson": "unchanged",
+  "marketJson": "written",
   "errors": [],
   "warnings": [
     "SPY: nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/SPY/chart?assetclass=etf&fromdate=2026-11-24&todate=2026-12-24&limit=9999",
     "SPY: used yahoo because nasdaq did not deliver",
+    "SPY: yahoo: left out 1 bar dated today because that session is not final yet",
     "QQQ: nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/QQQ/chart?assetclass=etf&fromdate=2026-11-24&todate=2026-12-24&limit=9999",
     "QQQ: used yahoo because nasdaq did not deliver",
-    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-19, 2026-12-20, 2026-12-21, 2026-12-22, 2026-12-23; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
+    "QQQ: yahoo: left out 1 bar dated today because that session is not final yet",
+    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-19, 2026-12-20, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
     "BTC: 592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close",
     "HYG: nasdaq: skipped, its last 2 requests in this run failed",
     "HYG: used yahoo because nasdaq did not deliver",
+    "HYG: yahoo: left out 1 bar dated today because that session is not final yet",
     "IEF: nasdaq: skipped, its last 2 requests in this run failed",
     "IEF: used yahoo because nasdaq did not deliver",
+    "IEF: yahoo: left out 1 bar dated today because that session is not final yet",
     "RSP: nasdaq: skipped, its last 2 requests in this run failed",
-    "RSP: used yahoo because nasdaq did not deliver"
+    "RSP: used yahoo because nasdaq did not deliver",
+    "RSP: yahoo: left out 1 bar dated today because that session is not final yet"
   ],
   "symbols": {
     "SPY": {
@@ -36,7 +41,8 @@
       "errors": [],
       "warnings": [
         "nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/SPY/chart?assetclass=etf&fromdate=2026-11-24&todate=2026-12-24&limit=9999",
-        "used yahoo because nasdaq did not deliver"
+        "used yahoo because nasdaq did not deliver",
+        "yahoo: left out 1 bar dated today because that session is not final yet"
       ]
     },
     "QQQ": {
@@ -53,23 +59,24 @@
       "errors": [],
       "warnings": [
         "nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/QQQ/chart?assetclass=etf&fromdate=2026-11-24&todate=2026-12-24&limit=9999",
-        "used yahoo because nasdaq did not deliver"
+        "used yahoo because nasdaq did not deliver",
+        "yahoo: left out 1 bar dated today because that session is not final yet"
       ]
     },
     "BTC": {
       "status": "ok",
       "provider": "blockchain",
-      "fetched": 6564,
+      "fetched": 6565,
       "rejected": 592,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 5972,
-      "lastDate": "2026-12-23",
-      "changed": false,
+      "bars": 5973,
+      "lastDate": "2026-12-24",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": [
-        "yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-19, 2026-12-20, 2026-12-21, 2026-12-22, 2026-12-23; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
+        "yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-19, 2026-12-20, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
         "592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close"
       ],
       "topUp": {
@@ -88,7 +95,8 @@
           "2026-12-20",
           "2026-12-21",
           "2026-12-22",
-          "2026-12-23"
+          "2026-12-23",
+          "2026-12-24"
         ]
       }
     },
@@ -134,7 +142,8 @@
       "errors": [],
       "warnings": [
         "nasdaq: skipped, its last 2 requests in this run failed",
-        "used yahoo because nasdaq did not deliver"
+        "used yahoo because nasdaq did not deliver",
+        "yahoo: left out 1 bar dated today because that session is not final yet"
       ]
     },
     "IEF": {
@@ -151,7 +160,8 @@
       "errors": [],
       "warnings": [
         "nasdaq: skipped, its last 2 requests in this run failed",
-        "used yahoo because nasdaq did not deliver"
+        "used yahoo because nasdaq did not deliver",
+        "yahoo: left out 1 bar dated today because that session is not final yet"
       ]
     },
     "RSP": {
@@ -168,7 +178,8 @@
       "errors": [],
       "warnings": [
         "nasdaq: skipped, its last 2 requests in this run failed",
-        "used yahoo because nasdaq did not deliver"
+        "used yahoo because nasdaq did not deliver",
+        "yahoo: left out 1 bar dated today because that session is not final yet"
       ]
     },
     "SENT": {
@@ -219,10 +230,10 @@
     "expectedUtcDay": "2026-12-24",
     "series": {
       "BTC": {
-        "lastDate": "2026-12-23",
+        "lastDate": "2026-12-24",
         "expected": "2026-12-24",
-        "behind": 1,
-        "level": "lagging"
+        "behind": 0,
+        "level": "fresh"
       },
       "HYG": {
         "lastDate": "2026-12-23",
@@ -285,8 +296,8 @@
       "lastDate": "2026-12-23"
     },
     "BTC": {
-      "bars": 3660,
-      "lastDate": "2026-12-23"
+      "bars": 3661,
+      "lastDate": "2026-12-24"
     },
     "VIX": {
       "bars": 2552,
