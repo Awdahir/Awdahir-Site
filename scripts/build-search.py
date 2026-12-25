@@ -56,6 +56,7 @@ KEYWORDS = {
     "concentration-risk": "concentration index fund diversification magnificent seven halal",
     "hard-assets-bid": "gold bitcoin hard assets halal portfolio",
     "bitcoin-bottom-is-in-or-weeks-away": "bitcoin btc crypto bottom rsi",
+    "knowledge-is-good-higher-education-immigrants": "college university degree diploma tuition student loan debt trades apprenticeship education roi is college worth it career",
     "psychology-of-money-lessons": "psychology of money morgan housel book summary",
     "wealthy-barber-lessons": "wealthy barber david chilton book summary canada",
     "simple-path-to-wealth-explained": "jl collins simple path to wealth book summary index funds",

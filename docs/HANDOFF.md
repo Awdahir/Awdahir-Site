@@ -181,3 +181,12 @@ Left alone on purpose: essay dates (`PUBLISH_DATES`, decided 17 Dec), the `subst
 - The hand-checked file, the Halal List page and the screening engine were not changed.
 - Open question for the author: `assets/tools/halal-engine.js` lets Dow Jones Islamic pass defence and hotel companies (`weapons: false`, `hotels: false` in its `activities`). S&P Dow Jones Indices' own comparison of its two index families says the Dow Jones Islamic indices exclude defence. Check the current methodology and change the engine if it is wrong.
 
+## Knowledge Is Good essay (Dec 24)
+
+- New essay: `articles/knowledge-is-good-higher-education-immigrants.html`, in Mental Models under "Thinking about money, family and attention", after the Gottman essay. It came from the author's PDF, "Knowledge Is Good: An Empirical & Holistic Audit of Higher Education for Immigrants in North America" (Immigrant Economist Research Series). The text is word for word. Left out, as the author asked: the page numbers, and with them the running page header and footer.
+- The hero prints the series name where other essays print a topic, and the PDF's byline sits under the title as "By Awdahir | Immigrant Economist Research Series". The PDF carried the full name, which the site does not use.
+- Two repairs to what the PDF printed. The summary's "US220,365 (men) / US158,386 (women)" has its dollar signs back (section 2.2 has them). The last label in Figure 4 reads "$105k tuition · $94k debt": the chart library had read the two dollar signs as math and printed "105ktuition·94k debt". That picture is 78 px wider than the original so the label fits.
+- The five charts are `assets/articles/knowledge-is-good-*.png`, each stamped with the chart mark, top right (the lifetime income chart at `--width 0.165` so the mark clears its title; the others at 0.2).
+- Every figure caption in the PDF ended "Visual addition; figures reproduced from the essay." The author asked for that note to be cut to the bare minimum (Dec 24), so it appears once, under the references.
+- The page has its own `<style>` block (a smaller hero title for the long headline, quote and table styles) and a list version of the table for Substack (`.substack-only`), the same pattern as the financial statements essay.
+

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 53,
+  "articleCount": 54,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -964,6 +964,23 @@
         "econ101"
       ],
       "section": "econ101",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "knowledge-is-good-higher-education-immigrants",
+      "title": "Knowledge Is Good: An Empirical & Holistic Audit of Higher Education for Immigrants in North America",
+      "description": "On average, a university degree remains one of the highest-returning assets available to immigrants in Canada and the United States, but the variance of returns is massive. This paper audits higher education as both a financial asset and a holistic life architecture, and ends with a five-point action plan.",
+      "category": "Education",
+      "date": "2026-12-24",
+      "dateDisplay": "Dec 24, 2026",
+      "readTime": "11 min read",
+      "canonical": "articles/knowledge-is-good-higher-education-immigrants.html",
+      "aliases": [],
+      "collections": [
+        "models"
+      ],
+      "section": "models",
       "cover": null,
       "sourceUrl": null
     }

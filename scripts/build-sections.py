@@ -77,7 +77,7 @@ SHELVES = {
     },
     "models": {
         "page": "mental-models.html", "title": "Mental Models", "short": "Mental Models",
-        "lead": "Ways to think about money, markets and attention. Nine essays on how I read the economy and the companies in it, and eight on how habits, family and focus shape what you do with money.",
+        "lead": "Ways to think about money, markets and attention. Nine essays on how I read the economy and the companies in it, and nine on how habits, family and focus shape what you do with money.",
         "groups": [
             ("reading", "Reading markets and the economy",
              "The few numbers I watch, in markets and in company statements, and what they say about trend, concentration and risk.", [
@@ -87,7 +87,8 @@ SHELVES = {
             ("thinking", "Thinking about money, family and attention",
              "How habits, family and focus decide what happens to your money.", [
                  "six-mental-models-for-immigrant-wealth", "psychology-of-spending", "immigrant-money-mindset",
-                 "gottman-marriage-and-money", "take-back-your-attention-read-instead-of-scroll",
+                 "gottman-marriage-and-money", "knowledge-is-good-higher-education-immigrants",
+                 "take-back-your-attention-read-instead-of-scroll",
                  "why-reading-is-the-ultimate-human-experience", "the-printing-press-humanitys-greatest-invention",
                  "one-light-day"]),
         ],
@@ -167,6 +168,7 @@ TAKEAWAY = {
     "snake-eating-its-tail": "How interest can push government debt higher, why the picture of a snake eating its tail can mislead, and what the official U.S. numbers show.",
     "one-light-day": "Voyager 1 keeps running on shrinking power a light-day from Earth, and that says something about saving a little at a time.",
     "gottman-marriage-and-money": "A four-minute video by Dr. John Gottman changed how I see marriage and money, and here is what his research means for an immigrant household.",
+    "knowledge-is-good-higher-education-immigrants": "A university degree remains one of the highest-returning assets available to immigrants in Canada and the United States, but returns vary so widely by field, cost and debt that every program needs its own audit.",
     "bitcoin-bottom-is-in-or-weeks-away": "Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close, and I give the evidence, the odds and what would prove me wrong.",
     "how-to-read-financial-statements": "Five numbers and four red flags show how a company is really doing, and I use them on Apple and then on seven stocks from my Halal List.",
     # Other Book Summaries
