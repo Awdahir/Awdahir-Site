@@ -172,6 +172,7 @@ RELATED = {
     "snake-eating-its-tail": dict(tools=["sim"], essays=["205-trillion-mirage", "hard-assets-bid", "illusion-of-the-average-balance-sheet"]),
     "one-light-day": dict(tools=["sim"], essays=["pay-yourself-first", "time-preference-generational-wealth-immigrant-families", "emergency-fund-that-survives"]),
     "gottman-marriage-and-money": dict(tools=["planner"], essays=["immigrant-money-mindset", "first-budget-framework", "generational-wealth-new-country"]),
+    "knowledge-is-good-higher-education-immigrants": dict(tools=["sim", "planner"], essays=["generational-wealth-new-country", "side-hustle-to-main-hustle", "six-mental-models-for-immigrant-wealth"]),
     "bitcoin-bottom-is-in-or-weeks-away": dict(tools=["mi", "bands", "ma200"], essays=["reading-trend-shifts", "two-numbers-i-watch", "hard-assets-bid"]),
     "how-to-read-financial-statements": dict(tools=["halal-list", "halal"], essays=["two-numbers-i-watch", "concentration-risk", "illusion-of-the-average-balance-sheet"]),
     # Other Book Summaries

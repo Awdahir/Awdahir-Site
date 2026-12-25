@@ -55,7 +55,7 @@ META = {
         "What I took from nine books on money and investing, and what a newcomer can use from each. Read the summary first, then buy the book if it earns a place."),
     "mental-models.html": (
         "Mental Models for Money, Markets and Attention",
-        "Ways to think about money, markets and attention: nine essays on reading the economy and companies, and eight on how habits, family and focus shape your money."),
+        "Ways to think about money, markets and attention: nine essays on reading the economy and companies, and nine on how habits, family and focus shape your money."),
     "halal-screen.html": (
         "Halal Stock Screener: Check One Stock Against 5 Rulebooks",
         "A free halal stock screener. Enter one company's numbers and see its status under AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah."),
@@ -129,6 +129,8 @@ ESSAY_META = {
         "JL Collins wrote the clearest investing book I know. Every big idea in it, in plain words and with charts, for newcomers who were never handed a manual."),
     "articles/one-light-day.html": ("What Voyager 1 Teaches About Saving Money", None),
     "articles/gottman-marriage-and-money.html": ("Gottman’s Marriage Research and Money in an Immigrant Home", None),
+    "articles/knowledge-is-good-higher-education-immigrants.html": ("Knowledge Is Good: Is a Degree Worth It for Immigrants?",
+        "A university degree still pays for immigrants in Canada and the US, but returns vary widely by field, tuition and debt. The data, and a five-point action plan."),
     "articles/time-preference-generational-wealth-immigrant-families.html": ("Time Preference and Generational Wealth for Immigrants", None),
     "articles/debt-snowball-vs-avalanche.html": (None,
         "One debt method saves more on paper and the other works better in practice. Choose by whether you push through or drift when you cannot see results."),
