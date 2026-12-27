@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T22:28:30Z",
-  "today": "2026-12-26",
+  "generatedAt": "2026-12-27T06:35:15Z",
+  "today": "2026-12-27",
   "mode": "refresh",
   "ok": true,
   "exitCode": 0,
-  "marketJson": "unchanged",
+  "marketJson": "written",
   "errors": [],
   "warnings": [
-    "SPY: nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/SPY/chart?assetclass=etf&fromdate=2026-11-26&todate=2026-12-26&limit=9999",
+    "SPY: nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/SPY/chart?assetclass=etf&fromdate=2026-11-27&todate=2026-12-27&limit=9999",
     "SPY: used yahoo because nasdaq did not deliver",
-    "QQQ: nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/QQQ/chart?assetclass=etf&fromdate=2026-11-26&todate=2026-12-26&limit=9999",
+    "QQQ: nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/QQQ/chart?assetclass=etf&fromdate=2026-11-27&todate=2026-12-27&limit=9999",
     "QQQ: used yahoo because nasdaq did not deliver",
-    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-19, 2026-12-20, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25, 2026-12-26; it agrees with the stored closes on 30 shared dates (largest gap 0.383%)",
+    "BTC: yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-19, 2026-12-20, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25, 2026-12-26; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
     "BTC: 592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close",
     "HYG: nasdaq: skipped, its last 2 requests in this run failed",
     "HYG: used yahoo because nasdaq did not deliver",
@@ -35,7 +35,7 @@
       "failureKind": null,
       "errors": [],
       "warnings": [
-        "nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/SPY/chart?assetclass=etf&fromdate=2026-11-26&todate=2026-12-26&limit=9999",
+        "nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/SPY/chart?assetclass=etf&fromdate=2026-11-27&todate=2026-12-27&limit=9999",
         "used yahoo because nasdaq did not deliver"
       ]
     },
@@ -52,7 +52,7 @@
       "failureKind": null,
       "errors": [],
       "warnings": [
-        "nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/QQQ/chart?assetclass=etf&fromdate=2026-11-26&todate=2026-12-26&limit=9999",
+        "nasdaq: request failed after 3 attempts (ReadTimeout: HTTPSConnectionPool(host='api.nasdaq.com', port=443): Read timed out. (read timeout=30)) for https://api.nasdaq.com/api/quote/QQQ/chart?assetclass=etf&fromdate=2026-11-27&todate=2026-12-27&limit=9999",
         "used yahoo because nasdaq did not deliver"
       ]
     },
@@ -69,7 +69,7 @@
       "failureKind": null,
       "errors": [],
       "warnings": [
-        "yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-19, 2026-12-20, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25, 2026-12-26; it agrees with the stored closes on 30 shared dates (largest gap 0.383%)",
+        "yahoo: added closes for 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13, 2026-12-14, 2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18, 2026-12-19, 2026-12-20, 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25, 2026-12-26; it agrees with the stored closes on 29 shared dates (largest gap 0.383%)",
         "592 incoming row(s) rejected (not repaired), e.g. 2009-01-03: non-positive close; 2009-01-04: non-positive close; 2009-01-05: non-positive close; 2009-01-06: non-positive close; 2009-01-07: non-positive close"
       ],
       "topUp": {
@@ -177,13 +177,13 @@
     "SENT": {
       "status": "ok",
       "provider": "altme_fng",
-      "fetched": 3247,
+      "fetched": 3248,
       "rejected": 0,
-      "added": 0,
+      "added": 1,
       "updated": 0,
-      "bars": 3247,
-      "lastDate": "2026-12-26",
-      "changed": false,
+      "bars": 3248,
+      "lastDate": "2026-12-27",
+      "changed": true,
       "failureKind": null,
       "errors": [],
       "warnings": []
@@ -219,13 +219,13 @@
   },
   "freshness": {
     "expectedLastClose": "2026-12-24",
-    "expectedUtcDay": "2026-12-26",
+    "expectedUtcDay": "2026-12-27",
     "series": {
       "BTC": {
         "lastDate": "2026-12-26",
-        "expected": "2026-12-26",
-        "behind": 0,
-        "level": "fresh"
+        "expected": "2026-12-27",
+        "behind": 1,
+        "level": "lagging"
       },
       "HYG": {
         "lastDate": "2026-12-24",
@@ -252,8 +252,8 @@
         "level": "fresh"
       },
       "SENT": {
-        "lastDate": "2026-12-26",
-        "expected": "2026-12-26",
+        "lastDate": "2026-12-27",
+        "expected": "2026-12-27",
         "behind": 0,
         "level": "fresh"
       },
@@ -288,7 +288,7 @@
       "lastDate": "2026-12-24"
     },
     "BTC": {
-      "bars": 3661,
+      "bars": 3660,
       "lastDate": "2026-12-26"
     },
     "VIX": {
@@ -312,8 +312,8 @@
       "lastDate": "2026-12-24"
     },
     "SENT": {
-      "bars": 3247,
-      "lastDate": "2026-12-26"
+      "bars": 3248,
+      "lastDate": "2026-12-27"
     }
   }
 }
