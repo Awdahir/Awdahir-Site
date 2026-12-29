@@ -5,7 +5,7 @@
  * None of this feeds the halal screen. It only describes the company next to its result:
  *   profileOf     where it is listed, the industry the SEC files it under, its head office, the month its fiscal year ends
  *   financialsOf  year:    the latest fiscal year in an annual report against the year before: sales growth,
- *                          earnings-per-share growth, operating margin and net profit margin
+ *                          earnings-per-share growth, operating margin, net profit margin and the dividend declared per share
  *                 balance: the latest balance sheet: current ratio and quick ratio
  * A figure the filings do not report is left out. Nothing is estimated and nothing is carried over from another source. */
 
@@ -22,6 +22,7 @@ const REVENUE = ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTa
 const OPERATING = ['OperatingIncomeLoss', 'ifrs-full:ProfitLossFromOperatingActivities'];
 const NET = ['NetIncomeLoss', 'ProfitLoss', 'ifrs-full:ProfitLossAttributableToOwnersOfParent', 'ifrs-full:ProfitLoss'];
 const EPS = ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'EarningsPerShareBasic', 'ifrs-full:DilutedEarningsLossPerShare', 'ifrs-full:BasicAndDilutedEarningsLossPerShare', 'ifrs-full:BasicEarningsLossPerShare'];
+const DIVIDEND = ['CommonStockDividendsPerShareDeclared', 'CommonStockDividendsPerShareCashPaid'];
 const BALANCE = [
   { assets: 'AssetsCurrent', liabilities: 'LiabilitiesCurrent', inventory: ['InventoryNet'] },
   { assets: 'ifrs-full:CurrentAssets', liabilities: 'ifrs-full:CurrentLiabilities', inventory: ['ifrs-full:Inventories', 'ifrs-full:CurrentInventories'] }
@@ -132,6 +133,9 @@ function yearOf(facts, today) {
       if (eps.prev.val > 0) y.epsGrowth = round((eps.now.val - eps.prev.val) / eps.prev.val * 100, 2);
     }
   }
+  /* dividends declared per share over the same year: the amount a purification share is taken from */
+  const div = at(DIVIDEND, true);
+  if (div && div.now.val > 0) y.dividend = round(div.now.val, 4);
   return Object.keys(y).length > 1 ? y : null;
 }
 
@@ -189,20 +193,31 @@ function exchangeOf(sub, ticker) {
   return EXCHANGE[raw.toUpperCase()] || raw;
 }
 
-/* The SEC's industry title, with its "Services-" and "Retail-" prefixes turned into plain words. */
+/* The SEC's industry title, with its "Services-" and "Retail-" prefixes turned into plain words and its
+ * "NEC" (not elsewhere classified) dropped. */
 function industryOf(sub) {
   const s = String(sub.sicDescription || '').trim();
-  return s.replace(/^(Services|Retail|Wholesale)-\s*/, '$1: ').replace(/\s+/g, ' ');
+  return s.replace(/^(Services|Retail|Wholesale)-\s*/, '$1: ').replace(/,?\s+NEC$/i, '').replace(/\s+/g, ' ');
+}
+
+/* A foreign address often carries part of the postcode in the town field ("5504 DR VELDHOVEN", "DUBLIN 2"). */
+function foreignTown(raw, place) {
+  let parts = String(raw || '').trim().split(/\s+/).filter(Boolean);
+  while (parts.length > 1 && /\d/.test(parts[0])) parts.shift();
+  while (parts.length > 1 && /\d/.test(parts[parts.length - 1])) parts.pop();
+  if (parts.length > 1 && /Netherlands/i.test(place) && /^[A-Z]{2}$/.test(parts[0])) parts.shift();   // the two letters of a Dutch postcode
+  return titleCase(parts.join(' '));
 }
 
 /* The business address in the filing. A US state code gives "City, ST" and the country USA; anything else is a foreign address. */
 function officeOf(sub) {
   const b = (sub.addresses && sub.addresses.business) || {};
-  const city = titleCase(b.city), code = String(b.stateOrCountry || '').trim().toUpperCase();
+  const code = String(b.stateOrCountry || '').trim().toUpperCase();
   const text = String(b.stateOrCountryDescription || '').trim();
-  if (!city && !code) return {};
-  if (US.has(code)) return { office: city ? city + ', ' + code : code, country: 'USA' };
+  if (!String(b.city || '').trim() && !code) return {};
+  if (US.has(code)) { const city = titleCase(b.city); return { office: city ? city + ', ' + code : code, country: 'USA' }; }
   const place = titleCase(text && text.toUpperCase() !== code ? text : '');
+  const city = foreignTown(b.city, place);
   if (!place) return city ? { office: city } : {};
   const country = place.split(',').pop().trim();
   return { office: city ? city + ', ' + place : place, country };
@@ -226,4 +241,4 @@ function recordOf(sub, facts, ticker, today) {
   return Object.assign(profileOf(sub, ticker), facts ? financialsOf(facts, today) : {});
 }
 
-module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, officeOf, STALE_DAYS };
+module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, officeOf, foreignTown, STALE_DAYS };

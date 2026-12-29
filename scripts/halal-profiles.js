@@ -100,6 +100,7 @@ function counts(companies) {
     epsGrowth: has(c => c.year && typeof c.year.epsGrowth === 'number'),
     operatingMargin: has(c => c.year && typeof c.year.operatingMargin === 'number'),
     netMargin: has(c => c.year && typeof c.year.netMargin === 'number'),
+    dividend: has(c => c.year && typeof c.year.dividend === 'number'),
     currentRatio: has(c => c.balance && typeof c.balance.currentRatio === 'number'),
     quickRatio: has(c => c.balance && typeof c.balance.quickRatio === 'number')
   };
@@ -121,12 +122,15 @@ function reportMarkdown({ today, picked, companies, failed, noCik, notes }) {
     '| With earnings-per-share growth | ' + n.epsGrowth + ' |',
     '| With an operating margin | ' + n.operatingMargin + ' |',
     '| With a net profit margin | ' + n.netMargin + ' |',
+    '| With a dividend per share | ' + n.dividend + ' |',
     '| With a current ratio | ' + n.currentRatio + ' |',
     '| With a quick ratio | ' + n.quickRatio + ' |', ''
   ];
   for (const x of notes || []) lines.push(x, '');
   if (failed.length) { lines.push('## Could not be read', ''); for (const f of failed) lines.push('- ' + f.ticker + ': ' + f.why); lines.push(''); }
   if (noCik.length) lines.push('## No SEC number on file', '', noCik.join(', ') + '. These companies do not file with the SEC, or are not in companies.json or universe.json.', '');
+  const abroad = Object.keys(companies).filter(t => companies[t].office && companies[t].country !== 'USA').sort();
+  if (abroad.length) { lines.push('## Head offices outside the USA', '', 'Foreign addresses are the ones most often stored oddly at the SEC. Read these once.', ''); for (const t of abroad) lines.push('- ' + t + ': ' + companies[t].office); lines.push(''); }
   const noYear = Object.keys(companies).filter(t => !companies[t].year).sort();
   if (noYear.length) lines.push('## No fiscal year figures', '', noYear.join(', '), '');
   const noBalance = Object.keys(companies).filter(t => !companies[t].balance).sort();
@@ -168,7 +172,7 @@ async function main() {
     const meta = {
       built: today, count: Object.keys(companies).length,
       source: 'U.S. Securities and Exchange Commission, EDGAR: each company’s submissions file and its XBRL company facts file (data.sec.gov).',
-      about: 'A profile and a financial snapshot for each company the Halal Stock Screener answers for. year: the latest fiscal year in an annual report against the year before (revenue and netIncome in millions of `currency`; growth and margins in percent). balance: the latest balance sheet (currentRatio is current assets over current liabilities; quickRatio leaves inventory out of the assets). A figure the filings do not report is absent. None of this feeds the halal screen.'
+      about: 'A profile and a financial snapshot for each company the Halal Stock Screener answers for. year: the latest fiscal year in an annual report against the year before (revenue and netIncome in millions of `currency`; growth and margins in percent; eps and dividend per share). balance: the latest balance sheet (currentRatio is current assets over current liabilities; quickRatio leaves inventory out of the assets). A figure the filings do not report is absent. None of this feeds the halal screen.'
     };
     writeFile(OUT, meta, companies);
     fs.writeFileSync(REPORT, md + '\n');

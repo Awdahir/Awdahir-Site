@@ -30,6 +30,13 @@ const acme = (over = {}) => facts([
     assert.deepEqual(y, { end: '2025-12-31', currency: 'USD', revenue: 1200, prevEnd: '2024-12-31', revenueGrowth: 20, operatingMargin: 25, netIncome: 240, netMargin: 20, eps: 2.4, epsPrev: 1.5, epsGrowth: 60 });
   });
 
+  await test('fiscal year: the dividend declared per share, when the report gives one', () => {
+    const div = { CommonStockDividendsPerShareDeclared: { units: { 'USD/shares': [{ start: '2025-01-01', end: '2025-12-31', val: 1.04, form: '10-K', filed: '2026-02-20' }, { start: '2025-10-01', end: '2025-12-31', val: 0.26, form: '10-K', filed: '2026-02-20' }] } } };
+    const f = acme(); Object.assign(f.facts['us-gaap'], div);
+    assert.equal(P.yearOf(f, TODAY).dividend, 1.04, 'the year, not the last quarter');
+    assert.equal(P.yearOf(acme(), TODAY).dividend, undefined, 'no dividend line means no figure, not a zero');
+  });
+
   await test('fiscal year: nine months in a quarterly report is not a year, and neither is twelve months reported in one', () => {
     const f = acme();
     f.facts['us-gaap'].Revenues.units.USD.push({ start: '2025-10-01', end: '2026-09-30', val: 5000e6, form: '10-Q', filed: '2026-11-05', accn: 'q3' });
@@ -127,8 +134,12 @@ const acme = (over = {}) => facts([
     const sub = { tickers: ['GOOGL', 'GOOG'], exchanges: ['Nasdaq', 'Nasdaq'], sic: '7370', sicDescription: 'Services-Computer Programming, Data Processing, Etc.', fiscalYearEnd: '1231',
       addresses: { business: { city: 'MOUNTAIN VIEW', stateOrCountry: 'CA', stateOrCountryDescription: 'CA' } } };
     assert.deepEqual(P.profileOf(sub, 'GOOG'), { exchange: 'Nasdaq', industry: 'Services: Computer Programming, Data Processing, Etc.', office: 'Mountain View, CA', country: 'USA', yearEndMonth: 12 });
-    const abroad = { tickers: ['ASML'], exchanges: ['NASDAQ'], sicDescription: 'Special Industry Machinery, NEC', fiscalYearEnd: '1231', addresses: { business: { city: 'VELDHOVEN', stateOrCountry: 'P7', stateOrCountryDescription: 'Netherlands' } } };
-    assert.deepEqual(P.profileOf(abroad, 'ASML'), { exchange: 'Nasdaq', industry: 'Special Industry Machinery, NEC', office: 'Veldhoven, Netherlands', country: 'Netherlands', yearEndMonth: 12 });
+    const abroad = { tickers: ['ASML'], exchanges: ['NASDAQ'], sicDescription: 'Special Industry Machinery, NEC', fiscalYearEnd: '1231', addresses: { business: { city: 'DR VELDHOVEN', stateOrCountry: 'P7', stateOrCountryDescription: 'Netherlands' } } };
+    assert.deepEqual(P.profileOf(abroad, 'ASML'), { exchange: 'Nasdaq', industry: 'Special Industry Machinery', office: 'Veldhoven, Netherlands', country: 'Netherlands', yearEndMonth: 12 });
+    assert.equal(P.foreignTown('5504 DR VELDHOVEN', 'Netherlands'), 'Veldhoven');
+    assert.equal(P.foreignTown('DUBLIN 2', 'Ireland'), 'Dublin');
+    assert.equal(P.foreignTown('ST HELIER', 'Jersey'), 'St Helier', 'two letters are only dropped for a Dutch postcode');
+    assert.equal(P.industryOf({ sicDescription: 'Services-Business Services, NEC' }), 'Services: Business Services');
     const canada = { tickers: ['SHOP'], exchanges: ['NYSE'], addresses: { business: { city: 'OTTAWA', stateOrCountry: 'A6', stateOrCountryDescription: 'Ontario, Canada' } } };
     assert.deepEqual(P.profileOf(canada, 'SHOP'), { exchange: 'NYSE', office: 'Ottawa, Ontario, Canada', country: 'Canada' });
     /* a share class written with a dot or a dash still finds its exchange; a missing exchange falls back to the first one listed */
@@ -205,7 +216,8 @@ const acme = (over = {}) => facts([
         const y = c.year;
         assert.match(y.end, day, t + ' year end');
         if (y.prevEnd) assert.ok(y.prevEnd < y.end, t + ' the year before comes first');
-        for (const k of ['revenue', 'revenueGrowth', 'operatingMargin', 'netIncome', 'netMargin', 'eps', 'epsPrev', 'epsGrowth']) if (k in y) assert.ok(num(y[k]), t + ' ' + k);
+        for (const k of ['revenue', 'revenueGrowth', 'operatingMargin', 'netIncome', 'netMargin', 'eps', 'epsPrev', 'epsGrowth', 'dividend']) if (k in y) assert.ok(num(y[k]), t + ' ' + k);
+        if ('dividend' in y) assert.ok(y.dividend > 0, t + ' dividend');
         if ('revenue' in y) { assert.ok(y.revenue > 0, t + ' revenue'); assert.match(y.currency, /^[A-Z]{3}$/, t + ' currency'); }
         if ('netMargin' in y && y.revenue >= 50) assert.ok(Math.abs(y.netMargin - y.netIncome / y.revenue * 100) < 0.6 + Math.abs(y.netMargin) * 0.01, t + ' net margin does not match profit over sales');
         if ('epsGrowth' in y) assert.ok(y.epsPrev > 0, t + ' a growth rate from a loss');
