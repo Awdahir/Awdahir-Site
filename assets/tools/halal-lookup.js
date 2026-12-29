@@ -196,7 +196,7 @@
     }).join('');
     const label = 'Passes ' + p.count + ' of ' + p.of + ' rulebooks. ' + IDS.map(id => TAB_NAME[id] + ' ' + (WORD[c.chips[id]] || 'not screened').toLowerCase()).join(', ') + '.';
     return '<svg class="hs-ring" viewBox="0 0 100 100" role="img" aria-label="' + esc(label) + '">' + arcs +
-      '<text x="50" y="50" text-anchor="middle" dominant-baseline="central" class="hs-ring-n">' + p.count + '/' + p.of + '</text></svg>';
+      '<text x="50" y="50" dy=".36em" text-anchor="middle" class="hs-ring-n">' + p.count + '/' + p.of + '</text></svg>';
   }
 
   function statusLine(p) {
