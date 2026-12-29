@@ -21,10 +21,16 @@ const ANNUAL_FORM = /^(10-K|10-KT|20-F|40-F)(\/A)?$/;
 /* Tags are US GAAP unless they carry the prefix of the international standard that foreign companies report under. */
 const REVENUE_TOTAL = ['Revenues', 'SalesRevenueNet', 'RegulatedAndUnregulatedOperatingRevenue', 'RevenuesNetOfInterestExpense', 'ifrs-full:Revenue'];
 const REVENUE_CONTRACTS = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'ifrs-full:RevenueFromContractsWithCustomers'];
-/* Banks, insurers and property companies earn mostly interest, premiums and rent. None of that is "revenue from contracts
- * with customers", so for them the contract tags hold a small part of revenue and are not used: a margin worked out on a
- * part of revenue would be far too high. SEC industry numbers 6000 to 6799 are finance, insurance and real estate. */
-const contractsArePartial = sic => Number(sic) >= 6000 && Number(sic) <= 6799;
+const inRange = (n, a, b) => n >= a && n <= b;
+/* SEC industry numbers 6000 to 6299 are banks, lenders and brokers. They report revenue after the interest they pay,
+ * and that is the line they are judged on, so it is read first. */
+const reportsNetRevenue = sic => inRange(Number(sic), 6000, 6299);
+/* Banks and lenders (6000 to 6199), insurers (6300 to 6399) and property companies (6500 to 6599, and 6798) earn mostly
+ * interest, premiums and rent. None of that is "revenue from contracts with customers", so for them the contract tags can
+ * hold a small part of revenue, and a margin worked out on a part would be far too high. Their contract figure is used
+ * only when no total is reported and the profit set against it is believable for a whole business. */
+const contractsArePartial = sic => { const n = Number(sic); return inRange(n, 6000, 6199) || inRange(n, 6300, 6399) || inRange(n, 6500, 6599) || n === 6798; };
+const BELIEVABLE_MARGIN = 0.6;   // profit above 60% of sales: a sign that "sales" is only a part of revenue
 const OPERATING = ['OperatingIncomeLoss', 'ifrs-full:ProfitLossFromOperatingActivities'];
 const NET = ['NetIncomeLoss', 'ProfitLoss', 'ifrs-full:ProfitLossAttributableToOwnersOfParent', 'ifrs-full:ProfitLoss'];
 const EPS = ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'EarningsPerShareBasic', 'ifrs-full:DilutedEarningsLossPerShare', 'ifrs-full:BasicAndDilutedEarningsLossPerShare', 'ifrs-full:BasicEarningsLossPerShare'];
@@ -100,20 +106,31 @@ const yearBefore = (series, end) => series.find(e => { const d = daysBetween(e.e
 /* The latest fiscal year against the one before. Returns null when no annual report in the structured data is recent enough.
  * `sic` is the SEC industry number of the company; it only decides which sales tags can be trusted (see above). */
 function yearOf(facts, today, sic) {
-  const finance = contractsArePartial(sic);
-  /* a bank or a broker that reports revenue after interest paid is read on that line, the one it is usually judged on */
-  const refs = finance ? ['RevenuesNetOfInterestExpense'].concat(REVENUE_TOTAL.filter(t => t !== 'RevenuesNetOfInterestExpense')) : REVENUE_TOTAL.concat(REVENUE_CONTRACTS);
-  const revs = refs.map(ref => annualSeries(facts, ref, false)).filter(s => s.length);
-  const nets = NET.map(ref => annualSeries(facts, ref, false)).filter(s => s.length);
+  const series = refs => refs.map(ref => annualSeries(facts, ref, false)).filter(s => s.length);
   const newest = lists => lists.reduce((m, s) => (s[0].end > m ? s[0].end : m), '');
-  /* Sales: the tag that holds the newest year. Where two tags hold it, the larger figure is the total and the other a part of it. */
+  /* where two tags hold the same year, the larger figure is the total and the other a part of it */
+  const largestAt = (lists, end) => lists.filter(s => s[0].end === end).sort((a, b) => b[0].val - a[0].val)[0] || null;
+  const nets = series(NET), netEnd = newest(nets);
+  const netFirst = reportsNetRevenue(sic), partial = contractsArePartial(sic);
+  const totals = series(netFirst ? ['RevenuesNetOfInterestExpense'].concat(REVENUE_TOTAL.filter(t => t !== 'RevenuesNetOfInterestExpense')) : REVENUE_TOTAL);
+  const contracts = series(REVENUE_CONTRACTS);
   let rev = null;
-  if (revs.length) {
-    const end = newest(revs), atEnd = revs.filter(s => s[0].end === end);
-    rev = finance ? atEnd[0] : atEnd.sort((a, b) => b[0].val - a[0].val)[0];
+  if (netFirst || partial) {
+    const tEnd = newest(totals), cEnd = newest(contracts);
+    if (tEnd && tEnd >= cEnd) rev = netFirst ? totals.find(s => s[0].end === tEnd) : largestAt(totals, tEnd);
+    else if (cEnd) {
+      const c = largestAt(contracts, cEnd);
+      if (!partial) rev = c;
+      else {
+        const profit = nets.map(s => s.find(e => e.end === cEnd)).find(Boolean);
+        if (profit && c[0].val > 0 && Math.abs(profit.val) <= c[0].val * BELIEVABLE_MARGIN) rev = c;
+      }
+    }
+  } else {
+    const all = totals.concat(contracts);
+    if (all.length) rev = largestAt(all, newest(all));
   }
   /* a sales figure a year or more behind the profit figure means the company moved to a tag this reader does not know: leave sales out */
-  const netEnd = newest(nets);
   if (rev && netEnd && daysBetween(rev[0].end, netEnd) > 200) rev = null;
   const end = rev ? rev[0].end : netEnd;
   if (!end || daysBetween(end, today) > STALE_DAYS) return null;
@@ -152,6 +169,21 @@ function yearOf(facts, today, sic) {
   return Object.keys(y).length > 1 ? y : null;
 }
 
+/* True when any balance-sheet tag about inventory holds a figure in the year up to `end`. */
+function carriesInventory(facts, end) {
+  for (const ns of ['us-gaap', 'ifrs-full']) {
+    const tags = (facts && facts.facts && facts.facts[ns]) || {};
+    for (const tag of Object.keys(tags)) {
+      if (!/Inventor/.test(tag)) continue;
+      for (const unit of Object.keys(tags[tag].units || {})) {
+        if (!isMoney(unit)) continue;
+        if (tags[tag].units[unit].some(e => e && !e.start && e.end && e.val && e.end <= end && daysBetween(e.end, end) <= 400)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 /* The latest balance sheet that splits short-term from long-term. Banks, insurers and property trusts do not, and get null. */
 function balanceOf(facts, today) {
   let best = null;
@@ -161,13 +193,16 @@ function balanceOf(facts, today) {
       const l = liabilities.find(x => x.end === a.end && x.unit === a.unit);
       if (!l || !(l.val > 0) || !(a.val > 0)) continue;
       if (best && best.end >= a.end) break;
-      let inventory = 0;
+      let inventory = null;
       for (const ref of b.inventory) {
         const inv = instantSeries(facts, ref).find(x => x.end === a.end && x.unit === a.unit);
         if (inv) { inventory = inv.val; break; }
       }
+      /* no inventory line: the quick ratio equals the current ratio only for a company that carries no inventory at all.
+       * One that reports inventory under some other tag gets no quick ratio, rather than one that is too high. */
+      if (inventory === null && !carriesInventory(facts, a.end)) inventory = 0;
       best = { end: a.end, currentRatio: round(a.val / l.val, 2) };
-      if (inventory >= 0 && inventory <= a.val) best.quickRatio = round((a.val - inventory) / l.val, 2);
+      if (inventory !== null && inventory >= 0 && inventory <= a.val) best.quickRatio = round((a.val - inventory) / l.val, 2);
       break;
     }
   }
@@ -253,6 +288,15 @@ function foreignTown(raw, place) {
   return titleCase(parts.join(' '));
 }
 
+/* The SEC writes some countries the way a list sorts them ("Korea, Republic of"). */
+const COUNTRY = { 'korea, republic of': 'South Korea', 'taiwan, province of china': 'Taiwan', 'russian federation': 'Russia', 'viet nam': 'Vietnam' };
+function countryName(place) {
+  const known = COUNTRY[String(place || '').toLowerCase()];
+  if (known) return known;
+  const m = /^(.+),\s*((?:[A-Za-z]+ )*(?:Republic|States|Province|Kingdom) of(?: [A-Za-z]+)?)$/.exec(String(place || ''));
+  return m ? m[1] : String(place || '');
+}
+
 /* The business address in the filing. A US state code gives "City, ST" and the country USA; anything else is a foreign address. */
 function officeOf(sub) {
   const b = (sub.addresses && sub.addresses.business) || {};
@@ -261,7 +305,7 @@ function officeOf(sub) {
   if (!String(b.city || '').trim() && !code && !b.country) return {};
   if (US.has(code)) { const city = titleCase(b.city); return { office: city ? city + ', ' + code : code, country: 'USA' }; }
   /* a foreign address names its country in one of two fields, depending on when the company last updated it */
-  const place = titleCase(text && text.toUpperCase() !== code ? text : String(b.country || '').trim());
+  const place = countryName(titleCase(text && text.toUpperCase() !== code ? text : String(b.country || '').trim()));
   const city = foreignTown(b.city, place);
   if (!place) return city ? { office: city } : {};
   const country = place.split(',').pop().trim();
@@ -288,4 +332,4 @@ function recordOf(sub, facts, ticker, today) {
   return Object.assign(profileOf(sub, ticker), facts ? financialsOf(facts, today, sub && sub.sic) : {});
 }
 
-module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, sectorOf, officeOf, foreignTown, contractsArePartial, SECTORS, STALE_DAYS };
+module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, sectorOf, officeOf, foreignTown, countryName, carriesInventory, contractsArePartial, reportsNetRevenue, SECTORS, STALE_DAYS };

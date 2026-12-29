@@ -96,8 +96,13 @@ const acme = (over = {}) => facts([
 
   await test('balance sheet: the newest one wins, and inventory is left out of the quick ratio', () => {
     assert.deepEqual(P.balanceOf(acme(), TODAY), { end: '2026-09-30', currentRatio: 3, quickRatio: 2.4 });
-    /* no inventory line: the two ratios are equal */
-    assert.deepEqual(P.balanceOf(acme({ q3: { AssetsCurrent: 600, LiabilitiesCurrent: 400 } }), TODAY), { end: '2026-09-30', currentRatio: 1.5, quickRatio: 1.5 });
+    /* inventory under some other tag: no quick ratio, rather than one that is too high */
+    assert.deepEqual(P.balanceOf(acme({ q3: { AssetsCurrent: 600, LiabilitiesCurrent: 400 } }), TODAY), { end: '2026-09-30', currentRatio: 1.5 }, 'InventoryNet was reported nine months earlier');
+    assert.deepEqual(P.balanceOf(acme({ q3: { AssetsCurrent: 600, LiabilitiesCurrent: 400, EnergyRelatedInventory: 70 } }), TODAY), { end: '2026-09-30', currentRatio: 1.5 });
+    /* a company that carries no inventory at all: the two ratios are equal */
+    const noStock = facts([{ accn: 'q', form: '10-Q', filed: '2026-11-05', end: '2026-09-30', start: '2026-01-01', instants: { AssetsCurrent: 600, LiabilitiesCurrent: 400 }, durations: { Revenues: 900, IncreaseDecreaseInInventories: 5 } }]);
+    assert.deepEqual(P.balanceOf(noStock, TODAY), { end: '2026-09-30', currentRatio: 1.5, quickRatio: 1.5 }, 'a cash-flow line about inventory is not a balance');
+    assert.equal(P.carriesInventory(noStock, '2026-09-30'), false); assert.equal(P.carriesInventory(acme(), '2026-09-30'), true);
     /* the newest report has no short-term totals: the one before it is used */
     assert.equal(P.balanceOf(acme({ q3: { Assets: 900 } }), TODAY).end, '2025-12-31');
   });
@@ -149,6 +154,8 @@ const acme = (over = {}) => facts([
     /* newer addresses name the country in a field of its own, and a city state is not said twice */
     assert.deepEqual(P.officeOf({ addresses: { business: { city: 'Dublin', stateOrCountry: null, stateOrCountryDescription: null, country: 'Ireland', countryCode: 'L2' } } }), { office: 'Dublin, Ireland', country: 'Ireland' });
     assert.deepEqual(P.officeOf({ addresses: { business: { city: 'SINGAPORE', stateOrCountry: 'U0', stateOrCountryDescription: 'Singapore' } } }), { office: 'Singapore', country: 'Singapore' });
+    assert.deepEqual(P.officeOf({ addresses: { business: { city: 'Icheon-si', stateOrCountry: null, country: 'Korea, Republic of' } } }), { office: 'Icheon-si, South Korea', country: 'South Korea' });
+    assert.equal(P.countryName('Moldova, Republic of'), 'Moldova'); assert.equal(P.countryName('Ontario, Canada'), 'Ontario, Canada'); assert.equal(P.countryName('United Kingdom'), 'United Kingdom');
     assert.deepEqual(P.profileOf({}, 'ZZ'), {});
     assert.deepEqual(P.profileOf(null, 'ZZ'), {});
   });
@@ -186,7 +193,33 @@ const acme = (over = {}) => facts([
       { accn: 'b', form: '10-K', filed: '2025-02-20', end: '2024-12-31', start: '2024-01-01', durations: { Revenues: 1100, RevenuesNetOfInterestExpense: 400, NetIncomeLoss: 100 } }
     ]);
     assert.equal(P.yearOf(broker, TODAY, 6211).revenue, 500); assert.equal(P.yearOf(broker, TODAY, 6211).netMargin, 30); assert.equal(P.yearOf(broker, TODAY, 6211).revenueGrowth, 25);
-    assert.equal(P.contractsArePartial(6799), true); assert.equal(P.contractsArePartial(7372), false); assert.equal(P.contractsArePartial(undefined), false);
+    for (const sic of [6021, 6141, 6331, 6512, 6798]) assert.equal(P.contractsArePartial(sic), true, 'industry number ' + sic);
+    for (const sic of [6211, 6282, 6411, 6770, 7372, undefined]) assert.equal(P.contractsArePartial(sic), false, 'industry number ' + sic);
+    assert.equal(P.reportsNetRevenue(6021), true); assert.equal(P.reportsNetRevenue(6282), true); assert.equal(P.reportsNetRevenue(6331), false);
+  });
+
+  await test('fiscal year: a fee business or a property company with believable contract revenue keeps its figures', () => {
+    const fees = facts([
+      { accn: 'a', form: '10-K', filed: '2026-02-20', end: '2025-12-31', start: '2025-01-01', durations: { RevenueFromContractWithCustomerExcludingAssessedTax: 1000, NetIncomeLoss: 300 } },
+      { accn: 'b', form: '10-K', filed: '2025-02-20', end: '2024-12-31', start: '2024-01-01', durations: { RevenueFromContractWithCustomerExcludingAssessedTax: 800, NetIncomeLoss: 250 } }
+    ]);
+    /* an asset manager (6282) and an insurance broker (6411) earn fees: the contract figure is their revenue */
+    assert.equal(P.yearOf(fees, TODAY, 6282).netMargin, 30); assert.equal(P.yearOf(fees, TODAY, 6411).revenueGrowth, 25);
+    /* a hotel or data-centre property trust (6798) whose sales are contracts: profit is 30% of them, so they are the whole */
+    assert.equal(P.yearOf(fees, TODAY, 6798).netMargin, 30);
+    /* a property trust whose rent sits under a tag this reader does not know: 10 of "sales" against a profit of 300 is refused */
+    const rent = facts([
+      { accn: 'a', form: '10-K', filed: '2026-02-20', end: '2025-12-31', start: '2025-01-01', durations: { RevenueFromContractWithCustomerExcludingAssessedTax: 10, NetIncomeLoss: 300 } },
+      { accn: 'b', form: '10-K', filed: '2025-02-20', end: '2024-12-31', start: '2024-01-01', durations: { RevenueFromContractWithCustomerExcludingAssessedTax: 9, NetIncomeLoss: 250 } }
+    ], eps([['2025-01-01', '2025-12-31', 3], ['2024-01-01', '2024-12-31', 2.5, '10-K', '2025-02-20']]));
+    assert.equal(P.yearOf(rent, TODAY, 6798).revenue, undefined); assert.equal(P.yearOf(rent, TODAY, 6798).epsGrowth, 20);
+    /* a total that stopped years ago does not beat a contract figure that is current */
+    const stale = facts([
+      { accn: 'a', form: '10-K', filed: '2026-02-20', end: '2025-12-31', start: '2025-01-01', durations: { RevenueFromContractWithCustomerExcludingAssessedTax: 1000, NetIncomeLoss: 300 } },
+      { accn: 'b', form: '10-K', filed: '2025-02-20', end: '2024-12-31', start: '2024-01-01', durations: { RevenueFromContractWithCustomerExcludingAssessedTax: 800, NetIncomeLoss: 250 } },
+      { accn: 'c', form: '10-K', filed: '2020-02-20', end: '2019-12-31', start: '2019-01-01', durations: { Revenues: 5000 } }
+    ]);
+    assert.equal(P.yearOf(stale, TODAY, 6282).revenue, 1000);
   });
 
   await test('profile: place names stored in capitals are put back in ordinary case', () => {
