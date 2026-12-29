@@ -133,9 +133,10 @@ const acme = (over = {}) => facts([
   await test('profile: exchange, industry, head office and the month the year ends', () => {
     const sub = { tickers: ['GOOGL', 'GOOG'], exchanges: ['Nasdaq', 'Nasdaq'], sic: '7370', sicDescription: 'Services-Computer Programming, Data Processing, Etc.', fiscalYearEnd: '1231',
       addresses: { business: { city: 'MOUNTAIN VIEW', stateOrCountry: 'CA', stateOrCountryDescription: 'CA' } } };
-    assert.deepEqual(P.profileOf(sub, 'GOOG'), { exchange: 'Nasdaq', industry: 'Services: Computer Programming, Data Processing, Etc.', office: 'Mountain View, CA', country: 'USA', yearEndMonth: 12 });
+    assert.deepEqual(P.profileOf(sub, 'GOOG'), { exchange: 'Nasdaq', sector: 'Software and IT services', industry: 'Services: Computer Programming, Data Processing, Etc.', office: 'Mountain View, CA', country: 'USA', yearEndMonth: 12 });
     const abroad = { tickers: ['ASML'], exchanges: ['NASDAQ'], sicDescription: 'Special Industry Machinery, NEC', fiscalYearEnd: '1231', addresses: { business: { city: 'DR VELDHOVEN', stateOrCountry: 'P7', stateOrCountryDescription: 'Netherlands' } } };
-    assert.deepEqual(P.profileOf(abroad, 'ASML'), { exchange: 'Nasdaq', industry: 'Special Industry Machinery', office: 'Veldhoven, Netherlands', country: 'Netherlands', yearEndMonth: 12 });
+    abroad.sic = '3559';
+    assert.deepEqual(P.profileOf(abroad, 'ASML'), { exchange: 'Nasdaq', sector: 'Industrial machinery', industry: 'Special Industry Machinery', office: 'Veldhoven, Netherlands', country: 'Netherlands', yearEndMonth: 12 });
     assert.equal(P.foreignTown('5504 DR VELDHOVEN', 'Netherlands'), 'Veldhoven');
     assert.equal(P.foreignTown('DUBLIN 2', 'Ireland'), 'Dublin');
     assert.equal(P.foreignTown('ST HELIER', 'Jersey'), 'St Helier', 'two letters are only dropped for a Dutch postcode');
@@ -145,8 +146,47 @@ const acme = (over = {}) => facts([
     /* a share class written with a dot or a dash still finds its exchange; a missing exchange falls back to the first one listed */
     assert.equal(P.exchangeOf({ tickers: ['BRK-A', 'BRK-B'], exchanges: ['NYSE', 'NYSE'] }, 'BRK.B'), 'NYSE');
     assert.equal(P.exchangeOf({ tickers: ['X', 'XWS'], exchanges: [null, 'NYSE'] }, 'X'), 'NYSE');
+    /* newer addresses name the country in a field of its own, and a city state is not said twice */
+    assert.deepEqual(P.officeOf({ addresses: { business: { city: 'Dublin', stateOrCountry: null, stateOrCountryDescription: null, country: 'Ireland', countryCode: 'L2' } } }), { office: 'Dublin, Ireland', country: 'Ireland' });
+    assert.deepEqual(P.officeOf({ addresses: { business: { city: 'SINGAPORE', stateOrCountry: 'U0', stateOrCountryDescription: 'Singapore' } } }), { office: 'Singapore', country: 'Singapore' });
     assert.deepEqual(P.profileOf({}, 'ZZ'), {});
     assert.deepEqual(P.profileOf(null, 'ZZ'), {});
+  });
+
+  await test('profile: a sector in plain words from the SEC industry number', () => {
+    const want = { 3674: 'Semiconductors', 3571: 'Computers and hardware', 7372: 'Software and IT services', 5961: 'Retail', 5812: 'Restaurants', 3711: 'Cars and trucks',
+      2834: 'Medicines and biotech', 2840: 'Household and personal products', 2911: 'Oil and gas', 1311: 'Oil and gas', 1040: 'Mining', 6021: 'Banking and lending', 6211: 'Brokers and asset managers',
+      6331: 'Insurance', 6798: 'Real estate', 6770: 'Holding and investment companies', 4911: 'Utilities', 4813: 'Telecom and media', 3021: 'Clothing and footwear', 3845: 'Medical devices',
+      3826: 'Instruments', 3721: 'Aerospace', 7011: 'Hotels', 7389: 'Services', 2080: 'Food and drink', 2111: 'Tobacco', 3559: 'Industrial machinery' };
+    for (const [sic, sector] of Object.entries(want)) assert.equal(P.sectorOf(sic), sector, 'industry number ' + sic);
+    assert.equal(P.sectorOf(''), ''); assert.equal(P.sectorOf(null), ''); assert.equal(P.sectorOf('9995'), '');
+    /* every range is well formed and every label is short enough for a pill */
+    for (const r of P.SECTORS) { assert.ok(r[0] <= r[1], r.join(' ')); assert.ok(r[2].length <= 36, r[2]); }
+  });
+
+  await test('fiscal year: a bank or a property company is not given a margin on a part of its revenue', () => {
+    /* fee income is the only "contract" revenue a bank has: 200 against a profit of 300 would read as a 150% margin */
+    const bank = facts([
+      { accn: 'a', form: '10-K', filed: '2026-02-20', end: '2025-12-31', start: '2025-01-01', durations: { RevenueFromContractWithCustomerExcludingAssessedTax: 200, NetIncomeLoss: 300 } },
+      { accn: 'b', form: '10-K', filed: '2025-02-20', end: '2024-12-31', start: '2024-01-01', durations: { RevenueFromContractWithCustomerExcludingAssessedTax: 180, NetIncomeLoss: 250 } }
+    ], eps([['2025-01-01', '2025-12-31', 3], ['2024-01-01', '2024-12-31', 2.5, '10-K', '2025-02-20']]));
+    const y = P.yearOf(bank, TODAY, 6021);
+    assert.equal(y.revenue, undefined); assert.equal(y.netMargin, undefined); assert.equal(y.revenueGrowth, undefined);
+    assert.equal(y.epsGrowth, 20, 'profit per share is still read');
+    assert.equal(P.yearOf(bank, TODAY, 3674).netMargin, 150, 'the same tags are trusted for an ordinary company');
+    /* a bank that reports total revenue is read as usual */
+    const total = facts([
+      { accn: 'a', form: '10-K', filed: '2026-02-20', end: '2025-12-31', start: '2025-01-01', durations: { Revenues: 1000, RevenueFromContractWithCustomerExcludingAssessedTax: 200, NetIncomeLoss: 300 } },
+      { accn: 'b', form: '10-K', filed: '2025-02-20', end: '2024-12-31', start: '2024-01-01', durations: { Revenues: 800, NetIncomeLoss: 250 } }
+    ]);
+    assert.equal(P.yearOf(total, TODAY, 6798).netMargin, 30); assert.equal(P.yearOf(total, TODAY, 6798).revenueGrowth, 25);
+    /* a broker reports revenue before and after the interest it pays: the line after interest is the one used */
+    const broker = facts([
+      { accn: 'a', form: '10-K', filed: '2026-02-20', end: '2025-12-31', start: '2025-01-01', durations: { Revenues: 1250, RevenuesNetOfInterestExpense: 500, NetIncomeLoss: 150 } },
+      { accn: 'b', form: '10-K', filed: '2025-02-20', end: '2024-12-31', start: '2024-01-01', durations: { Revenues: 1100, RevenuesNetOfInterestExpense: 400, NetIncomeLoss: 100 } }
+    ]);
+    assert.equal(P.yearOf(broker, TODAY, 6211).revenue, 500); assert.equal(P.yearOf(broker, TODAY, 6211).netMargin, 30); assert.equal(P.yearOf(broker, TODAY, 6211).revenueGrowth, 25);
+    assert.equal(P.contractsArePartial(6799), true); assert.equal(P.contractsArePartial(7372), false); assert.equal(P.contractsArePartial(undefined), false);
   });
 
   await test('profile: place names stored in capitals are put back in ordinary case', () => {
@@ -180,6 +220,7 @@ const acme = (over = {}) => facts([
     assert.equal(res.companies.AAA.year.revenueGrowth, 20);
     assert.equal(res.companies.AAA.balance.currentRatio, 3);
     assert.deepEqual(res.companies.BBB, { exchange: 'NYSE', industry: 'Retail: Variety Stores', office: 'Bentonville, AR', country: 'USA' });
+    assert.deepEqual(res.oddOffice, {}, 'an address with a country is not listed for review');
     assert.deepEqual(res.companies.CCC, { exchange: 'Nasdaq' });
     assert.deepEqual(res.failed.map(f => f.ticker), ['CCC']);
     const md = CLI.reportMarkdown({ today: TODAY, picked: 3, companies: res.companies, failed: res.failed, noCik: ['XFAB'], notes: [] });
@@ -210,7 +251,7 @@ const acme = (over = {}) => facts([
     for (const t of tickers) {
       const c = d.companies[t];
       assert.ok(known.has(t), t + ' is in neither list');
-      for (const k of ['exchange', 'industry', 'office', 'country']) if (k in c) assert.ok(typeof c[k] === 'string' && c[k] && c[k].length < 90 && !/[<>]/.test(c[k]), t + ' ' + k);
+      for (const k of ['exchange', 'sector', 'industry', 'office', 'country']) if (k in c) assert.ok(typeof c[k] === 'string' && c[k] && c[k].length < 90 && !/[<>]/.test(c[k]), t + ' ' + k);
       if ('yearEndMonth' in c) assert.ok(c.yearEndMonth >= 1 && c.yearEndMonth <= 12, t + ' yearEndMonth');
       if (c.year) {
         const y = c.year;

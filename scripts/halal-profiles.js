@@ -71,7 +71,7 @@ function plan(data, autoIndex, config, universe) {
 
 /* Reads every company in `todo`. A company whose files cannot be read keeps the record it had. */
 async function run({ todo, sec, P, today, previous = {}, log = () => {} }) {
-  const companies = {}; const failed = [];
+  const companies = {}; const failed = []; const oddOffice = {};
   for (const c of todo) {
     try {
       const sub = await sec.submissions(c.cik);
@@ -80,6 +80,8 @@ async function run({ todo, sec, P, today, previous = {}, log = () => {} }) {
       catch (e) { if (!/ 404 /.test(String(e.message))) throw e; }   // a company with no structured data still has a profile
       const rec = P.recordOf(sub, facts, c.ticker, today);
       if (Object.keys(rec).length) companies[c.ticker] = rec;
+      /* an address that gave no country is kept as filed, so a person can see why */
+      if (!rec.country) oddOffice[c.ticker] = JSON.stringify((sub.addresses && sub.addresses.business) || null);
       log(c.ticker + ' read' + (rec.year ? '' : ', no fiscal year figures') + (rec.balance ? '' : ', no current ratio'));
     } catch (e) {
       failed.push({ ticker: c.ticker, why: e.message });
@@ -87,7 +89,7 @@ async function run({ todo, sec, P, today, previous = {}, log = () => {} }) {
       log(c.ticker + ' not read: ' + e.message);
     }
   }
-  return { companies, failed };
+  return { companies, failed, oddOffice };
 }
 
 function counts(companies) {
@@ -95,7 +97,7 @@ function counts(companies) {
   const has = f => all.filter(f).length;
   return {
     companies: all.length,
-    exchange: has(c => c.exchange), industry: has(c => c.industry), office: has(c => c.office),
+    exchange: has(c => c.exchange), sector: has(c => c.sector), industry: has(c => c.industry), office: has(c => c.office),
     year: has(c => c.year), revenueGrowth: has(c => c.year && typeof c.year.revenueGrowth === 'number'),
     epsGrowth: has(c => c.year && typeof c.year.epsGrowth === 'number'),
     operatingMargin: has(c => c.year && typeof c.year.operatingMargin === 'number'),
@@ -106,7 +108,7 @@ function counts(companies) {
   };
 }
 
-function reportMarkdown({ today, picked, companies, failed, noCik, notes }) {
+function reportMarkdown({ today, picked, companies, failed, noCik, notes, oddOffice = {} }) {
   const n = counts(companies);
   const lines = [
     '# Company profiles, ' + today, '',
@@ -115,6 +117,7 @@ function reportMarkdown({ today, picked, companies, failed, noCik, notes }) {
     '| Asked for in this run | ' + picked + ' |',
     '| In the file | ' + n.companies + ' |',
     '| With an exchange | ' + n.exchange + ' |',
+    '| With a sector | ' + n.sector + ' |',
     '| With an industry | ' + n.industry + ' |',
     '| With a head office | ' + n.office + ' |',
     '| With a fiscal year in the structured data | ' + n.year + ' |',
@@ -131,6 +134,8 @@ function reportMarkdown({ today, picked, companies, failed, noCik, notes }) {
   if (noCik.length) lines.push('## No SEC number on file', '', noCik.join(', ') + '. These companies do not file with the SEC, or are not in companies.json or universe.json.', '');
   const abroad = Object.keys(companies).filter(t => companies[t].office && companies[t].country !== 'USA').sort();
   if (abroad.length) { lines.push('## Head offices outside the USA', '', 'Foreign addresses are the ones most often stored oddly at the SEC. Read these once.', ''); for (const t of abroad) lines.push('- ' + t + ': ' + companies[t].office); lines.push(''); }
+  const odd = Object.keys(oddOffice).sort();
+  if (odd.length) { lines.push('## Addresses that gave no country', '', 'The business address as the SEC holds it.', ''); for (const t of odd) lines.push('- ' + t + ': `' + oddOffice[t] + '`'); lines.push(''); }
   const noYear = Object.keys(companies).filter(t => !companies[t].year).sort();
   if (noYear.length) lines.push('## No fiscal year figures', '', noYear.join(', '), '');
   const noBalance = Object.keys(companies).filter(t => !companies[t].balance).sort();
@@ -161,7 +166,7 @@ async function main() {
   const companies = partial ? Object.assign({}, previous, res.companies) : res.companies;
   const notes = [];
   if (partial) notes.push('This was a partial run (' + picked.length + ' companies). The records of other companies were left as they were.');
-  const md = reportMarkdown({ today, picked: picked.length, companies, failed: res.failed, noCik, notes });
+  const md = reportMarkdown({ today, picked: picked.length, companies, failed: res.failed, noCik, notes, oddOffice: res.oddOffice });
 
   /* too many unread companies means the SEC was down or refusing: publish nothing */
   if (picked.length > 20 && res.failed.length > picked.length * 0.25) {
@@ -172,7 +177,7 @@ async function main() {
     const meta = {
       built: today, count: Object.keys(companies).length,
       source: 'U.S. Securities and Exchange Commission, EDGAR: each company’s submissions file and its XBRL company facts file (data.sec.gov).',
-      about: 'A profile and a financial snapshot for each company the Halal Stock Screener answers for. year: the latest fiscal year in an annual report against the year before (revenue and netIncome in millions of `currency`; growth and margins in percent; eps and dividend per share). balance: the latest balance sheet (currentRatio is current assets over current liabilities; quickRatio leaves inventory out of the assets). A figure the filings do not report is absent. None of this feeds the halal screen.'
+      about: 'A profile and a financial snapshot for each company the Halal Stock Screener answers for. sector: this site’s plain-words grouping of the SEC industry number; industry: the SEC’s own title. year: the latest fiscal year in an annual report against the year before (revenue and netIncome in millions of `currency`; growth and margins in percent; eps and dividend per share). balance: the latest balance sheet (currentRatio is current assets over current liabilities; quickRatio leaves inventory out of the assets). A figure the filings do not report is absent. None of this feeds the halal screen.'
     };
     writeFile(OUT, meta, companies);
     fs.writeFileSync(REPORT, md + '\n');

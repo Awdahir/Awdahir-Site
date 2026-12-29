@@ -3,7 +3,8 @@
  * Pure functions: each is handed one company's SEC "submissions" file or "company facts" file and returns a small object.
  *
  * None of this feeds the halal screen. It only describes the company next to its result:
- *   profileOf     where it is listed, the industry the SEC files it under, its head office, the month its fiscal year ends
+ *   profileOf     where it is listed, its sector in plain words, the industry title the SEC files it under, its head office,
+ *                 the month its fiscal year ends
  *   financialsOf  year:    the latest fiscal year in an annual report against the year before: sales growth,
  *                          earnings-per-share growth, operating margin, net profit margin and the dividend declared per share
  *                 balance: the latest balance sheet: current ratio and quick ratio
@@ -18,7 +19,12 @@ const STALE_DAYS = 550;                 // a year or a balance sheet older than 
 const ANNUAL_FORM = /^(10-K|10-KT|20-F|40-F)(\/A)?$/;
 
 /* Tags are US GAAP unless they carry the prefix of the international standard that foreign companies report under. */
-const REVENUE = ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'SalesRevenueNet', 'RegulatedAndUnregulatedOperatingRevenue', 'RevenuesNetOfInterestExpense', 'ifrs-full:Revenue', 'ifrs-full:RevenueFromContractsWithCustomers'];
+const REVENUE_TOTAL = ['Revenues', 'SalesRevenueNet', 'RegulatedAndUnregulatedOperatingRevenue', 'RevenuesNetOfInterestExpense', 'ifrs-full:Revenue'];
+const REVENUE_CONTRACTS = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'ifrs-full:RevenueFromContractsWithCustomers'];
+/* Banks, insurers and property companies earn mostly interest, premiums and rent. None of that is "revenue from contracts
+ * with customers", so for them the contract tags hold a small part of revenue and are not used: a margin worked out on a
+ * part of revenue would be far too high. SEC industry numbers 6000 to 6799 are finance, insurance and real estate. */
+const contractsArePartial = sic => Number(sic) >= 6000 && Number(sic) <= 6799;
 const OPERATING = ['OperatingIncomeLoss', 'ifrs-full:ProfitLossFromOperatingActivities'];
 const NET = ['NetIncomeLoss', 'ProfitLoss', 'ifrs-full:ProfitLossAttributableToOwnersOfParent', 'ifrs-full:ProfitLoss'];
 const EPS = ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'EarningsPerShareBasic', 'ifrs-full:DilutedEarningsLossPerShare', 'ifrs-full:BasicAndDilutedEarningsLossPerShare', 'ifrs-full:BasicEarningsLossPerShare'];
@@ -91,14 +97,21 @@ function instantSeries(facts, ref) {
 /* The fiscal year that ended about one year before `end`. */
 const yearBefore = (series, end) => series.find(e => { const d = daysBetween(e.end, end); return d >= YEAR_MIN && d <= YEAR_MAX; }) || null;
 
-/* The latest fiscal year against the one before. Returns null when no annual report in the structured data is recent enough. */
-function yearOf(facts, today) {
-  const revs = REVENUE.map(ref => annualSeries(facts, ref, false)).filter(s => s.length);
+/* The latest fiscal year against the one before. Returns null when no annual report in the structured data is recent enough.
+ * `sic` is the SEC industry number of the company; it only decides which sales tags can be trusted (see above). */
+function yearOf(facts, today, sic) {
+  const finance = contractsArePartial(sic);
+  /* a bank or a broker that reports revenue after interest paid is read on that line, the one it is usually judged on */
+  const refs = finance ? ['RevenuesNetOfInterestExpense'].concat(REVENUE_TOTAL.filter(t => t !== 'RevenuesNetOfInterestExpense')) : REVENUE_TOTAL.concat(REVENUE_CONTRACTS);
+  const revs = refs.map(ref => annualSeries(facts, ref, false)).filter(s => s.length);
   const nets = NET.map(ref => annualSeries(facts, ref, false)).filter(s => s.length);
   const newest = lists => lists.reduce((m, s) => (s[0].end > m ? s[0].end : m), '');
   /* Sales: the tag that holds the newest year. Where two tags hold it, the larger figure is the total and the other a part of it. */
   let rev = null;
-  if (revs.length) { const end = newest(revs); rev = revs.filter(s => s[0].end === end).sort((a, b) => b[0].val - a[0].val)[0]; }
+  if (revs.length) {
+    const end = newest(revs), atEnd = revs.filter(s => s[0].end === end);
+    rev = finance ? atEnd[0] : atEnd.sort((a, b) => b[0].val - a[0].val)[0];
+  }
   /* a sales figure a year or more behind the profit figure means the company moved to a tag this reader does not know: leave sales out */
   const netEnd = newest(nets);
   if (rev && netEnd && daysBetween(rev[0].end, netEnd) > 200) rev = null;
@@ -162,9 +175,9 @@ function balanceOf(facts, today) {
   return best;
 }
 
-function financialsOf(facts, today) {
+function financialsOf(facts, today, sic) {
   const out = {};
-  const year = yearOf(facts, today), balance = balanceOf(facts, today);
+  const year = yearOf(facts, today, sic), balance = balanceOf(facts, today);
   if (year) out.year = year;
   if (balance) out.balance = balance;
   return out;
@@ -174,6 +187,37 @@ function financialsOf(facts, today) {
 
 const US = new Set(('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR').split(' '));
 const EXCHANGE = { NASDAQ: 'Nasdaq', NYSE: 'NYSE', 'NYSE AMERICAN': 'NYSE American', 'NYSE ARCA': 'NYSE Arca', CBOE: 'Cboe', OTC: 'OTC' };
+
+/* A sector in plain words, from the SEC industry number. The grouping is this site's own, made for readers who are new to
+ * investing; the SEC's own title is kept beside it as `industry`. The first range that holds the number wins. */
+const SECTORS = [
+  [100, 999, 'Farming'],
+  [1300, 1399, 'Oil and gas'], [1000, 1499, 'Mining'],
+  [1500, 1799, 'Construction'],
+  [2100, 2199, 'Tobacco'], [2000, 2099, 'Food and drink'],
+  [2200, 2399, 'Clothing and footwear'],
+  [2400, 2599, 'Wood and furniture'], [2600, 2699, 'Paper and packaging'], [2700, 2799, 'Printing and publishing'],
+  [2833, 2836, 'Medicines and biotech'], [2840, 2844, 'Household and personal products'], [2800, 2899, 'Chemicals'],
+  [2900, 2999, 'Oil and gas'],
+  [3020, 3021, 'Clothing and footwear'], [3100, 3199, 'Clothing and footwear'], [3000, 3499, 'Materials and metals'],
+  [3570, 3579, 'Computers and hardware'], [3500, 3599, 'Industrial machinery'],
+  [3674, 3674, 'Semiconductors'], [3600, 3699, 'Electronics and electrical equipment'],
+  [3710, 3716, 'Cars and trucks'], [3720, 3729, 'Aerospace'], [3760, 3769, 'Aerospace'], [3700, 3799, 'Transport equipment'],
+  [3840, 3851, 'Medical devices'], [3800, 3899, 'Instruments'],
+  [3900, 3999, 'Consumer goods'],
+  [4000, 4799, 'Transport'], [4800, 4899, 'Telecom and media'], [4900, 4999, 'Utilities'],
+  [5000, 5199, 'Wholesale'], [5800, 5899, 'Restaurants'], [5200, 5999, 'Retail'],
+  [6000, 6199, 'Banking and lending'], [6200, 6299, 'Brokers and asset managers'], [6300, 6499, 'Insurance'],
+  [6500, 6599, 'Real estate'], [6798, 6798, 'Real estate'], [6700, 6799, 'Holding and investment companies'],
+  [7000, 7099, 'Hotels'], [7370, 7379, 'Software and IT services'], [7800, 7999, 'Entertainment'], [8000, 8099, 'Health care services'],
+  [7000, 8999, 'Services']
+];
+function sectorOf(sic) {
+  const n = Number(sic);
+  if (!(n > 0)) return '';
+  const hit = SECTORS.find(r => n >= r[0] && n <= r[1]);
+  return hit ? hit[2] : '';
+}
 
 /* EDGAR stores addresses in capitals. A name already in mixed case is left as the company wrote it. */
 function titleCase(s) {
@@ -214,20 +258,23 @@ function officeOf(sub) {
   const b = (sub.addresses && sub.addresses.business) || {};
   const code = String(b.stateOrCountry || '').trim().toUpperCase();
   const text = String(b.stateOrCountryDescription || '').trim();
-  if (!String(b.city || '').trim() && !code) return {};
+  if (!String(b.city || '').trim() && !code && !b.country) return {};
   if (US.has(code)) { const city = titleCase(b.city); return { office: city ? city + ', ' + code : code, country: 'USA' }; }
-  const place = titleCase(text && text.toUpperCase() !== code ? text : '');
+  /* a foreign address names its country in one of two fields, depending on when the company last updated it */
+  const place = titleCase(text && text.toUpperCase() !== code ? text : String(b.country || '').trim());
   const city = foreignTown(b.city, place);
   if (!place) return city ? { office: city } : {};
   const country = place.split(',').pop().trim();
-  return { office: city ? city + ', ' + place : place, country };
+  const same = city.toLowerCase() === place.toLowerCase() || city.toLowerCase() === country.toLowerCase();   // Singapore, Singapore
+  return { office: city && !same ? city + ', ' + place : place, country };
 }
 
 function profileOf(sub, ticker) {
   const out = {};
   if (!sub) return out;
-  const exchange = exchangeOf(sub, ticker), industry = industryOf(sub), office = officeOf(sub);
+  const exchange = exchangeOf(sub, ticker), industry = industryOf(sub), office = officeOf(sub), sector = sectorOf(sub.sic);
   if (exchange) out.exchange = exchange;
+  if (sector) out.sector = sector;
   if (industry) out.industry = industry;
   if (office.office) out.office = office.office;
   if (office.country) out.country = office.country;
@@ -238,7 +285,7 @@ function profileOf(sub, ticker) {
 
 /* One company's record: the profile and the figures together. */
 function recordOf(sub, facts, ticker, today) {
-  return Object.assign(profileOf(sub, ticker), facts ? financialsOf(facts, today) : {});
+  return Object.assign(profileOf(sub, ticker), facts ? financialsOf(facts, today, sub && sub.sic) : {});
 }
 
-module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, officeOf, foreignTown, STALE_DAYS };
+module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, sectorOf, officeOf, foreignTown, contractsArePartial, SECTORS, STALE_DAYS };
