@@ -10,14 +10,14 @@ Read for the result page of the Halal Stock Screener. These figures describe a c
 | With a sector | 539 |
 | With an industry | 539 |
 | With a head office | 538 |
-| With a fiscal year in the structured data | 529 |
-| With sales growth | 503 |
+| With a fiscal year in the structured data | 530 |
+| With sales growth | 519 |
 | With earnings-per-share growth | 465 |
-| With an operating margin | 397 |
-| With a net profit margin | 502 |
+| With an operating margin | 411 |
+| With a net profit margin | 518 |
 | With a dividend per share | 346 |
 | With a current ratio | 457 |
-| With a quick ratio | 457 |
+| With a quick ratio | 411 |
 
 ## No SEC number on file
 
@@ -57,7 +57,7 @@ Foreign addresses are the ones most often stored oddly at the SEC. Read these on
 - PONY: Nansha Dist, Guangzhou, China
 - ROIV: London, United Kingdom
 - SHOP: Ottawa, Ontario, Canada
-- SKHY: Icheon-Si, Korea, Republic of
+- SKHY: Icheon-Si, South Korea
 - STE: Dublin, Ireland
 - STX: Singapore
 - SW: Dublin, Ireland
@@ -75,7 +75,7 @@ The business address as the SEC holds it.
 
 ## No fiscal year figures
 
-ANT, CBRS, ERIE, HONA, INFQ, SKHY, SKYD, SPCX, VYLR, XOM
+ANT, CBRS, HONA, INFQ, SKHY, SKYD, SPCX, VYLR, XOM
 
 ## No current ratio
 
