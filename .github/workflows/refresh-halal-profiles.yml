@@ -1,0 +1,117 @@
+name: Refresh company profiles
+
+# Under each result on the Halal Stock Screener the page shows where the company is listed, the industry the SEC files it
+# under, its head office and six figures from its latest reports: sales growth, earnings-per-share growth, operating margin,
+# net profit margin, quick ratio and current ratio. This job reads them from the SEC's free data for every company the
+# screener answers for and writes data/halal/profiles.json.
+# These figures describe a company. They never feed the halal screen itself.
+# It runs four days after each quarterly halal list refresh. It never changes the live site by itself: it opens a pull
+# request, and nothing is published until someone merges it.
+# How each figure is worked out: research-pipeline/halal-refresh/lib/profile.js
+
+on:
+  schedule:
+    - cron: '41 15 14 3 *'        # 14 March
+    - cron: '41 15 24 5,8,11 *'   # 24 May, 24 August, 24 November
+  workflow_dispatch:              # run it by hand from the Actions tab
+    inputs:
+      tickers:
+        description: 'Only these tickers, separated by commas (empty means all)'
+        type: string
+        default: ''
+      dry_run:
+        description: 'Report only: change nothing and open no pull request'
+        type: boolean
+        default: false
+  push:
+    branches: [halal-profiles-run]   # a push to this branch runs the job and saves the result on the branch itself
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: halal-profiles
+  cancel-in-progress: false
+
+env:
+  BRANCH: halal-profiles-data
+
+jobs:
+  profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run tests
+        run: node research-pipeline/tests/test_halal_profile.js
+
+      - name: Read the SEC data
+        id: read
+        env:
+          # The SEC asks automated readers to say who they are. Set the repository variable SEC_USER_AGENT to change this.
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+          TICKERS: ${{ inputs.tickers }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          RUN_HINT: ${{ github.event_name == 'push' && github.event.head_commit.message || '' }}
+        run: |
+          ARGS=(--report "$RUNNER_TEMP/profiles-report.md")
+          if [ -n "$TICKERS" ]; then ARGS+=(--tickers "$TICKERS"); fi
+          if [ "$DRY_RUN" = "true" ]; then ARGS+=(--dry-run); fi
+          node scripts/halal-profiles.js "${ARGS[@]}"
+
+      - name: Check what was written
+        if: steps.read.outputs.changed == 'true'
+        run: node research-pipeline/tests/test_halal_profile.js
+
+      - name: Save the result on the run branch
+        if: steps.read.outputs.changed == 'true' && github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/halal/profiles.json research-pipeline/halal-refresh/profiles-report.md
+          # a commit message with [inspect: A,B] asks only for a reading of the SEC files; it is saved here and never goes to main
+          if [ -f research-pipeline/halal-refresh/profiles-inspect.md ]; then git add research-pipeline/halal-refresh/profiles-inspect.md; fi
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Company profiles, $(date -u '+%-d %B %Y') [bot]"
+          git push origin HEAD:halal-profiles-run
+
+      - name: Open or update the pull request
+        if: steps.read.outputs.changed == 'true' && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data/halal/profiles.json research-pipeline/halal-refresh/profiles-report.md
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Company profiles, $(date -u '+%-d %B %Y')"
+          git push --force origin "$BRANCH"
+          TITLE="Company profiles, $(date -u '+%-d %B %Y')"
+          NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=$GITHUB_REPOSITORY_OWNER:$BRANCH&state=open" --jq '.[0].number // empty')
+          if [ -n "$NUMBER" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" -f title="$TITLE" -F body=@"$RUNNER_TEMP/profiles-report.md" --jq '"Updated pull request #" + (.number|tostring)'
+          elif OUT=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="$TITLE" -f head="$BRANCH" -f base=main -F body=@"$RUNNER_TEMP/profiles-report.md" --jq '"Opened pull request #" + (.number|tostring)' 2>&1); then
+            echo "$OUT"
+          else
+            echo "$OUT"
+            {
+              echo
+              echo "## The pull request could not be opened"
+              echo
+              echo "The new data is saved on the branch \`$BRANCH\`. Open it yourself: https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+              echo
+              echo "To let this job open it next time, turn on *Allow GitHub Actions to create and approve pull requests* in the repository's Settings, under Actions, General, Workflow permissions."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
