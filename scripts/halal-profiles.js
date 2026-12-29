@@ -5,6 +5,8 @@
  *   node scripts/halal-profiles.js                    every company the screener covers (the hand-checked list and the automatic tier)
  *   node scripts/halal-profiles.js --tickers NVDA,KO  only these; the others keep the record they have
  *   node scripts/halal-profiles.js --limit 20         only the first 20, for a quick trial
+ *   node scripts/halal-profiles.js --inspect NKE,XOM  change nothing; list what the SEC file holds near each figure, for a person
+ *                                                     to read when a figure is missing or looks wrong
  *
  * Options: --report FILE  --dry-run
  * Writes data/halal/profiles.json (one company per line) and research-pipeline/halal-refresh/profiles-report.md.
@@ -27,12 +29,13 @@ const REPORT = path.join(ROOT, 'research-pipeline', 'halal-refresh', 'profiles-r
 const lib = n => require(path.join(ROOT, 'research-pipeline', 'halal-refresh', 'lib', n));
 
 function args(argv, hint) {
-  const o = { tickers: null, limit: 0, dry: false, report: null };
+  const o = { tickers: null, limit: 0, dry: false, report: null, inspect: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--tickers') o.tickers = argv[++i].split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
     else if (a === '--limit') o.limit = Number(argv[++i]) || 0;
     else if (a === '--report') o.report = argv[++i];
+    else if (a === '--inspect') o.inspect = argv[++i].split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
     else if (a === '--dry-run') o.dry = true;
     else throw new Error('Unknown option ' + a);
   }
@@ -41,6 +44,8 @@ function args(argv, hint) {
   if (t && !o.tickers) o.tickers = t[1].split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
   const l = /\[limit: (\d{1,4})\]/.exec(hint || '');
   if (l && !o.limit) o.limit = Number(l[1]);
+  const ins = /\[inspect: ([A-Za-z0-9.,\- ]{1,400})\]/.exec(hint || '');
+  if (ins && !o.inspect) o.inspect = ins[1].split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
   return o;
 }
 
@@ -153,15 +158,37 @@ async function main() {
   const P = lib('profile.js');
   const today = todayUtc();
   const { todo, noCik } = plan(readJson(DATA), fs.existsSync(AUTO) ? readJson(AUTO) : null, readJson(CONFIG), readJson(UNIVERSE));
+  const ua = process.env.SEC_USER_AGENT || 'Immigrant Economist halal list refresh (awdahir@immigranteconomist.com)';
+  const sec = new (lib('sec.js').SecClient)({ userAgent: ua });
+  const log = m => process.stdout.write(m + '\n');
+  if (o.inspect) {
+    /* nothing is changed: the reading goes to the report, which a run on the run branch saves beside the data */
+    const lines = ['# What the SEC file holds, ' + today, '', 'Amounts are millions. Read with research-pipeline/halal-refresh/lib/profile.js.', ''];
+    for (const t of o.inspect) {
+      const c = todo.find(x => x.ticker === t);
+      if (!c) { lines.push('## ' + t, '', 'Not on either list.', ''); continue; }
+      try {
+        const sub = await sec.submissions(c.cik), facts = await sec.facts(c.cik);
+        const got = P.inspect(facts, today);
+        lines.push('## ' + t + ' (industry number ' + sub.sic + ', ' + sub.sicDescription + ')', '', 'Record: `' + JSON.stringify(P.recordOf(sub, facts, t, today)) + '`', '',
+          'Newest fiscal year under each tag: ' + (got.year.map(y => y.tag + ' ' + y.end + ' ' + y.value).join('; ') || 'none'), '',
+          'Latest balance sheet ' + (got.balance ? got.balance.end : 'none') + ': ' + got.current.map(x => x.tag + ' ' + x.value).join('; '), '',
+          'Inventory balances on it: ' + (got.inventory.map(x => x.tag + ' ' + x.value).join('; ') || 'none'), '');
+      } catch (e) { lines.push('## ' + t, '', 'Could not be read: ' + e.message, ''); }
+    }
+    const md = lines.join('\n');
+    fs.writeFileSync(REPORT.replace(/profiles-report\.md$/, 'profiles-inspect.md'), md + '\n');
+    if (o.report) fs.writeFileSync(o.report, md + '\n');
+    summary(md);
+    out('changed', 'true');
+    log('Inspected ' + o.inspect.join(', '));
+    return;
+  }
   const only = o.tickers ? new Set(o.tickers) : null;
   let picked = todo.filter(c => !only || only.has(c.ticker));
   if (o.limit) picked = picked.slice(0, o.limit);
   const partial = !!(only || o.limit);
   const previous = fs.existsSync(OUT) ? (readJson(OUT).companies || {}) : {};
-  const ua = process.env.SEC_USER_AGENT || 'Immigrant Economist halal list refresh (awdahir@immigranteconomist.com)';
-  const sec = new (lib('sec.js').SecClient)({ userAgent: ua });
-  const log = m => process.stdout.write(m + '\n');
-
   const res = await run({ todo: picked, sec, P, today, previous, log });
   const companies = partial ? Object.assign({}, previous, res.companies) : res.companies;
   const notes = [];

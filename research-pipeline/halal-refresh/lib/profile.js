@@ -218,6 +218,28 @@ function financialsOf(facts, today, sic) {
   return out;
 }
 
+/* What the SEC file holds near the figures above, for a person to read when a figure is missing or looks wrong:
+ * the newest fiscal year under every sales-like and profit-like tag, and every inventory balance on the latest balance sheet. */
+function inspect(facts, today) {
+  const tags = (facts && facts.facts && facts.facts['us-gaap']) || {};
+  const year = [];
+  for (const tag of Object.keys(tags)) {
+    if (!/^(Revenue|SalesRevenue|RegulatedAndUnregulated|OperatingLease.*Income|InterestAndDividendIncomeOperating|NoninterestIncome|PremiumsEarned|OperatingIncomeLoss|NetIncomeLoss|ProfitLoss|EarningsPerShare|CommonStockDividendsPerShare)/.test(tag)) continue;
+    const s = annualSeries(facts, tag, /PerShare/.test(tag));
+    if (s.length) year.push({ tag, end: s[0].end, value: /PerShare/.test(tag) ? s[0].val : round(s[0].val / 1e6, 1) });
+  }
+  year.sort((a, b) => (a.end < b.end ? 1 : a.end > b.end ? -1 : a.tag < b.tag ? -1 : 1));
+  const balance = balanceOf(facts, today);
+  const inventory = [];
+  if (balance) for (const tag of Object.keys(tags)) {
+    if (!/Inventor/.test(tag)) continue;
+    const hit = instantSeries(facts, tag).find(x => x.end === balance.end);
+    if (hit) inventory.push({ tag, value: round(hit.val / 1e6, 1) });
+  }
+  const current = balance ? ['AssetsCurrent', 'LiabilitiesCurrent'].map(tag => { const h = instantSeries(facts, tag).find(x => x.end === balance.end); return { tag, value: h ? round(h.val / 1e6, 1) : null }; }) : [];
+  return { year: year.slice(0, 14), balance, current, inventory };
+}
+
 /* ---------- the profile ---------- */
 
 const US = new Set(('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR').split(' '));
@@ -332,4 +354,4 @@ function recordOf(sub, facts, ticker, today) {
   return Object.assign(profileOf(sub, ticker), facts ? financialsOf(facts, today, sub && sub.sic) : {});
 }
 
-module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, sectorOf, officeOf, foreignTown, countryName, carriesInventory, contractsArePartial, reportsNetRevenue, SECTORS, STALE_DAYS };
+module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, inspect, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, sectorOf, officeOf, foreignTown, countryName, carriesInventory, contractsArePartial, reportsNetRevenue, SECTORS, STALE_DAYS };

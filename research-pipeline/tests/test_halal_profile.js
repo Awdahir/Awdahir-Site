@@ -130,6 +130,16 @@ const acme = (over = {}) => facts([
     });
   });
 
+  await test('inspect: lists the newest year under each tag and the inventory balances, for a person to read', () => {
+    const got = P.inspect(acme(), TODAY);
+    assert.deepEqual(got.balance, { end: '2026-09-30', currentRatio: 3, quickRatio: 2.4 });
+    assert.deepEqual(got.inventory, [{ tag: 'InventoryNet', value: 120 }]);
+    assert.deepEqual(got.current, [{ tag: 'AssetsCurrent', value: 600 }, { tag: 'LiabilitiesCurrent', value: 200 }]);
+    assert.ok(got.year.some(y => y.tag === 'Revenues' && y.end === '2025-12-31' && y.value === 1200));
+    assert.ok(got.year.some(y => y.tag === 'EarningsPerShareDiluted' && y.value === 2.4));
+    assert.deepEqual(P.inspect({ facts: {} }, TODAY), { year: [], balance: null, current: [], inventory: [] });
+  });
+
   await test('no structured data at all gives no figures', () => {
     assert.deepEqual(P.financialsOf({ facts: {} }, TODAY), {});
     assert.deepEqual(P.financialsOf(null, TODAY), {});
@@ -263,8 +273,10 @@ const acme = (over = {}) => facts([
   });
 
   await test('options: tickers and a limit, from the command line or from a commit message', () => {
-    assert.deepEqual(CLI.args(['--tickers', 'nvda, ko', '--dry-run']), { tickers: ['NVDA', 'KO'], limit: 0, dry: true, report: null });
-    assert.deepEqual(CLI.args([], 'Try it [tickers: AAPL,MSFT] [limit: 5]'), { tickers: ['AAPL', 'MSFT'], limit: 5, dry: false, report: null });
+    assert.deepEqual(CLI.args(['--tickers', 'nvda, ko', '--dry-run']), { tickers: ['NVDA', 'KO'], limit: 0, dry: true, report: null, inspect: null });
+    assert.deepEqual(CLI.args([], 'Try it [tickers: AAPL,MSFT] [limit: 5]'), { tickers: ['AAPL', 'MSFT'], limit: 5, dry: false, report: null, inspect: null });
+    assert.deepEqual(CLI.args([], 'Look [inspect: nke, xom]').inspect, ['NKE', 'XOM']);
+    assert.deepEqual(CLI.args(['--inspect', 'ba']).inspect, ['BA']);
     assert.throws(() => CLI.args(['--nope']));
   });
 

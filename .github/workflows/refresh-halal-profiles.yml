@@ -78,6 +78,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/halal/profiles.json research-pipeline/halal-refresh/profiles-report.md
+          # a commit message with [inspect: A,B] asks only for a reading of the SEC files; it is saved here and never goes to main
+          if [ -f research-pipeline/halal-refresh/profiles-inspect.md ]; then git add research-pipeline/halal-refresh/profiles-inspect.md; fi
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Company profiles, $(date -u '+%-d %B %Y') [bot]"
           git push origin HEAD:halal-profiles-run
