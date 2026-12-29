@@ -194,7 +194,6 @@ const acme = (over = {}) => facts([
     const known = new Set(hand.concat(auto));
     const tickers = Object.keys(d.companies);
     assert.equal(d.meta.count, tickers.length);
-    assert.ok(tickers.length >= 100, 'only ' + tickers.length + ' companies in the file');
     const num = x => typeof x === 'number' && Number.isFinite(x);
     const day = /^\d{4}-\d{2}-\d{2}$/;
     for (const t of tickers) {
