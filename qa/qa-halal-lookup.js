@@ -90,7 +90,7 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
       const r = { ok: true, status: out.querySelector('.hs-status').textContent.trim(), ring: (out.querySelector('.hs-ring-n') || {}).textContent || '', tabs: {},
         wide: document.documentElement.scrollWidth > window.innerWidth, bad: /NaN|undefined|Infinity|\[object|null/.test(out.innerText),
         pills: Array.from(out.querySelectorAll('.hs-pills li')).map(x => x.textContent), tiles: out.querySelectorAll('.hs-tile').length,
-        facts: Array.from(out.querySelectorAll('.hs-facts dt')).map(x => x.textContent), auto: !!out.querySelector('.hs-autotag') && !!out.querySelector('.hs-auto') };
+        facts: Array.from(out.querySelectorAll('.hs-facts dt')).map(x => x.textContent), auto: !!out.querySelector('.hs-autotag'), autoNote: !!out.querySelector('.hs-auto') };
       for (const b of out.querySelectorAll('.hs-tab')) {
         b.click();
         const id = b.getAttribute('data-rb');
@@ -113,7 +113,7 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
     if (pm && s.ring !== pm.count + '/5') wrong.ring.push(t);
     if (s.wide || Object.values(s.tabs).some(x => x.wide)) wrong.wide.push(t);
     if (s.bad) wrong.bad.push(t);
-    if (!!c.auto !== s.auto) wrong.auto.push(t);
+    if (!!c.auto !== s.auto || (!!c.auto && !!c.chips) !== s.autoNote) wrong.auto.push(t);
     if (pm) for (const id of IDS) {
       const tab = s.tabs[id], want = c.chips[id];
       if (!tab || tab.cls !== want || tab.badge !== word[want]) { wrong.tab.push(t + ':' + id); continue; }
@@ -174,6 +174,16 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
   rec(await p.isHidden('#lookup-list'), 'search: a tap on a match opens its page');
   await p.fill('#lookup-q', 'zzzz'); await p.keyboard.press('Enter'); await p.waitForSelector('.lk-miss');
   rec(/not on the list yet/.test(await p.innerText('.lk-miss')) && await p.isVisible('.lk-miss a[href="#halal-form"]') && await p.$('.hs') === null, 'search: an unknown ticker says so and points at the form');
+  /* two searches in a row: the answer to the first, arriving late, must not replace the second */
+  let held = null; await p.route('**/data/halal/auto/XOM.json*', async r => { await new Promise(res => { held = res; }); r.continue(); });
+  const submit = t => p.evaluate(v => { const i = document.getElementById('lookup-q'); i.value = v; document.getElementById('lookup-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }, t);
+  await submit('XOM');
+  for (let i = 0; i < 100 && !held; i++) await p.waitForTimeout(20);   // the first search is now waiting on its file
+  const wasHeld = !!held;
+  await submit('NVDA'); await p.waitForFunction(() => (document.querySelector('.hs-ticker') || {}).textContent === 'NVDA');
+  if (held) held(); await p.waitForTimeout(500);
+  rec(wasHeld && await p.innerText('.hs-ticker') === 'NVDA' && await p.inputValue('#lookup-q') === 'NVDA', 'search: a slow answer to an earlier search does not replace the later one');
+  await p.unroute('**/data/halal/auto/XOM.json*');
   await p.fill('#lookup-q', 'GOOGL'); await p.keyboard.press('Enter'); await p.waitForFunction(() => (document.querySelector('.hs-ticker') || {}).textContent === 'GOOG');
   rec(true, 'search: a second share class opens the record of the first');
   await ctx.close();

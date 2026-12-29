@@ -51,6 +51,7 @@
   let follow = IDS[0];           // the rulebook tab that is open; it stays open from one search to the next
   let current = null;            // the record on screen
   let active = -1, shown = [];   // the highlighted row of the suggestion list, and the rows in it
+  let asked = 0;                 // counts searches, so a slow answer to an earlier one cannot replace a later one
 
   /* ---------- small helpers ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -320,7 +321,7 @@
     return '<div class="hs-tabs" role="tablist" aria-label="The five rulebooks">' + IDS.map(id => {
       const s = c.chips[id] === 'pass' || c.chips[id] === 'doubtful' || c.chips[id] === 'fail' ? c.chips[id] : 'missing';
       return '<button type="button" role="tab" class="hs-tab s-' + s + '" id="hs-tab-' + id + '" data-rb="' + id + '" aria-controls="hs-panel" aria-selected="' + (id === follow ? 'true' : 'false') + '" tabindex="' + (id === follow ? '0' : '-1') + '">' +
-        '<span class="hs-tab-n">' + esc(TAB_NAME[id]) + '</span><span class="hs-tab-s">' + ICON[s] + (s === 'doubtful' ? '<span class="hs-w-long">Doubtful</span><span class="hs-w-short" aria-hidden="true">Doubt</span>' : (SHORT[s] || 'No answer')) + '</span></button>';
+        '<span class="hs-tab-n">' + esc(TAB_NAME[id]) + '</span><span class="hs-tab-s">' + ICON[s] + (s === 'doubtful' ? '<span class="halal-vh">Doubtful</span><span class="hs-w-long" aria-hidden="true">Doubtful</span><span class="hs-w-short" aria-hidden="true">Doubt</span>' : (SHORT[s] || 'No answer')) + '</span></button>';
     }).join('') + '</div>';
   }
 
@@ -384,7 +385,7 @@
     row('Market value', isNum(c.marketCap) && c.marketCap > 0 ? money(c.marketCap) + (size ? ' (' + size + ')' : '') : '');
     row('Sales, last fiscal year', isNum(y.revenue) ? money(y.revenue, y.currency) : '');
     row('Profit, last fiscal year', isNum(y.netIncome) ? money(y.netIncome, y.currency) : '');
-    row('Dividends declared', isNum(y.dividend) ? (!y.currency || y.currency === 'USD' ? '$' : y.currency + ' ') + trim(y.dividend, 2) + ' a share' : '');
+    row('Dividends, last fiscal year', isNum(y.dividend) ? (!y.currency || y.currency === 'USD' ? '$' : y.currency + ' ') + trim(y.dividend, 2) + ' a share' : '');
     row('Fiscal year ends', prof.yearEndMonth ? MONTH_NAMES[prof.yearEndMonth - 1] : '');
     if (!rows.length) return '';
     return '<section class="hs-card hs-about" aria-labelledby="hs-about-h"><h3 id="hs-about-h">About ' + esc(name) + '</h3>' +
@@ -398,7 +399,7 @@
     const rows = Array.isArray(c.rows) ? c.rows : [];
     const record = 'halal-list.html#' + encodeURIComponent(c.ticker);
     return '<section class="hs-card hs-more" aria-labelledby="hs-more-h"><h3 id="hs-more-h">What this rests on</h3>' +
-      (c.auto ? '<p class="hs-auto"><strong>Automatic reading.</strong> A script read this from the SEC’s structured data and from the industry the company is listed under. No person has compared it with the filing’s pages, and revenue from side businesses is not read. Treat it as a first look, not as a checked result.</p>' : '') +
+      (c.auto && c.chips ? '<p class="hs-auto"><strong>Automatic reading.</strong> A script read this from the SEC’s structured data and from the industry the company is listed under. No person has compared it with the filing’s pages, and revenue from side businesses is not read. Treat it as a first look, not as a checked result.</p>' : '') +
       (tags.length ? '<p class="hs-tags">' + tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</p>' : '') +
       (notes.length ? '<h4>Read before you rely on it</h4><ul class="hs-list">' + notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '') +
       (rows.length ? '<details class="hs-rows"><summary>See the numbers used</summary><div class="hs-scroll"><table><caption class="halal-vh">The numbers used for ' + esc(c.ticker) + '</caption>' +
@@ -444,12 +445,15 @@
     closeList();
     if (!String(q || '').trim()) { out.textContent = ''; current = null; return; }
     out.innerHTML = '<p class="lk-wait">Looking it up…</p>';
+    const mine = ++asked;
     load().then(() => {
+      if (mine !== asked) return null;
       const r = search(q);
       if (!r.hit) { current = null; missing(q, r.near); return null; }
       /* the profile file is given a moment to arrive; a slow or missing one does not hold the result back */
       const soon = Promise.race([loadProfiles(), new Promise(res => setTimeout(res, 2500))]);
       return Promise.all([recordOf(r.hit), soon]).then(got => {
+        if (mine !== asked) return;
         render(got[0]);
         input.value = r.hit.ticker;
         try { const u = new URL(location.href); u.searchParams.set('t', r.hit.ticker); history.replaceState(null, '', u); } catch (e) { /* the address stays as it was */ }
@@ -457,8 +461,10 @@
         if (!profiles) loadProfiles().then(() => { if (current === got[0]) render(got[0]); });
       });
     }).then(() => {
+      if (mine !== asked) return;
       if (!fromLink) { if (input.blur) input.blur(); if (out.scrollIntoView) out.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     }).catch(() => {
+      if (mine !== asked) return;
       current = null;
       out.innerHTML = '<div class="lk-miss" role="alert"><p><strong>The list did not load.</strong> Check your connection and try again, or open the <a href="halal-list.html">Halal List</a>.</p></div>';
     });
