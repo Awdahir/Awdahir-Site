@@ -41,7 +41,8 @@ const BALANCE = [
 ];
 /* A balance sheet names its inventory in one of several ways. These tags are a total in themselves. */
 const INVENTORY_TOTAL = {
-  'us-gaap': ['InventoryNet', 'InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings', 'RetailRelatedInventoryMerchandise', 'AirlineRelatedInventoryNet'],
+  'us-gaap': ['InventoryNet', 'InventoryGross', 'InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings', 'RetailRelatedInventoryMerchandise', 'RetailRelatedInventory',
+    'AirlineRelatedInventoryNet', 'AirlineRelatedInventory', 'PublicUtilitiesInventory'],
   'ifrs-full': ['ifrs-full:Inventories', 'ifrs-full:CurrentInventories']
 };
 /* Not inventory on the balance sheet: allowances against it, the long-term part, and accounting notes. */

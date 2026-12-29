@@ -113,6 +113,9 @@ const acme = (over = {}) => facts([
     assert.equal(q({ InventoryNet: 120, InventoryFinishedGoodsNetOfReserves: 80, InventoryWorkInProcessNetOfReserves: 40 }), 2.4, 'a total is not added to its own parts');
     assert.equal(q({ InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings: 200, OtherInventory: 30 }), 2, 'a plane maker');
     assert.equal(q({ RetailRelatedInventoryMerchandise: 100 }), 2.5, 'a shop');
+    assert.equal(q({ InventoryGross: 140, InventoryFinishedGoods: 70, InventoryWorkInProcessAndRawMaterials: 70 }), 2.3, 'a gross total is not added to its own parts');
+    assert.equal(q({ PublicUtilitiesInventory: 80 }), 2.6, 'a utility that reports one figure');
+    assert.equal(q({ AirlineRelatedInventory: 40 }), 2.8);
     assert.equal(q({ AirlineRelatedInventoryNet: 60, AirlineRelatedInventoryValuationReserves: 9 }), 2.7, 'an airline; the allowance is not inventory');
     assert.equal(q({ FIFOInventoryAmount: 150, InventoryLIFOReserve: 30 }), 2.4, 'a grocer: first-in-first-out less the LIFO reserve');
     assert.equal(q({ InventoryFinishedGoodsNetOfReserves: 100, InventoryLIFOReserve: 20 }), 2.5, 'finished goods alone are the whole inventory');
