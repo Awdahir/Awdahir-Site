@@ -17,7 +17,7 @@ Read for the result page of the Halal Stock Screener. These figures describe a c
 | With a net profit margin | 518 |
 | With a dividend per share | 346 |
 | With a current ratio | 457 |
-| With a quick ratio | 436 |
+| With a quick ratio | 438 |
 
 ## No SEC number on file
 
