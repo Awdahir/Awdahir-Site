@@ -46,9 +46,9 @@ INTRO = {
             "**A Quantitative Shariah Permissibility & Balance-Sheet Audit.** This tool will help you in Shariah Compliance & Permissibility Audit research: type a ticker to see the result for a company already screened from its SEC filings, or type in a company’s numbers, and it tests them against five halal rulebooks (AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah) and gives one Current Permissibility Status: Compliant, Purification required, Doubtful or Non-compliant.",
         ],
         "usage": [
-            "Type the ticker in the box above and press Check. If the company is already screened, its status shows at once. If it is not, type its numbers from the latest annual report into the form, using one unit for every amount.",
-            "Pick the rulebook your own scholar follows, then read the Current Permissibility Status. It is arithmetic against published rulebooks, not a religious ruling, so a close call goes to your scholar.",
-            "Read the five cards to see where the rulebooks disagree: a tick means passes, an exclamation mark means doubtful and a cross means fails. The [rulebook notes](halal-methodology.html) list every limit and how the status is decided.",
+            "Type the ticker in the box above and press Search. If the company is already screened, its page opens at once: the Current Permissibility Status, every rulebook’s tests, a financial snapshot and a short profile. If it is not, type its numbers from the latest annual report into the form, using one unit for every amount.",
+            "Read the Current Permissibility Status first. Then tap the rulebook your own scholar follows to see each figure against its limit. It is arithmetic against published rulebooks, not a religious ruling, so a close call goes to your scholar.",
+            "A tick means passes, an exclamation mark means doubtful and a cross means fails. The [rulebook notes](halal-methodology.html) list every limit and how the status is decided.",
         ],
     },
     "mi": {
@@ -213,19 +213,23 @@ INTRO = {
 
 
 # A tool can put its main control straight under the page title, above Description and Usage, so a reader on a phone
-# reaches it first. Halal Stock Screener: the ticker box (assets/tools/halal-lookup.js fills in the result).
+# reaches it first. Halal Stock Screener: the search box. assets/tools/halal-lookup.js fills in the list of matches under
+# the box and the result page below it (header card, rulebook tabs, financial snapshot, profile).
 LEAD = {
     "halal": (
         '<section class="halal-lookup" id="lookup" aria-labelledby="lookup-h">\n'
         '<h2 id="lookup-h">Check a stock by its ticker</h2>\n'
-        '<p class="lk-lead">Type a ticker or a company name. The S&amp;P 500 and the Nasdaq-100 are covered: <span data-lookup-count>135</span> companies checked by hand against their SEC filings, and <span data-lookup-auto>389</span> more read automatically and marked as such. You do not need to find any numbers.</p>\n'
-        '<form id="lookup-form" class="lk-form" role="search" novalidate data-src="data/halal/screened.json">\n'
-        '<label for="lookup-q">Ticker or company name</label>\n'
-        '<div class="lk-row"><input id="lookup-q" name="t" type="search" list="lookup-options" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="For example AAPL or Microsoft" enterkeyhint="search"><button class="button" type="submit">Check</button></div>\n'
-        '<datalist id="lookup-options"></datalist>\n'
+        '<form id="lookup-form" class="lk-form" role="search" novalidate data-src="data/halal/screened.json" data-auto="data/halal/auto-index.json" data-profiles="data/halal/profiles.json">\n'
+        '<label for="lookup-q" class="halal-vh">Ticker or company name</label>\n'
+        '<div class="lk-box"><svg class="lk-glass" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+        '<input id="lookup-q" name="t" type="search" role="combobox" aria-expanded="false" aria-controls="lookup-list" aria-autocomplete="list" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" placeholder="NVDA or Microsoft" enterkeyhint="search">'
+        '<button class="lk-go" type="submit">Search</button></div>\n'
+        '<ul id="lookup-list" class="lk-list" role="listbox" aria-label="Companies that match" hidden></ul>\n'
         '<p class="lk-try">Try one: <button type="button" class="lk-pick" data-ticker="AAPL">AAPL</button> <button type="button" class="lk-pick" data-ticker="MSFT">MSFT</button> <button type="button" class="lk-pick" data-ticker="NVDA">NVDA</button> <button type="button" class="lk-pick" data-ticker="AMZN">AMZN</button> <button type="button" class="lk-pick" data-ticker="GOOG">GOOG</button> <button type="button" class="lk-pick" data-ticker="TSLA">TSLA</button> <button type="button" class="lk-pick" data-ticker="COST">COST</button></p>\n'
         '</form>\n'
-        '<div id="lookup-result" class="lk-result" aria-live="polite"></div>\n'
+        '<p class="lk-lead">Type a ticker or a company name. The S&amp;P 500 and the Nasdaq-100 are covered: <span data-lookup-count>135</span> companies checked by hand against their SEC filings, and <span data-lookup-auto>389</span> more read automatically and marked as such. You do not need to find any numbers.</p>\n'
+        '<p id="lookup-status" class="halal-vh" role="status"></p>\n'
+        '<div id="lookup-result" class="lk-result"></div>\n'
         '</section>\n'
     ),
 }

@@ -103,3 +103,36 @@ node research-pipeline/tests/test_halal_auto.js               # offline tests, a
 
 To run the job from a branch without the Actions tab, push to a branch named `halal-universe-run`: the job runs and commits its result to that branch. A commit message may hold `[tickers: KO,XOM]`, `[limit: 20]` or `[no-agreement]`.
 
+## Company profiles (the result page of the screener)
+
+Under each result, the Halal Stock Screener shows where the company is listed, its sector and industry, its head office and six figures: sales growth, earnings-per-share growth, operating margin, net profit margin, quick ratio and current ratio. `scripts/halal-profiles.js` reads them from the SEC and writes `data/halal/profiles.json`, one company per line.
+
+**These figures describe a company. They never feed the halal screen.** The script does not touch `screened.json` or `data/halal/auto/`, and the page works without the file (the snapshot and part of the profile are simply left out).
+
+- **Job:** `.github/workflows/refresh-halal-profiles.yml`, four days after each halal list refresh (14 March, 24 May, 24 August, 24 November), or by hand from the Actions tab. It opens a pull request. Nothing is published until someone merges it.
+- **Covers:** every company on the hand-checked list (its SEC number comes from `companies.json`) and in the automatic tier (`universe.json`). A company with no SEC number is listed in the report and has no profile.
+- **Reads:** two SEC files per company. The submissions file gives the exchange, the industry number and title, the business address and the month the fiscal year ends. The company facts file gives the figures.
+- **Output:** `data/halal/profiles.json` and `profiles-report.md` in this folder (how many companies have each figure, the head offices outside the USA to read once, and the companies with no figures).
+
+How each figure is read (`lib/profile.js`):
+
+| Figure | Rule |
+| --- | --- |
+| The fiscal year | The latest year of 350 to 380 days in an annual report (10-K, 20-F, 40-F), against the year before. Both years are taken the way the newest report presents them, so a restated or split-adjusted year is compared like with like. A year that ended more than 550 days ago is not shown. |
+| Sales | The tag that holds the newest year. Where two tags hold it, the larger figure (the total, not a part). Banks, lenders and brokers are read on revenue after interest paid. For banks, insurers and property companies, "revenue from contracts with customers" is used only when no total is reported and the profit is at most 60% of it: for them that tag can hold a small part of revenue, and a margin on a part would be far too high. |
+| Earnings-per-share growth | Diluted earnings per share against the year before. No rate is given from a loss; both figures are kept. |
+| Margins | Operating profit and net profit over sales of the same year. No operating margin for a company that reports no operating profit line. |
+| Current ratio | Current assets over current liabilities on the latest balance sheet. Banks, insurers and property trusts do not split short term from long term, so they have none. |
+| Quick ratio | The same with inventory left out. Inventory is a total tag, or first-in-first-out inventory less its LIFO reserve, or two or more listed parts, or finished goods alone. One odd part alone, or inventory reported only in another period, gives no quick ratio rather than one that is too high. |
+| Sector | This site’s own grouping of the SEC industry number, in plain words (the table `SECTORS`). The SEC’s own title is kept beside it as `industry`. |
+| Head office | The business address in the filing: "City, ST" and USA for a US state, otherwise the town and the country. |
+
+A figure the filings do not report is absent, and the page says "Not available". Nothing is estimated.
+
+```
+node scripts/halal-profiles.js --tickers NVDA,KO --dry-run    # try two companies, write nothing
+node scripts/halal-profiles.js --inspect NKE,XOM              # list what the SEC file holds near each figure, for a person to read
+node research-pipeline/tests/test_halal_profile.js            # offline tests, and a check of the published file
+```
+
+To run the job from a branch without the Actions tab, push to a branch named `halal-profiles-run`: the job runs and commits its result to that branch. A commit message may hold `[tickers: KO,XOM]`, `[limit: 20]` or `[inspect: KO,XOM]` (the reading is saved as `profiles-inspect.md` on that branch and never goes to `main`).
