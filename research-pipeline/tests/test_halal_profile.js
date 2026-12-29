@@ -96,15 +96,33 @@ const acme = (over = {}) => facts([
 
   await test('balance sheet: the newest one wins, and inventory is left out of the quick ratio', () => {
     assert.deepEqual(P.balanceOf(acme(), TODAY), { end: '2026-09-30', currentRatio: 3, quickRatio: 2.4 });
-    /* inventory under some other tag: no quick ratio, rather than one that is too high */
+    /* inventory reported only in an earlier period: no quick ratio, rather than one that is too high */
     assert.deepEqual(P.balanceOf(acme({ q3: { AssetsCurrent: 600, LiabilitiesCurrent: 400 } }), TODAY), { end: '2026-09-30', currentRatio: 1.5 }, 'InventoryNet was reported nine months earlier');
-    assert.deepEqual(P.balanceOf(acme({ q3: { AssetsCurrent: 600, LiabilitiesCurrent: 400, EnergyRelatedInventory: 70 } }), TODAY), { end: '2026-09-30', currentRatio: 1.5 });
+    /* one odd part alone is not a total */
+    assert.deepEqual(P.balanceOf(acme({ q3: { AssetsCurrent: 600, LiabilitiesCurrent: 400, InventoryWorkInProcessNetOfReserves: 70 } }), TODAY), { end: '2026-09-30', currentRatio: 1.5 });
     /* a company that carries no inventory at all: the two ratios are equal */
     const noStock = facts([{ accn: 'q', form: '10-Q', filed: '2026-11-05', end: '2026-09-30', start: '2026-01-01', instants: { AssetsCurrent: 600, LiabilitiesCurrent: 400 }, durations: { Revenues: 900, IncreaseDecreaseInInventories: 5 } }]);
     assert.deepEqual(P.balanceOf(noStock, TODAY), { end: '2026-09-30', currentRatio: 1.5, quickRatio: 1.5 }, 'a cash-flow line about inventory is not a balance');
     assert.equal(P.carriesInventory(noStock, '2026-09-30'), false); assert.equal(P.carriesInventory(acme(), '2026-09-30'), true);
     /* the newest report has no short-term totals: the one before it is used */
     assert.equal(P.balanceOf(acme({ q3: { Assets: 900 } }), TODAY).end, '2025-12-31');
+  });
+
+  await test('balance sheet: the ways a company names its inventory', () => {
+    const q = inv => P.balanceOf(acme({ q3: Object.assign({ AssetsCurrent: 600, LiabilitiesCurrent: 200 }, inv) }), TODAY).quickRatio;
+    assert.equal(q({ InventoryNet: 120, InventoryFinishedGoodsNetOfReserves: 80, InventoryWorkInProcessNetOfReserves: 40 }), 2.4, 'a total is not added to its own parts');
+    assert.equal(q({ InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings: 200, OtherInventory: 30 }), 2, 'a plane maker');
+    assert.equal(q({ RetailRelatedInventoryMerchandise: 100 }), 2.5, 'a shop');
+    assert.equal(q({ AirlineRelatedInventoryNet: 60, AirlineRelatedInventoryValuationReserves: 9 }), 2.7, 'an airline; the allowance is not inventory');
+    assert.equal(q({ FIFOInventoryAmount: 150, InventoryLIFOReserve: 30 }), 2.4, 'a grocer: first-in-first-out less the LIFO reserve');
+    assert.equal(q({ InventoryFinishedGoodsNetOfReserves: 100, InventoryLIFOReserve: 20 }), 2.5, 'finished goods alone are the whole inventory');
+    assert.equal(q({ InventoryFinishedGoods: 100 }), 2.5);
+    assert.equal(q({ EnergyRelatedInventory: 140, InventoryPartsAndComponentsNetOfReserves: 20 }), 2.2, 'an oil company lists two parts and no total');
+    assert.equal(q({ InventoryRawMaterials: 30, OtherInventorySupplies: 50, InventoryNoncurrent: 400 }), 2.6, 'a utility; the long-term part is left out');
+    assert.equal(q({ InventoryFinishedGoods: 110, InventoryFinishedGoodsNetOfReserves: 100, InventoryRawMaterials: 20 }), 2.4, 'gross and net of the same part count once');
+    assert.equal(q({ InventoryWorkInProcessNetOfReserves: 70 }), undefined, 'a miner: one odd part is not the whole inventory');
+    assert.equal(q({ InventoryNet: 700 }), undefined, 'inventory larger than all short-term assets is a misreading');
+    assert.equal(P.inventoryOn(acme(), 'us-gaap', '2026-09-30', 'USD'), 120e6);
   });
 
   await test('balance sheet: a company that does not split short term from long term has none', () => {

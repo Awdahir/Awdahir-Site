@@ -36,9 +36,16 @@ const NET = ['NetIncomeLoss', 'ProfitLoss', 'ifrs-full:ProfitLossAttributableToO
 const EPS = ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'EarningsPerShareBasic', 'ifrs-full:DilutedEarningsLossPerShare', 'ifrs-full:BasicAndDilutedEarningsLossPerShare', 'ifrs-full:BasicEarningsLossPerShare'];
 const DIVIDEND = ['CommonStockDividendsPerShareDeclared', 'CommonStockDividendsPerShareCashPaid'];
 const BALANCE = [
-  { assets: 'AssetsCurrent', liabilities: 'LiabilitiesCurrent', inventory: ['InventoryNet'] },
-  { assets: 'ifrs-full:CurrentAssets', liabilities: 'ifrs-full:CurrentLiabilities', inventory: ['ifrs-full:Inventories', 'ifrs-full:CurrentInventories'] }
+  { assets: 'AssetsCurrent', liabilities: 'LiabilitiesCurrent', ns: 'us-gaap' },
+  { assets: 'ifrs-full:CurrentAssets', liabilities: 'ifrs-full:CurrentLiabilities', ns: 'ifrs-full' }
 ];
+/* A balance sheet names its inventory in one of several ways. These tags are a total in themselves. */
+const INVENTORY_TOTAL = {
+  'us-gaap': ['InventoryNet', 'InventoryNetOfAllowancesCustomerAdvancesAndProgressBillings', 'RetailRelatedInventoryMerchandise', 'AirlineRelatedInventoryNet'],
+  'ifrs-full': ['ifrs-full:Inventories', 'ifrs-full:CurrentInventories']
+};
+/* Not inventory on the balance sheet: allowances against it, the long-term part, and accounting notes. */
+const NOT_A_PART = /ValuationReserves|LIFOReserve|Noncurrent|Adjustment|WriteDown|Policy|FIFOInventoryAmount/;
 
 function node(facts, ref) {
   const i = ref.indexOf(':');
@@ -184,6 +191,30 @@ function carriesInventory(facts, end) {
   return false;
 }
 
+/* The inventory on one balance sheet, or null when it cannot be told. A quick ratio that leaves out too little inventory
+ * flatters the company, so this gives a figure only when the sheet names a total, or lists parts that add up to one:
+ *   a total tag;  first-in-first-out inventory less its LIFO reserve;  two or more parts, each counted once;
+ *   finished goods alone (a shop or a brand holds nothing else);  nothing at all, for a company that carries no inventory.
+ * One odd part alone (a miner's work in process, say) and inventory reported only in some other period give null. */
+function inventoryOn(facts, ns, end, unit) {
+  const at = ref => { const h = instantSeries(facts, ref).find(x => x.end === end && x.unit === unit); return h ? h.val : null; };
+  for (const ref of INVENTORY_TOTAL[ns] || []) { const v = at(ref); if (v !== null) return v; }
+  if (ns !== 'us-gaap') return carriesInventory(facts, end) ? null : 0;
+  const fifo = at('FIFOInventoryAmount');
+  if (fifo !== null) return fifo - (at('InventoryLIFOReserve') || 0);
+  const parts = new Map();   // "InventoryFinishedGoods" and "InventoryFinishedGoodsNetOfReserves" are one part: the net figure wins
+  for (const tag of Object.keys((facts && facts.facts && facts.facts['us-gaap']) || {})) {
+    if (!/Inventor/.test(tag) || NOT_A_PART.test(tag)) continue;
+    const v = at(tag);
+    if (v === null || !(v > 0)) continue;
+    const stem = tag.replace(/NetOfReserves$/, '');
+    if (!parts.has(stem) || /NetOfReserves$/.test(tag)) parts.set(stem, v);
+  }
+  if (!parts.size) return carriesInventory(facts, end) ? null : 0;
+  if (parts.size === 1) return parts.has('InventoryFinishedGoods') ? parts.get('InventoryFinishedGoods') : null;
+  return [...parts.values()].reduce((sum, v) => sum + v, 0);
+}
+
 /* The latest balance sheet that splits short-term from long-term. Banks, insurers and property trusts do not, and get null. */
 function balanceOf(facts, today) {
   let best = null;
@@ -193,14 +224,7 @@ function balanceOf(facts, today) {
       const l = liabilities.find(x => x.end === a.end && x.unit === a.unit);
       if (!l || !(l.val > 0) || !(a.val > 0)) continue;
       if (best && best.end >= a.end) break;
-      let inventory = null;
-      for (const ref of b.inventory) {
-        const inv = instantSeries(facts, ref).find(x => x.end === a.end && x.unit === a.unit);
-        if (inv) { inventory = inv.val; break; }
-      }
-      /* no inventory line: the quick ratio equals the current ratio only for a company that carries no inventory at all.
-       * One that reports inventory under some other tag gets no quick ratio, rather than one that is too high. */
-      if (inventory === null && !carriesInventory(facts, a.end)) inventory = 0;
+      const inventory = inventoryOn(facts, b.ns, a.end, a.unit);
       best = { end: a.end, currentRatio: round(a.val / l.val, 2) };
       if (inventory !== null && inventory >= 0 && inventory <= a.val) best.quickRatio = round((a.val - inventory) / l.val, 2);
       break;
@@ -354,4 +378,4 @@ function recordOf(sub, facts, ticker, today) {
   return Object.assign(profileOf(sub, ticker), facts ? financialsOf(facts, today, sub && sub.sic) : {});
 }
 
-module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, inspect, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, sectorOf, officeOf, foreignTown, countryName, carriesInventory, contractsArePartial, reportsNetRevenue, SECTORS, STALE_DAYS };
+module.exports = { profileOf, financialsOf, yearOf, balanceOf, recordOf, inspect, annualSeries, instantSeries, titleCase, exchangeOf, industryOf, sectorOf, officeOf, foreignTown, countryName, carriesInventory, inventoryOn, contractsArePartial, reportsNetRevenue, SECTORS, STALE_DAYS };
