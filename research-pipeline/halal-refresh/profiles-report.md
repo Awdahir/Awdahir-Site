@@ -7,13 +7,14 @@ Read for the result page of the Halal Stock Screener. These figures describe a c
 | Asked for in this run | 539 |
 | In the file | 539 |
 | With an exchange | 538 |
+| With a sector | 539 |
 | With an industry | 539 |
 | With a head office | 538 |
-| With a fiscal year in the structured data | 530 |
-| With sales growth | 523 |
+| With a fiscal year in the structured data | 529 |
+| With sales growth | 503 |
 | With earnings-per-share growth | 465 |
-| With an operating margin | 412 |
-| With a net profit margin | 522 |
+| With an operating margin | 397 |
+| With a net profit margin | 502 |
 | With a dividend per share | 346 |
 | With a current ratio | 457 |
 | With a quick ratio | 457 |
@@ -29,46 +30,52 @@ Foreign addresses are the ones most often stored oddly at the SEC. Read these on
 - ABCL: Vancouver, British Columbia, Canada
 - ACGL: Pembroke, Bermuda
 - ACN: Dublin, Ireland
-- ALLE: Dublin
-- AMCR: Warmley, Bristol
+- ALLE: Dublin, Ireland
+- AMCR: Warmley, Bristol, United Kingdom
 - AON: Dublin, Ireland
 - APTV: Schaffhausen, Switzerland
 - ARM: Cambridge, United Kingdom
 - ASML: Veldhoven, Netherlands
 - BG: Geneva, Switzerland
 - CB: Zurich, Switzerland
-- CCEP: Uxbridge
+- CCEP: Uxbridge, United Kingdom
 - CRDO: Grand Cayman, Cayman Islands
 - CRH: Dublin, Ireland
 - EG: Hamilton, Bermuda
 - ETN: Dublin, Ireland
-- FER: Amsterdam
-- GRMN: Schaffhausen
-- IREN: Sydney
+- FER: Amsterdam, Netherlands
+- GRMN: Schaffhausen, Switzerland
+- IREN: Sydney, Australia
 - JCI: Cork, Ireland
 - LIN: Woking Surrey, United Kingdom
 - LULU: Vancouver, British Columbia, Canada
-- MDT: Galway
+- MDT: Galway, Ireland
 - MELI: Montevideo, Uruguay
-- NBIS: Amsterdam
-- PDD: Dublin
+- NBIS: Amsterdam, Netherlands
+- PDD: Dublin, Ireland
 - PNR: London, United Kingdom
-- PONY: Nansha Dist, Guangzhou
-- ROIV: London
-- SHOP: Ottawa
-- SKHY: Icheon-Si
+- PONY: Nansha Dist, Guangzhou, China
+- ROIV: London, United Kingdom
+- SHOP: Ottawa, Ontario, Canada
+- SKHY: Icheon-Si, Korea, Republic of
 - STE: Dublin, Ireland
-- STX: Singapore, Singapore
-- SW: Dublin
-- TEL: Galway
+- STX: Singapore
+- SW: Dublin, Ireland
+- TEL: Galway, Ireland
 - TRI: Toronto, Ontario, Canada
-- TSEM: Migdal Haemek
+- TSEM: Migdal Haemek, Israel
 - TT: Co. Dublin, Ireland
 - WTW: London England, United Kingdom
 
+## Addresses that gave no country
+
+The business address as the SEC holds it.
+
+- NXPI: `{"street1":null,"street2":null,"city":null,"stateOrCountry":"","zipCode":null,"stateOrCountryDescription":"","isForeignLocation":null,"foreignStateTerritory":null,"country":null,"countryCode":null}`
+
 ## No fiscal year figures
 
-ANT, CBRS, HONA, INFQ, SKHY, SKYD, SPCX, VYLR, XOM
+ANT, CBRS, ERIE, HONA, INFQ, SKHY, SKYD, SPCX, VYLR, XOM
 
 ## No current ratio
 
