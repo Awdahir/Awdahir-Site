@@ -34,9 +34,19 @@ const LEFTOVERS = /Open full size|\bmin read\b|Keep going|Read next|Written by|H
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 
+  // These tests are about the device's own voice, so the list of recordings is answered at once with "none here"
+  // (and the tests never depend on the network). The recordings have their own tests: qa/qa-listen-audio.js.
+  const noRecordings = ctx => ctx.route('https://awdahir.github.io/**', route => route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '' }));
+  // The player holds Listen until it knows whether the page has a recording. Wait for that.
+  const settled = p => p.waitForFunction(() => {
+    const text = document.querySelector('main article.article-body, main article.lesson-body');
+    return !text || !text.listenScript || text.dataset.listenReady === 'true';
+  }, null, { timeout: 10000 });
+
   // A page with the pretend engine in place. `cfg` are the engine's settings, `view` the window size.
   const open = async (url, cfg, view, prepare) => {
     const ctx = await browser.newContext({ viewport: view || { width: 1280, height: 900 } });
+    await noRecordings(ctx);
     const p = await ctx.newPage();
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
@@ -44,6 +54,7 @@ const LEFTOVERS = /Open full size|\bmin read\b|Keep going|Read next|Written by|H
     await p.addInitScript(MOCK);
     if (prepare) await prepare(p);
     await p.goto(BASE + url, { waitUntil: 'load' });
+    await settled(p);
     return { ctx, p, errs };
   };
   const state = p => p.evaluate(() => { const e = document.querySelector('[data-ie-listen]'); return e ? e.dataset.state : null; });
@@ -81,9 +92,11 @@ const LEFTOVERS = /Open full size|\bmin read\b|Keep going|Read next|Written by|H
   {
     // A browser with no speech engine: no player, no error, and the rest of site.js still works.
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await noRecordings(ctx);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => { Object.defineProperty(window, 'speechSynthesis', { configurable: true, get() { return undefined; } }); window.SpeechSynthesisUtterance = undefined; });
-    await p.goto(BASE + ESSAY);
+    await p.goto(BASE + ESSAY, { waitUntil: 'load' });
+    await p.waitForTimeout(400);
     rec(await p.locator('[data-ie-listen]').count() === 0 && errs.length === 0, 'where: a browser with no speech engine gets no player and no error', errs.join(' | '));
     await p.click('[data-menu-toggle]');
     rec(await p.getAttribute('[data-primary-nav]', 'data-open') === 'true', 'where: the mobile menu still opens on that browser');
@@ -426,12 +439,14 @@ const LEFTOVERS = /Open full size|\bmin read\b|Keep going|Read next|Written by|H
       .concat(fs.readdirSync(path.join(ROOT, 'articles')).filter(f => f.endsWith('.html')).sort().map(f => '/articles/' + f))
       .concat(fs.readdirSync(path.join(ROOT, 'economics-101')).filter(f => f.endsWith('.html')).sort().map(f => '/economics-101/' + f));
     const ctx = await browser.newContext();
+    await noRecordings(ctx);
     await ctx.addInitScript(MOCK);
     const bad = [];
     let passages = 0;
     for (const url of pages) {
       const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.goto(BASE + url, { waitUntil: 'load' });
+      await settled(p);
       const why = [];
       if (await p.locator('[data-ie-listen]').count() !== 1) why.push('no player');
       else {
