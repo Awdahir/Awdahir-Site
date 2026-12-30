@@ -101,7 +101,7 @@ const LEFTOVERS = /Open full size|\bmin read\b|Keep going|Read next|Written by|H
   {
     const { ctx, p, errs } = await open(ESSAY);
     const said = await playAll(p);
-    rec(said[0] === 'How to pay yourself first with an automatic transfer.', 'read: the title comes first, with a full stop', said[0]);
+    rec(said[0] === 'How to start saving when there is never a good month to start.', 'read: the title comes first, with a full stop', said[0]);
     rec(/^I hear a sentence at least once a week/.test(said[1]), 'read: the first paragraph follows the title', said[1]);
     rec(!has(said, /Average US personal saving rate|PSAVERT/), 'read: the cover chart and its caption are skipped');
     rec(has(said, /^Make it a bill you owe yourself\.$/) && has(said, /^Where the money should go\.$/), 'read: each section heading is a passage of its own, closed with a full stop');

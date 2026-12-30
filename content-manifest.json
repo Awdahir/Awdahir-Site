@@ -62,7 +62,7 @@
     },
     {
       "slug": "debt-snowball-vs-avalanche",
-      "title": "Debt snowball or debt avalanche: how to choose",
+      "title": "Which debt should you pay off first: the smallest or the most expensive?",
       "description": "One method saves more money on paper and the other works better in practice, so the right choice depends on whether you push through or drift when you cannot see results.",
       "category": "Debt",
       "date": "2025-12-06",
@@ -100,7 +100,7 @@
     },
     {
       "slug": "pay-yourself-first",
-      "title": "How to pay yourself first with an automatic transfer",
+      "title": "How to start saving when there is never a good month to start",
       "description": "Most people save what is left after spending, and paying yourself first reverses that order, with an automatic transfer to keep the habit going.",
       "category": "Saving",
       "date": "2025-12-29",
@@ -119,7 +119,7 @@
     },
     {
       "slug": "psychology-of-money-lessons",
-      "title": "Why I hand The Psychology of Money to newcomers first",
+      "title": "Which money book should a newcomer read first? The Psychology of Money",
       "description": "A janitor died with over $8 million and a Harvard-educated executive went bankrupt. Morgan Housel’s The Psychology of Money explains why, and why it matters even more if you grew up in an unstable economy.",
       "category": "Books",
       "date": "2026-01-09",
@@ -157,7 +157,7 @@
     },
     {
       "slug": "wealthy-barber-lessons",
-      "title": "The 10 percent rule from The Wealthy Barber, and how to automate it",
+      "title": "How much of your pay should you save? The Wealthy Barber’s 10 percent rule",
       "description": "In David Chilton’s The Wealthy Barber, a barber in Sarnia becomes wealthy on a barber’s income because he follows a system. The system starts with saving 10 percent before you spend anything.",
       "category": "Books",
       "date": "2026-02-01",
@@ -252,7 +252,7 @@
     },
     {
       "slug": "antifragile-barbell-strategy",
-      "title": "Taleb’s barbell: how to split your money between very safe and openly risky",
+      "title": "How much of your money should be safe, and how much at risk? Taleb’s barbell",
       "description": "Most financial advice puts your money in the middle, at medium risk and medium reward, and Taleb says danger hides there. His barbell avoids the middle, and I show how a newcomer can use it.",
       "category": "Investing",
       "date": "2026-03-31",
@@ -271,7 +271,7 @@
     },
     {
       "slug": "antifragile-stronger-from-storm",
-      "title": "The main idea in Taleb’s Antifragile and why it fits the immigrant story",
+      "title": "Can hard times make you stronger? Taleb’s Antifragile and the immigrant story",
       "description": "Taleb’s Antifragile argues that some things get stronger from shocks. I explain the idea in plain words, show why it fits the immigrant story and say what I like and dislike about the book.",
       "category": "Books",
       "date": "2026-04-12",
@@ -366,7 +366,7 @@
     },
     {
       "slug": "survival-budget",
-      "title": "How to run a survival budget in an expensive city on an entry-level wage",
+      "title": "How to live in an expensive city on an entry-level wage and still send money home",
       "description": "This essay shows how to run a household in Toronto, New York or Vancouver on a newcomer’s income. It covers the three biggest expenses, a fixed amount for the money you send home so it does not wreck your future, and one weekly habit.",
       "category": "Budgeting",
       "date": "2026-06-09",
@@ -404,7 +404,7 @@
     },
     {
       "slug": "two-numbers-i-watch",
-      "title": "Why I only watch two numbers, liquidity and breadth",
+      "title": "Which numbers in the news matter for your money? I watch two",
       "description": "Rates get the headlines, but liquidity does the real work. Breadth shows whether a move is real, and together the two tell me when to add risk and when to step back.",
       "category": "Trading",
       "date": "2026-07-02",
@@ -497,7 +497,7 @@
     },
     {
       "slug": "reading-trend-shifts",
-      "title": "Three things I watch to see a market trend change before the headlines do",
+      "title": "Is the market trend turning? Three signs I watch before the headlines",
       "description": "Big shifts in the market trend almost never announce themselves, and by the time a headline says so, the change is months old. These are the three things I watch to see whether the trend is changing.",
       "category": "Market Structure",
       "date": "2026-08-17",
@@ -516,7 +516,7 @@
     },
     {
       "slug": "205-trillion-mirage",
-      "title": "What the $205 trillion US household balance sheet means for how I invest",
+      "title": "Are American households as strong as their $205 trillion suggests?",
       "description": "The national totals say households are in great shape, and on average they are. This short note covers where the wealth and debt sit and what that means for how I invest.",
       "category": "Macro",
       "date": "2026-08-29",
@@ -535,7 +535,7 @@
     },
     {
       "slug": "illusion-of-the-average-balance-sheet",
-      "title": "Who owns the $205 trillion in American household assets",
+      "title": "Who owns America’s $205 trillion, and how do our children get a share?",
       "description": "American households hold $205.6 trillion in assets and owe $21.5 trillion. An average like that hides who owns what, so I show how the wealth splits up, how Canada compares, and how to put our children on the ownership side.",
       "category": "Wealth",
       "date": "2026-09-09",
@@ -554,7 +554,7 @@
     },
     {
       "slug": "the-printing-press-humanitys-greatest-invention",
-      "title": "Why I think the printing press is the greatest invention",
+      "title": "What is the greatest invention in history? My case for the printing press",
       "description": "Most people vote for the internet, the engine or penicillin. I vote for the printing press, and I explain why with the three tests I use to judge any invention.",
       "category": "Ideas",
       "canonical": "articles/the-printing-press-humanitys-greatest-invention.html",
@@ -607,7 +607,7 @@
     },
     {
       "slug": "simple-path-to-wealth-explained",
-      "title": "The Simple Path to Wealth by JL Collins, in plain words for newcomers",
+      "title": "What is the simplest way to build wealth? JL Collins’s Simple Path, in plain words",
       "description": "JL Collins wrote the clearest investing book I know. This essay takes you through every big idea in it, in plain words and with charts, for newcomers who were never handed a manual.",
       "category": "Investing",
       "date": "2026-10-25",
@@ -626,7 +626,7 @@
     },
     {
       "slug": "six-mental-models-for-immigrant-wealth",
-      "title": "Six mental models that help immigrant families build wealth",
+      "title": "Why is hard work not enough? Six decision tools for immigrant families",
       "description": "Hard work got us here, but it will not close the wealth gap on its own, so I borrowed six decision tools from investors, and they can improve your odds.",
       "category": "Decision-making",
       "date": "2026-11-06",
@@ -646,7 +646,7 @@
     },
     {
       "slug": "snake-eating-its-tail",
-      "title": "How interest on government debt can feed on itself",
+      "title": "Can government debt spiral out of control? How interest feeds on itself",
       "description": "This essay explains how interest can push government debt higher, why the picture of a snake eating its tail can mislead, and what the official U.S. numbers show.",
       "category": "Macro",
       "date": "2026-11-17",
@@ -663,7 +663,7 @@
     },
     {
       "slug": "one-light-day",
-      "title": "What Voyager 1, one light-day from Earth, shows about saving money",
+      "title": "Do small savings add up? What Voyager 1 shows, one light-day from Earth",
       "description": "Voyager 1 is so far away that its signal needs about a day to reach Earth. I explain how it keeps running on shrinking power and what that says about saving a little at a time.",
       "category": "Science",
       "date": "2026-11-29",
@@ -680,7 +680,7 @@
     },
     {
       "slug": "gottman-marriage-and-money",
-      "title": "What Gottman’s marriage research shows about money in an immigrant home",
+      "title": "How do couples stop fighting about money? Gottman’s research, for an immigrant home",
       "description": "A four-minute video by Dr. John Gottman changed how I see marriage and money. I walk through it minute by minute and show what his research means for an immigrant household.",
       "category": "Newcomers",
       "date": "2026-12-14",
@@ -697,7 +697,7 @@
     },
     {
       "slug": "bitcoin-bottom-is-in-or-weeks-away",
-      "title": "Bitcoin’s bottom is in, or weeks away",
+      "title": "Has Bitcoin hit bottom? The evidence, the odds and what would prove me wrong",
       "description": "Weekly RSI, December’s volume washout and Cowen’s risk metric suggest Bitcoin’s low is in or close. Here is the evidence, the odds and what would prove me wrong.",
       "category": "Markets",
       "date": "2026-12-14",
@@ -714,7 +714,7 @@
     },
     {
       "slug": "time-preference-generational-wealth-immigrant-families",
-      "title": "Time Preference and Generational Wealth: An Immigrant Family’s Guide",
+      "title": "Why does waiting build wealth? Time preference for immigrant families",
       "description": "A plain-English guide to delayed gratification, early saving, low-fee index funds, consumerism, and generational wealth for immigrant families.",
       "category": "Economics 101",
       "date": "2026-12-14",
@@ -748,7 +748,7 @@
     },
     {
       "slug": "how-great-economists-would-solve-todays-problems",
-      "title": "How the Great Economists Would Tackle Today’s Challenges",
+      "title": "What would the great economists say about today’s economy?",
       "description": "How twelve great economists framed today’s problems, which of their ideas survive the data, and the Austrian and Classical objections to asking them.",
       "category": "Economics 101",
       "date": "2026-12-19",
@@ -969,7 +969,7 @@
     },
     {
       "slug": "knowledge-is-good-higher-education-immigrants",
-      "title": "Knowledge Is Good: An Empirical & Holistic Audit of Higher Education for Immigrants in North America",
+      "title": "Is a university degree worth it for immigrants? Knowledge Is Good",
       "description": "On average, a university degree remains one of the highest-returning assets available to immigrants in Canada and the United States, but the variance of returns is massive. This paper audits higher education as both a financial asset and a holistic life architecture, and ends with a five-point action plan.",
       "category": "Education",
       "date": "2026-12-24",
