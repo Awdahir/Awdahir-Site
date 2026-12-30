@@ -21,6 +21,7 @@ The form lets you skip prices or filings, limit the run to some tickers, or ask 
 In the repository's **Settings → Actions → General → Workflow permissions**, tick
 **Allow GitHub Actions to create and approve pull requests**. Without it the job still saves its work on the branch
 `halal-data-refresh`, then stops with an error that includes the link to open the pull request yourself.
+The box was ticked when it was last looked at, on 29 December 2026.
 
 ## What a run does
 
