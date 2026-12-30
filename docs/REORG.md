@@ -34,7 +34,7 @@ The tool is described as "A Quantitative Shariah Permissibility & Balance-Sheet 
 | Doubtful | No rulebook passes outright, and at least one says doubtful. |
 | Non-compliant | All five fail. |
 
-The tool shows "Not enough numbers yet" when nothing passes and something is incomplete; the list shows "Not screened" for the two names that cannot be screened (KRKNF, XFAB). The wording lives in `PERMISSIBILITY_LABEL` and `permissibility()` in `assets/tools/halal-engine.js`. At the first build (14 December 2026, prices of 11 December) the counts across the 135 screened companies were: Compliant 9, Purification required 90, Doubtful 3, Non-compliant 31, Not screened 2. The quarterly refresh changes them; the Halal List page always shows the current counts.
+The tool and the list show "Not screened" for a company that cannot be screened: KRKNF and XFAB on the Halal List, and the automatic readings the script refused. ("Not enough numbers yet" belonged to the form for typing numbers, which was removed on 29 December 2026; see `docs/HANDOFF.md`.) The wording lives in `PERMISSIBILITY_LABEL` and `permissibility()` in `assets/tools/halal-engine.js`. At the first build (14 December 2026, prices of 11 December) the counts across the 135 screened companies were: Compliant 9, Purification required 90, Doubtful 3, Non-compliant 31, Not screened 2. The quarterly refresh changes them; the Halal List page always shows the current counts.
 
 Data caveat: the nine Compliant names have zero impure share mostly because no interest income is itemised in their filings and the screen counts it as zero. Read "Compliant" as "no impure income found in the filing".
 
@@ -109,7 +109,7 @@ Where to edit:
 ## Still to do
 
 - The `qa/` scripts (`qa-store.js`, `qa-about.js`, `qa-payments.js`, `qa-booking.js`, `qa-live.js`) were written for the old page layout. They need their page names and anchors updated before they are used again. They are not run by any workflow.
-- The repository setting "Allow GitHub Actions to create and approve pull requests" is off, so the halal refresh job saves its work on the branch `halal-data-refresh` and someone opens the pull request by hand. Only the repository owner can change the setting.
+- The repository setting "Allow GitHub Actions to create and approve pull requests" is on (seen ticked on the repository's Settings, Actions, General page on 29 December 2026), so the three halal jobs can open their own pull requests. If it is ever turned off, a job still saves its work on its branch and stops with a link for opening the pull request by hand. Only the repository owner can change the setting.
 - The branch `halal-data-refresh` is the refresh job's own working branch: each run resets it, so leave it alone while a refresh pull request is open. Two leftover test branches can go: `halal-refresh-dev` and `halal-dev-results`.
 - Nasdaq-100 membership is not read by the refresh job. After each December reconstitution the changes are made by hand. The 21 December 2026 changes are already in the list: Anthropic (ANT), General Motors, Hilton, Kimberly-Clark and Medline join; Alnylam, CoreWeave, DexCom, Microchip and Old Dominion leave (`meta.nasdaq100` in `data/halal/screened.json`).
 - Bitcoin analysis post, Chart 2 (`assets/articles/bitcoin-bottom-cowen-risk.png`): it is a screenshot with a hover box from October 2016 baked in. The caption says so. Replace the image with a fresh screenshot, cursor on the right edge, when one is available.

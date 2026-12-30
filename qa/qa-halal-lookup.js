@@ -90,7 +90,8 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
       const r = { ok: true, status: out.querySelector('.hs-status').textContent.trim(), ring: (out.querySelector('.hs-ring-n') || {}).textContent || '', tabs: {},
         wide: document.documentElement.scrollWidth > window.innerWidth, bad: /NaN|undefined|Infinity|\[object|null/.test(out.innerText),
         pills: Array.from(out.querySelectorAll('.hs-pills li')).map(x => x.textContent), tiles: out.querySelectorAll('.hs-tile').length,
-        facts: Array.from(out.querySelectorAll('.hs-facts dt')).map(x => x.textContent), auto: !!out.querySelector('.hs-autotag'), autoNote: !!out.querySelector('.hs-auto') };
+        facts: Array.from(out.querySelectorAll('.hs-facts dt')).map(x => x.textContent), auto: !!out.querySelector('.hs-autotag'), autoNote: !!out.querySelector('.hs-auto'),
+        dead: Array.from(out.querySelectorAll('a[href^="#"]')).filter(a => !document.getElementById(a.getAttribute('href').slice(1))).map(a => a.getAttribute('href')) };
       for (const b of out.querySelectorAll('.hs-tab')) {
         b.click();
         const id = b.getAttribute('data-rb');
@@ -103,7 +104,7 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
     }
     return res;
   }, records.map(c => c.ticker));
-  const wrong = { render: [], status: [], ring: [], tab: [], tests: [], value: [], bar: [], limit: [], wide: [], bad: [], auto: [], profile: [] };
+  const wrong = { render: [], status: [], ring: [], tab: [], tests: [], value: [], bar: [], limit: [], wide: [], bad: [], auto: [], profile: [], dead: [] };
   const word = { pass: 'Passes', doubtful: 'Doubtful', fail: 'Fails' };
   for (const c of records) {
     const s = seen[c.ticker], t = c.ticker;
@@ -113,6 +114,7 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
     if (pm && s.ring !== pm.count + '/5') wrong.ring.push(t);
     if (s.wide || Object.values(s.tabs).some(x => x.wide)) wrong.wide.push(t);
     if (s.bad) wrong.bad.push(t);
+    if (s.dead.length) wrong.dead.push(t + ' ' + s.dead.join(' '));
     if (!!c.auto !== s.auto || (!!c.auto && !!c.chips) !== s.autoNote) wrong.auto.push(t);
     if (pm) for (const id of IDS) {
       const tab = s.tabs[id], want = c.chips[id];
@@ -148,6 +150,7 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
   rec(!wrong.bar.length && !wrong.limit.length, 'every bar stays inside its track and names the engine’s limit', few(wrong.bar.concat(wrong.limit)));
   rec(!wrong.wide.length, 'no page is wider than a phone screen', few(wrong.wide));
   rec(!wrong.bad.length, 'no page prints a broken value', few(wrong.bad));
+  rec(!wrong.dead.length, 'no result links to a part of the page that is not there', few(wrong.dead));
   rec(!wrong.auto.length, 'every automatic reading is marked in the header and explained, and no hand-checked one is', few(wrong.auto));
   if (profiles) rec(!wrong.profile.length, 'every page shows the profile and the figures on file for its company, and none it does not have', few(wrong.profile));
   await ctx.close();
@@ -173,7 +176,8 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
   await p.tap('.lk-opt[data-ticker="KO"]'); await p.waitForFunction(() => (document.querySelector('.hs-ticker') || {}).textContent === 'KO');
   rec(await p.isHidden('#lookup-list'), 'search: a tap on a match opens its page');
   await p.fill('#lookup-q', 'zzzz'); await p.keyboard.press('Enter'); await p.waitForSelector('.lk-miss');
-  rec(/not on the list yet/.test(await p.innerText('.lk-miss')) && await p.isVisible('.lk-miss a[href="#halal-form"]') && await p.$('.hs') === null, 'search: an unknown ticker says so and points at the form');
+  rec(/not on the list yet/.test(await p.innerText('.lk-miss')) && /S&P 500 and the Nasdaq-100/.test(await p.innerText('.lk-miss')) && await p.isVisible('.lk-miss a[href="about.html#contact"]') &&
+    await p.$('.lk-miss a[href^="#"]') === null && await p.$('.hs') === null, 'search: an unknown ticker says so, names what is covered and offers the contact form');
   /* two searches in a row: the answer to the first, arriving late, must not replace the second */
   let held = null; await p.route('**/data/halal/auto/XOM.json*', async r => { await new Promise(res => { held = res; }); r.continue(); });
   const submit = t => p.evaluate(v => { const i = document.getElementById('lookup-q'); i.value = v; document.getElementById('lookup-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }, t);
@@ -206,6 +210,32 @@ const records = hand.concat(autoIndex.companies.filter(r => !handTickers.has(r[0
   await p.goto(BASE + '/halal-screen.html?t=COST'); await p.waitForSelector('.hs');
   const boxes = await p.evaluate(() => { const h = document.querySelector('.hs-head').getBoundingClientRect(), r = document.querySelector('.hs-rules').getBoundingClientRect(); return { headRight: h.right, rulesLeft: r.left, sameTop: Math.abs(h.top - r.top) < 4, wide: document.documentElement.scrollWidth > window.innerWidth }; });
   rec(boxes.headRight < boxes.rulesLeft && boxes.sameTop && !boxes.wide, 'on a wide screen the header card sits beside the rulebooks', JSON.stringify(boxes));
+  await ctx.close();
+
+  /* ---------- 7. the search box is the whole tool (the form for typing numbers was removed on 29 Dec 2026) ---------- */
+  ctx = await b.newContext(phone); p = await ctx.newPage(); watch(p);
+  await p.goto(BASE + '/halal-screen.html'); await p.waitForSelector('#lookup-form');
+  const plain = await p.evaluate(() => {
+    const main = document.getElementById('main'), about = main.querySelector('.tp-about');
+    const fields = Array.from(main.querySelectorAll('input, select, textarea')).filter(e => e.type !== 'hidden').map(e => e.id || e.name || e.type);
+    const notes = Array.from(about.querySelectorAll(':scope > p:not(.tp-cta)')).map(x => x.textContent.trim());
+    return { fields, text: main.innerText, h3: Array.from(about.querySelectorAll('h3')).map(x => x.textContent), details: about.querySelectorAll('details').length,
+      notes: notes.length, words: notes.join(' ').split(/\s+/).length, steps: main.querySelectorAll('.tp-use li').length,
+      dead: Array.from(main.querySelectorAll('a[href^="#"]')).filter(a => !document.getElementById(a.getAttribute('href').slice(1))).map(a => a.getAttribute('href')),
+      scripts: Array.from(document.scripts).map(x => x.src), height: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth > window.innerWidth };
+  });
+  rec(plain.fields.join() === 'lookup-q', 'the only thing to fill in on the page is the search box', plain.fields.join());
+  rec(!/Type the numbers|numbers yourself|annual report|made-up example|Clear the form|Five rulebooks, one set of numbers/i.test(plain.text), 'no trace of the form for typing numbers is left on the page');
+  rec(!plain.scripts.some(u => /halal-screen\.js|tools\/core\.js/.test(u)), 'the form script is not loaded', plain.scripts.filter(u => /tools\//.test(u)).join(' '));
+  rec(plain.steps === 3 && plain.notes === 2 && plain.words <= 120 && plain.details === 0 && plain.h3.join('|') === 'Keep going',
+    'under the tool: Description, three steps, two short notes and where to go next, nothing said twice', JSON.stringify({ steps: plain.steps, notes: plain.notes, words: plain.words, h3: plain.h3 }));
+  rec(!plain.dead.length && !plain.wide, 'no link on the page points at a part that is not there, and the page fits a phone', plain.dead.join(' '));
+  console.log('      (the page is ' + plain.height + ' px tall at phone width before a search)');
+  /* a company the script could not read: it says why and sends the reader to the contact form */
+  const pendingTicker = (autoIndex.companies.find(r => r[2] === 'pending' && !handTickers.has(r[0])) || [])[0];
+  await p.goto(BASE + '/halal-screen.html?t=' + pendingTicker); await p.waitForSelector('.hs');
+  rec(!!pendingTicker && (await p.innerText('.hs-status')).trim() === 'Not screened' && /could not screen this company/.test(await p.innerText('.hs-line')) &&
+    await p.isVisible('.hs-line a[href="about.html#contact"]') && await p.$('.hs a[href^="#halal"]') === null, 'a company the script could not read says why and offers the contact form (' + pendingTicker + ')');
   await ctx.close();
 
   rec(!outside.length, 'nothing is fetched from another site', few(outside));

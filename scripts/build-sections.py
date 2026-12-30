@@ -97,7 +97,7 @@ SHELVES = {
 
 # ---------------------------------------------------------------- the eleven tools: what you see, when to use it
 TOOL_SUMMARY = {
-    "halal": ("A box for a ticker and, for a company not yet screened, a form for its numbers. It shows the Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) and the result under each of five halal rulebooks.",
+    "halal": ("A box for a ticker. It opens a page for that stock with its Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) and the result under each of five halal rulebooks.",
               "You are checking one stock before you buy it."),
     "mi": ("A reading for Bitcoin and Ether: Up, Down or Inconclusive, a price chart and a dated log of every change.",
            "You want to know whether the trend is on your side before you add to a position or sell it."),

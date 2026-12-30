@@ -10,7 +10,9 @@
      data/halal/auto-index.json, auto/<TICKER>.json  the rest of the S&P 500, read by a script (scripts/halal-universe.js) and marked "Automatic reading"
      data/halal/profiles.json                        profile and figures for 3 and 4 (scripts/halal-profiles.js). Optional: without it those parts shrink
    Statuses and test results are the stored ones. The limits drawn on the bars come from the engine (halal-engine.js), the same
-   figures the methodology page prints. Link straight to a result with halal-screen.html?t=AAPL. */
+   figures the methodology page prints. Link straight to a result with halal-screen.html?t=AAPL.
+   This search is the whole tool: the form for typing a company's numbers was removed on 29 Dec 2026, so a company that is
+   not listed, or that the script could not read, is sent to the contact form, never to a form on this page. */
 (function () {
   'use strict';
   const H = window.IE_HALAL;
@@ -239,7 +241,7 @@
       (c.auto ? '<p class="hs-autotag">Automatic reading</p>' : '') + pills(c, prof) + asOf(c);
     if (!p) {
       const why = c.auto
-        ? 'The automatic reader could not screen this company. Reason: ' + esc(c.why || 'its filing could not be read') + '. You can type its numbers into <a href="#halal-form">the form below</a>.'
+        ? 'The automatic reader could not screen this company. Reason: ' + esc(c.why || 'its filing could not be read') + '. It has no status until a person checks its filing. <a href="about.html#contact">Ask me to check it</a>.'
         : esc(c.why || 'Its filings do not give the numbers a screen needs.') + ' <a href="halal-list.html#' + encodeURIComponent(c.ticker) + '">See its record on the Halal List</a>.';
       return '<header class="hs-head">' + top + '<div class="hs-verdict v-pending"><div class="hs-verdict-text"><p class="hs-kicker">Current Permissibility Status</p>' +
         '<p class="hs-status">Not screened</p></div><p class="hs-line">' + why + '</p></div></header>';
@@ -436,8 +438,7 @@
     const pick = near.length ? '<p class="lk-near">Did you mean: ' + near.map(c =>
       '<button type="button" class="lk-pick" data-ticker="' + esc(c.ticker) + '">' + esc(c.ticker) + ' · ' + esc(c.name || '') + '</button>').join(' ') + '</p>' : '';
     out.innerHTML = '<div class="lk-miss"><p><strong>“' + esc(String(q).trim().slice(0, 40)) + '” is not on the list yet.</strong> ' +
-      (companies ? companies.filter(c => c.key !== 'pending' && c.verdict !== 'na').length + ' companies are screened so far. ' : '') +
-      'You can type its numbers into <a href="#halal-form">the form below</a>, or <a href="about.html#contact">ask me to add it</a>.</p>' + pick + '</div>';
+      'The screener covers the S&amp;P 500 and the Nasdaq-100. Check the spelling or try the company’s name, or <a href="about.html#contact">ask me to add it</a>.</p>' + pick + '</div>';
     if (live) live.textContent = String(q).trim().slice(0, 40) + ' is not on the list yet.';
   }
 

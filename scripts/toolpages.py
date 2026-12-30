@@ -3,9 +3,13 @@
 One entry per tool (plus the Honesty Lab view of the 200D MA page). scripts/build-tools.py renders each entry into its
 page between <!--tool-about:start--> and <!--tool-about:end-->, so the wording lives here and nowhere else.
 
-Every block follows one pattern: who it is for, how it works, an example (always labelled as made up),
+Most blocks follow one pattern: who it is for, how it works, an example (always labelled as made up),
 what it does not do, three questions, and where to go next. Aim: 300 to 500 words a page, enough for a
 search engine and a first-time reader to understand the tool before they touch it.
+
+A tool whose page already explains itself gets a "short" entry instead: a few short paragraphs, then where
+to go next. The two trend tools use it (their charts carry the explanation), and so does the Halal Stock
+Screener (its Description, Usage and result page say the rest).
 
 Inline markup in the strings: **bold**, *italic*, [text](href). Same rules as toolintro.py:
 plain words, jargon defined where it first appears, no em dashes, no "moreover".
@@ -26,20 +30,11 @@ from toolintro import inline  # noqa: E402
 ABOUT = {
     "halal": dict(
         title="About the Halal Stock Screener",
-        who="Anyone who wants to know whether one company passes a halal screen before buying its shares, without paying for a subscription to find out. You do not need a finance background. For a company in the S&P 500 or the Nasdaq-100 you only need its ticker. For any other company, if you can open its latest annual report, you can use the form. **First visit? Start with one stock you already own.**",
-        how=[
-            "Type the ticker in the box. A company in the S&P 500 or the Nasdaq-100 opens its page at once: the status, each rulebook’s tests with a bar against the limit, and the filing it was read from. A result marked Automatic reading was read by a script, not by a person.",
-            "For any other company, use the form. Say what the company mainly does. A business built on alcohol, tobacco, pork, gambling, adult entertainment or interest-based banking or insurance fails at once.",
-            "Then type the numbers from the latest annual report: revenue, interest income, total assets, interest-bearing debt, cash and the company’s market value (what all its shares are worth). Use one unit for every amount.",
-            "Choose the rulebook you follow. The screener tests the company against all five (AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah) and gives one Current Permissibility Status: Compliant, Purification required, Doubtful or Non-compliant.",
-        ],
-        example_label="A made-up example",
-        example="A software company earns $1,000 million and $20 million of that is interest on its cash, so 2% of its income is impure. Its debt and cash are far below 30% of its value. At least one rulebook passes it, but some income is impermissible, so the status reads **Purification required**. The company passes, and the share of any dividend to give away is 2%.",
-        limits="It does not give a religious ruling. The ticker box shows stored results, not live data: each one names its filing and its price date. A result marked Automatic reading was read by a script from the SEC’s structured data. No person has checked it against the filing, and revenue from side businesses is not read, so treat it as a first look. In the form you type the numbers, so the answer is only as good as what you enter. A status is a snapshot, because debt, cash and market value change every quarter. The financial snapshot and the profile under a result come from the same SEC data and only describe the company: they are not part of the screen. Passing the screen also does not make a stock a good buy.",
-        faqs=[
-            ("Is this a fatwa?", "No. It is arithmetic against five published rulebooks. A close call, such as a Doubtful status, goes to a scholar you trust."),
-            ("Which rulebook should I use?", "The one your own scholar or community follows. If you do not know yet, AAOIFI is the best-known standard-setting body, so many readers start there. The screener shows all five side by side, so you can see where they disagree."),
-            ("Why can the status change from one quarter to the next?", "The inputs move. A company that sits near a limit can cross it when its debt, cash or share price changes, so check again when a new report comes out."),
+        # Two short notes, by the author's request (29 Dec 2026): the long who/how/example/limits text repeated the
+        # Description and Usage above it. Keep the words "not a religious ruling": the engine test looks for them.
+        short=[
+            "**Not a ruling, and not a reason to buy.** The screener is arithmetic against five published rulebooks, not a religious ruling. Take a close call, such as a Doubtful status, to your own scholar. Passing the screen does not make a stock a good buy.",
+            "**A snapshot, not live data.** Each result names the filing it was read from and the date of its share prices, so check again when a new report comes out. A result marked Automatic reading was read by a script, and no person has checked it against the filing.",
         ],
     ),
     "mi": dict(
@@ -229,7 +224,7 @@ def block(key, hidden=False):
     parts = ['<section class="tp-about" data-tool="%s" aria-labelledby="about-%s"%s>' % (key, key, " hidden" if hidden else "")]
     parts.append('<h2 id="about-%s">%s</h2>' % (key, html.escape(a["title"], quote=False)))
     if "short" in a:
-        # the trend tools: the charts carry the explanation, so the text below them is three short paragraphs
+        # a tool that explains itself above (the trend tools, the Halal Stock Screener): a few short paragraphs, no more
         parts.append("".join("<p>%s</p>" % inline(x) for x in a["short"]))
         return _tail(parts, by, rel)
     parts.append("<h3>Who it is for</h3><p>%s</p>" % inline(a["who"]))

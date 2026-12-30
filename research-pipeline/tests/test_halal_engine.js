@@ -288,8 +288,8 @@ test('The Halal Stock Screener carries the names and wording it was asked to', (
   assert.ok(text.includes('This tool will help you in Shariah Compliance & Permissibility Audit research'), 'the description says what the tool helps with');
   assert.ok(text.includes('Current Permissibility Status'), 'the output is called the Current Permissibility Status');
   ['Compliant', 'Purification required', 'Doubtful', 'Non-compliant'].forEach(w => assert.ok(text.includes(w), 'the page explains ' + w));
-  const js = fs.readFileSync(path.join(root, 'assets', 'tools', 'halal-screen.js'), 'utf8');
-  assert.ok(js.includes('Current Permissibility Status') && js.includes('halal-verdict'), 'the result opens with the status banner');
+  const js = fs.readFileSync(path.join(root, 'assets', 'tools', 'halal-lookup.js'), 'utf8');
+  assert.ok(js.includes('Current Permissibility Status') && js.includes('hs-verdict'), 'the result opens with the status card');
   const ami = fs.readFileSync(path.join(root, 'ami.html'), 'utf8').replace(/<[^>]+>/g, ' ');
   assert.ok(ami.includes('Halal Stock Screener'), 'the Insights page lists the tool by name');
   /* one name for the tool wherever a person meets it */
@@ -297,9 +297,29 @@ test('The Halal Stock Screener carries the names and wording it was asked to', (
   assert.deepEqual(stale, [], 'the old name Halal Screen is left in ' + stale.join(', '));
 });
 
+/* 29 Dec 2026: the author had the form for typing a company's numbers removed. Most readers cannot find those numbers,
+   and the page read as overbuilt. The search box is the whole tool, and no page may send a reader to a form. */
+test('The Halal Stock Screener is a search box, with no form for typing numbers', () => {
+  const screen = fs.readFileSync(path.join(root, 'halal-screen.html'), 'utf8');
+  assert.ok(/id="lookup-form"/.test(screen) && /id="lookup-q"/.test(screen), 'the search box is on the page');
+  assert.ok(!/id="halal-form"|id="halal-output"|id="type-it"/.test(screen), 'the form or its result panel is back on the page');
+  assert.ok(!/<input[^>]+type="number"/.test(screen), 'the page asks a reader to type a number');
+  assert.ok(!/halal-screen\.js/.test(screen) && !fs.existsSync(path.join(root, 'assets', 'tools', 'halal-screen.js')), 'the form script is back');
+  ['halal-screen.html', 'halal-methodology.html', 'halal-list.html', 'ami.html', 'assets/tools/halal-lookup.js'].forEach(f => {
+    const text = fs.readFileSync(path.join(root, f), 'utf8').replace(/<script[\s\S]*?<\/script>/g, f.endsWith('.js') ? '$&' : ' ');
+    assert.ok(!/#halal-form|#type-it|type (its|the|their) numbers|into the form|use the form|a form for its numbers/i.test(text), f + ' still sends a reader to the form');
+  });
+  /* the text under the tool is two short notes, not a second explanation of the tool */
+  const about = (screen.match(/<!--tool-about:start-->([\s\S]*?)<!--tool-about:end-->/) || [])[1] || '';
+  assert.ok(about.includes('About the Halal Stock Screener'), 'the notes under the tool are missing');
+  assert.ok(!/Who it is for|How it works|A made-up example|What it does not do/.test(about), 'the long About text is back');
+  const prose = about.replace(/<h3>Keep going<\/h3>[\s\S]*/, '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length;
+  assert.ok(prose <= 120, 'the notes under the tool run to ' + prose + ' words; keep them under 120');
+});
+
 test('No rulebook ever labels a company halal on its own', () => {
   assert.deepEqual(Object.values(H.STATUS_LABEL), ['Passes', 'Doubtful', 'Fails', 'Incomplete']);
-  const files = ['halal-screen.html', 'halal-methodology.html', 'assets/tools/halal-engine.js', 'assets/tools/halal-screen.js'];
+  const files = ['halal-screen.html', 'halal-methodology.html', 'assets/tools/halal-engine.js', 'assets/tools/halal-lookup.js'];
   files.filter(f => fs.existsSync(path.join(root, f))).forEach(f => {
     const text = fs.readFileSync(path.join(root, f), 'utf8');
     assert.ok(!/(100% halal|guaranteed halal|certified halal|is halal\b)/i.test(text), f + ' makes an unqualified halal claim');
@@ -331,8 +351,8 @@ test('The methodology page prints exactly the figures the engine uses', () => {
 
 test('Pages load the engine before the page script and carry the not-a-ruling notice', () => {
   const screen = fs.readFileSync(path.join(root, 'halal-screen.html'), 'utf8');
-  const order = ['assets/tools/core.js', 'assets/tools/halal-engine.js', 'assets/tools/halal-screen.js'].map(s => screen.indexOf(s));
-  assert.ok(order.every(i => i > 0) && order[0] < order[1] && order[1] < order[2], 'script order');
+  const order = ['assets/tools/halal-engine.js', 'assets/tools/halal-lookup.js'].map(s => screen.indexOf(s));
+  assert.ok(order.every(i => i > 0) && order[0] < order[1], 'script order');
   assert.ok(/not a religious ruling|not a ruling/i.test(screen));
   assert.ok(/halal-methodology\.html/.test(screen));
   const meth = fs.readFileSync(path.join(root, 'halal-methodology.html'), 'utf8');

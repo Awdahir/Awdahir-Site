@@ -393,19 +393,6 @@
 @media (max-width: 1180px) { .rl-gates { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .rl-gates { grid-template-columns: minmax(0, 1fr); gap: .6rem; } }
 
-/* Halal Screen: the form runs across the page in three columns, the five cards sit under it */
-.tp-main .halal-ws { display: block; padding-top: 1.3rem; }
-.halal-form > h2 { margin-bottom: .6rem; }
-.halal-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.4rem; align-items: start; }
-.halal-col > .halal-step:first-child { margin-top: .2rem; }
-.halal-form .halal-step { margin: 1.2rem 0 .6rem; padding-bottom: .35rem; border-bottom: 1px solid var(--p-line, #ded9cf); }
-.halal-ws .halal-examples { margin: 0 0 .9rem; }
-.halal-ws .output-panel { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid var(--p-line, #ded9cf); }
-.halal-ws .halal-grid { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); margin: 1rem 0; }
-@media (min-width: 1200px) { .halal-ws .halal-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (max-width: 1100px) { .halal-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .halal-cols { grid-template-columns: minmax(0, 1fr); } }
-
 /* result tiles stay on one line, and the result column follows you down a long form */
 .tp-main .metric strong { font-size: clamp(1.45rem, 1.9vw, 1.8rem); overflow-wrap: anywhere; }
 @media (min-width: 901px) {

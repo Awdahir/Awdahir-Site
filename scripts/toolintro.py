@@ -43,11 +43,11 @@ INTRO = {
         "eyebrow": "Insights · Check a stock",
         "title": "Halal Stock Screener",
         "description": [
-            "**A Quantitative Shariah Permissibility & Balance-Sheet Audit.** This tool will help you in Shariah Compliance & Permissibility Audit research: type a ticker to see the result for a company already screened from its SEC filings, or type in a company’s numbers, and it tests them against five halal rulebooks (AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah) and gives one Current Permissibility Status: Compliant, Purification required, Doubtful or Non-compliant.",
+            "**A Quantitative Shariah Permissibility & Balance-Sheet Audit.** This tool will help you in Shariah Compliance & Permissibility Audit research: type a ticker and see how the company, read from its SEC filings, measures against five halal rulebooks (AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah). It gives one Current Permissibility Status: Compliant, Purification required, Doubtful or Non-compliant.",
         ],
         "usage": [
-            "Type the ticker in the box above and press Search. If the company is already screened, its page opens at once: the Current Permissibility Status, every rulebook’s tests, a financial snapshot and a short profile. If it is not, type its numbers from the latest annual report into the form, using one unit for every amount.",
-            "Read the Current Permissibility Status first. Then tap the rulebook your own scholar follows to see each figure against its limit. It is arithmetic against published rulebooks, not a religious ruling, so a close call goes to your scholar.",
+            "Type a ticker or a company name in the box above and press Search. The stock’s page opens: its Current Permissibility Status, every rulebook’s tests, a financial snapshot and a short profile.",
+            "Read the Current Permissibility Status first. Then tap the rulebook your own scholar follows to see each figure against its limit. Not sure which one that is? Many readers start with AAOIFI, the best-known standard-setting body.",
             "A tick means passes, an exclamation mark means doubtful and a cross means fails. The [rulebook notes](halal-methodology.html) list every limit and how the status is decided.",
         ],
     },
@@ -189,7 +189,7 @@ INTRO = {
         "eyebrow": "Insights · Check a stock",
         "title": "Halal List",
         "description": [
-            "**Companies already screened, so you do not have to type their numbers.** Each one, the Nasdaq-100 plus smaller AI, quantum computing, energy, blockchain and biotech names, shows its Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) under five halal rulebooks, using the numbers in its latest SEC filing.",
+            "**Companies already screened, so you do not have to find their numbers.** Each one, the Nasdaq-100 plus smaller AI, quantum computing, energy, blockchain and biotech names, shows its Current Permissibility Status (Compliant, Purification required, Doubtful or Non-compliant) under five halal rulebooks, using the numbers in its latest SEC filing.",
         ],
         "usage": [
             "Press a filter (Compliant, Purification required, Doubtful, Non-compliant or Not screened), or type a ticker or a name in the search box, such as NVDA.",
@@ -215,6 +215,8 @@ INTRO = {
 # A tool can put its main control straight under the page title, above Description and Usage, so a reader on a phone
 # reaches it first. Halal Stock Screener: the search box. assets/tools/halal-lookup.js fills in the list of matches under
 # the box and the result page below it (header card, rulebook tabs, financial snapshot, profile).
+# The search box is the whole tool. The form for typing a company's numbers was removed on 29 Dec 2026 (the author:
+# most readers cannot find those numbers), so no sentence on any page should send a reader to a form.
 LEAD = {
     "halal": (
         '<section class="halal-lookup" id="lookup" aria-labelledby="lookup-h">\n'
@@ -230,6 +232,7 @@ LEAD = {
         '<p class="lk-lead">Type a ticker or a company name. The S&amp;P 500 and the Nasdaq-100 are covered: <span data-lookup-count>135</span> companies checked by hand against their SEC filings, and <span data-lookup-auto>389</span> more read automatically and marked as such. You do not need to find any numbers.</p>\n'
         '<p id="lookup-status" class="halal-vh" role="status"></p>\n'
         '<div id="lookup-result" class="lk-result"></div>\n'
+        '<noscript><p class="lk-lead">The search needs JavaScript. Without it, the <a href="halal-list.html">Halal List</a> shows the companies checked by hand, and the <a href="halal-methodology.html">rulebook notes</a> list every limit.</p></noscript>\n'
         '</section>\n'
     ),
 }

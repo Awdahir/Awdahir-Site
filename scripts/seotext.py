@@ -58,7 +58,7 @@ META = {
         "Ways to think about money, markets and attention: nine essays on reading the economy and companies, and nine on how habits, family and focus shape your money."),
     "halal-screen.html": (
         "Halal Stock Screener: Check One Stock Against 5 Rulebooks",
-        "A free halal stock screener. Enter one company's numbers and see its status under AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah."),
+        "A free halal stock screener. Type a ticker and see the company's status under AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah."),
     "halal-list.html": (
         "Halal List: Nasdaq-100 and Thematic Stocks Screened",
         "Which Nasdaq-100 and thematic stocks pass AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic or FTSE Shariah rules, with the SEC filing behind each status."),
