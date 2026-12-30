@@ -1,6 +1,6 @@
 ---
 slug: time-preference-generational-wealth-immigrant-families
-title: Time Preference and Generational Wealth: An Immigrant Family's Guide
+title: Why does waiting build wealth? Time preference for immigrant families
 h1: Today, Tomorrow, and the Next Generation
 deck: Time preference, delayed gratification, and immigrant family wealth
 description: A plain-English guide to delayed gratification, early saving, low-fee index funds, consumerism, and generational wealth for immigrant families.
