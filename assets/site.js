@@ -167,11 +167,21 @@
 })();
 
 
-/* Read or listen. On every essay and every Economics 101 lesson, a player at the top of the text reads the page aloud
-   with the voice built into the visitor's own browser or device (the Web Speech API). This site downloads nothing,
-   stores nothing and sends nothing. (A browser that makes its voice online sends the text it is reading to its own
-   maker. That is the browser's doing, and it happens only after the visitor presses Listen.) A browser with no
-   speech engine gets no player, and the page is unchanged.
+/* Read or listen. On every essay and every Economics 101 lesson, a player at the top of the text reads the page aloud.
+
+   Two voices. Where a recording of the page exists, the player plays it: an MP3 made ahead of time by a neural
+   voice ("George", British English), the same on every phone and computer. The recordings and the list of them
+   (index.json) live in a second repository, Awdahir/awdahir-site-audio, published at the address in RECORDINGS
+   below. A recording belongs to one exact wording of a page: the player takes a fingerprint of the text it would
+   read and looks that up in the list. A new or edited page has no recording until the next one is made (that
+   repository does it by itself), and until then the player reads with the voice built into the visitor's own
+   browser or device (the Web Speech API), as it did before there were recordings. A browser that can do neither
+   gets no player, and the page is unchanged.
+
+   What leaves the visitor's device: one request for the list and, after Listen is pressed, the MP3. Both come from
+   GitHub's servers. Nothing is stored, and nothing about the visitor is sent. (When the device's own voice is
+   used, a browser that makes its voice online sends the text it is reading to its own maker. That is the
+   browser's doing, and it happens only after the visitor presses Listen.)
 
    Read:    the page title, then the main text in page order: headings, paragraphs, lists, quotes and note boxes.
             On a lesson that includes the note for each slide, the practice, the key terms and the application.
@@ -179,16 +189,28 @@
             everything under a heading such as "Sources and further reading"), and the boxes around the text
             (contents, series links, related links, author box, offers, feedback, ads).
    To keep any other block silent, give it the attribute data-no-listen.
+   Changing any of these rules changes the fingerprints, so every page is recorded again on the next run.
 
    Written in plain ES2015 on purpose (no optional chaining, no lookbehind): a syntax error in this file would also
-   stop the menu code above on an older phone. Tests: qa/qa-listen.js. Maintainer notes: docs/HANDOFF.md. */
+   stop the menu code above on an older phone. Tests: qa/qa-listen.js and qa/qa-listen-audio.js.
+   Maintainer notes: docs/HANDOFF.md. */
 (() => {
   'use strict';
 
   const content = document.querySelector('main article.article-body, main article.lesson-body');
+  if (!content || document.querySelector('[data-ie-listen]')) return;
+
+  // The recordings: index.json (the list) and a/<fingerprint>.mp3 (one file for each recorded page).
+  const RECORDINGS = 'https://awdahir.github.io/awdahir-site-audio/';
+
   const synthesis = window.speechSynthesis;
   const Utterance = window.SpeechSynthesisUtterance;
-  if (!content || !synthesis || !Utterance || document.querySelector('[data-ie-listen]')) return;
+  const canSpeak = !!(synthesis && Utterance);                 // the device has a voice of its own
+  const canPlay = (() => {                                     // the browser plays MP3 and can ask for the list
+    try { return !!window.XMLHttpRequest && !!document.createElement('audio').canPlayType('audio/mpeg'); }
+    catch (error) { return false; }
+  })();
+  if (!canSpeak && !canPlay) return;
 
   const lang = document.documentElement.lang || 'en';
 
@@ -220,14 +242,16 @@
   const REFERENCES = /^(?:sources?|references?|further reading|bibliography|works cited|citations|footnotes|endnotes)(?: (?:and|&) (?:further reading|references|notes|interpretation|empirical sources|credits))?$/i;
   const rank = element => (/^H[1-6]$/.test(element.tagName) ? Number(element.tagName.charAt(1)) : 0);
 
-  // The text as a list of lines, in page order.
-  function readLines(root) {
-    const lines = [];
+  // The text as a list of blocks, in page order. Each block knows what it is: a heading (h), a small label (l), a
+  // list item (i) or plain text (p). The device's voice reads them all alike. A recording pauses longer around a heading.
+  function readBlocks(root) {
+    const blocks = [];
     let line = '';
-    const end = () => {
+    const end = owner => {
       const text = line.replace(/\s+/g, ' ').trim();
       line = '';
-      if (text) lines.push(text);
+      if (!text) return;
+      blocks.push({ kind: rank(owner) ? 'h' : owner.matches(LABELS) ? 'l' : owner.tagName === 'LI' ? 'i' : 'p', text: text });
     };
     const walk = node => {
       let skipping = 0;       // the rank of the reference heading whose section is being skipped
@@ -241,14 +265,14 @@
         if (style.display === 'none' || style.visibility === 'hidden') continue;       // hidden on this site: not read either
         if (child.tagName === 'BR') { line += ' '; continue; }
         const block = !INLINE.test(child.tagName) || child.matches(LABELS);
-        if (block) end();
+        if (block) end(node);            // the words before this block belong to the block around it
         walk(child);
-        if (block) end();
+        if (block) end(child);
       }
     };
     walk(root);
-    end();
-    return lines;
+    end(root);
+    return blocks;
   }
 
   // Signs a voice reads badly or not at all: an arrow between steps becomes a pause, a row of underscores is a blank
@@ -266,11 +290,31 @@
 
   const heading = document.querySelector('main h1');
   const title = heading ? heading.textContent.replace(/\s+/g, ' ').trim() : '';
-  const lines = (title ? [title] : []).concat(readLines(content))
-    .map(say)
-    .filter(text => hasWords(text) && !isSourceLine(text))
-    .map(closed);
+  const blocks = (title ? [{ kind: 't', text: title }] : []).concat(readBlocks(content))
+    .map(block => ({ kind: block.kind, text: say(block.text) }))
+    .filter(block => hasWords(block.text) && !isSourceLine(block.text))
+    .map(block => ({ kind: block.kind, text: closed(block.text) }));
+  const lines = blocks.map(block => block.text);
   if (lines.join(' ').split(' ').length < 120) return;          // too short to be an essay or a lesson (the 404 page)
+
+  // A fingerprint of exactly this text (16 hex digits). A recording is filed under the fingerprint of the text it
+  // reads, so a page whose words change stops matching its old recording at once and can never play a stale one.
+  const fingerprint = (text => {
+    let a = 0xdeadbeef;
+    let b = 0x41c6ce57;
+    for (let i = 0; i < text.length; i += 1) {
+      const code = text.charCodeAt(i);
+      a = Math.imul(a ^ code, 2654435761);
+      b = Math.imul(b ^ code, 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    const hex = number => ('0000000' + (number >>> 0).toString(16)).slice(-8);
+    return hex(b) + hex(a);
+  })(blocks.map(block => block.kind + ' ' + block.text).join('\n'));
+  // The program that makes the recordings opens each page in a browser and reads this, so it records exactly the
+  // text the player would read and files it under the same fingerprint.
+  content.listenScript = { fingerprint: fingerprint, blocks: blocks.map(block => [block.kind, block.text]) };
 
   /* ---------- 2. Passages short enough to say in one go ---------- */
 
@@ -382,18 +426,30 @@
     .ie-listen-button:hover:not(:disabled),.ie-listen-stop:hover:not(:disabled){transform:translateY(-1px)}
     .ie-listen-button:active:not(:disabled),.ie-listen-stop:active:not(:disabled){transform:translateY(0)}
     .ie-listen-stop:disabled{opacity:.45;cursor:not-allowed}
-    .ie-listen-button:focus-visible,.ie-listen-stop:focus-visible,.ie-listen-speed select:focus-visible{outline:3px solid var(--gold,#cea84e);outline-offset:3px;box-shadow:0 0 0 2px var(--navy,#0e2b46)}
+    .ie-listen-button:focus-visible,.ie-listen-stop:focus-visible,.ie-listen-skip:focus-visible,.ie-listen-track:focus-visible,.ie-listen-speed select:focus-visible{outline:3px solid var(--gold,#cea84e);outline-offset:3px;box-shadow:0 0 0 2px var(--navy,#0e2b46)}
     .ie-listen-button svg,.ie-listen-stop svg{width:17px;height:17px;flex:none}
     .ie-listen-speed{display:flex;align-items:center;gap:.5rem;color:var(--p-white,#fffefa);font-size:.78rem;white-space:nowrap}
     .ie-listen-speed select{min-height:44px;padding:.5rem 1.8rem .5rem .6rem;background:var(--p-white,#fffefa);color:var(--p-navy-deep,#091e32);border:1px solid var(--p-white,#fffefa);border-radius:2px;font:600 .84rem var(--sans,Arial,sans-serif);cursor:pointer}
+    .ie-listen-button:disabled{opacity:.7;cursor:progress}
+    .ie-listen-tools{display:flex;align-items:center;gap:.5rem}
+    .ie-listen-skip{display:none;min-height:44px;min-width:52px;align-items:center;justify-content:center;padding:.5rem .55rem;background:transparent;color:var(--p-white,#fffefa);border:1px solid rgba(255,254,250,.45);border-radius:2px;font:650 .8rem/1 var(--sans,Arial,sans-serif);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;transition:transform .18s cubic-bezier(.16,1,.3,1),opacity .18s ease-out}
+    [data-ie-listen][data-mode="audio"] .ie-listen-skip{display:inline-flex}
+    .ie-listen-skip:hover:not(:disabled){transform:translateY(-1px)}
+    .ie-listen-skip:active:not(:disabled){transform:translateY(0)}
+    .ie-listen-skip:disabled{opacity:.45;cursor:not-allowed}
     .ie-listen-track{height:5px;margin-top:1rem;background:rgba(255,254,250,.2)}
+    [data-ie-listen][data-mode="audio"] .ie-listen-track{height:25px;margin-top:.4rem;padding:10px 0;background-clip:content-box;cursor:pointer;touch-action:manipulation}
+    [data-ie-listen][data-mode="audio"] .ie-listen-track[aria-disabled="true"]{cursor:default}
     .ie-listen-fill{display:block;width:0;height:100%;background:var(--gold,#cea84e);transition:width .18s linear}
     @media(max-width:640px){
       [data-ie-listen]{padding:1rem}
       .ie-listen-row{grid-template-columns:1fr 1fr;gap:.65rem}
       .ie-listen-meta{grid-column:1/-1;margin-bottom:.25rem}
-      .ie-listen-speed{grid-column:1/-1;justify-content:space-between;margin-top:.15rem}
+      .ie-listen-tools{grid-column:1/-1;flex-wrap:wrap;margin-top:.15rem}
+      .ie-listen-speed{flex:1 1 auto;justify-content:space-between}
       .ie-listen-speed select{min-width:112px}
+      [data-ie-listen][data-mode="audio"] .ie-listen-speed{justify-content:flex-end}
+      [data-ie-listen][data-mode="audio"] .ie-listen-speed select{min-width:84px}
     }
     @media(prefers-reduced-motion:reduce){[data-ie-listen] *{transition:none!important}}
     @media print{[data-ie-listen]{display:none!important}}
@@ -404,27 +460,32 @@
   player.className = 'ie-listen';
   player.setAttribute('data-ie-listen', '');
   player.setAttribute('aria-label', 'Listen to this page');
-  // The percentage sits outside the live region, so a screen reader announces "Listening" once and not every sentence.
+  // The percentage (or the time) sits outside the live region, so a screen reader announces "Listening" once and not
+  // every sentence. The region is switched on only once the player has settled (see show), so it is not announced on arrival.
   player.innerHTML = `
     <div class="ie-listen-row">
       <div class="ie-listen-meta">
         <span class="ie-listen-kicker">Read or listen</span>
-        <span class="ie-listen-status" data-ie-status><span data-ie-state aria-live="polite"></span><span data-ie-percent aria-hidden="true"></span></span>
+        <span class="ie-listen-status" data-ie-status><span data-ie-state></span><span data-ie-percent aria-hidden="true"></span></span>
       </div>
       <button class="ie-listen-button" type="button" data-ie-toggle></button>
       <button class="ie-listen-stop" type="button" data-ie-stop disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
         <span>Stop</span>
       </button>
-      <label class="ie-listen-speed">Speed
-        <select data-ie-rate aria-label="Listening speed">
-          <option value="0.85">0.85×</option>
-          <option value="1" selected>1×</option>
-          <option value="1.25">1.25×</option>
-          <option value="1.5">1.5×</option>
-          <option value="1.75">1.75×</option>
-        </select>
-      </label>
+      <div class="ie-listen-tools">
+        <button class="ie-listen-skip" type="button" data-ie-back aria-label="Back 15 seconds" disabled>&minus;15s</button>
+        <button class="ie-listen-skip" type="button" data-ie-forward aria-label="Forward 30 seconds" disabled>+30s</button>
+        <label class="ie-listen-speed">Speed
+          <select data-ie-rate aria-label="Listening speed">
+            <option value="0.85">0.85×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="1.75">1.75×</option>
+          </select>
+        </label>
+      </div>
     </div>
     <div class="ie-listen-track" data-ie-progress role="progressbar" aria-label="Listening progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <span class="ie-listen-fill" data-ie-fill></span>
@@ -433,6 +494,8 @@
 
   const toggleButton = player.querySelector('[data-ie-toggle]');
   const stopButton = player.querySelector('[data-ie-stop]');
+  const backButton = player.querySelector('[data-ie-back]');
+  const forwardButton = player.querySelector('[data-ie-forward]');
   const rateSelect = player.querySelector('[data-ie-rate]');
   const stateText = player.querySelector('[data-ie-state]');
   const percentText = player.querySelector('[data-ie-percent]');
@@ -442,41 +505,90 @@
   const pauseIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>';
 
   let state = 'idle';       // idle | playing | paused | complete | error
-  let current = 0;          // the passage being read, or the next one to read
+  let mode = 'pending';     // pending: the list of recordings is on its way | audio: a recording | voice: the device's own voice
+  let current = 0;          // device voice: the passage being read, or the next one to read
   let rate = 1;
-  let heard = false;        // the engine has spoken at least once on this page
+  let heard = false;        // sound has started at least once on this page
+
+  let recording = null;     // this page's line in the list of recordings: { s: its length in seconds, g: which making it is }
+  let late = null;          // a recording found while the device's voice was in mid-page: used from the next start
+  let audio = null;         // the audio element, made on the first press
+  let position = 0;         // seconds into the recording
+  let duration = 0;         // its length in seconds
+  let loading = false;      // waiting for sound to arrive
+  let failures = 0;         // times in a row the recording failed to play
+  let fellBack = false;     // the recording failed twice, so the device's voice took over
 
   const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  const clock = seconds => {
+    const whole = Math.max(0, Math.floor(seconds));
+    return Math.floor(whole / 60) + ':' + ('0' + (whole % 60)).slice(-2);
+  };
 
-  function showProgress(weight) {
-    const percent = Math.max(0, Math.min(100, Math.round(weight / total * 100)));
+  function showProgress() {
+    const fraction = mode === 'audio' ? (duration ? position / duration : 0) : (current >= passages.length ? 1 : offsets[current] / total);
+    const percent = Math.max(0, Math.min(100, Math.round(fraction * 100)));
     fill.style.width = percent + '%';
     progress.setAttribute('aria-valuenow', String(percent));
-    progress.setAttribute('aria-valuetext', percent + '% listened');
-    return percent;
+    progress.setAttribute('aria-valuetext', mode === 'audio' ? clock(position) + ' of ' + clock(duration) : percent + '% listened');
+    // After the state word: how far along. A recording shows the time, the device's voice a percentage.
+    write(percentText, mode === 'audio'
+      ? (state === 'playing' && !loading ? ' \u00B7 ' + clock(position) + ' of ' + clock(duration) : state === 'paused' ? ' at ' + clock(position) : '')
+      : (state === 'playing' ? ' \u00B7 ' + percent + '%' : state === 'paused' ? ' at ' + percent + '%' : ''));
   }
 
   function render() {
-    const percent = showProgress(current >= passages.length ? total : offsets[current]);
-    const minutes = Math.max(1, Math.round(total / (900 * rate)));       // about 15 characters a second at normal speed, pauses included
+    const recorded = mode === 'audio';
+    // A recording has a known length. The device's voice says about 15 characters a second at normal speed, pauses included.
+    const minutes = Math.max(1, Math.round(recorded ? duration / (60 * rate) : total / (900 * rate)));
     const label = { idle: 'Listen', playing: 'Pause', paused: 'Resume', complete: 'Listen again', error: 'Try again' }[state];
     const name = { idle: 'Listen to this page', playing: 'Pause listening', paused: 'Resume listening', complete: 'Listen again from the start', error: 'Try again to listen' }[state];
-    toggleButton.innerHTML = (state === 'playing' ? pauseIcon : playIcon) + '<span>' + label + '</span>';
-    toggleButton.setAttribute('aria-label', name);
+    if (toggleButton.getAttribute('aria-label') !== name) {
+      toggleButton.innerHTML = (state === 'playing' ? pauseIcon : playIcon) + '<span>' + label + '</span>';
+      toggleButton.setAttribute('aria-label', name);
+    }
+    toggleButton.disabled = mode === 'pending';
     stopButton.disabled = state === 'idle' || state === 'complete';
+    const movable = recorded && state !== 'idle' && state !== 'error';
+    backButton.disabled = !movable;
+    forwardButton.disabled = !movable;
     write(stateText, {
-      idle: 'About ' + minutes + ' min \u00B7 your device\u2019s voice',
-      playing: 'Listening',
+      idle: recorded ? minutes + ' min \u00B7 AI narration' : 'About ' + minutes + ' min' + (mode === 'voice' ? ' \u00B7 your device\u2019s voice' : ''),
+      playing: loading ? 'Loading\u2026' : 'Listening',
       paused: 'Paused',
       complete: 'Finished \u00B7 listen again any time',
-      error: heard ? 'Playback stopped. Select Try again.' : 'The voice did not start. Try again, or use another browser.'
+      error: recorded ? 'The recording did not load. Check your connection, then select Try again.'
+        : fellBack ? 'The recording did not load. Select Try again to hear your device\u2019s voice.'
+        : heard ? 'Playback stopped. Select Try again.' : 'The voice did not start. Try again, or use another browser.'
     }[state]);
-    write(percentText, state === 'playing' ? ' \u00B7 ' + percent + '%' : state === 'paused' ? ' at ' + percent + '%' : '');
+    // With a recording the bar is also a control: a click or the arrow keys move through it.
+    progress.setAttribute('role', recorded ? 'slider' : 'progressbar');
+    progress.setAttribute('aria-label', recorded ? 'Position in the recording' : 'Listening progress');
+    if (recorded) {
+      progress.setAttribute('tabindex', '0');
+      progress.setAttribute('aria-disabled', movable ? 'false' : 'true');
+    } else {
+      progress.removeAttribute('tabindex');
+      progress.removeAttribute('aria-disabled');
+    }
     player.dataset.state = state;
+    player.dataset.mode = mode;
     player.dataset.passage = String(current);
+    showProgress();
   }
 
-  /* ---------- 4. Playback ---------- */
+  // Put the player into the page (once) and bring it up to date. Until it is known which voice will read, the state
+  // line is not a live region, so a screen reader does not announce the player on arrival or when it settles.
+  let placed = false;
+  function show() {
+    render();
+    if (!placed) { content.prepend(player); placed = true; }
+    if (mode === 'pending') return;
+    stateText.setAttribute('aria-live', 'polite');
+    content.dataset.listenReady = 'true';
+  }
+
+  /* ---------- 4. Playback: the device's own voice ---------- */
 
   let run = 0;              // goes up each time our speech is silenced, so a late event from an old request is ignored
   let timer = 0;            // a speak() waiting for the engine to settle after a cancel()
@@ -523,7 +635,7 @@
 
   function setState(next) {
     state = next;
-    keepAwake(state === 'playing');
+    keepAwake(state === 'playing' && mode === 'voice');       // a recording keeps playing with the screen off
     render();
   }
 
@@ -532,6 +644,7 @@
     window.clearTimeout(watchdog);
     current = passages.length;
     setState('complete');
+    adopt();
   }
 
   // An engine can go quiet without reporting an error: a browser inside another app that has the speech controls but
@@ -581,7 +694,10 @@
       if (!alive()) return;
       begun();
       const said = Math.min(event.charIndex || 0, passages[index].length) / passages[index].length;
-      showProgress(offsets[index] + said * weights[index]);
+      const percent = Math.max(0, Math.min(100, Math.round((offsets[index] + said * weights[index]) / total * 100)));
+      fill.style.width = percent + '%';
+      progress.setAttribute('aria-valuenow', String(percent));
+      progress.setAttribute('aria-valuetext', percent + '% listened');
     };
     utterance.onend = () => {
       if (!alive()) return;
@@ -621,6 +737,7 @@
     silence();
     if (busy) hush();                 // something is already speaking (an old request, another page): take over
     stalls = 0;
+    fellBack = false;
     current = index;
     setState('playing');
     begin(index, busy);               // a first press speaks at once, inside the tap, which is what iPhones require
@@ -638,34 +755,273 @@
     silence();
     current = 0;
     setState('idle');
+    adopt();
   }
 
+  /* ---------- 5. Playback: the recording ---------- */
+
+  let soundTimer = 0;       // the recording gets 20 seconds to produce sound
+  let wanted = -1;          // a place to move to, kept until the browser is able to go there
+
+  function waitForSound() {
+    window.clearTimeout(soundTimer);
+    soundTimer = window.setTimeout(() => { if (mode === 'audio' && state === 'playing' && loading) recordingFailed(); }, 20000);
+  }
+
+  // The recording could not be played. The first time: say so, and Try again asks for it again and carries on from
+  // the same place. Twice in a row: the device's own voice takes over, from the passage nearest to that place.
+  function recordingFailed() {
+    if (mode !== 'audio' || state !== 'playing') return;
+    window.clearTimeout(soundTimer);
+    loading = false;
+    failures += 1;
+    try { audio.pause(); } catch (error) { /* nothing was playing */ }
+    if (failures > 1 && canSpeak) {
+      const share = duration ? position / duration : 0;
+      current = 0;
+      while (current < passages.length - 1 && offsets[current + 1] <= share * total) current += 1;
+      mode = 'voice';
+      recording = null;
+      fellBack = true;
+    }
+    setState('error');
+  }
+
+  // Go to a place in the recording. One move at a time: a browser that is given a second move while the first is
+  // still under way can stay stuck between the two. So a move that arrives meanwhile waits, and only the latest
+  // one is carried out (see settle). Some browsers also refuse a move until the file's details have arrived.
+  function move(seconds) {
+    position = Math.max(0, Math.min(seconds, Math.max(0, duration - 0.25)));
+    if (!audio) return;
+    if (audio.seeking) { wanted = position; return; }
+    try {
+      if (Math.abs(audio.currentTime - position) > 0.25) audio.currentTime = position;
+      wanted = -1;
+    } catch (error) { wanted = position; }
+  }
+  function settle() {
+    if (wanted < 0) return;
+    const to = wanted;
+    wanted = -1;
+    move(to);
+  }
+
+  // The controls on a phone's lock screen, on a headset and in a car.
+  function lockScreen() {
+    const session = navigator.mediaSession;
+    if (!session || !window.MediaMetadata) return;
+    const icon = document.querySelector('link[rel="apple-touch-icon"]');
+    try {
+      session.metadata = new window.MediaMetadata({
+        title: title || document.title,
+        artist: 'Immigrant Economist',
+        album: 'Essays read aloud',
+        artwork: icon && icon.href ? [{ src: icon.href, sizes: '180x180', type: 'image/png' }] : []
+      });
+    } catch (error) { /* no card on the lock screen: the sound still plays */ }
+    const offer = (action, handler) => { try { session.setActionHandler(action, handler); } catch (error) { /* not offered by this browser */ } };
+    offer('play', () => { if (mode === 'audio' && state !== 'playing') playRecording(); });
+    offer('pause', pauseRecording);
+    offer('stop', backToStart);
+    offer('seekbackward', event => skip(-((event && event.seekOffset) || 15)));
+    offer('seekforward', event => skip((event && event.seekOffset) || 30));
+    offer('seekto', event => { if (event && event.seekTime >= 0) skip(event.seekTime - position); });
+  }
+
+  function openRecording() {
+    if (audio) return;
+    audio = new window.Audio();
+    audio.preload = 'none';           // nothing is downloaded until Listen is pressed
+    audio.src = RECORDINGS + 'a/' + fingerprint + '.mp3' + (recording.g ? '?g=' + encodeURIComponent(recording.g) : '');
+    audio.addEventListener('loadedmetadata', settle);
+    audio.addEventListener('seeked', settle);
+    audio.addEventListener('durationchange', () => {
+      if (audio.duration > 0 && audio.duration < Infinity) duration = audio.duration;
+    });
+    audio.addEventListener('playing', () => {
+      if (mode !== 'audio') return;
+      window.clearTimeout(soundTimer);
+      loading = false;
+      heard = true;
+      failures = 0;
+      setState('playing');            // also when it was started from the lock screen or a headset
+    });
+    audio.addEventListener('waiting', () => {
+      if (mode !== 'audio' || state !== 'playing') return;
+      loading = true;
+      render();
+      waitForSound();
+    });
+    audio.addEventListener('pause', () => {
+      // Our own Pause and Stop have changed the state before this arrives. Anything else is a pause from outside:
+      // a headset button, a phone call, the lock screen.
+      if (mode !== 'audio' || state !== 'playing' || audio.ended) return;
+      window.clearTimeout(soundTimer);
+      loading = false;
+      setState('paused');
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (mode !== 'audio' || state === 'idle' || wanted >= 0) return;       // a move that is still waiting knows better
+      position = audio.currentTime;
+      showProgress();
+    });
+    audio.addEventListener('ended', () => {
+      if (mode !== 'audio') return;
+      window.clearTimeout(soundTimer);
+      loading = false;
+      position = duration;
+      setState('complete');
+    });
+    audio.addEventListener('error', recordingFailed);
+    lockScreen();
+  }
+
+  function playRecording() {
+    openRecording();
+    if (audio.error) { try { audio.load(); } catch (error) { /* asked again below */ } }       // after a failure: ask for the file again
+    if (state === 'idle' || state === 'complete' || (duration && position > duration - 0.3)) position = 0;
+    move(position);
+    audio.defaultPlaybackRate = rate;
+    audio.playbackRate = rate;
+    loading = true;
+    setState('playing');
+    waitForSound();
+    let started;
+    try { started = audio.play(); } catch (error) { recordingFailed(); return; }
+    // A press on Pause before the sound arrives ends this with an AbortError. That is not a failure.
+    if (started && started.catch) started.catch(error => { if (!error || error.name !== 'AbortError') recordingFailed(); });
+  }
+
+  function pauseRecording() {
+    if (mode !== 'audio' || state !== 'playing') return;
+    window.clearTimeout(soundTimer);
+    loading = false;
+    setState('paused');
+    try { audio.pause(); } catch (error) { /* nothing was playing */ }
+  }
+
+  function backToStart() {
+    if (mode !== 'audio') return;
+    window.clearTimeout(soundTimer);
+    loading = false;
+    setState('idle');
+    if (audio) { try { audio.pause(); } catch (error) { /* nothing was playing */ } }
+    move(0);
+    render();
+  }
+
+  // Back and forward, a click on the bar, the arrow keys and the lock-screen buttons all come here.
+  function skip(seconds) {
+    if (mode !== 'audio' || !duration || state === 'idle' || state === 'error' || !(seconds === seconds)) return;
+    if (state === 'complete') state = 'paused';
+    move(position + seconds);
+    render();
+  }
+
+  // Use the recording from now on. If the device's voice is in mid-page it finishes its turn first.
+  function adopt(found) {
+    if (found) late = found;
+    if (!late || (state !== 'idle' && state !== 'complete')) return;
+    recording = late;
+    late = null;
+    duration = recording.s;
+    position = state === 'complete' ? duration : 0;
+    mode = 'audio';
+    fellBack = false;
+    show();
+  }
+
+  // Ask for the list of recordings: one small file, the same for every page. Any failure means "no recording".
+  function lookUp(done) {
+    if (!canPlay) { done(null); return; }
+    let answered = false;
+    const answer = found => { if (!answered) { answered = true; done(found); } };
+    try {
+      const request = new window.XMLHttpRequest();
+      request.open('GET', RECORDINGS + 'index.json');
+      request.timeout = 15000;
+      request.onload = () => {
+        let found = null;
+        try {
+          const files = request.status === 200 ? JSON.parse(request.responseText).files : null;
+          if (files && Object.prototype.hasOwnProperty.call(files, fingerprint) && files[fingerprint] && files[fingerprint].s > 0) found = files[fingerprint];
+        } catch (error) { /* not a list */ }
+        answer(found);
+      };
+      request.onerror = request.ontimeout = request.onabort = () => answer(null);
+      request.send();
+    } catch (error) { answer(null); }
+  }
+
+  /* ---------- 6. The controls ---------- */
+
   toggleButton.addEventListener('click', () => {
+    if (mode === 'pending') return;
+    if (mode === 'audio') {
+      if (state === 'playing') pauseRecording(); else playRecording();
+      return;
+    }
     if (state === 'playing') pause();
     else play(state === 'paused' || state === 'error' ? Math.min(current, passages.length - 1) : 0);
   });
 
-  stopButton.addEventListener('click', stop);
+  stopButton.addEventListener('click', () => { if (mode === 'audio') backToStart(); else stop(); });
+  backButton.addEventListener('click', () => skip(-15));
+  forwardButton.addEventListener('click', () => skip(30));
+
+  progress.addEventListener('click', event => {
+    const box = progress.getBoundingClientRect();
+    if (box.width > 0) skip((event.clientX - box.left) / box.width * duration - position);
+  });
+  progress.addEventListener('keydown', event => {
+    if (mode !== 'audio') return;
+    let step = 0;
+    switch (event.key) {
+      case 'ArrowLeft': case 'Left': case 'ArrowDown': case 'Down': step = -15; break;
+      case 'ArrowRight': case 'Right': case 'ArrowUp': case 'Up': step = 15; break;
+      case 'PageDown': step = -60; break;
+      case 'PageUp': step = 60; break;
+      case 'Home': step = -position; break;
+      default: return;
+    }
+    event.preventDefault();
+    skip(step);
+  });
 
   rateSelect.addEventListener('change', () => {
     rate = Number.parseFloat(rateSelect.value) || 1;
+    if (mode === 'audio') {
+      if (audio) { audio.defaultPlaybackRate = rate; audio.playbackRate = rate; }
+      render();
+      return;
+    }
     if (state !== 'playing') { render(); return; }
     silence();                         // read the current passage again at the new speed
     begin(current, true);
   });
 
-  // Leaving the page stops the voice. If the reader comes back with the Back button, the player shows Paused.
+  // Leaving the page stops the sound. If the reader comes back with the Back button, the player shows Paused.
   window.addEventListener('pagehide', () => {
-    if (state === 'playing') pause();
+    if (state !== 'playing') return;
+    if (mode === 'audio') pauseRecording(); else pause();
   });
 
   // The browser lets go of the screen when the page is hidden. Take it again when the reader comes back.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state === 'playing') keepAwake(true);
+    if (document.visibilityState === 'visible' && state === 'playing' && mode === 'voice') keepAwake(true);
   });
 
-  // The player goes into the page with its text already in place, so a screen reader does not announce it on arrival.
-  render();
-  content.prepend(player);
-  content.dataset.listenReady = 'true';
+  /* ---------- 7. Start ---------- */
+
+  // A browser with a voice of its own gets the player at once, so the page does not jump when the answer about a
+  // recording arrives a moment later. Listen waits for that answer, for at most two and a half seconds. A browser
+  // with no voice gets the player only if this page has a recording.
+  if (canSpeak) {
+    show();
+    window.setTimeout(() => { if (mode === 'pending') { mode = 'voice'; show(); } }, 2500);
+  }
+  lookUp(found => {
+    if (found) { adopt(found); return; }
+    if (mode === 'pending' && canSpeak) { mode = 'voice'; show(); }
+  });
 })();
