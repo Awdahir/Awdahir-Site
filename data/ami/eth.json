@@ -1,4 +1,4 @@
-{"schema":1,"asset":"ETH","name":"Ether","pair":"ETH-USD","generatedAt":"2026-12-30T05:58:21Z","asOf":"2026-12-29","first":"2017-01-01","bars":3650,"sources":[{"id":"coinbase","name":"Coinbase Exchange","days":3650}],"note":"Daily candles for whole UTC days. A day without an exchange candle is never estimated.","cols":["d","o","h","l","c"],"rows":[
+{"schema":1,"asset":"ETH","name":"Ether","pair":"ETH-USD","generatedAt":"2026-12-31T05:59:36Z","asOf":"2026-12-30","first":"2017-01-01","bars":3651,"sources":[{"id":"coinbase","name":"Coinbase Exchange","days":3651}],"note":"Daily candles for whole UTC days. A day without an exchange candle is never estimated.","cols":["d","o","h","l","c"],"rows":[
 ["2017-01-01",8.16,8.6,8.08,8.18],
 ["2017-01-02",8.2,8.53,8.05,8.38],
 ["2017-01-03",8.38,10.02,8.24,9.59],
@@ -3648,5 +3648,6 @@
 ["2026-12-26",1588.01,1592.88,1550.77,1578.12],
 ["2026-12-27",1578.12,1615,1566.1,1577.69],
 ["2026-12-28",1577.67,1582.5,1520.53,1572.88],
-["2026-12-29",1573.1,1585.5,1522.14,1535.93]
+["2026-12-29",1573.1,1585.5,1522.14,1535.93],
+["2026-12-30",1535.96,1601.5,1532.25,1594.43]
 ]}
