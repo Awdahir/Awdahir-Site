@@ -44,10 +44,10 @@ jobs:
         with:
           node-version: '22'
 
+      # An exact version, not "whatever is newest": this job can write to the site, so a bad new release must not get in by itself.
       - name: Install numpy
         run: |
-          python -m pip install --upgrade pip
-          pip install numpy
+          pip install --only-binary :all: numpy==2.6.0
 
       # The model, the refresh job (against a fake exchange) and the browser engine must all agree before new data goes out.
       - name: Run tests

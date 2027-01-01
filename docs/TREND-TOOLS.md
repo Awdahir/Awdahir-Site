@@ -54,4 +54,4 @@ The status files sit in a public repository, so a login on the page alone would 
 2. Serve them from a members-only Worker route (the Worker in `worker/` is the natural home; member sign-in would be new work).
 3. Point `data-src` on `#tt-root` in each page at that route. `assets/trend-tool.js` shows the "waiting" card when a request is refused, so a locked file never breaks the page. The Description and Usage stay free.
 
-Before charging, read the checklist in `docs/AMI.md` ("Before charging for it"): positions disclosure, conflict-of-interest rules for a federal employee, GST/HST and the data providers' terms (Bitstamp and Coinbase for BTC).
+Before charging, read the checklist in `docs/AMI.md` ("Before charging for it"): positions disclosure, conflict-of-interest rules, GST/HST and the data providers' terms (Bitstamp and Coinbase for BTC).

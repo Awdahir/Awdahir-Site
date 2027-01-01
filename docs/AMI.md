@@ -77,7 +77,7 @@ The engine and the page need no other change.
 ## Before charging for it
 
 - **Positions disclosure.** See above.
-- **Federal conflict-of-interest and outside-activity rules.** A paid market product sold by a federal employee needs a check with your department's values and ethics office before it launches.
+- **Conflict-of-interest and outside-activity rules.** Check any that apply to the author before a paid market product launches.
 - **GST/HST.** Sales above the small-supplier threshold require registration.
 - **Data terms.** Read the current Coinbase market data terms for public display and for commercial use, and confirm that a paid page is allowed. Bitstamp's terms need the same read.
 - **Charts.** The chart library is TradingView Lightweight Charts under the Apache 2.0 licence. Keep the attribution and the logo on the chart.
