@@ -48,14 +48,14 @@ META = {
         "Economics 101: A Free 15-Lesson Crash Course",
         "Fifteen short lessons on how people choose, work, save, trade and cooperate, with slides, notes and practice. Start with one essay on time preference."),
     "investment-101.html": (
-        "Investment 101 Basics: Thirteen Essays in Order",
-        "Start here if money is new in this country: thirteen short essays, in order, from a first budget and an emergency fund to scams and your first index fund."),
+        "Investment 101 Basics: 40 Essays in Four Groups",
+        "Start here if money is new in this country: 40 essays on money basics, your first years in Canada, halal money, and investing and trading step by step."),
     "library.html": (
         "Other Book Summaries · Immigrant Economist",
         "What I took from nine books on money and investing, and what a newcomer can use from each. Read the summary first, then buy the book if it earns a place."),
     "mental-models.html": (
         "Mental Models for Money, Markets and Attention",
-        "Ways to think about money, markets and attention: nine essays on reading the economy and companies, and nine on how habits, family and focus shape your money."),
+        "Ways to think about money, markets and attention: 12 essays on reading the economy and companies, and nine on how habits, family and focus shape your money."),
     "halal-screen.html": (
         "Halal Stock Screener: Check One Stock Against 5 Rulebooks",
         "A free halal stock screener. Type a ticker and see the company's status under AAOIFI, S&P Shariah, Dow Jones Islamic, MSCI Islamic and FTSE Shariah."),
