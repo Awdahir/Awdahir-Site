@@ -107,13 +107,13 @@ START_BRANCHES = [
      ["debt-snowball-vs-avalanche", "pay-yourself-first", "employee-to-investor"]),
     ("halal", "I want halal investing",
      "Check one stock, learn the five rulebooks behind the screen, buy a broad halal fund and work out your zakat.",
-     ["index-funds-explained", "concentration-risk", "hard-assets-bid"]),
+     ["index-funds-explained", "halal-alternatives-to-gics-and-bonds-canada", "halal-asset-location-rebalancing-tfsa-rrsp-fhsa", "concentration-risk"]),
     ("family", "I am building for my family",
      "Money that outlives you comes from small, early, automatic habits and from how a household talks about money.",
      ["generational-wealth-new-country", "letter-to-immigrant-parents", "immigrant-money-mindset"]),
     ("income", "I want to earn more",
      "Turn the skills you already have into a second income, and keep what you earn.",
-     ["side-hustle-to-main-hustle", "survival-budget", "newcomers-money-routine"]),
+     ["side-hustle-to-main-hustle", "gig-work-taxes-canada-set-aside", "read-your-canadian-pay-stub", "newcomers-money-routine"]),
 ]
 
 # Tools worth a click from Start Here, with one line on what each does for a newcomer.
@@ -200,6 +200,38 @@ RELATED = {
     "north-why-are-so-few-countries-prosperous": dict(tools=["risk", "sim"], essays=["solow-do-we-face-a-slow-growth-future", "friedman-are-central-banks-doing-too-much", "time-preference-generational-wealth-immigrant-families"]),
     "solow-do-we-face-a-slow-growth-future": dict(tools=["planner", "sim"], essays=["north-why-are-so-few-countries-prosperous", "time-preference-generational-wealth-immigrant-families", "what-is-money-history"]),
     # --- Economics 101: the great economists readings (end)
+    # --- January 2027 essays (begin)
+    "halal-mortgage-canada-real-cost": dict(tools=["planner", "zakat"], essays=["generational-wealth-new-country", "halal-alternatives-to-gics-and-bonds-canada", "halal-asset-location-rebalancing-tfsa-rrsp-fhsa"]),
+    "halal-alternatives-to-gics-and-bonds-canada": dict(tools=["risk", "zakat"], essays=["emergency-fund-that-survives", "halal-asset-location-rebalancing-tfsa-rrsp-fhsa", "halal-mortgage-canada-real-cost"]),
+    "islamic-will-canada-provincial-law": dict(tools=["zakat", "planner"], essays=["generational-wealth-new-country", "zakat-sadaqah-canada-charity-tax-credit-shares", "insure-immigrant-family-without-whole-life-pitch"]),
+    "ayuuto-savings-circle-canada": dict(tools=["zakat", "planner"], essays=["islamic-will-canada-provincial-law", "invest-in-relatives-business-halal-canada", "halal-alternatives-to-gics-and-bonds-canada"]),
+    "halal-trading-app-margin-shorting-options": dict(tools=["halal", "risk"], essays=["day-trading-taxes-canada-capital-gains-or-business-income", "halal-alternatives-to-gics-and-bonds-canada", "what-happens-when-you-press-buy"]),
+    "house-back-home-taxes-math-risks": dict(tools=["planner", "sim"], essays=["first-tax-return-canada-newcomer-arrival-date", "survival-budget", "invest-in-relatives-business-halal-canada"]),
+    "what-a-car-really-costs-newcomers-canada": dict(tools=["risk", "planner"], essays=["survival-budget", "halal-mortgage-canada-real-cost", "insure-immigrant-family-without-whole-life-pitch"]),
+    "read-your-canadian-pay-stub": dict(tools=["planner", "halal"], essays=["gig-work-taxes-canada-set-aside", "laid-off-canada-severance-ei-first-30-days", "employee-to-investor"]),
+    "insure-immigrant-family-without-whole-life-pitch": dict(tools=["planner", "risk"], essays=["islamic-will-canada-provincial-law", "emergency-fund-that-survives", "avoiding-predators"]),
+    "arrived-in-canada-as-an-adult-oas-cpp-retirement": dict(tools=["sim", "planner"], essays=["first-tax-return-canada-newcomer-arrival-date", "employee-to-investor", "house-back-home-taxes-math-risks"]),
+    "is-cashback-halal-credit-cards-canada": dict(tools=["zakat", "planner"], essays=["ayuuto-savings-circle-canada", "debt-snowball-vs-avalanche", "halal-mortgage-canada-real-cost"]),
+    "halal-real-estate-investing-without-being-a-landlord": dict(tools=["halal", "zakat"], essays=["halal-asset-location-rebalancing-tfsa-rrsp-fhsa", "halal-mortgage-canada-real-cost", "concentration-risk"]),
+    "invest-in-relatives-business-halal-canada": dict(tools=["risk", "zakat"], essays=["side-hustle-to-main-hustle", "ayuuto-savings-circle-canada", "immigrant-money-mindset"]),
+    "zakat-sadaqah-canada-charity-tax-credit-shares": dict(tools=["zakat", "halal"], essays=["first-tax-return-canada-newcomer-arrival-date", "islamic-will-canada-provincial-law", "pay-for-hajj-from-canada-without-debt"]),
+    "pay-for-hajj-from-canada-without-debt": dict(tools=["zakat", "planner"], essays=["halal-alternatives-to-gics-and-bonds-canada", "ayuuto-savings-circle-canada", "pay-yourself-first"]),
+    "first-tax-return-canada-newcomer-arrival-date": dict(tools=["planner"], essays=["read-your-canadian-pay-stub", "financial-infrastructure-crash-course", "child-care-alberta-second-paycheck"]),
+    "gig-work-taxes-canada-set-aside": dict(tools=["planner"], essays=["side-hustle-to-main-hustle", "read-your-canadian-pay-stub", "emergency-fund-that-survives"]),
+    "first-apartment-canada-what-landlords-can-ask": dict(tools=["planner"], essays=["survival-budget", "insure-immigrant-family-without-whole-life-pitch", "avoiding-predators"]),
+    "child-care-alberta-second-paycheck": dict(tools=["planner"], essays=["first-tax-return-canada-newcomer-arrival-date", "read-your-canadian-pay-stub", "gottman-marriage-and-money"]),
+    "laid-off-canada-severance-ei-first-30-days": dict(tools=["planner"], essays=["emergency-fund-that-survives", "read-your-canadian-pay-stub", "survival-budget"]),
+    "buy-us-stocks-from-canada-currency-costs": dict(tools=["halal", "sim"], essays=["halal-asset-location-rebalancing-tfsa-rrsp-fhsa", "what-happens-when-you-press-buy", "index-funds-explained"]),
+    "how-dividends-work-in-canada": dict(tools=["sim", "halal"], essays=["halal-asset-location-rebalancing-tfsa-rrsp-fhsa", "index-funds-explained", "how-to-read-financial-statements"]),
+    "buy-hold-bitcoin-safely-canada-etf-platform-wallet": dict(tools=["risk", "zakat"], essays=["hard-assets-bid", "halal-trading-app-margin-shorting-options", "avoiding-predators"]),
+    "what-happens-when-you-press-buy": dict(tools=["risk", "halal"], essays=["buy-us-stocks-from-canada-currency-costs", "how-to-read-a-stock-chart-for-beginners", "index-funds-explained"]),
+    "how-to-read-a-stock-chart-for-beginners": dict(tools=["ma200", "risk"], essays=["what-happens-when-you-press-buy", "rank-halal-stocks-momentum-relative-strength", "two-numbers-i-watch"]),
+    "dcf-valuation-step-by-step-adobe": dict(tools=["halal", "risk"], essays=["how-to-read-financial-statements", "trading-earnings-season-shares-only", "rank-halal-stocks-momentum-relative-strength"]),
+    "halal-asset-location-rebalancing-tfsa-rrsp-fhsa": dict(tools=["sim", "zakat"], essays=["employee-to-investor", "buy-us-stocks-from-canada-currency-costs", "how-dividends-work-in-canada"]),
+    "rank-halal-stocks-momentum-relative-strength": dict(tools=["halal", "ma200"], essays=["halal-trading-app-margin-shorting-options", "concentration-risk", "trading-earnings-season-shares-only"]),
+    "day-trading-taxes-canada-capital-gains-or-business-income": dict(tools=["risk", "zakat"], essays=["halal-trading-app-margin-shorting-options", "halal-asset-location-rebalancing-tfsa-rrsp-fhsa", "buy-hold-bitcoin-safely-canada-etf-platform-wallet"]),
+    "trading-earnings-season-shares-only": dict(tools=["halal", "risk"], essays=["how-to-read-financial-statements", "what-happens-when-you-press-buy", "halal-trading-app-margin-shorting-options"]),
+    # --- January 2027 essays (end)
 }
 
 # What each tool page points to: the essays that explain the idea behind it, and the tools to try next.
@@ -212,7 +244,7 @@ TOOL_RELATED = {
     "ma200": dict(essays=["reading-trend-shifts", "two-numbers-i-watch", "simple-path-to-wealth-explained"], tools=["mood", "bands", "mi"]),
     "sim": dict(essays=["pay-yourself-first", "index-funds-explained", "time-preference-generational-wealth-immigrant-families"], tools=["risk", "planner", "zakat"]),
     "risk": dict(essays=["antifragile-barbell-strategy", "concentration-risk", "avoiding-predators"], tools=["sim", "halal", "mi"]),
-    "zakat": dict(essays=["financial-infrastructure-crash-course", "employee-to-investor", "index-funds-explained"], tools=["halal", "sim", "planner"]),
+    "zakat": dict(essays=["zakat-sadaqah-canada-charity-tax-credit-shares", "pay-for-hajj-from-canada-without-debt", "employee-to-investor"], tools=["halal", "sim", "planner"]),
     "btc4h": dict(essays=["reading-trend-shifts", "bitcoin-bottom-is-in-or-weeks-away", "two-numbers-i-watch"], tools=["mi", "p2v", "risk"]),
     "qqqw": dict(essays=["reading-trend-shifts", "concentration-risk", "index-funds-explained"], tools=["ma200", "mood", "risk"]),
 }

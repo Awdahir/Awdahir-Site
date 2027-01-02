@@ -1,0 +1,34 @@
+/* The January 2027 essays: phone-first figure sheets, tables with a Substack twin, contents box and the trading risk line.
+   Linked only from essays that use it, after style.css and essay-color.css. */
+.substack-only { display: none }
+.article-hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.7rem); line-height: 1.08; letter-spacing: -.025em; max-width: 24ch }
+.article-body > ul > li, .article-body > ol > li { margin: 0 0 .85rem }
+.article-body blockquote { margin: 2rem 0; padding: .3rem 0 .3rem 1.25rem; border-left: 3px solid var(--gold); font-family: var(--serif); font-style: italic; font-size: 1.22rem; line-height: 1.5; color: var(--p-navy) }
+.article-body .table-wrap { margin: 2rem 0 }
+.article-body .table-wrap table { min-width: 560px }
+.article-body .table-wrap td, .article-body .table-wrap th { padding: .65rem .75rem }
+.article-body .source-list ol { padding-left: 1.6rem }
+.article-body .source-list li { overflow-wrap: anywhere }
+
+/* A figure sheet is a picture with its own paper, title and source, drawn 1080 wide for phones. */
+.article-body .figure.fig-sheet { margin: 2.5rem auto; padding: 0; max-width: 620px; background: none; color: var(--text) }
+.article-body .fig-sheet img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px }
+.article-body .fig-sheet figcaption { margin: .8rem .25rem 0; color: var(--muted); font-size: .85rem; line-height: 1.55 }
+.article-body .fig-sheet figcaption strong { color: var(--p-navy) }
+.article-body .fig-sheet figcaption a { color: var(--p-navy); text-decoration: underline; text-underline-offset: 3px }
+
+.article-body .essay-toc ul { list-style: none; margin: .5rem 0 0; padding: 0; columns: 2; column-gap: 1.75rem }
+.article-body .essay-toc li { margin: 0; break-inside: avoid }
+.article-body .essay-toc li a { display: inline-block; padding: .32rem 0; line-height: 1.4 }
+
+.article-body .risk-flag { display: flex; align-items: flex-start; gap: .6rem; margin: 0 0 2rem; padding: .8rem 1rem; border: 1px solid oklch(80% .09 25); border-left: 4px solid oklch(50% .2 27); border-radius: 4px; background: oklch(97% .018 25); font-size: .92rem; line-height: 1.5; color: var(--p-ink) }
+.article-body .risk-flag-icon { flex: none; color: oklch(50% .2 27) }
+.article-body .risk-flag strong { color: oklch(40% .17 27) }
+.article-body .risk-flag a { color: oklch(38% .15 27); font-weight: 650 }
+
+@media (max-width: 600px) {
+  .article-body .figure.fig-sheet { margin: 2rem -1.25rem; max-width: none }
+  .article-body .fig-sheet img { border-width: 1px 0; border-radius: 0 }
+  .article-body .fig-sheet figcaption { margin-inline: 1.25rem }
+  .article-body .essay-toc ul { columns: 1 }
+}

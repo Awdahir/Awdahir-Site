@@ -125,3 +125,13 @@ The last commit before this work is `c79abae` on `main`. To go back: revert the 
 - One-line trading risk warning (`scripts/riskflag.py`, styles `.risk-flag` in `assets/sections.css`): top of the Trading Systems Series shelf on `books.html`, top of every Market Intelligence tool page (through `scripts/toolintro.py`, list `TRADING`) and above the Market Intelligence Tools group on `ami.html`. Source: Chague, De-Losso and Giovannetti (2019). Do not replace it with "90% of traders lose", which has no known source.
 - Insights groups: `TOOL_GROUPS` in `scripts/siteframe.py` is the one list; the hub text is in `TOOL_GROUP_TEXT` in `scripts/discovery.py`.
 - Two new tools: `btc-4h-trend-ensemble.html` and `qqq-weekly-stage-2.html`. Everything about them, including the private settings secret and the paywall plan, is in `docs/TREND-TOOLS.md`.
+
+## January 2027 essays
+
+Thirty illustrated essays went live on 1 January 2027, all dated that day. Twenty-seven sit in Investment 101 Basics, which now has four groups with jump links at the top (`SHELVES` in `scripts/build-sections.py`): money basics, your first years in Canada, halal money, and investing and trading. Three sit in Mental Models, under Reading markets and the economy.
+
+- Each essay has a glance sheet and several figures in `assets/articles/`, a share card in `assets/share/`, and the styles in `assets/essay-figures.css`.
+- Takeaways, search text and related links are in `build-sections.py`, `seotext.py` and `discovery.py`, between the comments `January 2027 essays (begin)` and `(end)`.
+- The essays about trading open with the site's trading risk flag.
+- Figures, tables and source lists are skipped by the audio player.
+- The 2027 tax and benefit figures in them change every January.

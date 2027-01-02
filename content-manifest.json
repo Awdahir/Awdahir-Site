@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "generatedFrom": "Legacy public Blog and Insights listings, two pre-existing local editions, and two added essays; dates and read times reset by tools/essay/finalize.py",
-  "articleCount": 54,
+  "articleCount": 84,
   "articles": [
     {
       "slug": "psychology-of-spending",
@@ -976,6 +976,516 @@
       "dateDisplay": "Dec 24, 2026",
       "readTime": "11 min read",
       "canonical": "articles/knowledge-is-good-higher-education-immigrants.html",
+      "aliases": [],
+      "collections": [
+        "models"
+      ],
+      "section": "models",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "halal-mortgage-canada-real-cost",
+      "title": "What does a halal mortgage in Canada really cost, and how do you reach 20% down?",
+      "description": "What a halal mortgage in Canada costs in 2027: four providers, a $600,000 example against a bank mortgage, and a plan to save 20% down with two FHSAs.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/halal-mortgage-canada-real-cost.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "halal-alternatives-to-gics-and-bonds-canada",
+      "title": "Where can a Muslim keep safe money in Canada without GICs or bonds?",
+      "description": "No GICs, no bonds: where a Muslim can keep safe money in Canada. Insured no-interest cash, what sukuk are, what SPSK returned, and what CDIC covers.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "16 min read",
+      "canonical": "articles/halal-alternatives-to-gics-and-bonds-canada.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "islamic-will-canada-provincial-law",
+      "title": "Can provincial law override your Islamic will in Canada?",
+      "description": "An Islamic will controls only part of what you own in Canada. See how Alberta, Ontario and BC law can change fara’id shares, and what to ask a lawyer.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/islamic-will-canada-provincial-law.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "ayuuto-savings-circle-canada",
+      "title": "How do you run an ayuuto in Canada that stays halal and fair?",
+      "description": "How to run an ayuuto, hagbad or committee in Canada: the math, what scholars say, tax and bank rules, and a one-page written agreement.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "16 min read",
+      "canonical": "articles/ayuuto-savings-circle-canada.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "halal-trading-app-margin-shorting-options",
+      "title": "What is halal in your trading app? Margin, short selling, options and CFDs",
+      "description": "Twelve tools in a Canadian trading app, from margin to staking, checked against AAOIFI and the Fiqh Academy, with the scholars who disagree.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "16 min read",
+      "canonical": "articles/halal-trading-app-margin-shorting-options.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "house-back-home-taxes-math-risks",
+      "title": "What does a house back home really cost you in Canada? Taxes, math and risks",
+      "description": "Own or building a house back home while living in Canada? T1135, tax on foreign rent, transfer costs, the real return and controls for the build.",
+      "category": "Newcomers",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/house-back-home-taxes-math-risks.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "what-a-car-really-costs-newcomers-canada",
+      "title": "How much does a car really cost a newcomer in Canada?",
+      "description": "The five-year cost of a car in Canada, newcomer loan terms at TD, RBC and Scotiabank, the 96-month trap, insurance by province and buying without riba.",
+      "category": "Newcomers",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "18 min read",
+      "canonical": "articles/what-a-car-really-costs-newcomers-canada.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "read-your-canadian-pay-stub",
+      "title": "How do you read a Canadian pay stub and find the money you are missing?",
+      "description": "Read your Canadian pay stub line by line with 2027 numbers: CPP, CPP2, EI, tax, the employer match you may be missing and the halal fund question for HR.",
+      "category": "Work",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/read-your-canadian-pay-stub.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "insure-immigrant-family-without-whole-life-pitch",
+      "title": "What insurance does an immigrant family need in Canada, and what can you skip?",
+      "description": "Term life, disability, tenant cover and the first-year health gap: what a newcomer family in Canada needs, what to skip, and what Muslim scholars say.",
+      "category": "Family money",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "16 min read",
+      "canonical": "articles/insure-immigrant-family-without-whole-life-pitch.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "arrived-in-canada-as-an-adult-oas-cpp-retirement",
+      "title": "Arrived in Canada as an adult? What your OAS and CPP will really pay",
+      "description": "Came to Canada at 35, 45 or 55? See what OAS, CPP and GIS pay in 2027, which countries count, and why a TFSA can beat an RRSP.",
+      "category": "Newcomers",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "16 min read",
+      "canonical": "articles/arrived-in-canada-as-an-adult-oas-cpp-retirement.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "is-cashback-halal-credit-cards-canada",
+      "title": "Is cashback halal? How Muslims in Canada use credit cards without riba",
+      "description": "Credit cards, cashback and buy now, pay later, checked against AAOIFI, the Fiqh Academy and major scholars, plus the Canadian fine print that adds riba.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/is-cashback-halal-credit-cards-canada.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "halal-real-estate-investing-without-being-a-landlord",
+      "title": "Can you invest in real estate the halal way without becoming a landlord?",
+      "description": "Why many REITs fail a Shariah screen, what a halal REIT fund owns, which account to hold it in, and the questions to ask before any private property deal.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/halal-real-estate-investing-without-being-a-landlord.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "invest-in-relatives-business-halal-canada",
+      "title": "Should you put money into a relative’s business? Loan, partner or shareholder",
+      "description": "Your cousin’s business needs $30,000. Compare an interest-free loan, a mudaraba, a musharaka and shares: who bears a loss, and what the CRA lets you claim.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/invest-in-relatives-business-halal-canada.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "zakat-sadaqah-canada-charity-tax-credit-shares",
+      "title": "How do you give zakat in Canada and still claim the tax credit?",
+      "description": "Is zakat tax deductible in Canada? Check the charity, see the 2026 credit in five provinces, give shares instead of cash, and learn which gifts abroad count.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/zakat-sadaqah-canada-charity-tax-credit-shares.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "pay-for-hajj-from-canada-without-debt",
+      "title": "What does Hajj cost from Canada, and how do you pay for it without debt?",
+      "description": "Hajj 2027 from Canada: real package prices on Nusuk, the January 9 booking date, a full budget, what scholars say on loans, and a monthly savings plan.",
+      "category": "Islamic finance",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/pay-for-hajj-from-canada-without-debt.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "first-tax-return-canada-newcomer-arrival-date",
+      "title": "Your first tax return in Canada: why does your arrival date matter so much?",
+      "description": "Arrived in Canada in 2026? How your arrival date shapes your first tax return, due April 30, 2027, and which benefits you can claim before you file.",
+      "category": "Taxes",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "18 min read",
+      "canonical": "articles/first-tax-return-canada-newcomer-arrival-date.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "gig-work-taxes-canada-set-aside",
+      "title": "How much should you set aside for tax from Uber and other gig work in Canada?",
+      "description": "Drive, deliver or freelance in Canada? How much of each gig dollar to set aside in 2027, with CPP, GST/HST, deductions and the dates that matter.",
+      "category": "Taxes",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/gig-work-taxes-canada-set-aside.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "first-apartment-canada-what-landlords-can-ask",
+      "title": "Renting your first apartment in Canada: what can a landlord legally ask?",
+      "description": "What a landlord can legally ask a newcomer in Alberta, Ontario, BC and Quebec: SIN, credit checks, deposits, prepaid rent, 2027 rent caps and scams.",
+      "category": "Newcomers",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/first-apartment-canada-what-landlords-can-ask.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "child-care-alberta-second-paycheck",
+      "title": "Is the second paycheck worth it with $15-a-day child care in Alberta?",
+      "description": "Child care costs in Alberta in 2027: the $15-a-day flat fee, the jump at grade 1, the subsidy, the tax deduction and the full second-paycheck math.",
+      "category": "Family money",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/child-care-alberta-second-paycheck.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "laid-off-canada-severance-ei-first-30-days",
+      "title": "Laid off in Canada? What to do about severance, EI and taxes in 30 days",
+      "description": "Laid off in Canada? How severance and EI work together until October 9, 2027, what Alberta, Ontario and BC owe you, and the RRSP move that cuts tax.",
+      "category": "Work",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "16 min read",
+      "canonical": "articles/laid-off-canada-severance-ei-first-30-days.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "buy-us-stocks-from-canada-currency-costs",
+      "title": "How do you buy US stocks from Canada without losing money on currency?",
+      "description": "What Canadian brokers charge to convert CAD to USD, and cheaper routes: USD accounts, Norbert’s gambit, CDRs and CAD-listed halal funds.",
+      "category": "Investing",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/buy-us-stocks-from-canada-currency-costs.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "how-dividends-work-in-canada",
+      "title": "How do dividends work in Canada? Dates, yield traps, DRIPs and tax",
+      "description": "The four dividend dates, how to spot a yield trap, how DRIPs work, and why $1,000 of dividends can cost a family $170 in child benefit.",
+      "category": "Investing",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "16 min read",
+      "canonical": "articles/how-dividends-work-in-canada.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "buy-hold-bitcoin-safely-canada-etf-platform-wallet",
+      "title": "What is the safest way to hold Bitcoin in Canada: ETF, platform or wallet?",
+      "description": "Spot Bitcoin ETF, registered platform or your own wallet: what protects you in Canada, what does not, the 2027 tax reporting rules and what scholars say.",
+      "category": "Investing",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/buy-hold-bitcoin-safely-canada-etf-platform-wallet.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "what-happens-when-you-press-buy",
+      "title": "What happens when you press Buy? Order types, spreads and trading halts",
+      "description": "Market or limit order? What the bid, ask and spread cost you, when the TSX opens in Alberta now, what trading halts do, and how to place a first trade calmly.",
+      "category": "Trading",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/what-happens-when-you-press-buy.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "how-to-read-a-stock-chart-for-beginners",
+      "title": "How do you read a stock chart for the first time?",
+      "description": "Learn to read a stock chart on one real halal ETF: candles, timeframes, volume, support and resistance, a breakout that failed, and a four-week practice plan.",
+      "category": "Trading",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "16 min read",
+      "canonical": "articles/how-to-read-a-stock-chart-for-beginners.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "dcf-valuation-step-by-step-adobe",
+      "title": "What is a stock really worth? A DCF model, step by step",
+      "description": "Build a discounted cash flow model with Adobe’s fiscal 2026 numbers: free cash flow, WACC, terminal value, sensitivity, reverse DCF and the halal question.",
+      "category": "Investing",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/dcf-valuation-step-by-step-adobe.html",
+      "aliases": [],
+      "collections": [
+        "models"
+      ],
+      "section": "models",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "halal-asset-location-rebalancing-tfsa-rrsp-fhsa",
+      "title": "Which halal fund goes in your TFSA, RRSP or FHSA?",
+      "description": "Where to hold SPUS, HLAL, WSHR and a sukuk fund across your TFSA, RRSP, FHSA and taxable account, with US withholding tax math for 2027.",
+      "category": "Investing",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/halal-asset-location-rebalancing-tfsa-rrsp-fhsa.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "rank-halal-stocks-momentum-relative-strength",
+      "title": "Which halal stocks are strongest? How to rank a watchlist by momentum",
+      "description": "Rank a Shariah-screened watchlist by 12-1 momentum and relative strength, keep turnover down, and see what the research says about crashes and costs.",
+      "category": "Trading",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/rank-halal-stocks-momentum-relative-strength.html",
+      "aliases": [],
+      "collections": [
+        "models"
+      ],
+      "section": "models",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "day-trading-taxes-canada-capital-gains-or-business-income",
+      "title": "How does Canada tax day trading: capital gains or business income?",
+      "description": "How the CRA decides if your trading is a business, what each answer costs on a $10,000 result, and the superficial loss rule with dates.",
+      "category": "Trading",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/day-trading-taxes-canada-capital-gains-or-business-income.html",
+      "aliases": [],
+      "collections": [
+        "basics"
+      ],
+      "section": "basics",
+      "cover": null,
+      "sourceUrl": null
+    },
+    {
+      "slug": "trading-earnings-season-shares-only",
+      "title": "How do you trade earnings season when you only buy shares?",
+      "description": "How stocks gap and drift around earnings, how to read the implied move without trading options, and two checklists for halal swing traders.",
+      "category": "Trading",
+      "date": "2027-01-01",
+      "dateDisplay": "Jan 1, 2027",
+      "readTime": "17 min read",
+      "canonical": "articles/trading-earnings-season-shares-only.html",
       "aliases": [],
       "collections": [
         "models"

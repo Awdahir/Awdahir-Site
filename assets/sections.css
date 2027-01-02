@@ -85,6 +85,10 @@
 .sx-head h1 em { color: oklch(54% .12 78); }
 .sx-head .sx-lead { max-width: 68ch; }
 .sx-head-meta { margin-top: .7rem; font-size: .86rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: oklch(48% .1 72); }
+.sx-jump { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+.sx-jump a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .45rem .95rem; border: 1px solid var(--p-navy); border-radius: 999px; background: var(--p-white); color: var(--p-navy); font-size: .92rem; font-weight: 650; text-decoration: none; }
+.sx-jump a:hover, .sx-jump a:focus-visible { background: var(--p-navy); color: var(--p-white); }
+.sx-jump a span { font-weight: 700; opacity: .7; }
 .sx-body { padding: 1.6rem 0 2.2rem; }
 .sx-body + .sx-body { padding-top: 0; }
 

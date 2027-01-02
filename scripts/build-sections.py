@@ -60,12 +60,30 @@ def esc(s):
 SHELVES = {
     "basics": {
         "page": "investment-101.html", "title": "Investment 101 Basics", "short": "Investment 101 Basics",
-        "lead": "Start here if money is new in this country. Thirteen short essays run in order: what money is, a first budget, an emergency fund, debt, scams, registered accounts and your first index fund.",
-        "groups": [(None, None, None, [
+        "lead": "Start here if money is new in this country. Forty essays in four groups: the money basics in order, your first years in Canada, halal money, and investing and trading step by step.",
+        "groups": [("start", "Start with the money basics",
+             "Thirteen short essays, in order: what money is, a first budget, an emergency fund, debt, scams, registered accounts and your first index fund.", [
             "what-is-money-history", "first-budget-framework", "survival-budget", "pay-yourself-first",
             "emergency-fund-that-survives", "debt-snowball-vs-avalanche", "avoiding-predators",
             "financial-infrastructure-crash-course", "index-funds-explained", "employee-to-investor",
-            "side-hustle-to-main-hustle", "generational-wealth-new-country", "letter-to-immigrant-parents"])],
+            "side-hustle-to-main-hustle", "generational-wealth-new-country", "letter-to-immigrant-parents"]),
+            ("newcomers", "Your first years in Canada",
+             "The pay stub, the first tax return, the apartment, the car, child care, insurance, a layoff, and the pension a late arrival can expect.", [
+                "read-your-canadian-pay-stub", "first-tax-return-canada-newcomer-arrival-date", "first-apartment-canada-what-landlords-can-ask",
+                "what-a-car-really-costs-newcomers-canada", "insure-immigrant-family-without-whole-life-pitch", "child-care-alberta-second-paycheck",
+                "gig-work-taxes-canada-set-aside", "laid-off-canada-severance-ei-first-30-days", "house-back-home-taxes-math-risks",
+                "arrived-in-canada-as-an-adult-oas-cpp-retirement"]),
+            ("halal-money", "Halal money",
+             "Cards, savings circles, safe money, a home, property, family business, zakat, Hajj and wills. I report what the scholars say and where they differ.", [
+                "is-cashback-halal-credit-cards-canada", "ayuuto-savings-circle-canada", "halal-alternatives-to-gics-and-bonds-canada",
+                "halal-mortgage-canada-real-cost", "halal-real-estate-investing-without-being-a-landlord", "invest-in-relatives-business-halal-canada",
+                "zakat-sadaqah-canada-charity-tax-credit-shares", "pay-for-hajj-from-canada-without-debt", "islamic-will-canada-provincial-law",
+                "halal-trading-app-margin-shorting-options"]),
+            ("investing", "Investing and trading, step by step",
+             "From your first order to the right account for each fund. Start at the top if you have never bought a share.", [
+                "what-happens-when-you-press-buy", "buy-us-stocks-from-canada-currency-costs", "how-dividends-work-in-canada",
+                "halal-asset-location-rebalancing-tfsa-rrsp-fhsa", "buy-hold-bitcoin-safely-canada-etf-platform-wallet",
+                "how-to-read-a-stock-chart-for-beginners", "day-trading-taxes-canada-capital-gains-or-business-income"])],
     },
     "summaries": {
         "page": "library.html", "title": "Other Book Summaries", "short": "Other Book Summaries",
@@ -77,11 +95,12 @@ SHELVES = {
     },
     "models": {
         "page": "mental-models.html", "title": "Mental Models", "short": "Mental Models",
-        "lead": "Ways to think about money, markets and attention. Nine essays on how I read the economy and the companies in it, and nine on how habits, family and focus shape what you do with money.",
+        "lead": "Ways to think about money, markets and attention. Twelve essays on how I read the economy and the companies in it, and nine on how habits, family and focus shape what you do with money.",
         "groups": [
             ("reading", "Reading markets and the economy",
              "The few numbers I watch, in markets and in company statements, and what they say about trend, concentration and risk.", [
-                 "how-to-read-financial-statements", "two-numbers-i-watch", "reading-trend-shifts", "concentration-risk", "hard-assets-bid",
+                 "how-to-read-financial-statements", "dcf-valuation-step-by-step-adobe", "rank-halal-stocks-momentum-relative-strength",
+                 "trading-earnings-season-shares-only", "two-numbers-i-watch", "reading-trend-shifts", "concentration-risk", "hard-assets-bid",
                  "205-trillion-mirage", "illusion-of-the-average-balance-sheet", "snake-eating-its-tail",
                  "bitcoin-bottom-is-in-or-weeks-away"]),
             ("thinking", "Thinking about money, family and attention",
@@ -196,6 +215,38 @@ TAKEAWAY = {
     "north-why-are-so-few-countries-prosperous": "North was right that rules shape who gets rich, but the evidence cannot yet say which rules matter most or how a country changes them, so treat institutions as a question to test and not a recipe to copy.",
     "solow-do-we-face-a-slow-growth-future": "Solow was right that machines alone cannot lift incomes for good, but the slowdown has several causes and his model cannot say where new ideas come from, so distrust any forecast built on one growth rate.",
     # --- Economics 101: the great economists readings (end)
+    # --- January 2027 essays (begin)
+    "halal-mortgage-canada-real-cost": "Plan for 20% down and a payment $660 to $854 a month higher on $600,000, and let two FHSAs carry most of the down payment.",
+    "halal-alternatives-to-gics-and-bonds-canada": "Keep money you need soon in insured cash that pays no interest, and use a sukuk fund only for money that can wait out a year like 2022, when it lost 8.5%.",
+    "islamic-will-canada-provincial-law": "Your will controls only one of four ways wealth passes, so match every beneficiary form to your fara’id plan and have a lawyer in your province read the will.",
+    "ayuuto-savings-circle-canada": "Waiting for the last pot costs about $45, but one member walking away can cost the group $4,500, so write the circle down before the first payment.",
+    "halal-trading-app-margin-shorting-options": "The main rulebooks accept cash trades in screened shares and reject interest margin, short sales and options, while scholars split on day trading, futures and staking.",
+    "house-back-home-taxes-math-risks": "Once your property abroad has cost you more than $100,000, Canada wants a form every year, and a 10% rent yield can shrink to about 4.6% before the currency moves.",
+    "what-a-car-really-costs-newcomers-canada": "Work out the full monthly cost of the car before you look at the payment, keep any loan to 60 months or less, and get the insurance quote before you buy.",
+    "read-your-canadian-pay-stub": "Compare your year-to-date totals with the 2027 maximums, claim the full employer match, and find out which fund your workplace money sits in.",
+    "insure-immigrant-family-without-whole-life-pitch": "Insure the paycheque and the breadwinner’s life with simple cover first, and leave cash-value policies until your TFSA and RRSP are full.",
+    "arrived-in-canada-as-an-adult-oas-cpp-retirement": "Land in Canada at 45 and you are on track for about half of OAS and half of a full-career CPP, so save early and favour a TFSA if GIS is likely.",
+    "is-cashback-halal-credit-cards-canada": "Scholars differ on cards and cashback, but every view that allows them rests on paying the full statement on time, every single month.",
+    "halal-real-estate-investing-without-being-a-landlord": "Screen the debt before the building, hold a US-listed halal REIT fund in your RRSP first, and treat every private property deal as a stranger until it answers your questions in writing.",
+    "invest-in-relatives-business-halal-canada": "Pick one on purpose, a loan that only returns your money or a stake that can lose it, and put the contract, the loss rule and the exit in writing before you pay.",
+    "zakat-sadaqah-canada-charity-tax-credit-shares": "Give zakat through a registered charity with a written zakat policy, keep the receipt, and in Alberta $2,500 given in 2026 takes about $1,298 off your tax bill.",
+    "pay-for-hajj-from-canada-without-debt": "Plan for about $16,500 a person at 2027 prices, have it ready in January rather than May, and pay nobody outside Nusuk.",
+    "first-tax-return-canada-newcomer-arrival-date": "Write down the day you became a resident, apply for benefits now instead of waiting for April, and file your 2026 return by April 30, 2027.",
+    "gig-work-taxes-canada-set-aside": "With a job in Alberta and a gig on the side, move 30 to 40 cents of every dollar of gig profit into a separate account the day it lands.",
+    "first-apartment-canada-what-landlords-can-ask": "Know your province’s deposit cap, leave the SIN box blank, and offer proof of savings or a guarantor before you ever offer months of prepaid rent.",
+    "child-care-alberta-second-paycheck": "Run the whole sum before you decide: pay, tax, every child care bill, smaller benefits and the spousal credit your partner loses when you go back to work.",
+    "laid-off-canada-severance-ei-first-30-days": "Apply for EI within a week, do not sign a release on the spot, and decide where the severance goes before payroll sends it.",
+    "buy-us-stocks-from-canada-currency-costs": "Converting $10,000 to US dollars can cost $170 or $3 depending on the broker, so find the fee, convert once in one batch and leave the money on the US side.",
+    "how-dividends-work-in-canada": "Outside a TFSA, $1,000 of eligible dividends costs a $55,000 Alberta family with two kids almost no tax but about $186 in Canada Child Benefit, so the TFSA is the first home for dividend payers.",
+    "buy-hold-bitcoin-safely-canada-etf-platform-wallet": "An ETF protects you best from a failed firm and from your own mistakes, your own wallet protects you from middlemen, and nothing protects you from the price.",
+    "what-happens-when-you-press-buy": "Impatience has a price, and a limit order placed in a quiet hour on a busy fund means you pay almost none of it.",
+    "how-to-read-a-stock-chart-for-beginners": "Use a chart to describe what buyers and sellers did and to plan where you would be wrong, not to predict the next price.",
+    "dcf-valuation-step-by-step-adobe": "A DCF gives a range and not a price, so the useful step is to run it backwards and ask whether you believe what the market is assuming.",
+    "halal-asset-location-rebalancing-tfsa-rrsp-fhsa": "On $50,000, a sukuk fund in a taxable account loses about $684 a year to tax while a US Shariah equity fund in a TFSA loses about $78, so shelter the sukuk first.",
+    "rank-halal-stocks-momentum-relative-strength": "Screen for halal first and rank by 12-1 momentum second, then keep the sleeve small, because a buyer who cannot short keeps only about half of the effect.",
+    "day-trading-taxes-canada-capital-gains-or-business-income": "On a $10,000 trading profit in 2026, an Alberta worker earning $85,000 pays about $1,525 if it is a capital gain and about $3,050 if the CRA treats it as business income.",
+    "trading-earnings-season-shares-only": "Decide before the report whether to exit, reduce or hold, and size for a gap of twice the implied move, because your stop does not work overnight.",
+    # --- January 2027 essays (end)
 }
 
 
@@ -796,7 +847,12 @@ def page_shelf(key, m):
             parts.append('<section class="sx-group" id="%s"><h2>%s</h2><p>%s</p><ul class="sx-list">%s</ul></section>' % (gid, esc(gtitle), esc(gblurb), rows))
         else:
             parts.append('<section class="sx-group"><ul class="sx-list">%s</ul></section>' % rows)
-    main = head("The Blog", esc(sh["title"]), esc(sh["lead"]), '\n  <p class="sx-head-meta">%d essays</p>' % total) + \
+    # a long shelf gets a row of links to its groups, so nobody has to scroll past thirty cards
+    jump = ""
+    if len(sh["groups"]) > 2:
+        jump = '\n  <nav class="sx-jump" aria-label="Groups on this page">%s</nav>' % "".join(
+            '<a href="#%s">%s <span>%d</span></a>' % (gid, esc(t), len(sl)) for gid, t, _, sl in sh["groups"])
+    main = head("The Blog", esc(sh["title"]), esc(sh["lead"]), '\n  <p class="sx-head-meta">%d essays</p>%s' % (total, jump)) + \
         '<div class="sx-wrap sx-body">\n%s\n</div>\n' % "\n".join(parts)
     desc = sh["lead"]
     return shell(sh["page"], sh["title"], desc, main)
@@ -812,7 +868,7 @@ def page_blog(m):
     first = lambda key: by[SHELVES[key]["groups"][0][3][0]]
     cards = [
         ("basics", "Investment 101 Basics", "investment-101.html", "%d essays" % sum(len(g[3]) for g in SHELVES["basics"]["groups"]),
-         "Start here if money is new in this country. Thirteen short essays run from what money is to a first budget, an emergency fund, debt, scams, registered accounts and your first index fund.",
+         "Start here if money is new in this country. Money basics in order, your first years in Canada, halal money, and investing and trading step by step.",
          (first("basics")["title"], first("basics")["canonical"])),
         ("econ101", "Economics 101", "economics-101.html", "%d lessons with slides, %d readings" % (len(lessons), len(READINGS)),
          "Two parts. Intro lectures: %s short lessons with slides, a glossary and an essay on time preference. Brilliant Minds: %s readings on how the great economists think."
